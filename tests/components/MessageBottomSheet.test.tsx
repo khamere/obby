@@ -45,4 +45,19 @@ describe("MessageBottomSheet copy", () => {
     ).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("keeps focus on the Copy row when the copy is refused", async () => {
+    vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
+    renderSheet();
+    const copy = screen.getByRole("button", { name: "Copy" });
+    copy.focus();
+
+    fireEvent.click(copy);
+
+    const retry = await screen.findByRole("button", {
+      name: "Copy failed, tap to retry",
+    });
+    expect(retry).toBe(copy);
+    expect(document.activeElement).toBe(retry);
+  });
 });

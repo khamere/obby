@@ -45,6 +45,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
   };
 
   const actions: {
+    id: string;
     label: string;
     icon: React.ReactNode;
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -53,6 +54,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
 
   if (canReply && onReply) {
     actions.push({
+      id: "reply",
       label: t`Reply`,
       icon: <FaReply />,
       onClick: () => {
@@ -64,6 +66,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
 
   if (canReact && onReact) {
     actions.push({
+      id: "react",
       label: t`React`,
       icon: <FaGrinAlt />,
       onClick: (e) => {
@@ -75,6 +78,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
 
   if (copyText) {
     actions.push({
+      id: "copy",
       label: hasCopyFailed ? t`Copy failed, tap to retry` : t`Copy`,
       icon: <FaRegCopy />,
       onClick: () => {
@@ -88,6 +92,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
 
   if (canOpenMedia && onOpenMedia) {
     actions.push({
+      id: "open-media",
       label: t`Open in viewer`,
       icon: <FaExpand />,
       onClick: () => {
@@ -99,6 +104,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
 
   if (canDelete && onDelete) {
     actions.push({
+      id: "delete",
       label: t`Delete`,
       icon: <FaTimes />,
       onClick: () => {
@@ -116,7 +122,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
       <div className="px-2 pb-2">
         {actions.map((action) => (
           <button
-            key={action.label}
+            key={action.id}
             type="button"
             className={`sheet-row ${action.className ?? ""}`}
             onClick={action.onClick}
