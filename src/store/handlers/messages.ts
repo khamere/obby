@@ -1,6 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { canCarryPassword } from "../../hooks/useMessageHistory";
 import {
   applyBridgeRules,
   getCompiledBridgeRules,
@@ -11,7 +12,11 @@ import {
   E2EE_UNPROTECTED_TAG,
 } from "../../lib/e2ee/messageFlags";
 import { e2eeSessionKey, expectsProtection } from "../../lib/e2ee/session";
-import { isLocalReplay } from "../../lib/history/historyLines";
+import {
+  isCredentialLine,
+  isLocalReplay,
+  isServicesNick,
+} from "../../lib/history/historyLines";
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
@@ -22,7 +27,8 @@ import {
   shouldPlayNotificationSound,
 } from "../../lib/notificationSounds";
 import { checkForMention, extractMentions } from "../../lib/notifications";
-import type { Channel, Message, PrivateChat, User } from "../../types";
+import { privateChatForOwnMessage } from "../../lib/ownPrivateMessage";
+import type { Channel, Message, PrivateChat, Server, User } from "../../types";
 import {
   compareMessageOrder,
   generateDeterministicId,
@@ -41,6 +47,7 @@ import {
   rememberMsgId,
   rememberMsgIds,
 } from "../index";
+import * as storage from "../localStorage";
 import { bufferChathistoryMessage, bufferHistoryEdit } from "./batches";
 import { notifyChatMessage } from "./chatNotifications";
 import { handleInboundObby } from "./e2ee";
@@ -111,6 +118,36 @@ export function markPrivateChatPeerOnline(
         : s,
     ),
   }));
+}
+
+// Our line from another session of the account lists its chat as the peer's
+// reply would, and a chat the user closed keeps the line without coming back.
+// A line to a service or one that can carry a password gets neither, as when
+// we send it here.
+function ownEchoChat(
+  server: Server,
+  target: string,
+  body: string,
+  replayed: boolean,
+): Pick<PrivateChat, "id"> | undefined {
+  const chat = server.privateChats?.find(
+    (pc) => pc.username.toLowerCase() === target.toLowerCase(),
+  );
+  if (
+    chat ||
+    replayed ||
+    isServicesNick(target) ||
+    body
+      .split("\n")
+      .some(
+        (line) =>
+          isCredentialLine(line) || canCarryPassword(`/msg ${target} ${line}`),
+      )
+  )
+    return chat;
+  if (storage.closedChats.closedAt(server.id, target))
+    return { id: generateDeterministicId(server.id, target) };
+  return privateChatForOwnMessage(server.id, target);
 }
 
 // A CTCP request (VERSION, PING, TIME): not a conversation, just a question
@@ -773,9 +810,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         if (currentUser?.username.toLowerCase() === sender.toLowerCase()) {
           // Own message echo — store under DM keyed by `target`, same as USERMSG echo handler.
           if (!target) return;
-          const privateChat = server.privateChats?.find(
-            (pc) => pc.username.toLowerCase() === target.toLowerCase(),
-          );
+          const privateChat = ownEchoChat(server, target, message, replayed);
           if (privateChat) {
             // labeled-response: confirm the pending placeholder when
             // a matching label tag is on the BATCH-wrapped echo.
@@ -1178,12 +1213,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     }
 
     const currentUser = ircClient.getCurrentUser(response.serverId);
-    if (currentUser?.username === sender) {
+    if (currentUser?.username.toLowerCase() === sender.toLowerCase()) {
       // Own message echo — store under the DM keyed by `target`, not `sender`.
       if (server && target) {
-        const privateChat = server.privateChats?.find(
-          (pc) => pc.username.toLowerCase() === target.toLowerCase(),
-        );
+        const privateChat = ownEchoChat(server, target, message, replayed);
         if (privateChat) {
           // labeled-response: replace the pending placeholder we
           // inserted on send instead of appending a new entry.
