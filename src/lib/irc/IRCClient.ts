@@ -750,8 +750,6 @@ export class IRCClient implements IRCClientContext {
   private saslMechanisms: Map<string, string[]> = new Map();
   private capLsAccumulated: Map<string, Set<string>> = new Map();
   private saslEnabled: Map<string, boolean> = new Map();
-  private saslCredentials: Map<string, { username: string; password: string }> =
-    new Map();
   private pendingConnections: Map<string, Promise<Server>> = new Map();
   private cancelPendingConnection: Map<string, () => void> = new Map();
   // Requested capabilities still awaiting an ACK. A long CAP REQ is split
@@ -1053,14 +1051,6 @@ export class IRCClient implements IRCClientContext {
         server.id,
         !!(_saslAccountName && _saslPassword) || wantOauth,
       );
-
-      // Store SASL credentials if provided
-      if (_saslAccountName && _saslPassword) {
-        this.saslCredentials.set(server.id, {
-          username: _saslAccountName,
-          password: _saslPassword,
-        });
-      }
 
       this.currentUsers.set(server.id, {
         id: uuidv4(),
@@ -1467,10 +1457,6 @@ export class IRCClient implements IRCClientContext {
         saslPassword: storedPassword,
       });
     this.saslEnabled.set(serverId, true);
-    this.saslCredentials.set(serverId, {
-      username: account,
-      password: storedPassword,
-    });
   }
 
   sendRaw(serverId: string, command: string): void {
