@@ -21,7 +21,7 @@ function v1_addServerTimestamps(): void {
   const baseTimestamp = Date.now() - servers.length * 1000;
 
   const migrated = servers.map((server: ServerConfig, index: number) => {
-    if (!server.addedAt) {
+    if (server && !server.addedAt) {
       needsMigration = true;
       return {
         ...server,

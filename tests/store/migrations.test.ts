@@ -26,6 +26,13 @@ describe("runPendingMigrations", () => {
     expect(stored.migrationVersion).toBe("1");
   });
 
+  test("passes over a list entry that is not a server record", () => {
+    stored.savedServers = JSON.stringify([null, { id: "a" }]);
+
+    expect(() => runPendingMigrations()).not.toThrow();
+    expect(JSON.parse(stored.savedServers)[1].addedAt).toBeTypeOf("number");
+  });
+
   test("gives saved servers without one an added time", () => {
     stored.savedServers = JSON.stringify([{ id: "a" }, { id: "b" }]);
 
