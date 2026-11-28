@@ -102,6 +102,7 @@ import {
   markPendingJoin,
   setAutomaticJoin,
 } from "./pendingJoins";
+import { appendRawLog, clearRawLog as clearRawLogLines } from "./rawLog";
 import type {
   AppPage,
   ChannelOrderMap,
@@ -697,15 +698,6 @@ export interface AppState {
   // Problems a server reported since the user last opened its notices.
   serverAlerts: Record<string, number>;
   unreadServerNotices: Record<string, boolean>;
-  rawLog: Record<
-    string,
-    {
-      seq: number;
-      direction: "tx" | "rx" | "info";
-      line: string;
-      timestamp: number;
-    }[]
-  >;
   channelList: Record<
     string,
     { channel: string; userCount: number; topic: string }[]
@@ -1391,7 +1383,6 @@ const useStore = create<AppState>((set, get) => ({
   connectingServerId: null,
   isAddingNewServer: false,
   connectionError: null,
-  rawLog: {},
   messages: {},
   historyWindows: {},
   e2eeSessions: {},
@@ -2611,23 +2602,11 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   appendRawLogLine: ({ serverId, direction, line }) => {
-    set((state) => {
-      const existing = state.rawLog[serverId] ?? [];
-      const lastSeq = existing.length ? existing[existing.length - 1].seq : 0;
-      const next = [
-        ...existing,
-        { seq: lastSeq + 1, direction, line, timestamp: Date.now() },
-      ];
-      const MAX = 2000;
-      const trimmed = next.length > MAX ? next.slice(next.length - MAX) : next;
-      return { rawLog: { ...state.rawLog, [serverId]: trimmed } };
-    });
+    appendRawLog(serverId, direction, line);
   },
 
   clearRawLog: (serverId) => {
-    set((state) => ({
-      rawLog: { ...state.rawLog, [serverId]: [] },
-    }));
+    clearRawLogLines(serverId);
   },
 
   selectServer: (serverId, options) => {

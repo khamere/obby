@@ -1,7 +1,8 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import ircClient from "../../src/lib/ircClient";
-import useStore from "../../src/store";
+import "../../src/store";
+import { getRawLog } from "../../src/store/rawLog";
 
 describe("network log", () => {
   it("keeps no password from the lines it records", () => {
@@ -16,7 +17,7 @@ describe("network log", () => {
         line,
       });
 
-    const logged = useStore.getState().rawLog.srv.map((entry) => entry.line);
+    const logged = getRawLog("srv")?.map((entry) => entry.line);
     expect(logged).toEqual([
       "AUTHENTICATE ***",
       "PRIVMSG NickServ :IDENTIFY ***",

@@ -790,7 +790,7 @@ describe("read markers", () => {
       servers: state.servers.map((server) => ({ ...server, privateChats })),
     }));
     const find = vi.spyOn(privateChats, "find");
-    useStore.setState({ rawLog: { [SERVER]: [] } });
+    useStore.setState({ channelList: { [SERVER]: [] } });
     expect(find).not.toHaveBeenCalled();
   });
 
