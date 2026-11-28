@@ -916,7 +916,8 @@ html.window-blurred .group:hover .message-actions-container {
   line-height: 1;
 }
 
-html[data-appearance="dark"] .markdown-content code {
+/* We keep this as specific as a .dark rule so a later custom stylesheet can override it */
+[data-appearance="dark"] .markdown-content code {
   background-color: rgb(31 41 55);
 }
 

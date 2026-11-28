@@ -176,6 +176,26 @@ describe("index.css under the theme's appearance", () => {
     expect(resolve(block, "background-color")).toBe("rgb(31 41 55)");
   });
 
+  it("lets a custom stylesheet loaded later set the dark inline code ground", () => {
+    const selector = ".dark .markdown-content code";
+    RULES.push({
+      selector,
+      specificity: specificity(selector),
+      order: RULES.length,
+      decls: { "background-color": "rgb(1 2 3)" },
+    });
+    try {
+      const body = page(
+        "dark",
+        '<div class="markdown-content"><code>x</code></div>',
+      );
+      const code = body.querySelector("code") as Element;
+      expect(resolve(code, "background-color")).toBe("rgb(1 2 3)");
+    } finally {
+      RULES.pop();
+    }
+  });
+
   it.each(["light", "dark"] as const)(
     "gives native controls the %s colour scheme",
     (appearance) => {
