@@ -1742,12 +1742,12 @@ const useStore = create<AppState>((set, get) => ({
       // }
 
       // Set up pending account registration if requested
-      if (registerAccount && registerEmail && registerPassword) {
+      if (registerAccount && registerPassword) {
         set({
           pendingRegistration: {
             serverId: server.id,
             account: nickname, // Use nickname as account name for now
-            email: registerEmail,
+            email: registerEmail?.trim() || "*",
             password: registerPassword,
           },
         });

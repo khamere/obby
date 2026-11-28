@@ -4,6 +4,7 @@ import { decodeStoredPassword } from "../../src/lib/sasl/storedPassword";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
 import { readyProcessedServers } from "../../src/store/handlers/connection";
+import type { Server } from "../../src/types";
 import { installLocalStorageBacking } from "../fixtures/localStorageBacking";
 
 const SERVER = "srv-add-register";
@@ -77,6 +78,43 @@ describe("registering from the Add Server dialog", () => {
     );
     expect(useStore.getState().pendingRegistration).toBeNull();
     expect(useStore.getState().servers[0].nickClaim?.stage).toBe("sending");
+  });
+
+  it("registers without an email when the dialog leaves it blank", async () => {
+    useStore.setState({ pendingRegistration: null });
+    vi.spyOn(ircClient, "connect").mockImplementation(
+      async (name, host, port) =>
+        ({
+          id: SERVER,
+          name,
+          host,
+          port,
+          channels: [],
+          privateChats: [],
+          isConnected: true,
+          connectionState: "connected",
+          users: [],
+        }) as Server,
+    );
+    await useStore
+      .getState()
+      .connect(
+        "Test",
+        "irc.test",
+        6667,
+        "alice",
+        false,
+        undefined,
+        "alice",
+        undefined,
+        true,
+        "",
+        "pass word",
+        true,
+      );
+
+    welcome();
+    expect(sentLines()).toContain("REGISTER alice * :pass word");
   });
 
   it("keeps a refusal for the register form to show", () => {
