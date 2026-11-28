@@ -156,12 +156,32 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     render(<BouncerNetworksPanel bouncerServerId="bnc" />);
     editName("Renamed");
 
-    receive("BOUNCER NETWORK 7 name=Renamed;state=connected");
+    // The bouncer resends the changed network before it acknowledges the change.
+    act(() =>
+      testStore.setState((s) => ({
+        bouncers: {
+          bnc: {
+            ...s.bouncers.bnc,
+            networks: {
+              "7": {
+                netid: "7",
+                attributes: {
+                  name: "Renamed",
+                  host: "irc.example.org",
+                  port: "6697",
+                  state: "connected",
+                },
+              },
+            },
+          },
+        },
+      })),
+    );
     expect(screen.getByTestId("bouncer-form-name")).toBeInTheDocument();
 
     receive("BOUNCER CHANGENETWORK 7");
     expect(screen.queryByTestId("bouncer-form-name")).toBeNull();
-    expect(screen.getByTestId("bouncer-row-edit-7")).toBeInTheDocument();
+    expect(screen.getByText("Renamed")).toBeInTheDocument();
     // The notify capability already brought the changed network.
     expect(bouncerListNetworks).not.toHaveBeenCalled();
   });
