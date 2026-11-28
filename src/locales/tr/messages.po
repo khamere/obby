@@ -7039,11 +7039,6 @@ msgstr "Daha küçük bir stil dosyası kullanın. Bu dosya, bu tarayıcının d
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "En az {PASSWORD_MIN_LENGTH} karakter kullanın."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Parolada yalnızca Latin karakterleri kullanın"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Fotoğrafı kullan"

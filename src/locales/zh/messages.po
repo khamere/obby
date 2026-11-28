@@ -7039,11 +7039,6 @@ msgstr "请使用较小的样式表。此样式表超出了此浏览器的存储
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "请至少使用 {PASSWORD_MIN_LENGTH} 个字符。"
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "密码中只能使用拉丁字符"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "使用照片"

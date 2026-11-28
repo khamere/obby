@@ -24,7 +24,7 @@ import {
   type MediaType,
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
-import { encodeStoredSaslPassword } from "../lib/sasl/storedPassword";
+import { encodeStoredPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
 import { serializeSearchQuery } from "../lib/search/searchQuery";
 import type { SearchQuery, SearchScope } from "../lib/search/searchTypes";
@@ -920,13 +920,13 @@ export interface AppState {
     password: string,
   ) => void;
   verifyAccount: (serverId: string, account: string, code: string) => void;
-  // Registers the nick we use. Returns false when we cannot store the password.
+  // Registers the nick we use.
   claimNick: (
     serverId: string,
     account: string,
     email: string,
     password: string,
-  ) => boolean;
+  ) => void;
   verifyNickClaim: (serverId: string, code: string) => void;
   hideNickPrompt: (serverId: string) => void;
   // 2FA actions
@@ -2156,9 +2156,8 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   claimNick: (serverId, account, email, password) => {
-    const storedPassword = encodeStoredSaslPassword(password);
-    if (storedPassword === null) return false;
-    if (!ircClient.isSocketOpen(serverId)) return true;
+    if (!ircClient.isSocketOpen(serverId)) return;
+    const storedPassword = encodeStoredPassword(password);
     set((state) => ({
       servers: state.servers.map((server) =>
         server.id === serverId
@@ -2170,7 +2169,6 @@ const useStore = create<AppState>((set, get) => ({
       ),
     }));
     ircClient.registerAccount(serverId, account, email, password);
-    return true;
   },
 
   verifyNickClaim: (serverId, code) => {

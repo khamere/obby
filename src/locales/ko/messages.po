@@ -7039,11 +7039,6 @@ msgstr "더 작은 스타일시트를 사용하세요. 이 스타일시트는 �
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "최소 {PASSWORD_MIN_LENGTH}자를 사용하세요."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "비밀번호에는 라틴 문자만 사용하세요"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "사진 사용"

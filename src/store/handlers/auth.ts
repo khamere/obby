@@ -9,6 +9,7 @@ import {
   scramStart,
   scramVerifyServerFinal,
 } from "../../lib/sasl/scram";
+import { decodeStoredPassword } from "../../lib/sasl/storedPassword";
 import {
   b64StdDecode,
   bytesToB64Std,
@@ -126,7 +127,9 @@ function loadCreds(
   const user = serv.saslAccountName?.length
     ? serv.saslAccountName
     : serv.nickname;
-  const pass = serv.saslPassword ? atob(serv.saslPassword) : undefined;
+  const pass = serv.saslPassword
+    ? decodeStoredPassword(serv.saslPassword)
+    : undefined;
   // EXTERNAL has no password -- the TLS cert is the proof.
   if (!user || (serv.saslMechanism !== "EXTERNAL" && !pass)) return null;
   const available = ircClient.getSaslMechanisms(serverId);
@@ -244,7 +247,9 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
     const username = serv.saslAccountName?.length
       ? serv.saslAccountName
       : serv.nickname;
-    const password = serv.saslPassword ? atob(serv.saslPassword) : undefined;
+    const password = serv.saslPassword
+      ? decodeStoredPassword(serv.saslPassword)
+      : undefined;
 
     // Stash OAuth context on the session so the 2FA-REQUIRED handler
     // can autopilot the step-up without us having to re-read storage.

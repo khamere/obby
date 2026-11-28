@@ -7039,11 +7039,6 @@ msgstr "Użyj mniejszego arkusza stylów. Ten nie mieści się w pamięci tej pr
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Użyj co najmniej {PASSWORD_MIN_LENGTH} znaków."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Używaj w haśle tylko znaków łacińskich"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Użyj zdjęcia"

@@ -7038,11 +7038,6 @@ msgstr "Use a smaller stylesheet. This one does not fit in this browser's storag
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Use at least {PASSWORD_MIN_LENGTH} characters."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Use only Latin characters in the password"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Use photo"

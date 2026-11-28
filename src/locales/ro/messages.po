@@ -7039,11 +7039,6 @@ msgstr "Folosește o foaie de stil mai mică. Aceasta nu încape în spațiul de
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Folosește cel puțin {PASSWORD_MIN_LENGTH} caractere."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Folosește doar caractere latine în parolă"
-
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Folosește fotografia"
