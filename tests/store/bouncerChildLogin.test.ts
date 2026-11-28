@@ -193,6 +193,22 @@ describe("a bouncer moved to another address", () => {
     expect(disconnect).toHaveBeenCalledWith(networkId);
   });
 
+  test("leaves its networks connected when the new address cannot be stored", () => {
+    vi.mocked(localStorage.setItem).mockImplementation(() => {
+      throw new DOMException("exceeded the quota", "QuotaExceededError");
+    });
+    const disconnect = vi
+      .spyOn(ircClient, "disconnect")
+      .mockImplementation(() => {});
+
+    const isSaved = useStore
+      .getState()
+      .updateServer(bouncerId, { host: "wss://new.example.com", port: 443 });
+
+    expect(isSaved).toBe(false);
+    expect(disconnect).not.toHaveBeenCalled();
+  });
+
   test("leaves its networks alone when the address stays", () => {
     const disconnect = vi
       .spyOn(ircClient, "disconnect")

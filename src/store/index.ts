@@ -1117,7 +1117,7 @@ export interface AppState {
   connectToSavedServers: () => void; // New action to load servers from localStorage
   reconnectServer: (serverId: string) => Promise<void>; // Reconnect to an existing server
   deleteServer: (serverId: string) => void; // New action to delete a server
-  updateServer: (serverId: string, config: Partial<ServerConfig>) => void; // Update server configuration
+  updateServer: (serverId: string, config: Partial<ServerConfig>) => boolean; // Update server configuration; false when storage refused it
   setServerEnabled: (serverId: string, isEnabled: boolean) => void;
   capAck: (serverId: string, key: string, capabilities: string) => void; // Handle CAP ACK
   // UI actions
@@ -3601,7 +3601,11 @@ const useStore = create<AppState>((set, get) => ({
 
     if (serverIndex !== -1) {
       savedServers[serverIndex] = { ...savedServers[serverIndex], ...config };
-      if (!saveServersToLocalStorage(savedServers)) notifyStorageFull();
+      // The connection code reads the server from storage, so we act on no change it does not hold.
+      if (!saveServersToLocalStorage(savedServers)) {
+        notifyStorageFull();
+        return false;
+      }
     }
     // A bouncer network left dialling an address its bouncer no longer has would retry there, so we close it.
     const moved = savedServers[serverIndex];
@@ -3624,6 +3628,7 @@ const useStore = create<AppState>((set, get) => ({
         };
       });
     }
+    return true;
   },
 
   setServerEnabled: (serverId, isEnabled) => {
