@@ -2,6 +2,7 @@ import {
   chantypesOf,
   isJoinableChannelName,
   parseNamesResponse,
+  prefixSymbols,
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 import { getNickFromNuh } from "../utils";
@@ -135,10 +136,9 @@ export function handleNames(
   const channelName = parv[2];
   const namesStr = parv.slice(3).join(" ").trim();
   const names = namesStr.startsWith(":") ? namesStr.substring(1) : namesStr;
-  const prefix = ctx.isupportValues.get(serverId)?.get("PREFIX");
   const newUsers = parseNamesResponse(
     names,
-    prefix === undefined ? undefined : prefix.replace(/^\([^)]*\)/, ""),
+    prefixSymbols(ctx.isupportValues.get(serverId)?.get("PREFIX")),
   );
   ctx.triggerEvent("NAMES", {
     serverId,

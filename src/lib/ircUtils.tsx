@@ -153,6 +153,11 @@ export function humanizeNamedMode(name: string): {
   return { vendor, display: display || raw };
 }
 
+// A server names its member rank symbols in PREFIX, and we fall back to the common ones when it sends none.
+export function prefixSymbols(prefix: string | undefined): string {
+  return prefix === undefined ? "~&@%+" : prefix.replace(/^\([^)]*\)/, "");
+}
+
 export function parseNamesResponse(
   namesResponse: string,
   statusPrefixes = "~&@%+",
