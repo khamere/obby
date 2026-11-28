@@ -1,7 +1,14 @@
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import { t } from "@lingui/core/macro";
 import type React from "react";
-import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useSwipeToDismiss } from "../../hooks/useSwipeToDismiss";
@@ -96,12 +103,18 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     return () => document.removeEventListener("keydown", handleTab);
   }, [isOpen]);
 
+  // We note the opener while rendering, because a field with autoFocus takes
+  // focus before any effect of the dialog runs.
+  const opener = useMemo(
+    () => (isOpen ? (document.activeElement as HTMLElement | null) : null),
+    [isOpen],
+  );
+
   // A dialog that is unmounted rather than closed gets no closed render, so
   // we hand focus back to its opener in the cleanup, unless the caller has
   // already moved it somewhere on purpose.
   useEffect(() => {
     if (!isOpen) return;
-    const opener = document.activeElement as HTMLElement | null;
     const restoreFocus = () => {
       const active = document.activeElement;
       if (!active || active === document.body) opener?.focus();
@@ -118,7 +131,7 @@ export const BaseModal: React.FC<BaseModalProps> = ({
       clearTimeout(timer);
       restoreFocus();
     };
-  }, [isOpen, isTouch]);
+  }, [isOpen, isTouch, opener]);
 
   // A dialog opened from inside this one renders in its own portal, and
   // React still bubbles its presses up through here; those land in another

@@ -20,6 +20,19 @@ function Page({ open, mounted }: { open: boolean; mounted: boolean }) {
   );
 }
 
+function FieldDialog({ mounted }: { mounted: boolean }) {
+  return (
+    <>
+      <button type="button">opener</button>
+      {mounted && (
+        <BaseModal isOpen onClose={() => {}} title="Topic">
+          <textarea autoFocus />
+        </BaseModal>
+      )}
+    </>
+  );
+}
+
 function openFrom(mounted = true) {
   const view = render(<Page open={false} mounted={mounted} />);
   const opener = view.getByText("opener");
@@ -39,6 +52,16 @@ describe("BaseModal focus return", () => {
   it("returns focus to the opener when the dialog is unmounted while open", () => {
     const { view, opener } = openFrom(false);
     view.rerender(<Page open mounted={false} />);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("returns focus to the opener of a dialog whose field takes focus on open", () => {
+    const view = render(<FieldDialog mounted={false} />);
+    const opener = view.getByText("opener");
+    opener.focus();
+    view.rerender(<FieldDialog mounted />);
+    expect(document.activeElement).toBe(view.getByRole("textbox"));
+    view.rerender(<FieldDialog mounted={false} />);
     expect(document.activeElement).toBe(opener);
   });
 
