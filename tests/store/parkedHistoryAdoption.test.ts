@@ -198,4 +198,38 @@ describe("parked history", () => {
       expect.anything(),
     );
   });
+
+  test("bouncer networks to one upstream server with different nicks keep their history apart", () => {
+    seedBouncer(["7"]);
+    ircClient.triggerEvent("BOUNCER_NETWORK", {
+      serverId: PARENT,
+      netid: "7",
+      deleted: true,
+      attributes: {},
+    });
+    const [, address] = vi.mocked(parkServerHistory).mock.calls[0];
+
+    seedBouncer(["9"]);
+    useStore.setState((state) => ({
+      bouncers: {
+        [PARENT]: {
+          ...state.bouncers[PARENT],
+          networks: {
+            "9": { netid: "9", attributes: { ...upstream, nickname: "Other" } },
+          },
+        },
+      },
+    }));
+    ircClient.triggerEvent("ready", {
+      serverId: childOf("9"),
+      serverName: "bouncer.example",
+      nickname: "Other",
+    });
+
+    expect(adoptParkedHistory).toHaveBeenCalled();
+    expect(adoptParkedHistory).not.toHaveBeenCalledWith(
+      address,
+      expect.anything(),
+    );
+  });
 });
