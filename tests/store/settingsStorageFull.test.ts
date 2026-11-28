@@ -17,8 +17,8 @@ function refuseWrites(): void {
 describe("a settings change the browser cannot store", () => {
   beforeEach(() => {
     vi.mocked(window.localStorage.setItem).mockReset();
-    useStore.setState({ globalNotifications: [] });
     useStore.getState().updateGlobalSettings({ coloredNicknames: false });
+    useStore.setState({ globalNotifications: [] });
   });
 
   test("still applies for this session", () => {
