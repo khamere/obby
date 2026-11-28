@@ -3,7 +3,11 @@ import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
 import type { Message } from "../../types";
-import { isHistoryEvent, resolveUserMetadata } from "../helpers";
+import {
+  isCurrentUserOf,
+  isHistoryEvent,
+  resolveUserMetadata,
+} from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import { bufferChathistoryMessage } from "./batches";
@@ -34,9 +38,9 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.isChannel(serverId, target)) {
       store.setState((state) => {
         const currentUser = state.currentUser;
-        const isSelectedServer = state.ui.selectedServerId === serverId;
+        const ircCurrentUser = ircClient.getCurrentUser(serverId);
         if (
-          isSelectedServer &&
+          isCurrentUserOf(currentUser, ircCurrentUser) &&
           currentUser &&
           currentUser.username.toLowerCase() === target.toLowerCase()
         ) {
@@ -53,9 +57,8 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
           };
         }
 
-        const ircCurrentUser = ircClient.getCurrentUser(serverId);
         if (
-          isSelectedServer &&
+          state.ui.selectedServerId === serverId &&
           !currentUser &&
           ircCurrentUser &&
           ircCurrentUser.username.toLowerCase() === target.toLowerCase()

@@ -28,6 +28,14 @@ export function findWhois<T>(
   return key === undefined ? undefined : byNick[key];
 }
 
+// The store's currentUser is a copy of one connection's user, so we compare that connection's id before a server's event changes it.
+export function isCurrentUserOf(
+  currentUser: User | null,
+  serverUser: User | null | undefined,
+): boolean {
+  return !!currentUser && !!serverUser && currentUser.id === serverUser.id;
+}
+
 // Our own away state lives on the server and on our channel entries, so we write both together.
 export function setUserAway(
   server: Server,

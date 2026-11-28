@@ -12,6 +12,7 @@ import type { Channel, Message, User } from "../../types";
 import {
   generateDeterministicId,
   getCurrentSelection,
+  isCurrentUserOf,
   isHistoryEvent,
   resolveUserMetadata,
   serverSupportsMetadata,
@@ -522,14 +523,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       // Update currentUser only if this nick change is for the currently selected server
       // and it's our own nick that changed
       let updatedCurrentUser = state.currentUser;
-      const isSelectedServer = state.ui.selectedServerId === serverId;
       const serverCurrentUser = ircClient.getCurrentUser(serverId);
       const isOurNick =
         serverCurrentUser?.username === oldNick ||
         serverCurrentUser?.username === newNick;
 
       if (
-        isSelectedServer &&
+        isCurrentUserOf(state.currentUser, serverCurrentUser) &&
         isOurNick &&
         state.currentUser &&
         state.currentUser.username === oldNick
@@ -1273,8 +1273,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             : state.servers;
         return {
           currentUser:
-            state.ui.selectedServerId === serverId &&
-            state.currentUser?.username === user
+            isCurrentUserOf(
+              state.currentUser,
+              ircClient.getCurrentUser(serverId),
+            ) && state.currentUser?.username === user
               ? { ...state.currentUser, realname }
               : state.currentUser,
           servers: updatedServers,
@@ -1422,7 +1424,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       let updatedCurrentUser = state.currentUser;
       if (
-        state.ui.selectedServerId === serverId &&
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
         state.currentUser?.username === username
       ) {
         const newIsAway = !!awayMessage;
@@ -1508,7 +1513,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       let updatedCurrentUser = state.currentUser;
       if (
-        state.ui.selectedServerId === serverId &&
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
         state.currentUser?.username === username &&
         state.currentUser.hostname !== newHost
       ) {

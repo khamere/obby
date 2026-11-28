@@ -69,14 +69,17 @@ export function presenceOf(server: Server | undefined): PresenceStatus {
   return server.isAway ? "away" : "online";
 }
 
-// The store keeps one currentUser for whichever server updated it last, so we
-// use it only when it carries our nick on the selected server.
+// The store keeps one currentUser, copied from one connection, so we use it
+// only when it is the selected server's connection and carries our nick there.
 export function panelUser(
   state: AppState,
   serverId: string,
   ircCurrentUser: User,
 ): User {
-  if (state.currentUser?.username === ircCurrentUser.username)
+  if (
+    state.currentUser?.id === ircCurrentUser.id &&
+    state.currentUser.username === ircCurrentUser.username
+  )
     return state.currentUser;
   const server = state.servers.find((s) => s.id === serverId);
   for (const channel of server?.channels ?? []) {

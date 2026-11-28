@@ -3,7 +3,8 @@ import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
 import { readyProcessedServers } from "../../src/store/handlers/connection";
-import type { Server } from "../../src/types";
+import * as storage from "../../src/store/localStorage";
+import type { Server, User } from "../../src/types";
 
 function server(id: string): Server {
   return {
@@ -29,6 +30,17 @@ function server(id: string): Server {
   } as Server;
 }
 
+// Each connection has a user of its own; we carry the same nick on both.
+function mockConnections() {
+  const users: Record<string, User> = {
+    "srv-a": { id: "me-a", username: "Me", isOnline: true },
+    "srv-b": { id: "me-b", username: "Me", isOnline: true },
+  };
+  vi.spyOn(ircClient, "getCurrentUser").mockImplementation((id) =>
+    id ? (users[id] ?? null) : null,
+  );
+}
+
 function seed(selectedServerId: string) {
   const state = useStore.getState();
   useStore.setState({
@@ -41,6 +53,7 @@ function seed(selectedServerId: string) {
 describe("our own user modes", () => {
   beforeEach(() => {
     vi.spyOn(ircClient, "getNick").mockReturnValue("Me");
+    mockConnections();
     seed("srv-a");
   });
 
@@ -70,6 +83,7 @@ describe("our own user modes", () => {
 describe("events from a server other than the selected one", () => {
   beforeEach(() => {
     vi.spyOn(ircClient, "getNick").mockReturnValue("Me");
+    mockConnections();
     seed("srv-a");
   });
 
@@ -179,5 +193,181 @@ describe("events from a server other than the selected one", () => {
     expect(me?.isAway).toBe(true);
     expect(me?.realname).toBe("New name");
     expect(me?.hostname).toBe("new.host");
+  });
+});
+
+function ownEvents(serverId: string) {
+  ircClient.triggerEvent("MODE", {
+    serverId,
+    sender: "Me",
+    target: "Me",
+    modestring: "+o",
+    modeargs: [],
+    mtags: undefined,
+  });
+  ircClient.triggerEvent("AWAY", {
+    serverId,
+    username: "Me",
+    awayMessage: "elsewhere",
+  });
+  ircClient.triggerEvent("SETNAME", {
+    serverId,
+    user: "Me",
+    realname: "Other name",
+  });
+  ircClient.triggerEvent("CHGHOST", {
+    serverId,
+    username: "Me",
+    newUser: "me",
+    newHost: "other.host",
+  });
+}
+
+describe("our user after we switch to another server with the same nick", () => {
+  beforeEach(() => {
+    vi.spyOn(ircClient, "getNick").mockReturnValue("Me");
+    mockConnections();
+    storage.metadata.save({});
+    seed("srv-b");
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    storage.metadata.save({});
+  });
+
+  it("takes no modes, away state, real name, host or nick from the newly selected server", () => {
+    ownEvents("srv-b");
+    ircClient.triggerEvent("NICK", {
+      serverId: "srv-b",
+      mtags: undefined,
+      batchTag: undefined,
+      oldNick: "Me",
+      newNick: "MeToo",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-a");
+    expect(me?.username).toBe("Me");
+    expect(me?.isIrcOp).toBeFalsy();
+    expect(me?.isAway).toBeFalsy();
+    expect(me?.realname).toBeUndefined();
+    expect(me?.hostname).toBeUndefined();
+  });
+
+  it("still follows the server it was built from", () => {
+    ownEvents("srv-a");
+
+    const me = useStore.getState().currentUser;
+    expect(me?.isIrcOp).toBe(true);
+    expect(me?.isAway).toBe(true);
+    expect(me?.hostname).toBe("other.host");
+  });
+
+  it("rebuilds from the selected server's metadata without the other server's modes", () => {
+    useStore.setState((state) => ({
+      currentUser: state.currentUser && {
+        ...state.currentUser,
+        modes: "o",
+        isIrcOp: true,
+        metadata: {
+          avatar: { value: "https://a.example/me.png", visibility: "*" },
+        },
+      },
+    }));
+    ircClient.triggerEvent("METADATA", {
+      serverId: "srv-b",
+      target: "Me",
+      key: "display-name",
+      visibility: "*",
+      value: "On B",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-b");
+    expect(me?.isIrcOp).toBeFalsy();
+    expect(me?.modes).toBeFalsy();
+    expect(me?.metadata?.avatar).toBeUndefined();
+    expect(me?.metadata?.["display-name"]?.value).toBe("On B");
+  });
+
+  it("takes no metadata from a server that neither built it nor is selected", () => {
+    useStore.setState((state) => ({
+      ui: { ...state.ui, selectedServerId: "srv-a" },
+    }));
+    ircClient.triggerEvent("METADATA", {
+      serverId: "srv-b",
+      target: "Me",
+      key: "display-name",
+      visibility: "*",
+      value: "On B",
+    });
+    ircClient.triggerEvent("METADATA_KEYVALUE", {
+      serverId: "srv-b",
+      target: "Me",
+      key: "pronouns",
+      visibility: "*",
+      value: "they",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-a");
+    expect(me?.metadata).toBeUndefined();
+  });
+
+  it("keeps a key that another server reports as not set", () => {
+    useStore.setState((state) => ({
+      currentUser: state.currentUser && {
+        ...state.currentUser,
+        metadata: {
+          avatar: { value: "https://a.example/me.png", visibility: "*" },
+        },
+      },
+    }));
+    ircClient.triggerEvent("METADATA_KEYNOTSET", {
+      serverId: "srv-b",
+      target: "Me",
+      key: "avatar",
+    });
+
+    expect(useStore.getState().currentUser?.metadata?.avatar?.value).toBe(
+      "https://a.example/me.png",
+    );
+  });
+
+  it("takes no saved metadata when another server registers", () => {
+    storage.metadata.save({
+      "srv-b": {
+        Me: { avatar: { value: "https://b.example/me.png", visibility: "*" } },
+      },
+    });
+    useStore.setState((state) => ({
+      ui: { ...state.ui, selectedServerId: "srv-a" },
+    }));
+    readyProcessedServers.delete("srv-b");
+    ircClient.triggerEvent("ready", {
+      serverId: "srv-b",
+      serverName: "srv-b",
+      nickname: "Me",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-a");
+    expect(me?.metadata?.avatar).toBeUndefined();
+  });
+
+  it("is built from the first server to register while we have none", () => {
+    useStore.setState((state) => ({
+      currentUser: null,
+      ui: { ...state.ui, selectedServerId: "srv-a" },
+    }));
+    readyProcessedServers.delete("srv-b");
+    ircClient.triggerEvent("ready", {
+      serverId: "srv-b",
+      serverName: "srv-b",
+      nickname: "Me",
+    });
+
+    expect(useStore.getState().currentUser?.id).toBe("me-b");
   });
 });

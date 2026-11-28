@@ -8,6 +8,7 @@ import type { PrivateChat, Server } from "../../types";
 import {
   generateDeterministicId,
   getServerSelection,
+  isCurrentUserOf,
   newestMessageTime,
   serverSupportsMetadata,
   setServerSelection,
@@ -353,7 +354,10 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         // Restore current user metadata
         let updatedCurrentUser = state.currentUser;
         if (
-          state.ui.selectedServerId === serverId &&
+          isCurrentUserOf(
+            state.currentUser,
+            ircClient.getCurrentUser(serverId),
+          ) &&
           state.currentUser &&
           serverMetadata[state.currentUser.username]
         ) {

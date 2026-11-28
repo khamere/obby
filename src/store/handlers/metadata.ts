@@ -1,5 +1,6 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
+import { isCurrentUserOf } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 
@@ -98,7 +99,10 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
       // We copy our whole profile from the server's metadata cache, since one METADATA line carries one key.
       let updatedCurrentUser = state.currentUser;
       const currentUserForServer = ircClient.getCurrentUser(serverId);
-      const isSameUser = state.currentUser?.username === resolvedTarget;
+      const isSameUser = isCurrentUserOf(
+        state.currentUser,
+        currentUserForServer,
+      );
       if (
         currentUserForServer?.username === resolvedTarget &&
         (isSameUser ||
@@ -108,8 +112,6 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
         updatedCurrentUser = {
           ...((isSameUser && state.currentUser) || currentUserForServer),
           metadata: { ...savedMetadata[serverId][resolvedTarget] },
-          isIrcOp: state.currentUser?.isIrcOp,
-          modes: state.currentUser?.modes,
         };
       }
 
@@ -267,7 +269,13 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
 
         // Update current user metadata
         let updatedCurrentUser = state.currentUser;
-        if (state.currentUser?.username === resolvedTarget) {
+        if (
+          isCurrentUserOf(
+            state.currentUser,
+            ircClient.getCurrentUser(serverId),
+          ) &&
+          state.currentUser?.username === resolvedTarget
+        ) {
           const existingValue = state.currentUser.metadata?.[key]?.value;
           const existingVisibility =
             state.currentUser.metadata?.[key]?.visibility;
@@ -439,6 +447,10 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
       // currentUser is a denormalized copy — update it separately from the servers loop
       let updatedCurrentUser = state.currentUser;
       if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
         state.currentUser?.metadata &&
         key in state.currentUser.metadata &&
         state.currentUser.username?.toLowerCase() ===
