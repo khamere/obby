@@ -636,3 +636,121 @@ describe("ChannelMessageList late history", () => {
     expect(list.scrollTop).toBe(1150);
   });
 });
+
+describe("ChannelMessageList opening a chat never read", () => {
+  const neverRead = (hasMoreHistory: boolean): Server => {
+    const base = server(false);
+    return {
+      ...base,
+      privateChats: [
+        { ...base.privateChats[0], readMarker: null, hasMoreHistory },
+      ],
+    };
+  };
+  const unreadRows = (from: number, count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      message(`pm-${from + i}`, from + i),
+    );
+  const geometry: Array<[string, PropertyDescriptor]> = [
+    ["clientHeight", { configurable: true, get: () => 600 }],
+    ["scrollHeight", { configurable: true, get: () => 3000 }],
+    [
+      "getBoundingClientRect",
+      {
+        configurable: true,
+        value(this: HTMLElement) {
+          // The line sits at 1000px and the row pm-N at N * 20px down the list.
+          const scrolled =
+            this.closest<HTMLElement>("[data-opening]")?.scrollTop ?? 0;
+          const row = /^pm-(\d+)$/.exec(this.dataset.messageId ?? "");
+          const at = this.hasAttribute("data-unread-line")
+            ? 1000
+            : row
+              ? Number(row[1]) * 20
+              : scrolled;
+          return { top: at - scrolled, bottom: at - scrolled } as DOMRect;
+        },
+      },
+    ],
+  ];
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    for (const [name, descriptor] of geometry)
+      Object.defineProperty(HTMLElement.prototype, name, descriptor);
+    vi.mocked(loadOlderMessages).mockReset();
+    vi.mocked(loadOlderMessages).mockResolvedValue(true);
+    useStore.setState((state) => ({
+      historyWindows: {},
+      ui: { ...state.ui, isAppFocused: true, isChatAwayFromPresent: false },
+    }));
+  });
+
+  afterEach(() => {
+    for (const [name] of geometry)
+      delete (HTMLElement.prototype as unknown as Record<string, unknown>)[
+        name
+      ];
+    vi.unstubAllGlobals();
+  });
+
+  it("pages back to the first message and opens on it", () => {
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(51, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    expect(list.dataset.opening).toBe("placing");
+
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 100) } }));
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
+
+    // The next older page is empty, so the history ends with the first message on screen.
+    act(() => useStore.setState({ servers: [neverRead(false)] }));
+
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-1");
+    expect(list.scrollTop).toBe(952);
+  });
+
+  it("opens on the newest message when the backlog is long", () => {
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(1, 500) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+
+    expect(loadOlderMessages).not.toHaveBeenCalled();
+    expect(list.dataset.opening).toBe("open");
+    expect(list.scrollTop).toBe(3000);
+  });
+
+  it("opens on the newest message when the backlog grows long while the user is away", () => {
+    useStore.setState((state) => ({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(451, 50) },
+      ui: { ...state.ui, isAppFocused: false },
+    }));
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    // Following new messages while away stops at the line.
+    expect(list.scrollTop).toBe(952);
+
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 500) } }));
+
+    expect(list.dataset.opening).toBe("open");
+    expect(list.scrollTop).toBeGreaterThanOrEqual(2400);
+  });
+});

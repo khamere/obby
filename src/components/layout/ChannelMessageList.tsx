@@ -68,6 +68,8 @@ const UNREAD_LINE_MARGIN_PX = 48;
 const READ_LINE_LINGER_MS = 4000;
 // The read messages we show above the "New messages" line.
 const UNREAD_CONTEXT_ROWS = 20;
+// How many messages a chat never read loads to reach its first message.
+const NEVER_READ_PAGE_BACK_ROWS = 500;
 
 type Opening =
   | { step: "marker" }
@@ -788,6 +790,18 @@ export const ChannelMessageList = forwardRef<
       if ((isWaitingForHistory && !isOverdue) || needsMarkerPage) return;
       const container = messagesContainerRef.current;
       if (!container) return;
+      // A chat never read starts at its first message, so we page back to it while the backlog is short and open on the newest message past that.
+      if (opening.after === Number.NEGATIVE_INFINITY && serverHasMore) {
+        if (!isOverdue && channelMessages.length < NEVER_READ_PAGE_BACK_ROWS) {
+          loadOlder(false);
+          return;
+        }
+        setOpening({ ...opening, step: "open", hasGivenUp: false });
+        // Following new messages while the user is away can have stopped at the line, so we move past it to the end.
+        hasReadPastLineRef.current = true;
+        scrollToBottom();
+        return;
+      }
       const index = channelMessages.findIndex((m) => m.id === firstUnreadId);
       if (index >= 0 && channelMessages.length - index > visibleMessageCount) {
         setVisibleMessageCount(
@@ -816,6 +830,8 @@ export const ChannelMessageList = forwardRef<
         hasGivenUp: hasGivenUp && !firstUnreadId,
       });
       if (!line || isLineAtEnd) return;
+      // The line sets the view now, so a row we kept in place for an earlier change lets go.
+      droppedRowsAnchorRef.current = null;
       container.scrollTop = Math.max(0, top - UNREAD_LINE_MARGIN_PX);
       resizeObserverPrevSHRef.current = container.scrollHeight;
       holdRow(line, { keepsOffset: true });
@@ -832,6 +848,8 @@ export const ChannelMessageList = forwardRef<
       isActive,
       isLoadingHistory,
       needsMarkerPage,
+      isFetchingMore,
+      serverHasMore,
     ]);
 
     // Scroll to bottom on initial mount, unless a saved position was passed in.

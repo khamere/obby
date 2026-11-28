@@ -132,6 +132,22 @@ describe("private chat history batches", () => {
     },
   );
 
+  it("keeps a new chat loading until its first page lands", () => {
+    useStore.getState().openPrivateChat("s1", "wren");
+    const wren = () =>
+      useStore
+        .getState()
+        .servers[0].privateChats?.find((pc) => pc.username === "wren");
+    expect(wren()?.isLoadingHistory).toBe(true);
+
+    feed(
+      ":soju BATCH +first chathistory wren",
+      "@batch=first;msgid=w1;time=2026-10-10T14:00:00Z :wren!u@host PRIVMSG eliska :hello",
+      ":soju BATCH -first",
+    );
+    expect(wren()?.isLoadingHistory).toBe(false);
+  });
+
   it("tracks loading only for the requested private conversation", () => {
     ircClient.triggerEvent("CHATHISTORY_LOADING", {
       serverId: "s1",
