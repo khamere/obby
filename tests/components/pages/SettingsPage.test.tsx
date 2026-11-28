@@ -331,6 +331,40 @@ describe("SettingsPage", () => {
     vi.useRealTimers();
   });
 
+  it("keeps a newer nickname when the server refuses an earlier one", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "taken" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.change(screen.getByDisplayValue("taken"), {
+      target: { value: "available" },
+    });
+    fireEvent.blur(screen.getByDisplayValue("available"));
+
+    emit("NICK_ERROR", {
+      serverId: "server1",
+      code: "433",
+      error: "Nickname already in use",
+      nick: "taken",
+      message: "Nickname is already in use",
+    });
+    expect(screen.getByDisplayValue("available")).toBeInTheDocument();
+
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.changeNick).toHaveBeenLastCalledWith(
+      "server1",
+      "available",
+    );
+    vi.useRealTimers();
+  });
+
   it("offers the avatar upload only when the server has a file host", () => {
     const { unmount } = render(<SettingsPage page={{ kind: "settings" }} />);
     expect(screen.queryByTestId("avatar-upload")).toBeNull();

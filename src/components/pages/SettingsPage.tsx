@@ -269,9 +269,15 @@ const SettingsContent: React.FC<
   const saveProfileRef = useRef(saveProfile);
   saveProfileRef.current = saveProfile;
 
+  const profileDraftRef = useRef(profileDraft);
+  profileDraftRef.current = profileDraft;
+  // A server reply answers the value we sent, so a newer edit stays in the field and goes out on its own.
   const dropProfileDraft = (id: string) => {
+    const sent = sentProfileRef.current[id];
     delete sentProfileRef.current[id];
+    if (profileDraftRef.current[id] !== sent) return false;
     setProfileDraft(({ [id]: _dropped, ...rest }) => rest);
+    return true;
   };
 
   // The server keeps our nick when it refuses a new one, so the field goes back to the nick we have.
@@ -292,7 +298,7 @@ const SettingsContent: React.FC<
       );
       if (event.serverId !== serverId || !id) return;
       if (sentProfileRef.current[id] === undefined) return;
-      dropProfileDraft(id);
+      if (!dropProfileDraft(id)) return;
       const msg = event.code;
       setRefusedProfile((refused) => ({
         ...refused,
