@@ -20,6 +20,9 @@ use tauri::Manager;
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long a recorder gets when the app quits, which nobody should wait on.
 const QUIT_TIMEOUT: Duration = Duration::from_secs(2);
+/// A recorder that cannot open the display or its encoder exits within this.
+#[cfg(not(target_os = "windows"))]
+const STARTUP_CHECK: Duration = Duration::from_millis(500);
 
 /// The rectangle to record, in desktop points with the origin at the top left
 /// of the primary screen.
@@ -89,6 +92,7 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
             return ("wf-recorder".into(), args);
         }
         let mut args = vec![
+            "-nostdin".into(),
             "-f".into(),
             "x11grab".into(),
             "-framerate".into(),
@@ -96,7 +100,7 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
             "-video_size".into(),
             format!("{}x{}", rect.width, rect.height),
             "-i".into(),
-            format!(":0.0+{},{}", rect.x, rect.y),
+            x11_input(std::env::var("DISPLAY").ok().as_deref(), rect.x, rect.y),
         ];
         if audio {
             args.extend(["-f".into(), "pulse".into(), "-i".into(), "default".into()]);
@@ -113,6 +117,16 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
         ]);
         ("ffmpeg".into(), args)
     }
+}
+
+/// The x11grab input for a rectangle on the display this session runs on,
+/// which is not always the first one.
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn x11_input(display: Option<&str>, x: i32, y: i32) -> String {
+    let display = display
+        .filter(|display| !display.is_empty())
+        .unwrap_or(":0.0");
+    format!("{display}+{x},{y}")
 }
 
 /// What the recorder itself writes. macOS records QuickTime whatever the file
@@ -241,8 +255,26 @@ pub fn screen_recording_allowed() -> bool {
 }
 
 #[tauri::command]
-pub fn start_region_recording(
+pub async fn start_region_recording(
     state: tauri::State<'_, RecorderState>,
+    rect: Rect,
+    crop: Rect,
+    audio: bool,
+    monitor: Option<usize>,
+) -> Result<String, String> {
+    let path = start(&state, rect, crop, audio, monitor)?;
+    // A recorder that fails says so at once, so we report it now rather than
+    // when the person presses stop.
+    #[cfg(not(target_os = "windows"))]
+    {
+        tokio::time::sleep(STARTUP_CHECK).await;
+        check_started(&state)?;
+    }
+    Ok(path)
+}
+
+fn start(
+    state: &RecorderState,
     rect: Rect,
     crop: Rect,
     audio: bool,
@@ -255,7 +287,7 @@ pub fn start_region_recording(
     if rect.width == 0 || rect.height == 0 {
         return Err("the chosen area is empty".into());
     }
-    discard_finished(&state)?;
+    discard_finished(state)?;
 
     let path = std::env::temp_dir().join(format!(
         "obby-screen-{}.{}",
@@ -290,6 +322,25 @@ pub fn start_region_recording(
 
     *slot = Some(Recording { backend, path });
     Ok(path_str)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn check_started(state: &RecorderState) -> Result<(), String> {
+    let mut slot = state.running.lock().map_err(|e| e.to_string())?;
+    let exited = match slot.as_mut() {
+        Some(Recording {
+            backend: Backend::Process(child),
+            ..
+        }) => child.try_wait().ok().flatten(),
+        None => None,
+    };
+    let Some(status) = exited else {
+        return Ok(());
+    };
+    if let Some(recording) = slot.take() {
+        let _ = std::fs::remove_file(&recording.path);
+    }
+    Err(format!("the recorder stopped at once ({status})"))
 }
 
 /// Waiting for the recorder and moving the file take a while, so we do them
@@ -486,6 +537,58 @@ mod tests {
             assert!(joined.contains("640x480"), "{joined}");
         }
         assert!(joined.contains("/tmp/out.mov"), "{joined}");
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn records_from_the_display_the_session_runs_on() {
+        std::env::set_var("DISPLAY", ":1");
+        let (program, args) = record_command(rect(), "/tmp/out.mp4", false);
+        if program == "ffmpeg" {
+            assert_eq!(args[0], "-nostdin");
+            assert!(args.contains(&":1+12,34".to_string()), "{args:?}");
+        }
+        assert_eq!(x11_input(Some(":1.0"), 5, 6), ":1.0+5,6");
+        assert_eq!(x11_input(None, 5, 6), ":0.0+5,6");
+        assert_eq!(x11_input(Some(""), 5, 6), ":0.0+5,6");
+    }
+
+    #[test]
+    fn a_recorder_that_exits_at_once_is_reported_at_start() {
+        let path = std::env::temp_dir().join(format!("obby-early-test-{}.mp4", std::process::id()));
+        std::fs::write(&path, b"").unwrap();
+        let child = Command::new("sh").args(["-c", "exit 1"]).spawn().unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: path.clone(),
+        });
+
+        assert!(check_started(&state).is_err());
+        assert!(state.running.lock().unwrap().is_none());
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn a_recorder_that_keeps_running_counts_as_started() {
+        let child = Command::new("sleep").arg("5").spawn().unwrap();
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: PathBuf::from("/nonexistent/obby-test.mp4"),
+        });
+
+        assert!(check_started(&state).is_ok());
+        let running = state.running.lock().unwrap().take();
+        if let Some(Recording {
+            backend: Backend::Process(mut child),
+            ..
+        }) = running
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
     }
 
     #[test]
