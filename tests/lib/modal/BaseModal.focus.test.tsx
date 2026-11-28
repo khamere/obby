@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import BottomSheet from "../../../src/components/mobile/BottomSheet";
 import BaseModal from "../../../src/lib/modal/BaseModal";
 
 afterEach(() => {
@@ -92,6 +93,19 @@ function Nested({ inner }: { inner: boolean }) {
   );
 }
 
+function Sheet({ warning }: { warning: boolean }) {
+  return (
+    <>
+      <BottomSheet isOpen onClose={() => {}}>
+        <button type="button">sheet action</button>
+      </BottomSheet>
+      <BaseModal isOpen={warning} onClose={() => {}} title="Warning">
+        <button type="button">Continue</button>
+      </BaseModal>
+    </>
+  );
+}
+
 describe("BaseModal Tab trap", () => {
   // jsdom lays nothing out, so we give every element a parent for the
   // visibility filter that picks the focusable controls.
@@ -148,6 +162,19 @@ describe("BaseModal Tab trap", () => {
       </>,
     );
     view.getByText("behind").focus();
+    tab();
+    expect(document.activeElement).toBe(
+      view.getByRole("button", { name: "Close" }),
+    );
+  });
+
+  it("keeps Tab inside a dialog opened over a bottom sheet", () => {
+    const root = document.createElement("div");
+    root.id = "root";
+    document.body.appendChild(root);
+    const view = render(<Sheet warning={false} />);
+    view.rerender(<Sheet warning />);
+    view.getByText("Continue").focus();
     tab();
     expect(document.activeElement).toBe(
       view.getByRole("button", { name: "Close" }),
