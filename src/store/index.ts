@@ -3118,7 +3118,8 @@ const useStore = create<AppState>((set, get) => ({
         isOnline: undefined,
         isAway: false,
         // The read marker can answer before the first page, so the chat waits for that page to place its unread line.
-        ...(server.capabilities?.includes("draft/chathistory") &&
+        ...(server.isConnected &&
+          server.capabilities?.includes("draft/chathistory") &&
           !server.isBouncerControl && { isLoadingHistory: true }),
       };
 

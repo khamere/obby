@@ -148,6 +148,39 @@ describe("private chat history batches", () => {
     expect(wren()?.isLoadingHistory).toBe(false);
   });
 
+  it("does not show a chat opened while offline as loading", () => {
+    useStore.setState((state) => ({
+      servers: state.servers.map((s) => ({ ...s, isConnected: false })),
+    }));
+    useStore.getState().openPrivateChat("s1", "wren");
+    const wren = useStore
+      .getState()
+      .servers[0].privateChats?.find((pc) => pc.username === "wren");
+    expect(wren?.isLoadingHistory).toBeFalsy();
+  });
+
+  it("ends a new chat's loading when the connection drops with local history off", () => {
+    const keepHistory = useStore.getState().globalSettings.keepHistory;
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, keepHistory: false },
+    }));
+    useStore.getState().openPrivateChat("s1", "wren");
+    const wren = () =>
+      useStore
+        .getState()
+        .servers[0].privateChats?.find((pc) => pc.username === "wren");
+    expect(wren()?.isLoadingHistory).toBe(true);
+
+    ircClient.triggerEvent("connectionStateChange", {
+      serverId: "s1",
+      connectionState: "disconnected",
+    });
+    expect(wren()?.isLoadingHistory).toBe(false);
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, keepHistory },
+    }));
+  });
+
   it("tracks loading only for the requested private conversation", () => {
     ircClient.triggerEvent("CHATHISTORY_LOADING", {
       serverId: "s1",
