@@ -3508,6 +3508,7 @@ msgid "Kill User"
 msgstr "Gebruiker verbreken"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Taal"
 

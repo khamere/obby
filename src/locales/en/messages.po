@@ -3507,6 +3507,7 @@ msgid "Kill User"
 msgstr "Kill User"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Language"
 

@@ -31,4 +31,10 @@ describe("settingsRegistry search", () => {
     expect(ids("spaces")).toContain("preferences.autoFallback");
     expect(ids("short messages")).not.toContain("preferences.autoFallback");
   });
+
+  it("finds the language picker", () => {
+    expect(settingsRegistry.search("language")[0]?.setting.id).toBe(
+      "preferences.language",
+    );
+  });
 });

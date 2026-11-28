@@ -333,6 +333,18 @@ const notificationSettings: SettingDefinition[] = [
  * Preference Settings
  */
 const preferenceSettings: SettingDefinition[] = [
+  // The settings page draws the language picker itself, because a change
+  // reloads the app, so this entry serves search.
+  {
+    id: "preferences.language",
+    key: "language",
+    category: "preferences",
+    title: msg`Language`,
+    type: "custom",
+    defaultValue: null,
+    searchKeywords: ["language", "locale", "translation"],
+    priority: 1,
+  },
   {
     id: "preferences.customTheme",
     key: "customTheme",

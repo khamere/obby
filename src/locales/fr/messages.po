@@ -3508,6 +3508,7 @@ msgid "Kill User"
 msgstr "Expulser l'utilisateur"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Langue"
 

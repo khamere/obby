@@ -104,6 +104,17 @@ describe("SettingsPage", () => {
     });
   });
 
+  it("draws the language picker once, where search lands", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+    );
+    const rows = container.querySelectorAll(
+      '[id="setting-preferences.language"]',
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelector("select")).toBeTruthy();
+  });
+
   it("shows the single line fallback on when no value is stored", () => {
     render(
       <SettingsPage page={{ kind: "settings", section: "preferences" }} />,

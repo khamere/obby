@@ -383,6 +383,7 @@ const SettingsContent: React.FC<
     <>
       <SettingGroup>
         <SettingRow
+          id="preferences.language"
           title={<Trans>Language</Trans>}
           control={
             <select
@@ -399,7 +400,11 @@ const SettingsContent: React.FC<
           }
         />
       </SettingGroup>
-      {renderRegistryGroups(settingsRegistry.getByCategory("preferences"))}
+      {renderRegistryGroups(
+        settingsRegistry
+          .getByCategory("preferences")
+          .filter((setting) => setting.id !== "preferences.language"),
+      )}
     </>
   );
 

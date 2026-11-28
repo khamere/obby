@@ -3508,6 +3508,7 @@ msgid "Kill User"
 msgstr "사용자 연결 끊기"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "언어"
 
