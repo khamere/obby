@@ -7,8 +7,6 @@ import { getSelectionHistory, recordSelection } from "../lib/channelHistory";
 import { classifyChannelName } from "../lib/channelMentions";
 import { DEFAULT_CHAT_LOOK } from "../lib/chatLook";
 import { forgetServerDrafts, setDraft } from "../lib/drafts";
-import { obbyPeerTrust } from "../lib/e2ee/obbyIdentity";
-import { otrPeerTrust } from "../lib/e2ee/otr/identity";
 import type { E2EEScheme, E2EESessionState } from "../lib/e2ee/session";
 import { e2eeSessionKey } from "../lib/e2ee/session";
 import { ConnectionClosedError } from "../lib/irc/IRCClient";
@@ -3661,8 +3659,6 @@ const useStore = create<AppState>((set, get) => ({
     for (const id of toRemove) {
       forgetLeftChannels(id);
       forgetServerDrafts(id);
-      obbyPeerTrust.forgetServer(id);
-      otrPeerTrust.forgetServer(id);
     }
 
     set((state) => {
