@@ -716,14 +716,29 @@ export const ChatArea: React.FC<{
   );
   // We keep the home screen, which fetches the public server list, away while
   // a saved server that is still reconnecting holds the selection. A bouncer
-  // network only comes back once its upstream is connected, which may never
-  // happen, so we show the home screen while one is selected.
-  const isSelectedServerPending =
-    !selectedServer &&
-    !!selectedServerId &&
-    loadSavedServers().some(
-      (s) => s.id === selectedServerId && !s.bouncerNetid,
+  // network comes back only once its bouncer lists it as connected, so it
+  // holds the selection until the bouncer's list says it will not.
+  const isSelectedServerPending = (() => {
+    if (selectedServer || !selectedServerId) return false;
+    const saved = loadSavedServers();
+    const config = saved.find((s) => s.id === selectedServerId);
+    if (!config) return false;
+    if (!config.bouncerNetid) return true;
+    const parent = servers.find((s) => s.id === config.bouncerServerId);
+    if (!parent) return saved.some((s) => s.id === config.bouncerServerId);
+    if (
+      parent.connectionState === "connecting" ||
+      parent.connectionState === "reconnecting"
+    )
+      return true;
+    if (!parent.isConnected) return false;
+    const bouncer = bouncers[parent.id];
+    if (!bouncer?.listed || bouncer.isListStale)
+      return !parent.isRegistered || !!bouncer?.supported;
+    return (
+      bouncer.networks[config.bouncerNetid]?.attributes.state === "connected"
     );
+  })();
 
   // Files can go to the user's own host (Settings → File uploads) or to one the
   // server offers: the vendor token uploader (obby.world/FILEHOST) or the

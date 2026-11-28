@@ -2,6 +2,7 @@ import { render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatArea } from "../../src/components/layout/ChatArea";
 import useStore from "../../src/store";
+import type { BouncerState, Server } from "../../src/types";
 import { defaultUIExtensions } from "../fixtures/uiState";
 
 vi.mock("../../src/lib/ircClient", () => ({
@@ -70,7 +71,82 @@ function setup(
     },
     messages: {},
     typingUsers: {},
+    bouncers: {},
   });
+}
+
+// A saved bouncer network "net" with netid 7 under the saved bouncer "bouncer",
+// which is in the given state.
+function setupBouncerNetwork(
+  parent: Partial<Server> | null,
+  bouncer?: Partial<BouncerState>,
+) {
+  setup("net", []);
+  vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
+    key === "savedServers"
+      ? JSON.stringify([
+          { id: "bouncer", host: "bnc.example.net", port: 443, channels: [] },
+          {
+            id: "net",
+            host: "bnc.example.net",
+            port: 443,
+            channels: [],
+            bouncerServerId: "bouncer",
+            bouncerNetid: "7",
+          },
+        ])
+      : null,
+  );
+  useStore.setState({
+    servers: parent
+      ? [
+          {
+            id: "bouncer",
+            name: "bnc.example.net",
+            host: "bnc.example.net",
+            port: 443,
+            channels: [],
+            privateChats: [],
+            users: [],
+            isConnected: false,
+            ...parent,
+          },
+        ]
+      : [],
+    bouncers: bouncer
+      ? {
+          bouncer: {
+            serverId: "bouncer",
+            supported: true,
+            notifyEnabled: true,
+            networks: {},
+            listed: false,
+            ...bouncer,
+          },
+        }
+      : {},
+  });
+}
+
+const registered: Partial<Server> = {
+  isConnected: true,
+  isRegistered: true,
+  connectionState: "connected",
+};
+const listedAs = (state: string): Partial<BouncerState> => ({
+  listed: true,
+  networks: { "7": { netid: "7", attributes: { name: "net", state } } },
+});
+
+async function expectNoServerListFetch() {
+  render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(serverListFetches()).toHaveLength(0);
+}
+
+async function expectServerListFetch() {
+  render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+  await waitFor(() => expect(serverListFetches()).toHaveLength(1));
 }
 
 const serverListFetches = () =>
@@ -121,13 +197,44 @@ describe("ChatArea home screen", () => {
     await waitFor(() => expect(serverListFetches()).toHaveLength(1));
   });
 
-  it("shows the server list while a saved bouncer network waits for its upstream", async () => {
-    setup("bouncer-network", ["bouncer-network"], {
-      bouncerServerId: "bouncer",
-      bouncerNetid: "7",
-    });
-    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
-    await waitFor(() => expect(serverListFetches()).toHaveLength(1));
+  it("does not fetch the server list before a selected bouncer network's bouncer is added", async () => {
+    setupBouncerNetwork(null);
+    await expectNoServerListFetch();
+  });
+
+  it("does not fetch the server list while a selected bouncer network's bouncer connects", async () => {
+    setupBouncerNetwork({ connectionState: "connecting" });
+    await expectNoServerListFetch();
+  });
+
+  it("does not fetch the server list while the bouncer lists its networks", async () => {
+    setupBouncerNetwork(registered, { listed: false });
+    await expectNoServerListFetch();
+  });
+
+  it("does not fetch the server list while the bouncer lists the selected network as connected", async () => {
+    setupBouncerNetwork(registered, listedAs("connected"));
+    await expectNoServerListFetch();
+  });
+
+  it("shows the server list once the bouncer lists the selected network as disconnected", async () => {
+    setupBouncerNetwork(registered, listedAs("disconnected"));
+    await expectServerListFetch();
+  });
+
+  it("shows the server list once the bouncer no longer has the selected network", async () => {
+    setupBouncerNetwork(registered, { listed: true, networks: {} });
+    await expectServerListFetch();
+  });
+
+  it("shows the server list when a selected bouncer network's bouncer cannot connect", async () => {
+    setupBouncerNetwork({ connectionState: "disconnected" });
+    await expectServerListFetch();
+  });
+
+  it("shows the server list when a selected bouncer network's server no longer offers networks", async () => {
+    setupBouncerNetwork(registered);
+    await expectServerListFetch();
   });
 
   it("does not fetch the server list when the deployment hides it", async () => {
