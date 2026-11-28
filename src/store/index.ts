@@ -1903,6 +1903,8 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   joinChannel: (serverId, channelName, key, options) => {
+    // A bouncer's control connection holds no channels and never answers a JOIN.
+    if (get().servers.find((s) => s.id === serverId)?.isBouncerControl) return;
     const joinedName = ircClient.withChannelPrefix(serverId, channelName);
     // A channel the user was removed from or left stays theirs to rejoin, so a join nobody asked for passes it by, under the name as saved too because the server names its channel prefixes only after it greets us.
     if (
