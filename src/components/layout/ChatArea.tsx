@@ -17,7 +17,7 @@ import {
 } from "react-icons/fa";
 import { v4 as uuidv4 } from "uuid";
 import { useShallow } from "zustand/react/shallow";
-import { useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
+import { insertText, useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
 import { useCommandInvocation } from "../../hooks/useCommandInvocation";
 import { useCompletion } from "../../hooks/useCompletion";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
@@ -58,6 +58,10 @@ import {
   wrapForUpload,
 } from "../../lib/e2ee/media";
 import { e2eeSessionKey } from "../../lib/e2ee/session";
+import {
+  emojiPickerShortcutLabel,
+  isEmojiPickerShortcut,
+} from "../../lib/emojiPickerShortcut";
 import { locationSharingSupported } from "../../lib/geolocation";
 import { findMessageRow } from "../../lib/highlightRow";
 import { stripImageFile } from "../../lib/imageMetadata";
@@ -108,9 +112,11 @@ import type { Channel, Message as MessageType, User } from "../../types";
 import { COMMAND_DETAIL_ID, CommandArgHint } from "../chat/CommandArgHint";
 import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
+  bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
@@ -888,9 +894,17 @@ export const ChatArea: React.FC<{
         : []),
     [selectedChannel?.users, selectedPrivateChat, currentUser],
   );
+  const bridgedLines =
+    globalSettings.bridgedUsers && selectedServerId && selectedChannel
+      ? messages[`${selectedServerId}-${selectedChannel.id}`]
+      : undefined;
+  const bridgedNames = useMemo(
+    () => (bridgedLines ? bridgedSenders(bridgedLines) : NO_BRIDGED_SENDERS),
+    [bridgedLines],
+  );
   const memberProvider = useMemo(
-    () => nickProvider(completionUsers),
-    [completionUsers],
+    () => nickProvider(completionUsers, bridgedNames),
+    [completionUsers, bridgedNames],
   );
   const slashCommandProvider = useMemo(
     () =>
@@ -1161,6 +1175,8 @@ export const ChatArea: React.FC<{
   // box holds this chat's text, so edits are recorded under it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the chat is read through a ref; its key and whether it is loaded drive the effect
   useEffect(() => {
+    // An open completion holds the text of the chat we left, so we close it before its keys write that text here.
+    setCompletionInput(NO_COMPLETION_INPUT);
     if (!channelKey) {
       textOwnerRef.current = null;
       return;
@@ -2278,9 +2294,55 @@ export const ChatArea: React.FC<{
     [selectedServerId, redactMessage, t],
   );
 
-  const handleEmojiSelect = (emojiData: EmojiClickData) => {
-    applyText(messageTextRef.current + emojiClickValue(emojiData));
+  const canPickEmoji = !isNativeMobile && !(isTouch && invocation !== null);
+
+  // We leave focus alone on touch so the on-screen keyboard does not rise under the picker.
+  const closeEmojiPicker = () => {
     setIsEmojiSelectorOpen(false);
+    if (!isTouch) inputRef.current?.focus();
+  };
+
+  // We focus the composer first because the dialog hands focus back to whatever had it on open.
+  const openEmojiPicker = () => {
+    if (!isTouch) inputRef.current?.focus();
+    setIsEmojiSelectorOpen(true);
+    setIsColorPickerOpen(false);
+    setShowMembersDropdown(false);
+    clearCompletion();
+    completion.stopCycling();
+  };
+
+  const handleEmojiSelect = (emojiData: EmojiClickData) => {
+    if (inputRef.current) {
+      insertText(inputRef.current, emojiClickValue(emojiData));
+    }
+    closeEmojiPicker();
+  };
+
+  // We listen in the capture phase so these keys reach us before the composer, the picker
+  // search and the document-level closers.
+  const handleEmojiPickerKeys = (e: React.KeyboardEvent) => {
+    // An Escape that cancels a composition in the picker search must not reach the closers below.
+    if (e.nativeEvent.isComposing) {
+      if (isEmojiSelectorOpen && e.key === "Escape") e.stopPropagation();
+      return;
+    }
+    const isShortcut = isEmojiPickerShortcut(e);
+    if (isEmojiSelectorOpen) {
+      if (e.key !== "Escape" && !isShortcut) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) closeEmojiPicker();
+      return;
+    }
+    if (!isShortcut || e.target !== inputRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat || !canPickEmoji || command.choices.length > 0) return;
+    // We blur the composer because the touch sheet takes no focus, so keys left there would type
+    // and send behind it.
+    if (isTouch) inputRef.current?.blur();
+    openEmojiPicker();
   };
 
   const handleAtButtonClick = () => {
@@ -2492,6 +2554,7 @@ export const ChatArea: React.FC<{
           {hasComposer && (
             <div
               className={`${isNarrowView ? "" : "px-4"} relative chat-input-area`}
+              onKeyDownCapture={handleEmojiPickerKeys}
             >
               {selectedPrivateChat && selectedServerId && (
                 <E2EERequestBanner
@@ -2624,11 +2687,11 @@ export const ChatArea: React.FC<{
                   </div>
                   <InputToolbar
                     selectedColor={selectedColor}
-                    onEmojiClick={() => {
-                      setIsEmojiSelectorOpen((prev) => !prev);
-                      setIsColorPickerOpen(false);
-                      setShowMembersDropdown(false);
-                    }}
+                    onEmojiClick={() =>
+                      isEmojiSelectorOpen
+                        ? closeEmojiPicker()
+                        : openEmojiPicker()
+                    }
                     onColorPickerClick={() => {
                       setIsColorPickerOpen((prev) => !prev);
                       setIsEmojiSelectorOpen(false);
@@ -2646,6 +2709,7 @@ export const ChatArea: React.FC<{
                       attachments.length > 0 ||
                       command.invocation !== null
                     }
+                    emojiShortcut={emojiPickerShortcutLabel()}
                   />
                 </div>
               </div>
@@ -2763,9 +2827,7 @@ export const ChatArea: React.FC<{
               {!isNarrowView && (
                 <EmojiPickerInline
                   isOpen={isEmojiSelectorOpen}
-                  onEmojiClick={(e) =>
-                    applyText(messageTextRef.current + emojiClickValue(e))
-                  }
+                  onEmojiClick={handleEmojiSelect}
                   onClose={() => setIsEmojiSelectorOpen(false)}
                   customEmojis={pickerCustomEmojis}
                 />

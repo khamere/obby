@@ -3785,6 +3785,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marcați ca bot, de obicei 'on' sau gol"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marchează ca citit"
 
@@ -3792,6 +3795,8 @@ msgstr "Marchează ca citit"
 msgid "Mark as verified"
 msgstr "Marchează ca verificat"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marchează toate conversațiile din toate rețelele ca citite"
@@ -4395,12 +4400,12 @@ msgid "No slash commands yet"
 msgstr "Încă nu există comenzi slash"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Fără sunet, notificare sau punct roșu pentru mesajele acestei persoane."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Fără sunet, notificare sau marcaj de necitit pentru mesajele acestei persoane."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Fără sunet, notificare sau punct roșu din acest canal, chiar și atunci când te menționează cineva."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Fără sunet, notificare sau marcaj de necitit din acest canal, chiar și atunci când te menționează cineva."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5156,6 +5161,7 @@ msgstr "Reacționează"
 msgid "reacted to this message"
 msgstr "a reacționat la acest mesaj"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6215,8 +6221,8 @@ msgid "Signed on"
 msgstr "Conectat la"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Dezactivează tot pe acest server, inclusiv mențiunile și mesajele private, și ascunde punctul roșu."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Dezactivează tot pe acest server, inclusiv mențiunile și mesajele private, și ascunde marcajele de necitit."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -7197,6 +7203,7 @@ msgstr "Foarte relaxat"
 msgid "Very Strict"
 msgstr "Foarte strict"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

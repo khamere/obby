@@ -3785,6 +3785,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marcar como bot, normalmente 'on' o vacío"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marcar como leído"
 
@@ -3792,6 +3795,8 @@ msgstr "Marcar como leído"
 msgid "Mark as verified"
 msgstr "Marcar como verificado"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marcar todos los chats de todas las redes como leídos"
@@ -4395,12 +4400,12 @@ msgid "No slash commands yet"
 msgstr "Aún no hay comandos con barra"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Sin sonido, notificación ni punto rojo para los mensajes de esta persona."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Sin sonido, notificación ni marca de no leído para los mensajes de esta persona."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Sin sonido, notificación ni punto rojo de este canal, incluso cuando alguien te mencione."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Sin sonido, notificación ni marca de no leído de este canal, incluso cuando alguien te mencione."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5156,6 +5161,7 @@ msgstr "Reaccionar"
 msgid "reacted to this message"
 msgstr "reaccionó a este mensaje"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6215,8 +6221,8 @@ msgid "Signed on"
 msgstr "Conectado el"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta su punto rojo."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta sus marcas de no leído."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -7197,6 +7203,7 @@ msgstr "Muy relajado"
 msgid "Very Strict"
 msgstr "Muy estricto"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

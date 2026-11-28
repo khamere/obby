@@ -696,7 +696,6 @@ export interface AppState {
   }[];
   // Problems a server reported since the user last opened its notices.
   serverAlerts: Record<string, number>;
-  unreadServerNotices: Record<string, boolean>;
   rawLog: Record<
     string,
     {
@@ -1156,8 +1155,8 @@ export interface AppState {
   jumpToMention: (entry: MentionEntry) => void;
   dismissMentions: (channelKey: string) => void;
   markAllMentionsSeen: () => void;
-  // Marks every chat on every server read, as the "Read all" button does.
-  markAllRead: () => void;
+  // Marks every chat on one server, or on every server, read.
+  markAllRead: (serverId?: string) => void;
   setTopicModalRequest: (serverId: string, channelId: string) => void;
   clearTopicModalRequest: () => void;
   toggleDarkMode: () => void;
@@ -1403,7 +1402,6 @@ const useStore = create<AppState>((set, get) => ({
   notificationPermission: globalThis.Notification?.permission ?? null,
   globalNotifications: [],
   serverAlerts: {},
-  unreadServerNotices: {},
   channelList: {},
   channelListBuffer: {},
   channelListFilters: {},
@@ -2408,12 +2406,6 @@ const useStore = create<AppState>((set, get) => ({
           ...state.messages,
           [channelKey]: cappedMessages,
         },
-        ...(message.channelId === "server-notices" && {
-          unreadServerNotices: {
-            ...state.unreadServerNotices,
-            [message.serverId]: true,
-          },
-        }),
       };
     });
   },
@@ -2873,8 +2865,8 @@ const useStore = create<AppState>((set, get) => ({
     markChatRead(useStore, serverId, channelId);
   },
 
-  markAllRead: () => {
-    markAllChatsRead(useStore);
+  markAllRead: (serverId) => {
+    markAllChatsRead(useStore, serverId);
   },
 
   reorderChannels: (serverId, channelIds) => {

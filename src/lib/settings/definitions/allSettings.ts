@@ -836,7 +836,7 @@ const preferenceSettings: SettingDefinition[] = [
     type: "custom",
     // Display-only: the rules live in lib/bridgeRules, not in settings.
     defaultValue: "",
-    searchKeywords: ["bridge", "shoutbox", "bot", "chatbox", "rules"],
+    searchKeywords: ["bridge", "shoutbox", "bot", "chatbox", "rules", "bbcode"],
     priority: 14,
     customComponent: BridgeRulesField,
   },

@@ -48,6 +48,22 @@ instead of a network's name:
 }
 ```
 
+## Styling unread networks
+
+A row whose chats hold unread messages carries `data-unread="unread"`, or
+`data-unread="mention"` when one of them mentions you. The attribute is absent
+when nothing is unread or the network is muted, and it is set on the selected
+row too (combine it with `data-selected`). A bouncer group carries the highest
+level of its networks. The dot itself is `.obby-server-unread-dot`, its own
+element beside the name, so a logo that hides the name leaves it visible. For
+example, to underline every network with unread messages:
+
+```css
+.obby-server-row[data-unread] {
+  box-shadow: inset 0 -2px 0 #5865f2;
+}
+```
+
 ## What is removed
 
 So a stylesheet can never make Obby load anything else (and leak your IP),

@@ -3785,6 +3785,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Označit jako bot - obvykle 'on' nebo prázdné"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Označit jako přečtené"
 
@@ -3792,6 +3795,8 @@ msgstr "Označit jako přečtené"
 msgid "Mark as verified"
 msgstr "Označit jako ověřené"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Označit všechny chaty ve všech sítích jako přečtené"
@@ -4395,12 +4400,12 @@ msgid "No slash commands yet"
 msgstr "Zatím žádné příkazy s lomítkem"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Žádný zvuk, upozornění ani červená tečka u zpráv od této osoby."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Žádný zvuk, upozornění ani značka nepřečtených u zpráv od této osoby."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Žádný zvuk, upozornění ani červená tečka z tohoto kanálu, ani když vás někdo zmíní."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Žádný zvuk, upozornění ani značka nepřečtených z tohoto kanálu, ani když vás někdo zmíní."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5156,6 +5161,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "reagoval na tuto zprávu"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6215,8 +6221,8 @@ msgid "Signed on"
 msgstr "Přihlášen"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Ztlumí vše na tomto serveru včetně zmínek a soukromých zpráv a skryje jeho červenou tečku."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Ztlumí vše na tomto serveru včetně zmínek a soukromých zpráv a skryje jeho značky nepřečtených."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -7197,6 +7203,7 @@ msgstr "Velmi uvolněný"
 msgid "Very Strict"
 msgstr "Velmi přísný"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
