@@ -1668,6 +1668,8 @@ const useStore = create<AppState>((set, get) => ({
       const updatedServers = savedServers.filter((s) => s.id !== server.id);
 
       updatedServers.push({
+        // We keep every saved field this connection does not set, such as the accent colour.
+        ...savedServer,
         id: server.id,
         name: server.name,
         host: urlHost, // Always save as full URL
@@ -1678,14 +1680,8 @@ const useStore = create<AppState>((set, get) => ({
         channels: channelsToJoin,
         saslAccountName,
         saslPassword,
-        // Preserve existing oper credentials and warning preferences
-        operUsername: savedServer?.operUsername,
-        operPassword: savedServer?.operPassword,
-        operOnConnect: savedServer?.operOnConnect,
-        skipLocalhostWarning: savedServer?.skipLocalhostWarning,
-        skipLinkSecurityWarning: savedServer?.skipLinkSecurityWarning,
-        leftChannels: savedServer?.leftChannels,
-        skipNickPrompt: savedServer?.skipNickPrompt,
+        // Connecting a server turns it on.
+        enabled: undefined,
         // Preserve existing addedAt timestamp or set current time for new servers
         addedAt: savedServer?.addedAt || Date.now(),
         oauth: mergedOauth ?? savedServer?.oauth,
