@@ -1765,6 +1765,17 @@ const useStore = create<AppState>((set, get) => ({
         set({ isConnecting: false });
         throw error;
       }
+      // A server that never connected has no saved login to retry with, so
+      // we take its entry back and the form keeps what was typed.
+      if (newServerId && !existingSavedServer) {
+        get().deleteServer(newServerId);
+        set({
+          isConnecting: false,
+          connectionError:
+            error instanceof Error ? error.message : "Unknown error",
+        });
+        throw error;
+      }
       // Even if connection fails, add the server to the store as disconnected
       // so it appears in the UI and can be reconnected later
       const disconnectedServer: Server = {
@@ -3502,7 +3513,6 @@ const useStore = create<AppState>((set, get) => ({
         console.error(`No saved configuration found for server ${serverId}`, {
           host: server.host,
           port: server.port,
-          savedServers,
         });
         throw new Error(`No saved configuration found for server ${serverId}`);
       }
