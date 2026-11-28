@@ -359,15 +359,18 @@ async fn off_the_main_thread<T: Send + 'static>(
 /// needs to open the file at all.
 #[tauri::command]
 pub async fn stop_region_recording(app: tauri::AppHandle) -> Result<String, String> {
-    off_the_main_thread(app, stop).await
+    off_the_main_thread(app, |state| stop(state, STOP_TIMEOUT)).await
 }
 
-fn stop(state: &RecorderState) -> Result<String, String> {
+fn stop(state: &RecorderState, timeout: Duration) -> Result<String, String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     let Some(recording) = slot.take() else {
         return Err("nothing is recording".into());
     };
-    finish(recording.backend, STOP_TIMEOUT)?;
+    if let Err(e) = finish(recording.backend, timeout) {
+        let _ = std::fs::remove_file(&recording.path);
+        return Err(e);
+    }
     let written = std::fs::metadata(&recording.path)
         .map(|meta| meta.len() > 0)
         .unwrap_or(false);
@@ -474,8 +477,11 @@ fn finish(backend: Backend, timeout: Duration) -> Result<(), String> {
         #[cfg(not(target_os = "windows"))]
         Backend::Process(mut child) => {
             interrupt(&child);
-            wait_or_kill(&mut child, timeout);
-            Ok(())
+            if wait_or_kill(&mut child, timeout) {
+                Ok(())
+            } else {
+                Err("the recorder did not finish its file in time".into())
+            }
         }
         #[cfg(target_os = "windows")]
         Backend::Native(recording) => {
@@ -486,19 +492,21 @@ fn finish(backend: Backend, timeout: Duration) -> Result<(), String> {
 }
 
 /// Kills a recorder that has not exited within `timeout`, so one that hangs
-/// cannot hold up whoever waits for it.
+/// cannot hold up whoever waits for it. False when it had to be killed, since
+/// a killed recorder leaves a file without the index a player needs.
 #[cfg(not(target_os = "windows"))]
-fn wait_or_kill(child: &mut Child, timeout: Duration) {
+fn wait_or_kill(child: &mut Child, timeout: Duration) -> bool {
     let deadline = Instant::now() + timeout;
     while Instant::now() < deadline {
         match child.try_wait() {
-            Ok(Some(_)) => return,
+            Ok(Some(_)) => return true,
             Ok(None) => std::thread::sleep(Duration::from_millis(50)),
             Err(_) => break,
         }
     }
     let _ = child.kill();
     let _ = child.wait();
+    false
 }
 
 #[cfg(unix)]
@@ -618,6 +626,29 @@ mod tests {
         );
         // SAFETY: signal 0 only asks whether the process still exists.
         assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+    }
+
+    #[test]
+    fn a_recorder_killed_at_stop_hands_over_no_file() {
+        let path =
+            std::env::temp_dir().join(format!("obby-killed-test-{}.mp4", std::process::id()));
+        std::fs::write(&path, b"no index yet").unwrap();
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        // The shell needs a moment to set the trap before the signal comes.
+        std::thread::sleep(Duration::from_millis(200));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: path.clone(),
+        });
+
+        assert!(stop(&state, Duration::from_millis(300)).is_err());
+        assert!(!path.exists());
+        assert!(state.finished.lock().unwrap().is_none());
+        assert!(take(&state).is_err());
     }
 
     #[test]
