@@ -142,6 +142,16 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     expect(bouncerListNetworks).not.toHaveBeenCalled();
   });
 
+  it("keeps an edit waiting when a delete fails meanwhile", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+
+    failWith("DELNETWORK", "Failed to delete network");
+
+    expect(screen.queryByText("Failed to delete network")).toBeNull();
+    expect(screen.getByTestId("bouncer-form-save")).toBeDisabled();
+  });
+
   it("closes the form when the bouncer acknowledges the change", () => {
     render(<BouncerNetworksPanel bouncerServerId="bnc" />);
     editName("Renamed");

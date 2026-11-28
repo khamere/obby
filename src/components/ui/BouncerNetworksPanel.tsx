@@ -149,6 +149,8 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
     if (!lastError || !pendingFor) return undefined;
     if (pendingFor === "*" && lastError.subcommand !== "ADDNETWORK")
       return undefined;
+    if (pendingFor !== "*" && lastError.subcommand !== "CHANGENETWORK")
+      return undefined;
     if (
       pendingFor !== "*" &&
       lastError.netid &&
