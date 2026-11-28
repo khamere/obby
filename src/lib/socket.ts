@@ -89,6 +89,12 @@ export class TCPSocket implements ISocket {
 
     invoke("connect", { clientId: this.clientId, address })
       .then(() => {
+        // The native connect runs to the end even when the socket was closed
+        // or dropped meanwhile, so we close what it opened instead of opening.
+        if (this._readyState !== 0) {
+          if (this._readyState === 2) this.disconnectNative();
+          return;
+        }
         this.isConnected = true;
         this._readyState = 1; // OPEN
         // Start listening for messages
@@ -119,20 +125,26 @@ export class TCPSocket implements ISocket {
   }
 
   close(): void {
-    if (this.isConnected) {
-      this._readyState = 2; // CLOSING
-      invoke("disconnect", { clientId: this.clientId })
-        .then(() => {
-          this.isConnected = false;
-          this._readyState = 3; // CLOSED
-          this.onclose?.();
-          this.unlisten?.();
-          this.unlisten = undefined;
-        })
-        .catch((error: unknown) => {
-          this.onerror?.(new Error(`Failed to disconnect: ${describe(error)}`));
-        });
+    if (this._readyState === 0) {
+      this._readyState = 2; // CLOSING, finished once the connect returns
+      return;
     }
+    if (this.isConnected) this.disconnectNative();
+  }
+
+  private disconnectNative(): void {
+    this._readyState = 2; // CLOSING
+    invoke("disconnect", { clientId: this.clientId })
+      .then(() => {
+        this.isConnected = false;
+        this._readyState = 3; // CLOSED
+        this.onclose?.();
+        this.unlisten?.();
+        this.unlisten = undefined;
+      })
+      .catch((error: unknown) => {
+        this.onerror?.(new Error(`Failed to disconnect: ${describe(error)}`));
+      });
   }
 }
 
