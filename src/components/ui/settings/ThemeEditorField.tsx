@@ -166,14 +166,19 @@ export const ThemeEditorField: React.FC<SettingComponentProps> = ({
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm text-discord-text-normal">
             <span className="w-40">{t`Theme name`}</span>
+            {/* A stored theme needs a name, so we store the name once the field is left and keep the old one when it is blank */}
             <input
+              key={current.name}
               type="text"
-              value={current.name}
+              defaultValue={current.name}
               maxLength={60}
               disabled={disabled}
-              onChange={(e) =>
-                onChange(serializeTheme({ ...current, name: e.target.value }))
-              }
+              onBlur={(e) => {
+                const name = e.target.value.trim();
+                if (!name) e.target.value = current.name;
+                else if (name !== current.name)
+                  onChange(serializeTheme({ ...current, name }));
+              }}
               className="flex-1 bg-discord-dark-400 text-discord-text-normal rounded px-2 py-1"
             />
           </label>
