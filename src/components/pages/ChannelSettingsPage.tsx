@@ -1197,7 +1197,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
                   }))
                 }
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") submit();
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
                 }}
                 aria-label={copy.placeholder}
                 placeholder={copy.placeholder}

@@ -340,6 +340,29 @@ describe("ChannelSettingsPage", () => {
     vi.useRealTimers();
   });
 
+  test("leaves the mask alone when Enter confirms an input method candidate", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+
+    const input = screen.getByRole("textbox", {
+      name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+    });
+    fireEvent.change(input, { target: { value: "newuser!*@*" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(ircClient.sendRaw).not.toHaveBeenCalled();
+    expect(input).toHaveValue("newuser!*@*");
+    vi.useRealTimers();
+  });
+
   test("shows a ban the server echoed without asking for the list", async () => {
     vi.useFakeTimers();
     applyMockState(createMockState({ status: "@" }));
