@@ -334,7 +334,12 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
     const age = whoisData?.timestamp
       ? Date.now() - whoisData.timestamp
       : Number.POSITIVE_INFINITY;
-    if (!whoisData?.isComplete || age > WHOIS_CACHE_TTL) {
+    // We ask again for a nick that was missing last time, since it may be back.
+    if (
+      !whoisData?.isComplete ||
+      !whoisData.username ||
+      age > WHOIS_CACHE_TTL
+    ) {
       ircClient.whois(serverId, username);
     }
     useStore.getState().metadataGet(serverId, username, metadataKeys);

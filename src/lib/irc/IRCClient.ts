@@ -632,6 +632,10 @@ export interface EventMap {
     serverId: string;
     nick: string;
   };
+  NO_SUCH_NICK: {
+    serverId: string;
+    nick: string;
+  };
   /**
    * Fired when an obby.world/whois parent batch closes for `nick`.
    * Carries the assembled per-session detail (one entry per

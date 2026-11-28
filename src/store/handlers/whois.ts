@@ -282,6 +282,28 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
     });
   });
 
+  // A missing nick gets no WHOIS lines and, from some servers, no end line, so its answer is an empty finished entry.
+  ircClient.on("NO_SUCH_NICK", ({ serverId, nick }) => {
+    store.setState((state) => {
+      const serverWhois = state.whoisData[serverId] || {};
+      const key = findWhois(serverWhois, nick)?.nick ?? nick;
+      return {
+        whoisData: {
+          ...state.whoisData,
+          [serverId]: {
+            ...serverWhois,
+            [key]: {
+              nick: key,
+              specialMessages: [],
+              timestamp: Date.now(),
+              isComplete: true,
+            },
+          },
+        },
+      };
+    });
+  });
+
   ircClient.on("WHOIS_BOT", ({ serverId, target }) => {
     // Update user objects in channels
     store.setState((state) => {
