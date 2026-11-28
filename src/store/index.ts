@@ -4586,49 +4586,17 @@ const useStore = create<AppState>((set, get) => ({
 
   // Ignore list actions
   addToIgnoreList: (pattern: string) => {
-    set((state) => {
-      const trimmedPattern = pattern.trim();
-      if (
-        !trimmedPattern ||
-        state.globalSettings.ignoreList.includes(trimmedPattern)
-      ) {
-        return state;
-      }
-
-      const newIgnoreList = [
-        ...state.globalSettings.ignoreList,
-        trimmedPattern,
-      ];
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    const trimmedPattern = pattern.trim();
+    const { ignoreList } = get().globalSettings;
+    if (!trimmedPattern || ignoreList.includes(trimmedPattern)) return;
+    get().updateGlobalSettings({
+      ignoreList: [...ignoreList, trimmedPattern],
     });
   },
 
   removeFromIgnoreList: (pattern: string) => {
-    set((state) => {
-      const newIgnoreList = state.globalSettings.ignoreList.filter(
-        (p) => p !== pattern,
-      );
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    get().updateGlobalSettings({
+      ignoreList: get().globalSettings.ignoreList.filter((p) => p !== pattern),
     });
   },
 

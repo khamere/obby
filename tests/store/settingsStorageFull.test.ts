@@ -51,6 +51,17 @@ describe("a settings change the browser cannot store", () => {
       "spammer!*@*",
     );
   });
+
+  test("says that storage is full when an ignore rule cannot be stored", () => {
+    refuseWrites();
+
+    useStore.getState().addToIgnoreList("flooder!*@*");
+    useStore.getState().removeFromIgnoreList("flooder!*@*");
+
+    const notices = useStore.getState().globalNotifications;
+    expect(notices).toHaveLength(1);
+    expect(notices[0].command).toBe(STORAGE_FULL_COMMAND);
+  });
 });
 
 describe("a server change the browser cannot store", () => {
