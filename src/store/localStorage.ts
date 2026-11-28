@@ -13,7 +13,6 @@ import type {
   UISelections,
 } from "./types";
 
-// The command of the notice that a settings change could not be stored.
 export const STORAGE_FULL_COMMAND = "STORAGE_FULL";
 
 const KEYS = {
