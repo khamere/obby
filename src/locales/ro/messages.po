@@ -315,6 +315,22 @@ msgstr "*channel*"
 msgid "*spam*"
 msgstr "*spam*"
 
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE nu este acceptat pentru acest canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK este dezactivat în canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK nu este acceptat pe acest canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE către canal este respins."
+
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
 msgstr "#canal (opțional)"
@@ -472,6 +488,10 @@ msgstr "Acceptă cheia nouă"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
 msgstr "Control al accesului"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
+msgstr "Control acces"
 
 #: src/lib/mediaDevices.ts
 msgid "Access was denied. Allow camera and microphone access in your browser or system settings, then try again."
@@ -1071,6 +1091,10 @@ msgstr "Înainte de încărcarea unei imagini, elimină datele EXIF, GPS, de cam
 msgid "Biometric / security key"
 msgstr "Cheie biometrică / de securitate"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Blochează codurile de culoare"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Blochează codurile de culoare (+c)"
@@ -1078,6 +1102,10 @@ msgstr "Blochează codurile de culoare (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Blochează comenzile CTCP în canal"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Blochează CTCP"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1167,6 +1195,10 @@ msgstr "Browserul nu expune WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Browserele afișează difuzoarele doar după ce permiteți accesul la microfon sau cameră. Nimic nu este înregistrat."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Profil anti-flood predefinit. Folosește unul dintre: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1319,6 +1351,10 @@ msgstr "Previzualizare avatar canal"
 msgid "Channel behavior"
 msgstr "Comportamentul canalului"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Comportamentul canalului"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Bot de canal, doar în canalele la care v-ați alăturat"
@@ -1332,6 +1368,10 @@ msgstr "Semi-operator de canal"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Canalul a fost redenumit din {oldName} în {newName} de {user}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Istoricul canalului"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Istoric canal (+H)"
@@ -1339,6 +1379,10 @@ msgstr "Istoric canal (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Informații canal"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Canalul este marcat ca privat."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1348,6 +1392,10 @@ msgstr "Cheia canalului"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Cheia canalului (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Redirecționarea canalului"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1373,8 +1421,16 @@ msgstr "Operator de canal"
 msgid "Channel Owner"
 msgstr "Proprietar de canal"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Canalul rămâne și când este gol (setabil doar de operatorii IRC)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Proprietățile canalului"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Proprietățile canalului"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1851,6 +1907,10 @@ msgstr "Contact"
 msgid "Content filtering"
 msgstr "Filtrarea conținutului"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Filtrare conținut"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Continuă oricum"
@@ -2181,6 +2241,10 @@ msgstr "Mesaj implicit când vă marcați ca absent"
 msgid "Default Nickname"
 msgstr "Pseudonim implicit"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Întârzie intrările"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
 msgstr "Întârzie alăturările (+D)"
@@ -2457,6 +2521,10 @@ msgstr "Trage pentru a alege ce să înregistrezi. Apasă Escape pentru a anula.
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Trage pentru a muta"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Respinge mesajele CTCP trimise canalului, în afară de ACTION (/me)."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2961,6 +3029,10 @@ msgstr "files.example.com sau un link lipit"
 msgid "Fill in {0}"
 msgstr "Completează {0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Filtrează cuvintele urâte"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
 msgstr "Filtrează cuvintele nepotrivite (+G)"
@@ -2998,6 +3070,10 @@ msgstr "Primul mesaj de trimis"
 msgid "Flood parameters (+f)"
 msgstr "Parametri inundare (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Profil anti-flood"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Profil inundare (+F)"
@@ -3009,6 +3085,11 @@ msgstr "Profil flood (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "Protecție împotriva inundării"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "Protecție anti-flood"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3077,6 +3158,10 @@ msgstr "Formatează subiectele canalelor"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Formatează textul"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Redirecționează utilizatorii către acest canal dacă nu pot intra (de ex. din cauza unui ban, a limitei sau a cheii)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3174,6 +3259,10 @@ msgstr "Ascunde culorile"
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Hide comments"
 msgstr "Ascundeți comentariile"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Ascunde intrările până când utilizatorul scrie. Util în canalele aglomerate pentru a reduce zgomotul."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
@@ -3411,6 +3500,10 @@ msgstr "IRC OP"
 #: src/components/ui/OperatorKey.tsx
 msgid "IRC Operator"
 msgstr "Operator IRC"
+
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Doar operatori IRC"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
@@ -3921,6 +4014,10 @@ msgstr "Membri — {0}"
 msgid "Members — {0} of {1}"
 msgstr "Membri — {0} din {1}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Membrii nu își pot schimba numele cât timp sunt în canal."
+
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
 msgstr "Menționează pe cineva"
@@ -4365,6 +4462,10 @@ msgstr "Nicio invitație încă, adăugați una mai sus"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Încă nicio invitație, cere unui operator al canalului să adauge una"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Fără invitații"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Fără invitații (+V)"
@@ -4373,9 +4474,17 @@ msgstr "Fără invitații (+V)"
 msgid "No key"
 msgstr "Nicio cheie"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Fără kick"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Fără expulzări (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Fără KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4410,9 +4519,17 @@ msgstr "Niciun mesaj nu se potrivește. Caută în mai multe conversații sau sc
 msgid "No microphone detected."
 msgstr "Niciun microfon detectat."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Fără schimbări de nume"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Fără schimbări de nickname (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Fără notice"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4671,13 +4788,29 @@ msgstr "O dată pe zi, întreabă pagina de versiuni a proiectului dacă există
 msgid "Online"
 msgstr "Conectat"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Pot intra doar clienții conectați prin TLS/SSL."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Conectați-vă doar la serverele pe care le alegeți"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Doar utilizatorii cu un nume înregistrat pot scrie în canal. Utilizatorii neînregistrați pot totuși intra."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4935,9 +5068,17 @@ msgstr "în așteptare"
 msgid "People"
 msgstr "Persoane"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Reguli anti-flood pentru canal. Format: [N1c1[#action[Ntime]],...]:seconds. Folosește butonul Configurează din vizualizarea veche dacă nu ești sigur."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Permanent"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Canal permanent"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5105,6 +5246,10 @@ msgstr "Politică de confidențialitate"
 #: src/components/pages/SettingsPage.tsx
 msgid "Privacy warning:"
 msgstr "Avertisment de confidențialitate:"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Canal privat"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
@@ -5280,6 +5425,10 @@ msgstr "Se reconectează. Editează conexiunea dacă tot eșuează"
 msgid "Record Audio"
 msgstr "Înregistrează audio"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Înregistrează istoricul canalului. Format: max-lines:max-time (de ex. 100:1d pentru 100 de linii sau 1 zi)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Înregistrați istoricul ca max-linii:max-minute. Lăsați gol pentru a dezactiva."
@@ -5352,6 +5501,14 @@ msgstr "Credențiale înregistrate"
 msgid "Registered nick required (+M)"
 msgstr "Nickname înregistrat necesar (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Scriu doar numele înregistrate"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Doar utilizatori înregistrați"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Doar utilizatori înregistrați (+R)"
@@ -5359,6 +5516,10 @@ msgstr "Doar utilizatori înregistrați (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Respinge"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Respinge mesajele care conțin coduri de culoare mIRC."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5493,6 +5654,10 @@ msgstr "Înlocuiește și reîncarcă"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Înlocuiește cuvintele urâte cu <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Înlocuiește cuvintele urâte configurate cu <censored> în mesajele trimise canalului."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5780,6 +5945,10 @@ msgstr "Secret (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Conexiune securizată"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Conexiune securizată obligatorie"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -6273,6 +6442,10 @@ msgstr "Conectat la"
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
 msgstr "Dezactivează tot pe acest server, inclusiv mențiunile și mesajele private, și ascunde punctul roșu."
 
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Elimină discret codurile de culoare din mesaje în loc să le respingă."
+
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
 msgstr "Plesnește pe cineva cu un păstrăv mare"
@@ -6442,6 +6615,10 @@ msgstr "Strict"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Strict – Protecție mai agresivă"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Elimină codurile de culoare"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"

@@ -315,6 +315,22 @@ msgstr "*channel*"
 msgid "*spam*"
 msgstr "*spam*"
 
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE não é aceito neste canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK está desativado no canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK não é aceito neste canal."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE para o canal é rejeitado."
+
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
 msgstr "#canal (opcional)"
@@ -471,6 +487,10 @@ msgstr "Aceitar a nova chave"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "Controle de acesso"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "Controle de acesso"
 
 #: src/lib/mediaDevices.ts
@@ -1071,6 +1091,10 @@ msgstr "Antes de enviar uma imagem, remover dados EXIF, GPS, de câmera, coment�
 msgid "Biometric / security key"
 msgstr "Chave biométrica / de segurança"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Bloquear códigos de cor"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Bloquear códigos de cor (+c)"
@@ -1078,6 +1102,10 @@ msgstr "Bloquear códigos de cor (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Bloquear comandos CTCP no canal"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Bloquear CTCPs"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1167,6 +1195,10 @@ msgstr "O navegador não disponibiliza WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Os navegadores só mostram seus alto-falantes depois que você permite o acesso a um microfone ou câmera. Nada é gravado."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Perfil de flood embutido. Use um de: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1319,6 +1351,10 @@ msgstr "Visualização do avatar do canal"
 msgid "Channel behavior"
 msgstr "Comportamento do canal"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Comportamento do canal"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Bot do canal, somente nos canais em que você entrou"
@@ -1332,6 +1368,10 @@ msgstr "Meio operador do canal"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "O canal foi renomeado de {oldName} para {newName} por {user}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Histórico do canal"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Histórico do canal (+H)"
@@ -1339,6 +1379,10 @@ msgstr "Histórico do canal (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Informações do canal"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "O canal está marcado como privado."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1348,6 +1392,10 @@ msgstr "Chave do canal"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Chave do canal (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Redirecionamento do canal"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1373,8 +1421,16 @@ msgstr "Operador do canal"
 msgid "Channel Owner"
 msgstr "Proprietário do canal"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "O canal permanece quando está vazio (só operadores IRC podem definir)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Propriedades do canal"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Propriedades do canal"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1851,6 +1907,10 @@ msgstr "Contato"
 msgid "Content filtering"
 msgstr "Filtragem de conteúdo"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Filtragem de conteúdo"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Continuar Assim Mesmo"
@@ -2181,6 +2241,10 @@ msgstr "Mensagem padrão ao marcar-se como ausente"
 msgid "Default Nickname"
 msgstr "Apelido padrão"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Atrasar entradas"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
 msgstr "Atrasar entradas (+D)"
@@ -2457,6 +2521,10 @@ msgstr "Arraste para escolher o que gravar. Carregue em Escape para cancelar."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Arraste para mover"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Descartar mensagens CTCP, exceto ACTION (/me), enviadas ao canal."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2961,6 +3029,10 @@ msgstr "files.example.com ou um link colado"
 msgid "Fill in {0}"
 msgstr "Preencha {0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Filtrar palavrões"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
 msgstr "Filtrar palavrões (+G)"
@@ -2998,6 +3070,10 @@ msgstr "Primeira mensagem a enviar"
 msgid "Flood parameters (+f)"
 msgstr "Parâmetros de flood (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Perfil de flood"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Perfil de flood (+F)"
@@ -3008,6 +3084,11 @@ msgstr "Perfil de flood (+F)"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
+msgstr "Proteção contra flood"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
 msgstr "Proteção contra flood"
 
 #: src/components/ui/FloodSettingsModal.tsx
@@ -3077,6 +3158,10 @@ msgstr "Formatar tópicos de canal"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Formatar texto"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Redirecionar usuários para este canal se não puderem entrar (por ex. por ban, limite ou senha)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3174,6 +3259,10 @@ msgstr "Ocultar cores"
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Hide comments"
 msgstr "Ocultar comentários"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Ocultar entradas até o usuário falar. Útil em canais movimentados para reduzir o ruído."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
@@ -3411,6 +3500,10 @@ msgstr "IRC OP"
 #: src/components/ui/OperatorKey.tsx
 msgid "IRC Operator"
 msgstr "IRC Operator"
+
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Somente operadores IRC"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
@@ -3921,6 +4014,10 @@ msgstr "Membros — {0}"
 msgid "Members — {0} of {1}"
 msgstr "Membros — {0} de {1}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Os membros não podem mudar de apelido enquanto estiverem no canal."
+
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
 msgstr "Mencionar alguém"
@@ -4365,6 +4462,10 @@ msgstr "Nenhum convite ainda, adicione um acima"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Ainda não há convites, peça a um operador do canal para adicionar um"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Sem convites"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Sem convites (+V)"
@@ -4373,9 +4474,17 @@ msgstr "Sem convites (+V)"
 msgid "No key"
 msgstr "Sem chave"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Sem kicks"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Sem expulsões (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Sem KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4410,9 +4519,17 @@ msgstr "Nenhuma mensagem encontrada. Pesquise em mais conversas ou altere os fil
 msgid "No microphone detected."
 msgstr "Nenhum microfone detectado."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Sem mudança de apelido"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Sem mudanças de apelido (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Sem notices"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4671,13 +4788,29 @@ msgstr "Uma vez por dia, pergunta à página de versões do projeto se existe um
 msgid "Online"
 msgstr "Online"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Só clientes conectados com TLS/SSL podem entrar."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Conectar apenas a servidores que você escolher"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Só operadores IRC podem entrar (só operadores IRC podem definir)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Só usuários autenticados (registrados) podem entrar."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Apenas websockets seguros são suportados"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Só usuários com apelido registrado podem enviar mensagens ao canal. Usuários não registrados ainda podem entrar."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4935,9 +5068,17 @@ msgstr "pendente"
 msgid "People"
 msgstr "Pessoas"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Regras antiflood por canal. Formato: [N1c1[#action[Ntime]],...]:seconds. Use o botão Configurar na visualização antiga se não tiver certeza."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Permanente"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Canal permanente"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5105,6 +5246,10 @@ msgstr "Política de privacidade"
 #: src/components/pages/SettingsPage.tsx
 msgid "Privacy warning:"
 msgstr "Aviso de privacidade:"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Canal privado"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
@@ -5280,6 +5425,10 @@ msgstr "Reconectando. Edite a conexão se isso continuar falhando"
 msgid "Record Audio"
 msgstr "Gravar Áudio"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Gravar o histórico do canal. Formato: max-lines:max-time (por ex. 100:1d para 100 linhas ou 1 dia)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Registre o histórico como max-linhas:max-minutos. Deixe vazio para desativar."
@@ -5352,6 +5501,14 @@ msgstr "Credenciais registadas"
 msgid "Registered nick required (+M)"
 msgstr "Apelido registrado obrigatório (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Só apelidos registrados falam"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Somente usuários registrados"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Somente usuários registrados (+R)"
@@ -5359,6 +5516,10 @@ msgstr "Somente usuários registrados (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Rejeitar"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Rejeitar mensagens que contenham códigos de cor do mIRC."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5493,6 +5654,10 @@ msgstr "Substituir e recarregar"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Substitua palavrões por <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Substituir os palavrões configurados por <censored> nas mensagens enviadas ao canal."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5780,6 +5945,10 @@ msgstr "Secreto (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Conexão segura"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Conexão segura obrigatória"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -6273,6 +6442,10 @@ msgstr "Conectado em"
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
 msgstr "Silencia tudo neste servidor, incluindo menções e mensagens privadas, e esconde o seu ponto vermelho."
 
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Remover silenciosamente os códigos de cor das mensagens em vez de descartá-las."
+
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
 msgstr "Dar uns tabefes em alguém com uma truta grande"
@@ -6442,6 +6615,10 @@ msgstr "Estrito"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Estrito – Proteção mais agressiva"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Remover códigos de cor"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"

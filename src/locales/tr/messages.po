@@ -315,6 +315,22 @@ msgstr "*kanal*"
 msgid "*spam*"
 msgstr "*spam*"
 
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "Bu kanal için /INVITE kabul edilmiyor."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "Kanalda /KICK devre dışı."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "Bu kanalda /KNOCK kabul edilmiyor."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "Kanala gönderilen /NOTICE reddedilir."
+
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
 msgstr "#kanal (isteğe bağlı)"
@@ -471,6 +487,10 @@ msgstr "Yeni anahtarı kabul et"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "Erişim denetimi"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "Erişim denetimi"
 
 #: src/lib/mediaDevices.ts
@@ -1071,6 +1091,10 @@ msgstr "Bir görsel yüklenmeden önce PNG, JPEG ve WebP dosyalarından EXIF, GP
 msgid "Biometric / security key"
 msgstr "Biyometrik / güvenlik anahtarı"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Renk kodlarını engelle"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Renk kodlarını engelle (+c)"
@@ -1078,6 +1102,10 @@ msgstr "Renk kodlarını engelle (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Kanalda CTCP komutlarını engelle"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "CTCP'leri engelle"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1167,6 +1195,10 @@ msgstr "Tarayıcı WebAuthn sunmuyor"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Tarayıcılar, mikrofon veya kameraya erişime izin verene kadar hoparlörlerinizi göstermez. Hiçbir şey kaydedilmez."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Yerleşik flood profili. Şunlardan birini kullanın: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1319,6 +1351,10 @@ msgstr "Kanal avatarı önizlemesi"
 msgid "Channel behavior"
 msgstr "Kanal davranışı"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Kanal davranışı"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Kanal botu, yalnızca katılınan kanallarda"
@@ -1332,6 +1368,10 @@ msgstr "Kanal Yarı Operatörü"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Kanal, {user} tarafından {oldName} yerine {newName} olarak yeniden adlandırıldı{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Kanal geçmişi"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Kanal geçmişi (+H)"
@@ -1339,6 +1379,10 @@ msgstr "Kanal geçmişi (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Kanal bilgisi"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Kanal özel olarak işaretli."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1348,6 +1392,10 @@ msgstr "Kanal anahtarı"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Kanal anahtarı (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Kanal yönlendirmesi"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1373,8 +1421,16 @@ msgstr "Kanal Operatörü"
 msgid "Channel Owner"
 msgstr "Kanal Sahibi"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Kanal boşken de kalır (yalnızca IRC operatörleri ayarlayabilir)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Kanal özellikleri"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Kanal özellikleri"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1851,6 +1907,10 @@ msgstr "İletişim"
 msgid "Content filtering"
 msgstr "İçerik filtreleme"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "İçerik filtreleme"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Yine de Devam Et"
@@ -2181,6 +2241,10 @@ msgstr "Uzakta olarak işaretlendiğinde gösterilecek varsayılan mesaj"
 msgid "Default Nickname"
 msgstr "Varsayılan Takma Ad"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Katılımları geciktir"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
 msgstr "Katılımları geciktir (+D)"
@@ -2457,6 +2521,10 @@ msgstr "Kaydedilecek yeri seçmek için sürükle. İptal için Escape'e bas."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Taşımak için sürükle"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Kanala gönderilen ACTION (/me) dışındaki CTCP mesajlarını at."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2961,6 +3029,10 @@ msgstr "files.example.com veya yapıştırılmış bir bağlantı"
 msgid "Fill in {0}"
 msgstr "{0} alanını doldurun"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Küfürleri filtrele"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
 msgstr "Kötü sözcükleri filtrele (+G)"
@@ -2998,6 +3070,10 @@ msgstr "Gönderilecek ilk mesaj"
 msgid "Flood parameters (+f)"
 msgstr "Flood parametreleri (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Flood profili"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Flood profili (+F)"
@@ -3008,6 +3084,11 @@ msgstr "Flood Profili (+F)"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
+msgstr "Flood koruması"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
 msgstr "Flood koruması"
 
 #: src/components/ui/FloodSettingsModal.tsx
@@ -3077,6 +3158,10 @@ msgstr "Kanal konularını biçimlendir"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Metni biçimlendir"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Katılamayan kullanıcıları (ör. ban, limit veya anahtar nedeniyle) bu kanala yönlendir."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3174,6 +3259,10 @@ msgstr "Renkleri gizle"
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Hide comments"
 msgstr "Yorumları gizle"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Kullanıcı konuşana kadar katılımları gizle. Kalabalık kanallarda gürültüyü azaltmak için kullanışlıdır."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
@@ -3411,6 +3500,10 @@ msgstr "IRC OP"
 #: src/components/ui/OperatorKey.tsx
 msgid "IRC Operator"
 msgstr "IRC Operatörü"
+
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Yalnızca IRC operatörleri"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
@@ -3921,6 +4014,10 @@ msgstr "Üyeler — {0}"
 msgid "Members — {0} of {1}"
 msgstr "Üyeler — {1} üyeden {0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Üyeler kanaldayken takma adlarını değiştiremez."
+
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
 msgstr "Birinden bahset"
@@ -4365,6 +4462,10 @@ msgstr "Henüz davet yok, yukarıdan bir tane ekleyin"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Henüz davet yok, eklemesi için bir kanal operatöründen isteyin"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Davet yok"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Davet yok (+V)"
@@ -4373,9 +4474,17 @@ msgstr "Davet yok (+V)"
 msgid "No key"
 msgstr "Anahtar yok"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Atma yok"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Atma yok (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "KNOCK yok"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4410,9 +4519,17 @@ msgstr "Eşleşen mesaj yok. Daha fazla sohbette arayın veya filtreleri değiş
 msgid "No microphone detected."
 msgstr "Mikrofon bulunamadı."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Takma ad değişikliği yok"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Takma ad değişikliği yok (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Notice yok"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4671,13 +4788,29 @@ msgstr "Günde bir kez projenin sürüm sayfasına daha yeni bir derleme olup ol
 msgid "Online"
 msgstr "Çevrimiçi"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Yalnızca TLS/SSL ile bağlanan istemciler katılabilir."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Yalnızca seçtiğiniz sunuculara bağlanın"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Yalnızca IRC operatörleri katılabilir (yalnızca IRC operatörleri ayarlayabilir)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Yalnızca oturum açmış (kayıtlı) kullanıcılar katılabilir."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Yalnızca güvenli websocket'ler desteklenmektedir"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Kanala yalnızca kayıtlı takma adı olan kullanıcılar yazabilir. Kayıtsız kullanıcılar yine de katılabilir."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4935,9 +5068,17 @@ msgstr "beklemede"
 msgid "People"
 msgstr "Kişiler"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Kanal başına anti-flood kuralları. Biçim: [N1c1[#action[Ntime]],...]:seconds. Emin değilseniz eski görünümdeki Yapılandır düğmesini kullanın."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Kalıcı"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Kalıcı kanal"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5105,6 +5246,10 @@ msgstr "Gizlilik Politikası"
 #: src/components/pages/SettingsPage.tsx
 msgid "Privacy warning:"
 msgstr "Gizlilik uyarısı:"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Özel kanal"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
@@ -5280,6 +5425,10 @@ msgstr "Yeniden bağlanılıyor. Bu başarısız olmaya devam ederse bağlantıy
 msgid "Record Audio"
 msgstr "Ses kaydet"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Kanal geçmişini kaydet. Biçim: max-lines:max-time (ör. 100 satır veya 1 gün için 100:1d)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Geçmişi max-lines:max-minutes biçiminde kaydedin. Devre dışı bırakmak için boş bırakın."
@@ -5352,6 +5501,14 @@ msgstr "Kayıtlı kimlik bilgileri"
 msgid "Registered nick required (+M)"
 msgstr "Kayıtlı takma ad gerekli (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Yalnızca kayıtlı takma adlar konuşur"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Yalnızca kayıtlı kullanıcılar"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Yalnızca kayıtlı kullanıcılar (+R)"
@@ -5359,6 +5516,10 @@ msgstr "Yalnızca kayıtlı kullanıcılar (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Reddet"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "mIRC renk kodları içeren mesajları reddet."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5493,6 +5654,10 @@ msgstr "Değiştir ve yeniden yükle"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Küfürlü sözcükleri <censored> ile değiştir"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Kanala gönderilen mesajlardaki ayarlı küfürleri <censored> ile değiştir."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5780,6 +5945,10 @@ msgstr "Gizli (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Güvenli bağlantı"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Güvenli bağlantı gerekli"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -6273,6 +6442,10 @@ msgstr "Giriş yaptı"
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
 msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve kırmızı noktasını gizler."
 
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Mesajları atmak yerine renk kodlarını sessizce kaldır."
+
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
 msgstr "Birini kocaman bir alabalıkla biraz tokatla"
@@ -6442,6 +6615,10 @@ msgstr "Katı"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Katı - Daha agresif koruma"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Renk kodlarını kaldır"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"

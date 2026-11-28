@@ -1,3 +1,4 @@
+import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
@@ -883,8 +884,8 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     if (meta?.hidden) return null;
 
     const fallback = humanizeNamedMode(spec.name);
-    const label = meta?.label ?? fallback.display;
-    const description = meta?.description ?? "";
+    const label = meta?.label ? i18n._(meta.label) : fallback.display;
+    const description = meta?.description ? i18n._(meta.description) : "";
     const group: NamedModeGroup = meta?.group ?? "properties";
 
     const stored = spec.letter
@@ -1000,7 +1001,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     return (
       <>
         {groups.map((g) => (
-          <SettingGroup key={g} title={NAMED_MODE_GROUP_LABELS[g]}>
+          <SettingGroup key={g} title={i18n._(NAMED_MODE_GROUP_LABELS[g])}>
             {grouped.get(g)}
           </SettingGroup>
         ))}

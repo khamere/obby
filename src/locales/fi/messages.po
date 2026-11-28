@@ -315,6 +315,22 @@ msgstr "*kanava*"
 msgid "*spam*"
 msgstr "*spam*"
 
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE-komentoa ei hyväksytä tällä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK on poistettu käytöstä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK-komentoa ei hyväksytä tällä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE-viestit kanavalle hylätään."
+
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
 msgstr "#kanava (valinnainen)"
@@ -472,6 +488,10 @@ msgstr "Hyväksy uusi avain"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
 msgstr "Käyttöoikeudet"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
+msgstr "Pääsynhallinta"
 
 #: src/lib/mediaDevices.ts
 msgid "Access was denied. Allow camera and microphone access in your browser or system settings, then try again."
@@ -1071,6 +1091,10 @@ msgstr "Poista ennen kuvan lähettämistä EXIF-, GPS-, kamera-, kommentti- ja k
 msgid "Biometric / security key"
 msgstr "Biometrinen tunniste / turva-avain"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Estä värikoodit"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Estä värikoodit (+c)"
@@ -1078,6 +1102,10 @@ msgstr "Estä värikoodit (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Estä CTCP-komennot kanavalla"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Estä CTCP:t"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1167,6 +1195,10 @@ msgstr "Selain ei tue WebAuthnia"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Selaimet paljastavat kaiuttimesi vasta, kun olet sallinut mikrofonin tai kameran käytön. Mitään ei tallenneta."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Valmis tulvasuojaprofiili. Käytä jotakin näistä: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1319,6 +1351,10 @@ msgstr "Kanavan avatarin esikatselu"
 msgid "Channel behavior"
 msgstr "Kanavan toiminta"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Kanavan toiminta"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Kanavabotti, vain liittyneillä kanavilla"
@@ -1332,6 +1368,10 @@ msgstr "Kanavan puolioperaattori"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Kanava on nimetty uudelleen nimestä {oldName} nimeen {newName} käyttäjän {user} toimesta{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Kanavan historia"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Kanavan historia (+H)"
@@ -1339,6 +1379,10 @@ msgstr "Kanavan historia (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Kanavan tiedot"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Kanava on merkitty yksityiseksi."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1348,6 +1392,10 @@ msgstr "Kanavan avain"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Kanavan avain (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Kanavan uudelleenohjaus"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1373,8 +1421,16 @@ msgstr "Kanavan operaattori"
 msgid "Channel Owner"
 msgstr "Kanavan omistaja"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Kanava säilyy tyhjänäkin (vain IRC-operaattorit voivat asettaa)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Kanavan ominaisuudet"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Kanavan ominaisuudet"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1851,6 +1907,10 @@ msgstr "Yhteystiedot"
 msgid "Content filtering"
 msgstr "Sisällönsuodatus"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Sisällön suodatus"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Jatka silti"
@@ -2181,6 +2241,10 @@ msgstr "Oletusviesti poissaoloilmoitukselle"
 msgid "Default Nickname"
 msgstr "Oletusnimimerkki"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Viivästä liittymiset"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
 msgstr "Viivästä liittymisiä (+D)"
@@ -2457,6 +2521,10 @@ msgstr "Valitse vetämällä, mitä tallennetaan. Peru Escape-näppäimellä."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Vedä siirtääksesi"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Hylkää kanavalle lähetetyt CTCP-viestit paitsi ACTION (/me)."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2961,6 +3029,10 @@ msgstr "files.example.com tai liitetty linkki"
 msgid "Fill in {0}"
 msgstr "Täytä {0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Suodata kirosanat"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
 msgstr "Suodata kiroilu (+G)"
@@ -2998,6 +3070,10 @@ msgstr "Ensimmäinen lähetettävä viesti"
 msgid "Flood parameters (+f)"
 msgstr "Tulvaparametrit (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Tulvasuojaprofiili"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Tulvaprofiili (+F)"
@@ -3009,6 +3085,11 @@ msgstr "Tulvasuojausprofiili (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "Tulvasuojaus"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "Tulvasuoja"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3077,6 +3158,10 @@ msgstr "Muotoile kanavien aiheet"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Muotoile tekstiä"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Ohjaa käyttäjät tälle kanavalle, jos he eivät pääse liittymään (esim. porttikiellon, rajan tai avaimen vuoksi)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3174,6 +3259,10 @@ msgstr "Piilota värit"
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Hide comments"
 msgstr "Piilota kommentit"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Piilota liittymiset, kunnes käyttäjä puhuu. Hyödyllinen vilkkailla kanavilla melun vähentämiseen."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
@@ -3411,6 +3500,10 @@ msgstr "IRC OP"
 #: src/components/ui/OperatorKey.tsx
 msgid "IRC Operator"
 msgstr "IRC-operaattori"
+
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Vain IRC-operaattorit"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
@@ -3921,6 +4014,10 @@ msgstr "Jäsenet — {0}"
 msgid "Members — {0} of {1}"
 msgstr "Jäsenet — {0}/{1}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Jäsenet eivät voi vaihtaa nimimerkkiään kanavalla ollessaan."
+
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
 msgstr "Mainitse joku"
@@ -4365,6 +4462,10 @@ msgstr "Ei vielä kutsuja, lisää yksi yltä"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Ei vielä kutsuja, pyydä kanavan operaattoria lisäämään"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Ei kutsuja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Ei kutsuja (+V)"
@@ -4373,9 +4474,17 @@ msgstr "Ei kutsuja (+V)"
 msgid "No key"
 msgstr "Ei avainta"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Ei potkuja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Ei poistoja (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Ei KNOCK-komentoa"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4410,9 +4519,17 @@ msgstr "Viestejä ei löytynyt. Hae useammista keskusteluista tai muuta suodatti
 msgid "No microphone detected."
 msgstr "Mikrofonia ei havaittu."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Ei nimimerkin vaihtoja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Ei nimimerkin vaihtoja (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Ei NOTICE-viestejä"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4671,13 +4788,29 @@ msgstr "Kysyy kerran päivässä projektin julkaisusivulta, onko uudempaa versio
 msgid "Online"
 msgstr "Verkossa"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Vain TLS/SSL-yhteydellä yhdistetyt asiakkaat voivat liittyä."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Yhdistä vain valitsemiisi palvelimiin"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat asettaa)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Vain suojatut WebSocket-yhteydet ovat tuettuja"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Vain rekisteröidyllä nimimerkillä olevat käyttäjät voivat kirjoittaa kanavalle. Rekisteröimättömät voivat silti liittyä."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4935,9 +5068,17 @@ msgstr "odottaa"
 msgid "People"
 msgstr "Ihmiset"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Kanavakohtaiset tulvasuojasäännöt. Muoto: [N1c1[#action[Ntime]],...]:seconds. Käytä vanhan näkymän Määritä-painiketta, jos et ole varma."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Pysyvä"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Pysyvä kanava"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5105,6 +5246,10 @@ msgstr "Tietosuojakäytäntö"
 #: src/components/pages/SettingsPage.tsx
 msgid "Privacy warning:"
 msgstr "Yksityisyysvaroitus:"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Yksityinen kanava"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
@@ -5280,6 +5425,10 @@ msgstr "Yhdistetään uudelleen. Muokkaa yhteyttä, jos tämä jatkuu"
 msgid "Record Audio"
 msgstr "Nauhoita ääni"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Tallenna kanavan historia. Muoto: max-lines:max-time (esim. 100:1d tarkoittaa 100 riviä tai 1 päivää)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Tallenna historia muodossa max-lines:max-minutes. Jätä tyhjäksi poistaaksesi käytöstä."
@@ -5352,6 +5501,14 @@ msgstr "Rekisteröidyt tunnisteet"
 msgid "Registered nick required (+M)"
 msgstr "Vaadi rekisteröity nimimerkki (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Vain rekisteröidyt nimimerkit puhuvat"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Vain rekisteröityneet käyttäjät"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Vain rekisteröidyt käyttäjät (+R)"
@@ -5359,6 +5516,10 @@ msgstr "Vain rekisteröidyt käyttäjät (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Hylkää"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Hylkää viestit, joissa on mIRC-värikoodeja."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5493,6 +5654,10 @@ msgstr "Korvaa ja lataa uudelleen"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Korvaa kielletyt sanat tekstillä <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Korvaa määritetyt kirosanat merkinnällä <censored> kanavalle lähetetyissä viesteissä."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5780,6 +5945,10 @@ msgstr "Salainen (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Suojattu yhteys"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Suojattu yhteys vaaditaan"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -6273,6 +6442,10 @@ msgstr "Kirjautui sisään"
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
 msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen punaisen pisteen."
 
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Poista värikoodit viesteistä hiljaa niiden hylkäämisen sijaan."
+
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
 msgstr "Läimäytä jotakuta isolla taimenella"
@@ -6442,6 +6615,10 @@ msgstr "Tiukka"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Tiukka – aggressiivisempi suojaus"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Poista värikoodit"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"

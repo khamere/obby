@@ -315,6 +315,22 @@ msgstr "*channel*"
 msgid "*spam*"
 msgstr "*spam*"
 
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "이 채널에서는 /INVITE를 받지 않습니다."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "이 채널에서는 /KICK이 비활성화되어 있습니다."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "이 채널에서는 /KNOCK을 받지 않습니다."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "채널로 보내는 /NOTICE는 거부됩니다."
+
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
 msgstr "#채널 (선택사항)"
@@ -471,6 +487,10 @@ msgstr "새 키 수락"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "접근 제어"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "접근 제어"
 
 #: src/lib/mediaDevices.ts
@@ -1071,6 +1091,10 @@ msgstr "이미지를 업로드하기 전에 PNG, JPEG, WebP 파일에서 EXIF, G
 msgid "Biometric / security key"
 msgstr "생체 인증 / 보안 키"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "색상 코드 차단"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "색상 코드 차단 (+c)"
@@ -1078,6 +1102,10 @@ msgstr "색상 코드 차단 (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "채널에서 CTCP 명령 차단"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "CTCP 차단"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1167,6 +1195,10 @@ msgstr "브라우저가 WebAuthn을 제공하지 않습니다"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "브라우저는 마이크 또는 카메라 액세스를 허용해야 스피커를 표시합니다. 아무것도 녹음되지 않습니다."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "내장 플러드 프로필입니다. very-strict, strict, normal, relaxed, very-relaxed 중 하나를 사용하세요."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1319,6 +1351,10 @@ msgstr "채널 아바타 미리보기"
 msgid "Channel behavior"
 msgstr "채널 동작"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "채널 동작"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "채널 봇(참여 중인 채널에서만)"
@@ -1332,6 +1368,10 @@ msgstr "채널 Halfop"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "{user}이(가) 채널을 {oldName}에서 {newName}(으)로 이름을 변경했습니다{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "채널 기록"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "채널 기록 (+H)"
@@ -1339,6 +1379,10 @@ msgstr "채널 기록 (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "채널 정보"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "채널이 비공개로 표시됩니다."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1348,6 +1392,10 @@ msgstr "채널 키"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "채널 키 (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "채널 전달"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1373,8 +1421,16 @@ msgstr "채널 Op"
 msgid "Channel Owner"
 msgstr "채널 소유자"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "채널이 비어도 유지됩니다(IRC 운영자만 설정 가능)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "채널 속성"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "채널 속성"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1851,6 +1907,10 @@ msgstr "연락처"
 msgid "Content filtering"
 msgstr "콘텐츠 필터링"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "콘텐츠 필터링"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "계속 진행"
@@ -2181,6 +2241,10 @@ msgstr "자리 비움 설정 시 기본 메시지"
 msgid "Default Nickname"
 msgstr "기본 닉네임"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "입장 표시 지연"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
 msgstr "입장 지연 (+D)"
@@ -2457,6 +2521,10 @@ msgstr "드래그해서 녹화할 범위를 고르세요. Escape 키로 취소�
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "드래그하여 이동"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "채널로 보낸 ACTION(/me) 이외의 CTCP 메시지를 버립니다."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2961,6 +3029,10 @@ msgstr "files.example.com 또는 붙여넣은 링크"
 msgid "Fill in {0}"
 msgstr "{0}을(를) 입력하세요"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "욕설 필터"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
 msgstr "비속어 필터링 (+G)"
@@ -2998,6 +3070,10 @@ msgstr "보낼 첫 메시지"
 msgid "Flood parameters (+f)"
 msgstr "도배 매개변수 (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "플러드 프로필"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "도배 프로필 (+F)"
@@ -3009,6 +3085,11 @@ msgstr "플러드 프로필 (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "도배 방지"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "플러드 방지"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3077,6 +3158,10 @@ msgstr "채널 주제 서식 표시"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "텍스트 서식 지정"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "입장할 수 없는 사용자(예: 차단, 인원 제한, 키)를 이 채널로 보냅니다."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3174,6 +3259,10 @@ msgstr "색상 숨기기"
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Hide comments"
 msgstr "댓글 숨기기"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "사용자가 말할 때까지 입장을 숨깁니다. 붐비는 채널에서 소음을 줄이는 데 유용합니다."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
@@ -3411,6 +3500,10 @@ msgstr "IRC OP"
 #: src/components/ui/OperatorKey.tsx
 msgid "IRC Operator"
 msgstr "IRC Operator"
+
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "IRC 운영자 전용"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
@@ -3921,6 +4014,10 @@ msgstr "멤버 — {0}명"
 msgid "Members — {0} of {1}"
 msgstr "멤버 — {1}명 중 {0}명"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "멤버는 채널에 있는 동안 닉네임을 바꿀 수 없습니다."
+
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
 msgstr "다른 사람 멘션"
@@ -4365,6 +4462,10 @@ msgstr "아직 초대가 없습니다. 위에서 추가하세요"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "아직 초대가 없습니다. 추가하려면 채널 운영자에게 요청하세요"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "초대 금지"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "초대 금지 (+V)"
@@ -4373,9 +4474,17 @@ msgstr "초대 금지 (+V)"
 msgid "No key"
 msgstr "키 없음"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "킥 금지"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "추방 금지 (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "KNOCK 금지"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4410,9 +4519,17 @@ msgstr "일치하는 메시지가 없습니다. 더 많은 채팅을 검색하�
 msgid "No microphone detected."
 msgstr "마이크가 감지되지 않았습니다."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "닉 변경 금지"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "닉네임 변경 금지 (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "NOTICE 금지"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4671,13 +4788,29 @@ msgstr "하루에 한 번 프로젝트의 릴리스 페이지에 더 새로운 �
 msgid "Online"
 msgstr "온라인"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "TLS/SSL로 연결한 클라이언트만 입장할 수 있습니다."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "직접 선택한 서버에만 연결합니다"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "IRC 운영자만 입장할 수 있습니다(IRC 운영자만 설정 가능)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "보안 웹소켓만 지원됩니다"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "등록된 닉네임을 쓰는 사용자만 채널에 메시지를 보낼 수 있습니다. 미등록 사용자도 입장은 할 수 있습니다."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4935,9 +5068,17 @@ msgstr "대기 중"
 msgid "People"
 msgstr "사람"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "채널별 플러드 방지 규칙입니다. 형식: [N1c1[#action[Ntime]],...]:seconds. 잘 모르겠다면 이전 화면의 구성 버튼을 사용하세요."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "영구"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "영구 채널"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5105,6 +5246,10 @@ msgstr "개인정보 처리방침"
 #: src/components/pages/SettingsPage.tsx
 msgid "Privacy warning:"
 msgstr "개인정보 경고:"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "비공개 채널"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
@@ -5280,6 +5425,10 @@ msgstr "다시 연결 중입니다. 계속 실패하면 연결을 편집하세�
 msgid "Record Audio"
 msgstr "음성 녹음"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "채널 기록을 저장합니다. 형식: max-lines:max-time (예: 100:1d는 100줄 또는 1일)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "기록을 max-lines:max-minutes 형식으로 저장하세요. 끄려면 비워 두세요."
@@ -5352,6 +5501,14 @@ msgstr "등록된 인증 수단"
 msgid "Registered nick required (+M)"
 msgstr "등록된 닉네임 필요 (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "등록된 닉만 발언"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "등록 사용자 전용"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "등록된 사용자만 (+R)"
@@ -5359,6 +5516,10 @@ msgstr "등록된 사용자만 (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "거부"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "mIRC 색상 코드가 들어 있는 메시지를 거부합니다."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5493,6 +5654,10 @@ msgstr "교체 후 새로 고침"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "나쁜 단어를 <censored>(으)로 바꾸기"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "채널로 보낸 메시지의 설정된 욕설을 <censored>로 바꿉니다."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5780,6 +5945,10 @@ msgstr "비밀 채널 (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "보안 연결"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "보안 연결 필요"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -6273,6 +6442,10 @@ msgstr "접속 시각"
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
 msgstr "멘션과 개인 메시지를 포함해 이 서버의 모든 것을 음소거하고 빨간 점을 숨깁니다."
 
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "메시지를 버리는 대신 색상 코드를 조용히 제거합니다."
+
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
 msgstr "큰 송어로 누군가를 살짝 때리기"
@@ -6442,6 +6615,10 @@ msgstr "엄격"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "엄격 - 더 강력한 보호"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "색상 코드 제거"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
