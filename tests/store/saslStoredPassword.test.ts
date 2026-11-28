@@ -61,3 +61,43 @@ describe("SASL PLAIN with a saved password", () => {
     ]);
   });
 });
+
+describe("SASL DRAFT-WEBAUTHN-BIO", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("names an account in any script in its hello", () => {
+    ircClient.capNegotiationComplete.delete(serverId);
+    vi.spyOn(ircClient, "getSaslMechanisms").mockReturnValue([
+      "DRAFT-WEBAUTHN-BIO",
+    ]);
+    const sent: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_id, line) => {
+      sent.push(line);
+    });
+    vi.spyOn(storage.servers, "load").mockReturnValue([
+      {
+        id: serverId,
+        host: "wss://irc.example.com",
+        port: 443,
+        nickname: "me",
+        channels: [],
+        saslEnabled: true,
+        saslMechanism: "DRAFT-WEBAUTHN-BIO",
+        saslAccountName: "пользователь",
+      },
+    ]);
+    ircClient.triggerEvent("CAP_ACKNOWLEDGED", {
+      serverId,
+      key: "sasl",
+      capabilities: "sasl",
+    });
+    ircClient.triggerEvent("AUTHENTICATE", { serverId, param: "+" });
+
+    expect(sent).toEqual([
+      "AUTHENTICATE DRAFT-WEBAUTHN-BIO",
+      `AUTHENTICATE ${base64EncodeUtf8(JSON.stringify({ username: "пользователь" }))}`,
+    ]);
+  });
+});

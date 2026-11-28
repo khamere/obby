@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { base64EncodeUtf8 } from "../../lib/base64";
 import ircClient from "../../lib/ircClient";
 import {
   type ScramState,
@@ -434,7 +435,10 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
           // a challenge JSON in the next AUTHENTICATE message.
           const hello = JSON.stringify({ username: session.username });
           session.step = 1;
-          ircClient.sendRaw(serverId, `AUTHENTICATE ${btoa(hello)}`);
+          ircClient.sendRaw(
+            serverId,
+            `AUTHENTICATE ${base64EncodeUtf8(hello)}`,
+          );
           return;
         }
         if (session.step === 1) {
