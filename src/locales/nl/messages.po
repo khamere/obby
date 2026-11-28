@@ -2306,6 +2306,11 @@ msgstr "Verbinding met {name} verbreken?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Verbinding met soju bouncer verbreken?"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "De bouncer is losgekoppeld van {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Ontdekken"

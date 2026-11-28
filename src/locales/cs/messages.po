@@ -2306,6 +2306,11 @@ msgstr "Odpojit od {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Odpojit od soju bounceru?"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer je odpojen od sítě {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Objevovat"

@@ -2306,6 +2306,11 @@ msgstr "{name} bağlantısı kesilsin mi?"
 msgid "Disconnect from soju bouncer?"
 msgstr "soju bouncer bağlantısı kesilsin mi?"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer, {0} ağıyla bağlantısını kaybetti"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Keşfet"
