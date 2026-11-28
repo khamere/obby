@@ -345,6 +345,12 @@ const saveUISelections = storage.uiSelections.save;
 const patchUISelections = (patch: Partial<UISelections>) =>
   saveUISelections({ ...loadUISelections(), ...patch });
 
+// No connecting server takes over a selection that names a removed server, so we start with none.
+function loadSelectedServerId(): string | null {
+  const id = loadUISelections().selectedServerId;
+  return id && loadSavedServers().some((s) => s.id === id) ? id : null;
+}
+
 function serverSupportsMetadata(serverId: string): boolean;
 function serverSupportsMetadata(serverId: string): boolean {
   const state = useStore.getState();
@@ -1436,7 +1442,7 @@ const useStore = create<AppState>((set, get) => ({
 
   // UI state
   ui: {
-    selectedServerId: loadUISelections().selectedServerId, // Load immediately from localStorage
+    selectedServerId: loadSelectedServerId(),
     perServerSelections: loadUISelections().perServerSelections, // Load immediately from localStorage
     sidebarPreferences: loadUISelections().sidebarPreferences || {
       channelList: { isVisible: true, width: 264 },
@@ -3542,6 +3548,10 @@ const useStore = create<AppState>((set, get) => ({
         .filter((s) => s.bouncerServerId === serverId)
         .map((s) => s.id),
     ]);
+    const selectedId = get().ui.selectedServerId;
+    const selectedParentId = get().servers.find(
+      (s) => s.id === selectedId,
+    )?.bouncerServerId;
     closeServerConnections(toRemove);
     for (const id of toRemove) {
       forgetLeftChannels(id);
@@ -3560,12 +3570,6 @@ const useStore = create<AppState>((set, get) => ({
       const remainingServers = state.servers.filter(
         (server) => !toRemove.has(server.id),
       );
-      // A server removed in the background leaves the open chat where it is.
-      const isSelectionKept = remainingServers.some(
-        (server) => server.id === state.ui.selectedServerId,
-      );
-      const newSelectedServerId =
-        remainingServers.length > 0 ? remainingServers[0].id : null;
 
       const clearConnectionState =
         state.connectingServerId && toRemove.has(state.connectingServerId)
@@ -3575,20 +3579,17 @@ const useStore = create<AppState>((set, get) => ({
       return {
         servers: remainingServers,
         ...clearConnectionState,
-        ui: {
-          ...state.ui,
-          ...(isSelectionKept
-            ? {}
-            : {
-                selectedServerId: newSelectedServerId,
-                selectedChannelId: newSelectedServerId
-                  ? remainingServers[0].channels[0]?.id || null
-                  : null,
-              }),
-          disconnectConfirmTarget: null,
-        },
+        ui: { ...state.ui, disconnectConfirmTarget: null },
       };
     });
+
+    // A server removed in the background leaves the open chat where it is,
+    // and a removed network hands the view to its bouncer.
+    if (selectedId && toRemove.has(selectedId)) {
+      const remaining = get().servers;
+      const parent = remaining.find((s) => s.id === selectedParentId);
+      get().selectServer(parent?.id ?? remaining[0]?.id ?? null);
+    }
   },
 
   updateServer: (serverId, config) => {

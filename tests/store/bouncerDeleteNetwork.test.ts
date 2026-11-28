@@ -857,7 +857,7 @@ describe("deleting a bouncer network", () => {
 
     expect(useStore.getState().ui).toMatchObject({
       selectedServerId: PARENT,
-      selectedChannelId: null,
+      perServerSelections: { [PARENT]: { selectedChannelId: null } },
     });
   });
 
