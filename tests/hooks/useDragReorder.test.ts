@@ -156,6 +156,51 @@ describe("useDragReorder", () => {
     expect(result.current.dragOverItemId).toBeNull();
   });
 
+  it("drops past the end of its own list onto its last item when another list follows", () => {
+    const items = ["item-1", "item-2", "item-3"];
+    setupDOMElements([...items, "other-1", "other-2"]);
+    const { result } = renderHook(() =>
+      useDragReorder({ items, getItemId: (id) => id, onReorder }),
+    );
+    const item1El = document.querySelector(
+      '[data-item-id="item-1"]',
+    ) as HTMLElement;
+
+    act(() => {
+      result.current.handlePointerDown(
+        createPointerEvent("pointerdown", {
+          clientY: 25,
+          currentTarget: item1El,
+        }),
+        "item-1",
+      );
+    });
+    act(() => {
+      result.current.handlePointerMove(
+        createPointerEvent("pointermove", { clientY: 35 }),
+      );
+    });
+    act(() => {
+      result.current.handlePointerMove(
+        createPointerEvent("pointermove", { clientY: 225 }),
+      );
+    });
+
+    expect(result.current.dragOverItemId).toBe("item-3");
+
+    act(() => {
+      result.current.handlePointerUp(
+        createPointerEvent("pointerup", { clientY: 225 }),
+      );
+    });
+
+    expect(onReorder).toHaveBeenCalledWith(
+      ["item-2", "item-3", "item-1"],
+      "item-1",
+      "item-3",
+    );
+  });
+
   it("should not reorder when dragging to bottom and back to original position", () => {
     const items = ["item-1", "item-2", "item-3", "item-4"];
     setupDOMElements(items);
