@@ -587,13 +587,23 @@ describe("own and linked stylesheets", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("refuses a stylesheet over a million characters, own or linked", async () => {
+  it("refuses own CSS over a million characters", () => {
     const huge = ".a{color:red}".repeat(100_000);
     expect(huge.length).toBeGreaterThan(1_000_000);
     expect(() => saveOwnCss(huge)).toThrow("too-large");
     expect(backing.has("obby.customCss")).toBe(false);
+  });
 
-    remote.body = huge;
+  it("applies a linked stylesheet over a million characters without keeping a copy", async () => {
+    remote.body = ".a{color:red}".repeat(100_000);
+    await setCssLink(LINK);
+    expect(getCustomCssState().linkStatus).toBe("ok");
+    expect(linkStyleText()).toBe(remote.body);
+    expect(backing.has("obby.customCss.linkCache")).toBe(false);
+  });
+
+  it("refuses a linked stylesheet over five million characters", async () => {
+    remote.body = ".a{color:red}".repeat(400_000);
     await setCssLink(LINK);
     expect(getCustomCssState().linkStatus).toBe("error");
     expect(backing.has("obby.customCss.linkCache")).toBe(false);
