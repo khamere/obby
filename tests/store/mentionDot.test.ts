@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
-import {
-  hasUnreadMention,
-  serverHasUnreadMention,
-} from "../../src/lib/unreadMentions";
+import { hasUnreadMention, serverUnread } from "../../src/lib/unreadMentions";
 import useStore from "../../src/store";
 import type { Channel, Message, PrivateChat, Server } from "../../src/types";
 
@@ -104,14 +101,14 @@ describe("mention indicators", () => {
     select({ selectedChannelId: null, selectedPrivateChatId: "bob" });
     feed("@msgid=a :bob!u@h PRIVMSG me :hi");
     expect(pm().isMentioned).toBe(false);
-    expect(serverHasUnreadMention(server())).toBe(false);
+    expect(serverUnread(server()).mentions > 0).toBe(false);
   });
 
   it("still flags a DM that is not open", () => {
     select({ selectedChannelId: "c1", selectedPrivateChatId: null });
     feed("@msgid=a :bob!u@h PRIVMSG me :hi");
     expect(hasUnreadMention(pm())).toBe(true);
-    expect(serverHasUnreadMention(server())).toBe(true);
+    expect(serverUnread(server()).mentions > 0).toBe(true);
   });
 
   it("ignores a mention flag without a count, as the badge does", () => {

@@ -12,4 +12,11 @@ describe("settings registry defaults", () => {
       true,
     );
   });
+
+  it("registers the name in replies with the default the app starts with", () => {
+    expect(useStore.getState().globalSettings.nameInReplies).toBe(true);
+    expect(
+      settingsRegistry.get("preferences.nameInReplies")?.defaultValue,
+    ).toBe(true);
+  });
 });

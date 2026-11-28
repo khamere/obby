@@ -124,6 +124,18 @@ msgstr "{c, plural, one {1 time} other {{c} times}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# joined} other {# joined}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# left} other {# left}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# quit} other {# quit}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# result} other {# results}}"
@@ -430,6 +442,10 @@ msgstr "A font installed on this device. Used when Chat font is set to Custom."
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "A month ago"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -3794,6 +3810,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Mark as bot - usually 'on' or empty"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Mark as read"
 
@@ -3801,6 +3820,8 @@ msgstr "Mark as read"
 msgid "Mark as verified"
 msgstr "Mark as verified"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Mark every chat on every network read"
@@ -4408,12 +4429,12 @@ msgid "No slash commands yet"
 msgstr "No slash commands yet"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "No sound, notification or red dot for messages from this person."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "No sound, notification or unread mark for messages from this person."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "No sound, notification or red dot from this channel, even when someone mentions you."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "No sound, notification or unread mark from this channel, even when someone mentions you."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5169,6 +5190,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "reacted to this message"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5881,6 +5903,10 @@ msgstr "Sending"
 msgid "Sending…"
 msgstr "Sending…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Sent as <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Sent unencrypted because OTR encrypts text only"
@@ -6128,6 +6154,7 @@ msgstr "Show Kicks"
 msgid "show less"
 msgstr "show less"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6137,6 +6164,7 @@ msgstr "Show less"
 msgid "show more"
 msgstr "show more"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Show more"
@@ -6224,8 +6252,8 @@ msgid "Signed on"
 msgstr "Signed on"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Silences everything on this server, including mentions and private messages, and hides its red dot."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6291,6 +6319,10 @@ msgstr "Speaker {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Speaker selection isn't supported in this browser."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Start a reply with the person's name"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7202,6 +7234,7 @@ msgstr "Very Relaxed"
 msgid "Very Strict"
 msgstr "Very Strict"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
