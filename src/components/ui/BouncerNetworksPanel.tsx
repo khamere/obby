@@ -52,7 +52,7 @@ function rankNetwork(n: BouncerNetwork): number {
   return 3;
 }
 
-export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
+const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
   bouncerServerId,
 }) => {
   const { t } = useLingui();
@@ -453,5 +453,16 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
     </div>
   );
 };
+
+// Each bouncer numbers its networks on its own, so we start the panel afresh
+// when the user switches to another bouncer.
+export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
+  bouncerServerId,
+}) => (
+  <BouncerNetworksPanelFor
+    key={bouncerServerId}
+    bouncerServerId={bouncerServerId}
+  />
+);
 
 export default BouncerNetworksPanel;

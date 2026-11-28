@@ -190,6 +190,33 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     expect(screen.queryByTestId("bouncer-form-host")).toBeNull();
   });
 
+  it("does not carry an edit over to another bouncer with the same network id", () => {
+    const { rerender } = render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+    act(() =>
+      testStore.setState((s) => ({
+        servers: [
+          { id: "bnc", name: "bouncer", isConnected: true },
+          { id: "bnc2", name: "other bouncer", isConnected: true },
+        ],
+        bouncers: {
+          ...s.bouncers,
+          bnc2: { ...s.bouncers.bnc, serverId: "bnc2" },
+        },
+      })),
+    );
+
+    rerender(<BouncerNetworksPanel bouncerServerId="bnc2" />);
+    expect(screen.queryByTestId("bouncer-form-name")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("bouncer-row-edit-7"));
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("TestNet");
+    fireEvent.change(screen.getByTestId("bouncer-form-name"), {
+      target: { value: "Other" },
+    });
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
+  });
+
   it("lets the user save again after saving while the control connection is down", () => {
     testStore.setState({
       servers: [{ id: "bnc", name: "bouncer", isConnected: false }],
