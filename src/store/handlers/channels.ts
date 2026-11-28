@@ -420,32 +420,6 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
         return server;
       });
 
-      // Check if current user has operator status in this channel and update their modes
-      const currentUser = state.currentUser;
-      if (currentUser) {
-        const currentUserInChannel = users.find(
-          (user) =>
-            user.username.toLowerCase() === currentUser.username.toLowerCase(),
-        );
-        if (currentUserInChannel?.status) {
-          // Check if user has operator status (contains '@' or other operator prefixes)
-          const hasOperatorStatus =
-            currentUserInChannel.status.includes("@") ||
-            currentUserInChannel.status.includes("~") ||
-            currentUserInChannel.status.includes("&");
-          if (hasOperatorStatus && !currentUser.modes?.includes("o")) {
-            // Update currentUser with operator modes
-            return {
-              servers: updatedServers,
-              currentUser: {
-                ...currentUser,
-                modes: currentUser.modes ? `${currentUser.modes}o` : "o",
-              },
-            };
-          }
-        }
-      }
-
       return { servers: updatedServers };
     });
   });
