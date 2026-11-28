@@ -220,6 +220,28 @@ describe("ChannelSettingsPage", () => {
     ).toBeInTheDocument();
   });
 
+  test("shows the add mask input to an operator the roster spells in another case", () => {
+    const getCurrentUser = vi.mocked(ircClient.getCurrentUser);
+    const original = getCurrentUser.getMockImplementation();
+    getCurrentUser.mockReturnValue({
+      id: "test-user",
+      username: "Tester",
+      isOnline: true,
+    });
+    try {
+      applyMockState(createMockState({ status: "@" }));
+      renderPage({ section: "bans" });
+
+      expect(
+        screen.getByPlaceholderText(
+          "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+        ),
+      ).toBeInTheDocument();
+    } finally {
+      if (original) getCurrentUser.mockImplementation(original);
+    }
+  });
+
   test("shows the loading row while the modes are fetched", () => {
     renderPage();
 
