@@ -16,6 +16,8 @@ export function isScrolledToBottom(
 export interface UseScrollToBottomOptions {
   tolerance?: number;
   channelId?: string | null;
+  // A list we open on a saved position above the bottom starts scrolled up.
+  isInitiallyScrolledUp?: boolean;
 }
 
 export interface UseScrollToBottomReturn {
@@ -29,8 +31,12 @@ export function useScrollToBottom(
   endElementRef: RefObject<HTMLElement | null>,
   options: UseScrollToBottomOptions = {},
 ): UseScrollToBottomReturn {
-  const { tolerance = SCROLL_TOLERANCE, channelId } = options;
-  const [isScrolledUp, setIsScrolledUp] = useState(false);
+  const {
+    tolerance = SCROLL_TOLERANCE,
+    channelId,
+    isInitiallyScrolledUp = false,
+  } = options;
+  const [isScrolledUp, setIsScrolledUp] = useState(isInitiallyScrolledUp);
   const wasAtBottomRef = useRef(true);
 
   const scrollToBottom = useCallback(() => {

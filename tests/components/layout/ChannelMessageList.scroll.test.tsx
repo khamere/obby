@@ -556,6 +556,27 @@ describe("ChannelMessageList scroll state", () => {
     expect(state?.visibleCount).toBe(60);
   });
 
+  it("keeps the saved number of rows when a list is mounted again on a saved position", () => {
+    useStore.setState({
+      messages: {
+        [defaultProps.channelKey]: Array.from({ length: 300 }, (_, i) =>
+          makeMsg(`m-${i}`),
+        ),
+      },
+    });
+    const ref = createRef<ChannelMessageListHandle>();
+    const { container } = render(
+      <ChannelMessageList
+        {...defaultProps}
+        ref={ref}
+        initialScrollState={{ scrollTop: 900, visibleCount: 250 }}
+      />,
+    );
+
+    expect(ref.current?.getScrollState().visibleCount).toBe(250);
+    expect(container.querySelectorAll("[data-message-id]")).toHaveLength(250);
+  });
+
   it("marks at-bottom when initialScrollState is null (user was at bottom when they left)", () => {
     const ref = createRef<ChannelMessageListHandle>();
     render(

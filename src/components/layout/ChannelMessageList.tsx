@@ -281,7 +281,10 @@ export const ChannelMessageList = forwardRef<
     const { isScrolledUp, wasAtBottomRef, scrollToBottom } = useScrollToBottom(
       messagesContainerRef,
       messagesEndRef,
-      { channelId: `${channelId || privateChatId}-${isMemberListVisible}` },
+      {
+        channelId: `${channelId || privateChatId}-${isMemberListVisible}`,
+        isInitiallyScrolledUp: !!initialScrollState,
+      },
     );
 
     // Snapshot of the last known scroll position captured while the container was visible.
