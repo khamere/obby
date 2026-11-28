@@ -49,7 +49,6 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   animate = true,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
   const isTouch = useIsTouchInput();
   const swipeRef = useSwipeToDismiss(onClose);
   const setModal = useCallback(
@@ -73,20 +72,28 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     return () => document.removeEventListener("keydown", handleEsc);
   }, [isOpen, onClose, closeOnEsc]);
 
+  // A dialog that is unmounted rather than closed gets no closed render, so
+  // we hand focus back to its opener in the cleanup, unless the caller has
+  // already moved it somewhere on purpose.
   useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement;
-      // A touch keyboard opening on its own would cover the sheet, so we only
-      // move focus into a text field for a mouse and keyboard.
-      if (isTouch) return;
-      setTimeout(() => {
-        const modal = modalRef.current;
-        if (!modal || modal.contains(document.activeElement)) return;
-        (findTextField(modal) ?? modal).focus();
-      }, 50);
-    } else {
-      previousActiveElement.current?.focus();
-    }
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const restoreFocus = () => {
+      const active = document.activeElement;
+      if (!active || active === document.body) opener?.focus();
+    };
+    // A touch keyboard opening on its own would cover the sheet, so we only
+    // move focus into a text field for a mouse and keyboard.
+    if (isTouch) return restoreFocus;
+    const timer = setTimeout(() => {
+      const modal = modalRef.current;
+      if (!modal || modal.contains(document.activeElement)) return;
+      (findTextField(modal) ?? modal).focus();
+    }, 50);
+    return () => {
+      clearTimeout(timer);
+      restoreFocus();
+    };
   }, [isOpen, isTouch]);
 
   // A dialog opened from inside this one renders in its own portal, and
