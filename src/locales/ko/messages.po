@@ -403,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취약할 수 있습니다."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1시간"
 
@@ -410,7 +411,12 @@ msgstr "1시간"
 msgid "1 new mention"
 msgstr "새 멘션 1개"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1주"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24시간"
 
@@ -1990,6 +1996,10 @@ msgstr "이 링크를 불러올 수 없습니다. 원본 .json 파일을 가리�
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "파일 호스트에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "파일 호스트에 연결할 수 없습니다. 연결을 확인하거나 호스트에서 expires-at 및 x-zipline-deletes-at 헤더를 허용하세요(CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "등록하지 못했습니다. 다시 시도하세요"
@@ -2236,6 +2246,10 @@ msgstr "이 초대 삭제"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "이 메시지를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "업로드 삭제 시점"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4161,6 +4175,10 @@ msgstr "네트워크 이름"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "{0}의 네트워크"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "안 함"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

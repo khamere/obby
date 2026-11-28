@@ -403,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Säkerhetsrisk!</0> Den här anslutningen kan vara sårbar för avlyssning eller man-in-the-middle-attacker."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 timme"
 
@@ -410,7 +411,12 @@ msgstr "1 timme"
 msgid "1 new mention"
 msgstr "1 ny omnämning"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 vecka"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 timmar"
 
@@ -1990,6 +1996,10 @@ msgstr "Länken kunde inte läsas in. Den måste peka på den råa .json-filen."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Kunde inte nå filvärden. Kontrollera anslutningen och försök igen."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Kunde inte nå filvärden. Kontrollera anslutningen eller tillåt rubrikerna expires-at och x-zipline-deletes-at på värden (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Det gick inte att registrera. Försök igen"
@@ -2236,6 +2246,10 @@ msgstr "Ta bort den här inbjudan"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Ta bort det här meddelandet? Det kan inte ångras."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Radera uppladdningar efter"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4161,6 +4175,10 @@ msgstr "Nätverksnamn"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Nätverk på {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Aldrig"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

@@ -403,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Risc de securitate!</0> Această conexiune poate fi vulnerabilă la interceptare sau atacuri man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 oră"
 
@@ -410,7 +411,12 @@ msgstr "1 oră"
 msgid "1 new mention"
 msgstr "1 mențiune nouă"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 săptămână"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 de ore"
 
@@ -1990,6 +1996,10 @@ msgstr "Acest link nu a putut fi încărcat. Trebuie să indice direct fișierul
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea și încearcă din nou."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea sau permite antetele expires-at și x-zipline-deletes-at pe gazdă (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Înregistrarea a eșuat. Încearcă din nou"
@@ -2236,6 +2246,10 @@ msgstr "Șterge această invitație"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Ștergeți acest mesaj? Această acțiune nu poate fi anulată."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Șterge încărcările după"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4161,6 +4175,10 @@ msgstr "Nume rețea"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Rețele pe {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Niciodată"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

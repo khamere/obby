@@ -403,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>セキュリティリスク!</0> この接続は、傍受や中間者攻撃を受ける可能性があります。"
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1時間"
 
@@ -410,7 +411,12 @@ msgstr "1時間"
 msgid "1 new mention"
 msgstr "新しいメンション 1 件"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1週間"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24時間"
 
@@ -1990,6 +1996,10 @@ msgstr "このリンクを読み込めませんでした。生の .json ファ�
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "ファイルホストに接続できませんでした。接続を確認して、もう一度お試しください。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "ファイルホストに接続できませんでした。接続を確認するか、ホストで expires-at と x-zipline-deletes-at ヘッダーを許可してください (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "登録できませんでした。もう一度お試しください"
@@ -2236,6 +2246,10 @@ msgstr "この招待を削除"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "このメッセージを削除しますか？この操作は元に戻せません。"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "アップロードを削除するまでの期間"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4161,6 +4175,10 @@ msgstr "ネットワーク名"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "{0} のネットワーク"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "削除しない"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

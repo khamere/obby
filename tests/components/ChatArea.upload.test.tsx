@@ -82,7 +82,7 @@ describe("a file sent from the composer", () => {
 
   beforeEach(() => {
     sent = [];
-    setUserFilehost({ url: "https://files.example", token: "" });
+    setUserFilehost({ url: "https://files.example", token: "", expiry: "" });
     vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
       if (!/^@\+typing=\S+ TAGMSG /.test(line)) sent.push(line);
     });
@@ -106,7 +106,7 @@ describe("a file sent from the composer", () => {
   });
 
   afterEach(() => {
-    setUserFilehost({ url: "", token: "" });
+    setUserFilehost({ url: "", token: "", expiry: "" });
     vi.restoreAllMocks();
   });
 
@@ -178,6 +178,17 @@ describe("a file sent from the composer", () => {
         autoFallbackToSingleLine: true,
       },
     }));
+  });
+
+  it("uploads with the expiry saved for the user's own host", async () => {
+    setUserFilehost({ url: "https://files.example", token: "", expiry: "1d" });
+    vi.mocked(uploadToUserFilehost).mockClear();
+    await sendFile("see this", []);
+
+    expect(uploadToUserFilehost).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(uploadToUserFilehost).mock.calls[0][1].host.expiry).toBe(
+      "1d",
+    );
   });
 
   describe("in reply to a bridged person", () => {
@@ -258,7 +269,7 @@ describe("a file whose upload never starts", () => {
     }));
 
   beforeEach(() => {
-    setUserFilehost({ url: "", token: "" });
+    setUserFilehost({ url: "", token: "", expiry: "" });
     vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
     vi.spyOn(ircClient, "requestToken").mockImplementation(() => {});
     vi.mocked(waitForAuthToken).mockImplementation(

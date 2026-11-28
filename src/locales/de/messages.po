@@ -403,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Sicherheitsrisiko!</0> Diese Verbindung kann anfällig für Abhören oder Man-in-the-Middle-Angriffe sein."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 Stunde"
 
@@ -410,7 +411,12 @@ msgstr "1 Stunde"
 msgid "1 new mention"
 msgstr "1 neue Erwähnung"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 Woche"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 Stunden"
 
@@ -1990,6 +1996,10 @@ msgstr "Dieser Link konnte nicht geladen werden. Er muss direkt auf die .json-Da
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Der Dateihost ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Der Dateihost ist nicht erreichbar. Prüfe deine Verbindung oder erlaube auf dem Host die Header expires-at und x-zipline-deletes-at (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Registrierung fehlgeschlagen. Versuche es erneut"
@@ -2236,6 +2246,10 @@ msgstr "Diese Einladung löschen"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Diese Nachricht löschen? Dies kann nicht rückgängig gemacht werden."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Uploads löschen nach"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4161,6 +4175,10 @@ msgstr "Netzwerkname"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Netzwerke auf {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nie"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
