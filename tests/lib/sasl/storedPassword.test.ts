@@ -14,6 +14,11 @@ describe("stored passwords", () => {
     },
   );
 
+  test("keeps a leading byte order mark", () => {
+    const password = "\uFEFFsecret";
+    expect(decodeStoredPassword(encodeStoredPassword(password))).toBe(password);
+  });
+
   test("reads back a Latin-1 password saved without the UTF-8 marker", () => {
     expect(decodeStoredPassword(btoa("pässwörd"))).toBe("pässwörd");
     expect(decodeStoredPassword("c2VjcmV0")).toBe("secret");
