@@ -816,6 +816,10 @@ msgstr "Android rechazó la actualización porque la firmó otra persona. Instá
 msgid "Anonymous Analytics:"
 msgstr "Analíticas anónimas:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Cualquier IdP que publique /.well-known/openid-configuration y emita tokens de acceso JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "App"
@@ -1649,6 +1653,22 @@ msgstr "cliente"
 msgid "Client"
 msgstr "Cliente"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID de cliente"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID de cliente desde console.cloud.google.com -> APIs & Services -> Credentials. En el servidor: jwks-file desde https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID de cliente desde github.com/settings/developers. Tokens opacos; el servidor necesita un oauth-provider con userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "El ID de cliente es obligatorio."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "Límite de clientes (+l)"
@@ -1800,6 +1820,10 @@ msgstr "Configurar"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "Configurar sonidos de notificación y resaltados"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Configurado por el administrador de tu red."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "Mensaje predeterminado al marcarse como ausente"
 msgid "Default Nickname"
 msgstr "Apodo predeterminado"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Predeterminado: <0>{redirectDefault}</0>. Regístralo en tu IdP."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "Retrasar entradas"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "Mostrar todos los eventos del servidor en el chat"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Nombre visible"
 
@@ -3527,6 +3556,22 @@ msgstr "Servidores IRC:"
 msgid "is now known as **{newNick}**"
 msgstr "ahora se llama **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "El emisor es https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "El emisor es https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL del emisor"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "La URL del emisor es obligatoria."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "El historial de chat guardado permanece en este dispositivo. Una red que vuelvas a añadir solo lo recupera si el bouncer le asigna el mismo ID."
@@ -3606,6 +3651,10 @@ msgstr "Ir al mensaje"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "Ir a la más antigua"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — el servidor valida localmente (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "Mover a carpeta"
 msgid "Multiline on Shift+Enter"
 msgstr "Multilínea con Shift+Enter"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Debe coincidir con el bloque <0>oauth-provider \"name\"</0> del servidor IRC (la opción <1>userinfo-url</1> de obbyircd)."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "No se envió. Escribe el comando en una sola línea"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "No enviado. Vuelve a conectarte o usa un chat donde el bot ofrezca este comando"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Sin iniciar sesión"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Nota: Modificar los metadatos del canal requiere permisos de operador (@) o superiores. Los cambios serán visibles para todos los usuarios que admitan la especificación METADATA."
@@ -4709,6 +4766,10 @@ msgstr "Identidad OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Inicio de sesión OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "¡Vaya! ¡División de red! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Opaco — el servidor consulta el endpoint userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "Pega CSS aquí o sube un archivo .css"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Pega aquí el JSON de reglas o sube un archivo .json"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Pega la URL de tu tenant, p. ej. https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "Pronombres"
 msgid "Protected topic (+t)"
 msgstr "Tema protegido (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Plantilla de proveedor"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "El proveedor no devolvió ningún token bearer."
@@ -5325,6 +5398,13 @@ msgstr "ejecutó"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Registro sin procesar"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Volver a iniciar sesión con {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "La recuperación falló: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Rojo"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Sustituir la URI de redirección (opcional)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "Escanea este código QR con tu aplicación de autenticación y confirma 
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Programa quedadas y recuérdaselo al canal antes de empezar."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Scopes (separados por espacios)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Desplazar el chat a esta respuesta"
@@ -6156,6 +6244,10 @@ msgstr "Contraseña del servidor"
 msgid "Server Password (PASS)"
 msgstr "Contraseña del servidor (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Nombre del proveedor en el servidor"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "El servidor rechazó la solicitud ({code})."
@@ -6421,9 +6513,22 @@ msgstr "Se muestra detrás de los mensajes, guardada en este navegador"
 msgid "Sidebar background"
 msgstr "Fondo de la barra lateral"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Iniciar sesión con {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Inicia sesión con el proveedor para vincularlo a tu cuenta. Después podrás entrar con él en futuras conexiones (SASL OAUTHBEARER e IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Cerrar sesión"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "El inicio de sesión falló, estás chateando como invitado. Inicia sesi
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Error al iniciar sesión. Revisa el nombre de cuenta y la contraseña"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Sesión iniciada"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Sesión iniciada (token caducado)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Sesión iniciada (el token caduca en ~{mins} min)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Conectado el"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Iniciando sesión…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "Alternar lista de miembros"
 msgid "Toggle Notifications"
 msgstr "Alternar notificaciones"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Tipo de token"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "herramienta"
@@ -7291,6 +7417,10 @@ msgstr "Usa una hoja de estilos más pequeña. Esta no cabe en el almacenamiento
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Usa al menos {PASSWORD_MIN_LENGTH} caracteres."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Iniciar sesión con OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

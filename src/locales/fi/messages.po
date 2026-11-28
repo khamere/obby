@@ -816,6 +816,10 @@ msgstr "Android hylkäsi päivityksen, koska sen on allekirjoittanut joku muu. A
 msgid "Anonymous Analytics:"
 msgstr "Anonyymi analytiikka:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Mikä tahansa IdP, joka julkaisee /.well-known/openid-configuration-tiedoston ja myöntää JWT-käyttötunnisteita."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Sovellus"
@@ -1649,6 +1653,22 @@ msgstr "asiakas"
 msgid "Client"
 msgstr "Asiakasohjelma"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "Asiakastunnus"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "Asiakastunnus osoitteesta console.cloud.google.com -> APIs & Services -> Credentials. Palvelimella: jwks-file osoitteesta https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "Asiakastunnus osoitteesta github.com/settings/developers. Läpinäkymättömät tunnisteet; palvelin tarvitsee oauth-provider-lohkon, jossa userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "Asiakastunnus vaaditaan."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "Käyttäjärajoitus (+l)"
@@ -1800,6 +1820,10 @@ msgstr "Määritä"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "Määritä ilmoitusäänet ja korostukset"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Verkon ylläpitäjän määrittämä."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "Oletusviesti poissaoloilmoitukselle"
 msgid "Default Nickname"
 msgstr "Oletusnimimerkki"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Oletus: <0>{redirectDefault}</0>. Rekisteröi tämä IdP:ssäsi."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "Viivästä liittymiset"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "Näytä kaikki palvelintapahtumat chatissa"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Näyttönimi"
 
@@ -3527,6 +3556,22 @@ msgstr "IRC-palvelimet:"
 msgid "is now known as **{newNick}**"
 msgstr "on nyt tunnettu nimellä **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Myöntäjä on https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Myöntäjä on https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "Myöntäjän URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "Myöntäjän URL vaaditaan."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "Tallennettu keskusteluhistoria säilyy tällä laitteella. Uudelleen lisätty verkko saa sen takaisin vain, jos bouncer antaa sille saman tunnuksen."
@@ -3606,6 +3651,10 @@ msgstr "Siirry viestiin"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "Siirry vanhimpaan"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — palvelin tarkistaa paikallisesti (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "Siirrä kansioon"
 msgid "Multiline on Shift+Enter"
 msgstr "Monirivinen Shift+Enter-painikkeella"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Täytyy vastata IRC-palvelimen lohkoa <0>oauth-provider \"name\"</0> (obbyircd:n asetus <1>userinfo-url</1>)."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "Ei lähetetty. Kirjoita komento yhdelle riville"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Ei lähetetty. Yhdistä uudelleen tai käytä keskustelua, jossa botti tarjoaa tämän komennon"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Ei kirjautunut"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Huomio: kanavan metatietojen muokkaaminen vaatii operaattorin (@) tai korkeamman oikeuden. Muutokset näkyvät kaikille käyttäjille, jotka tukevat METADATA-määritystä."
@@ -4709,6 +4766,10 @@ msgstr "OAuth-identiteetti"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Kirjautuminen OAuth2 / OIDC -palvelulla"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "Hups! Verkon jako! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Läpinäkymätön — palvelin kysyy userinfo-päätepisteeltä (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "Liitä CSS tähän tai lataa .css-tiedosto"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Liitä sääntöjen JSON tähän tai lataa .json-tiedosto"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Liitä tenanttisi URL, esim. https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "Pronominit"
 msgid "Protected topic (+t)"
 msgstr "Suojattu aihe (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Palveluntarjoajan pohja"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Palveluntarjoaja ei palauttanut bearer-tunnusta."
@@ -5325,6 +5398,13 @@ msgstr "suoritti"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Raakaloki"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Kirjaudu uudelleen palvelulla {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "Palautus epäonnistui: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Punainen"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Ohita uudelleenohjauksen URI (valinnainen)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "Skannaa tämä QR-koodi todennussovelluksellasi ja vahvista sen näyttä
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Ajoita tapaamiset ja muistuta kanavaa ennen alkua."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Scopet (välilyönnillä erotettuina)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Vieritä keskustelu tähän vastaukseen"
@@ -6156,6 +6244,10 @@ msgstr "Palvelimen salasana"
 msgid "Server Password (PASS)"
 msgstr "Palvelimen salasana (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Palveluntarjoajan nimi palvelimella"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "Palvelin hylkäsi pyynnön ({code})."
@@ -6421,9 +6513,22 @@ msgstr "Näytetään viestien takana, tallennettu tähän selaimeen"
 msgid "Sidebar background"
 msgstr "Sivupalkin tausta"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Kirjaudu palvelulla {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Kirjaudu palveluntarjoajalla yhdistääksesi sen tiliisi. Sen jälkeen voit kirjautua sillä myöhemmillä yhteyksillä (SASL OAUTHBEARER ja IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Kirjaudu ulos"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "Kirjautuminen epäonnistui, joten keskustelet vieraana. Kirjaudu uudelle
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Kirjautuminen epäonnistui. Tarkista tilin nimi ja salasana"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Kirjautunut"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Kirjautunut (tunniste vanhentunut)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Kirjautunut (tunniste vanhenee ~{mins} min kuluttua)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Kirjautui sisään"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Kirjaudutaan…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "Näytä/piilota jäsenlista"
 msgid "Toggle Notifications"
 msgstr "Näytä/piilota ilmoitukset"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Tunnisteen tyyppi"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "työkalu"
@@ -7291,6 +7417,10 @@ msgstr "Käytä pienempää tyylitiedostoa. Tämä ei mahdu tämän selaimen tal
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Käytä vähintään {PASSWORD_MIN_LENGTH} merkkiä."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Kirjaudu OAuth2:lla (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

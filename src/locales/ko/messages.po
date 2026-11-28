@@ -816,6 +816,10 @@ msgstr "다른 사람이 서명한 업데이트라서 Android가 거부했습니
 msgid "Anonymous Analytics:"
 msgstr "익명 분석:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "/.well-known/openid-configuration을 게시하고 JWT 액세스 토큰을 발급하는 모든 IdP."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "앱"
@@ -1649,6 +1653,22 @@ msgstr "클라이언트"
 msgid "Client"
 msgstr "클라이언트"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "클라이언트 ID"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "클라이언트 ID는 console.cloud.google.com -> APIs & Services -> Credentials에서 확인합니다. 서버 측: jwks-file은 https://www.googleapis.com/oauth2/v3/certs에서 받습니다."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "클라이언트 ID는 github.com/settings/developers에서 확인합니다. 불투명 토큰이므로 서버에 userinfo-url \"https://api.github.com/user\"가 있는 oauth-provider가 필요합니다."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "클라이언트 ID가 필요합니다."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "클라이언트 제한 (+l)"
@@ -1800,6 +1820,10 @@ msgstr "구성"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "알림 소리 및 강조 표시 설정"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "네트워크 관리자가 설정했습니다."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "자리 비움 설정 시 기본 메시지"
 msgid "Default Nickname"
 msgstr "기본 닉네임"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "기본값: <0>{redirectDefault}</0>. 이 주소를 IdP에 등록하세요."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "입장 표시 지연"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "채팅에 모든 서버 이벤트 표시"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "표시 이름"
 
@@ -3527,6 +3556,22 @@ msgstr "IRC 서버:"
 msgid "is now known as **{newNick}**"
 msgstr "이제 **{newNick}**(으)로 알려져 있습니다"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "발급자는 https://<host>/realms/<realm>입니다"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "발급자는 https://<your-tenant>.us.auth0.com/입니다"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "발급자 URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "발급자 URL이 필요합니다."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "저장된 채팅 기록은 이 기기에 남습니다. 다시 추가한 네트워크는 bouncer가 같은 ID를 부여한 경우에만 기록을 되찾습니다."
@@ -3606,6 +3651,10 @@ msgstr "메시지로 이동"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "가장 오래된 멘션으로 이동"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — 서버가 로컬에서 검증 (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "폴더로 이동"
 msgid "Multiline on Shift+Enter"
 msgstr "Shift+Enter로 여러 줄 입력"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "IRC 서버의 <0>oauth-provider \"name\"</0> 블록(obbyircd의 <1>userinfo-url</1> 설정)과 일치해야 합니다."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "전송되지 않았습니다. 명령어를 한 줄로 입력하세요"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "전송되지 않았습니다. 다시 연결하거나 봇이 이 명령을 제공하는 채팅에서 사용하세요"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "로그인하지 않음"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "참고: 채널 메타데이터를 수정하려면 운영자(@) 이상의 권한이 필요합니다. 변경 내용은 METADATA 사양을 지원하는 모든 사용자에게 표시됩니다."
@@ -4709,6 +4766,10 @@ msgstr "OAuth-identiteit"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "OAuth2 / OIDC 로그인"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "이런! 네트워크 분리! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "불투명 — 서버가 userinfo 엔드포인트에 조회 (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "여기에 CSS를 붙여넣거나 .css 파일을 업로드하세요"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "여기에 규칙 JSON을 붙여넣거나 .json 파일을 업로드하세요"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "테넌트 URL을 붙여 넣으세요. 예: https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "대명사"
 msgid "Protected topic (+t)"
 msgstr "주제 보호 (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "제공자 프리셋"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "제공자가 bearer 토큰을 반환하지 않았습니다."
@@ -5325,6 +5398,13 @@ msgstr "실행함"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "원시 로그"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "{0}(으)로 다시 로그인"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "복구에 실패했습니다: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "빨강"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "리디렉션 URI 재정의(선택)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "인증 앱으로 이 QR 코드를 스캔한 다음, 앱에 표시되는 
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "모임을 예약하고 시작 전에 채널에 알려주세요."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "범위(공백으로 구분)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "이 응답으로 채팅 스크롤"
@@ -6156,6 +6244,10 @@ msgstr "서버 비밀번호"
 msgid "Server Password (PASS)"
 msgstr "서버 비밀번호 (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "서버의 제공자 이름"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "서버가 요청을 거부했습니다 ({code})."
@@ -6421,9 +6513,22 @@ msgstr "메시지 뒤에 표시되며 이 브라우저에 보관됩니다"
 msgid "Sidebar background"
 msgstr "사이드바 배경"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "{0}(으)로 로그인"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "공급자로 로그인하여 계정에 연결하세요. 이후 연결에서 이것으로 로그인할 수 있습니다 (SASL OAUTHBEARER 및 IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "로그아웃"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "로그인에 실패하여 게스트로 채팅 중입니다. 다시 로�
 msgid "Sign-in failed. Check the account name and password"
 msgstr "로그인에 실패했습니다. 계정 이름과 비밀번호를 확인하세요"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "로그인됨"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "로그인됨(토큰 만료됨)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "로그인됨(토큰이 약 {mins}분 후 만료)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "접속 시각"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "로그인 중…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "멤버 목록 전환"
 msgid "Toggle Notifications"
 msgstr "알림 전환"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "토큰 유형"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "도구"
@@ -7291,6 +7417,10 @@ msgstr "더 작은 스타일시트를 사용하세요. 이 스타일시트는 �
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "최소 {PASSWORD_MIN_LENGTH}자를 사용하세요."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "OAuth2로 로그인(SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

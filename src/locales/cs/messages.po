@@ -816,6 +816,10 @@ msgstr "Android aktualizaci odmítl, protože ji podepsal někdo jiný. Nainstal
 msgid "Anonymous Analytics:"
 msgstr "Anonymní analytika:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Libovolný IdP, který zveřejňuje /.well-known/openid-configuration a vydává přístupové tokeny JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Aplikace"
@@ -1649,6 +1653,22 @@ msgstr "klient"
 msgid "Client"
 msgstr "Klient"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID klienta"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID klienta z console.cloud.google.com -> APIs & Services -> Credentials. Na serveru: jwks-file z https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID klienta z github.com/settings/developers. Neprůhledné tokeny; server potřebuje oauth-provider s userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "ID klienta je povinné."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "Limit klientů (+l)"
@@ -1800,6 +1820,10 @@ msgstr "Nastavit"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "Konfigurovat zvuky upozornění a zvýraznění"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Nastaveno správcem vaší sítě."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "Výchozí zpráva při označení nepřítomnosti"
 msgid "Default Nickname"
 msgstr "Výchozí přezdívka"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Výchozí: <0>{redirectDefault}</0>. Zaregistrujte ji u svého IdP."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "Zpozdit příchody"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "Zobrazit všechny události serveru v chatu"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Zobrazované jméno"
 
@@ -3527,6 +3556,22 @@ msgstr "IRC servery:"
 msgid "is now known as **{newNick}**"
 msgstr "je nyní znám jako **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Vydavatel je https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Vydavatel je https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL vydavatele"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "URL vydavatele je povinná."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť ji získá zpět jen tehdy, když jí bouncer přidělí stejné ID."
@@ -3606,6 +3651,10 @@ msgstr "Přejít na zprávu"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "Přejít na nejstarší"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — server ověřuje lokálně (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "Přesunout do složky"
 msgid "Multiline on Shift+Enter"
 msgstr "Víceřádkové na Shift+Enter"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Musí odpovídat bloku <0>oauth-provider \"name\"</0> na IRC serveru (nastavení <1>userinfo-url</1> v obbyircd)."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "Neodesláno. Napište příkaz na jeden řádek"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Neodesláno. Připojte se znovu nebo použijte chat, kde bot tento příkaz nabízí"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Nepřihlášeno"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Poznámka: Úprava metadat kanálu vyžaduje oprávnění operátora (@) nebo vyšší. Změny uvidí všichni uživatelé, kteří podporují specifikaci METADATA."
@@ -4709,6 +4766,10 @@ msgstr "Identita OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Přihlášení přes OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "Jejda! Síť se rozdělila! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Neprůhledný — server se ptá endpointu userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "Vložte sem CSS nebo nahrajte soubor .css"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Vložte sem JSON s pravidly nebo nahrajte soubor .json"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Vložte URL svého tenanta, např. https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "Zájmena"
 msgid "Protected topic (+t)"
 msgstr "Chráněné téma (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Šablona poskytovatele"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Poskytovatel nevrátil žádný bearer token."
@@ -5325,6 +5398,13 @@ msgstr "spustil(a)"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Nezpracovaný log"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Znovu se přihlásit přes {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "Obnovení se nezdařilo: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Červená"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Přepsat URI přesměrování (volitelné)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "Naskenujte tento QR kód svou autentizační aplikací a potvrďte 6mís
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Naplánujte setkání a připomeňte je kanálu předem."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Rozsahy (oddělené mezerou)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Přejít v chatu na tuto odpověď"
@@ -6156,6 +6244,10 @@ msgstr "Heslo serveru"
 msgid "Server Password (PASS)"
 msgstr "Heslo serveru (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Název poskytovatele na serveru"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "Server žádost odmítl ({code})."
@@ -6421,9 +6513,22 @@ msgstr "Zobrazuje se za zprávami, uloženo v tomto prohlížeči"
 msgid "Sidebar background"
 msgstr "Pozadí postranního panelu"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Přihlásit se přes {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Přihlaste se u poskytovatele a propojte ho se svým účtem. Pak se jím budete moci přihlašovat při dalších připojeních (SASL OAUTHBEARER a IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Odhlásit se"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "Přihlášení se nezdařilo, chatujete jako host. Přihlaste se znovu n
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Přihlášení selhalo. Zkontrolujte název účtu a heslo"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Přihlášeno"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Přihlášeno (token vypršel)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Přihlášeno (token vyprší za ~{mins} min)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Přihlášen"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Přihlašování…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "Přepnout seznam členů"
 msgid "Toggle Notifications"
 msgstr "Přepnout oznámení"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Typ tokenu"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "nástroj"
@@ -7291,6 +7417,10 @@ msgstr "Použijte menší styl. Tento se do úložiště tohoto prohlížeče ne
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Použijte alespoň {PASSWORD_MIN_LENGTH} znaků."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Přihlásit se přes OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

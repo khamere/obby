@@ -816,6 +816,10 @@ msgstr "別の署名者によって署名されているため、Androidがア�
 msgid "Anonymous Analytics:"
 msgstr "匿名分析："
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "/.well-known/openid-configuration を公開し JWT アクセストークンを発行する任意の IdP。"
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "アプリ"
@@ -1649,6 +1653,22 @@ msgstr "クライアント"
 msgid "Client"
 msgstr "クライアント"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "クライアント ID"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "クライアント ID は console.cloud.google.com -> APIs & Services -> Credentials から。サーバー側: jwks-file は https://www.googleapis.com/oauth2/v3/certs から。"
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "クライアント ID は github.com/settings/developers から。不透明トークンのため、サーバーには userinfo-url \"https://api.github.com/user\" を持つ oauth-provider が必要です。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "クライアント ID は必須です。"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "クライアント数の上限 (+l)"
@@ -1800,6 +1820,10 @@ msgstr "設定"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "通知音とハイライトを設定する"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "ネットワーク管理者が設定しています。"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "離席時に表示するデフォルトメッセージ"
 msgid "Default Nickname"
 msgstr "デフォルトニックネーム"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "既定値: <0>{redirectDefault}</0>。これを IdP に登録してください。"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "参加の表示を遅らせる"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "すべてのサーバーイベントをチャットに表示する"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "表示名"
 
@@ -3527,6 +3556,22 @@ msgstr "IRCサーバー："
 msgid "is now known as **{newNick}**"
 msgstr "は現在 **{newNick}** として知られています"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "発行者は https://<host>/realms/<realm> です"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "発行者は https://<your-tenant>.us.auth0.com/ です"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "発行者 URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "発行者 URL は必須です。"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "保存済みのチャット履歴はこの端末に残ります。ネットワークを追加し直しても、bouncer が同じ ID を割り当てた場合にのみ履歴が戻ります。"
@@ -3606,6 +3651,10 @@ msgstr "メッセージへ移動"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "最も古いものへ移動"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — サーバーがローカルで検証 (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "フォルダに移動"
 msgid "Multiline on Shift+Enter"
 msgstr "Shift+Enterで複数行入力"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "IRC サーバーの <0>oauth-provider \"name\"</0> ブロック (obbyircd の <1>userinfo-url</1> 設定) と一致させてください。"
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "送信されませんでした。コマンドは1行で入力してく�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "送信されませんでした。再接続するか、ボットがこのコマンドを提供しているチャットで使ってください"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "未サインイン"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "注意: チャンネルのメタデータを変更するには、オペレーター（@）以上の権限が必要です。変更は METADATA 仕様をサポートするすべてのユーザーに表示されます。"
@@ -4709,6 +4766,10 @@ msgstr "OAuth ID"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "OAuth2 / OIDC サインイン"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "おっと！ネットワーク分割が発生しました！⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "不透明 — サーバーが userinfo エンドポイントに問い合わせ (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "ここに CSS を貼り付けるか .css ファイルをアップロー�
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "ここにルールの JSON を貼り付けるか .json ファイルをアップロード"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "テナント URL を貼り付けてください (例: https://my-tenant.logto.app/oidc)"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "代名詞"
 msgid "Protected topic (+t)"
 msgstr "トピック保護 (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "プロバイダーのプリセット"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "プロバイダーがベアラートークンを返しませんでした。"
@@ -5325,6 +5398,13 @@ msgstr "が実行"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "生ログ"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "{0} で再サインイン"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "復旧に失敗しました: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "赤"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "リダイレクト URI の上書き (任意)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "認証アプリでこの QR コードをスキャンし、表示され�
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "集まりを予定し、開始前にチャンネルへリマインドしましょう。"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "スコープ (スペース区切り)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "チャットをこの応答までスクロール"
@@ -6156,6 +6244,10 @@ msgstr "サーバーパスワード"
 msgid "Server Password (PASS)"
 msgstr "サーバーパスワード (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "サーバー側のプロバイダー名"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "サーバーがリクエストを拒否しました ({code})。"
@@ -6421,9 +6513,22 @@ msgstr "メッセージの背後に表示され、このブラウザーに保存
 msgid "Sidebar background"
 msgstr "サイドバーの背景"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "{0} でサインイン"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "プロバイダーでサインインして、アカウントにリンクしてください。以降の接続では、それでログインできます (SASL OAUTHBEARER と IRCV3BEARER)。"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "サインアウト"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "サインインに失敗したため、ゲストとしてチャットし
 msgid "Sign-in failed. Check the account name and password"
 msgstr "サインインに失敗しました。アカウント名とパスワードを確認してください"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "サインイン済み"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "サインイン済み (トークン期限切れ)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "サインイン済み (トークンはあと約 {mins} 分で期限切れ)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "サインオン"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "サインイン中…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "メンバーリストを切り替え"
 msgid "Toggle Notifications"
 msgstr "通知を切り替え"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "トークンの種類"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "ツール"
@@ -7291,6 +7417,10 @@ msgstr "より小さいスタイルシートを使用してください。この
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "{PASSWORD_MIN_LENGTH}文字以上にしてください。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "OAuth2 でサインイン (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

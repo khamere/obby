@@ -816,6 +816,10 @@ msgstr "Android a refuzat actualizarea pentru că a fost semnată de altcineva. 
 msgid "Anonymous Analytics:"
 msgstr "Analize anonime:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Orice IdP care publică /.well-known/openid-configuration și emite tokenuri de acces JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Aplicație"
@@ -1649,6 +1653,22 @@ msgstr "client"
 msgid "Client"
 msgstr "Client"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID client"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID client din console.cloud.google.com -> APIs & Services -> Credentials. Pe server: jwks-file de la https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID client din github.com/settings/developers. Tokenuri opace; serverul are nevoie de un oauth-provider cu userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "ID-ul clientului este obligatoriu."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "Limită de clienți (+l)"
@@ -1800,6 +1820,10 @@ msgstr "Configurați"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "Configurează sunetele de notificare și evidențierile"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Configurat de administratorul rețelei."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "Mesaj implicit când vă marcați ca absent"
 msgid "Default Nickname"
 msgstr "Pseudonim implicit"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Implicit: <0>{redirectDefault}</0>. Înregistrează adresa la IdP-ul tău."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "Întârzie intrările"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "Afișează toate evenimentele serverului în chat"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Nume afișat"
 
@@ -3527,6 +3556,22 @@ msgstr "Servere IRC:"
 msgid "is now known as **{newNick}**"
 msgstr "acum este cunoscut ca **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Emitentul este https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Emitentul este https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL emitent"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "URL-ul emitentului este obligatoriu."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "Istoricul conversațiilor salvat rămâne pe acest dispozitiv. O rețea adăugată din nou îl primește înapoi doar dacă bouncer-ul îi dă același ID."
@@ -3606,6 +3651,10 @@ msgstr "Sari la mesaj"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "Sari la cea mai veche"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — serverul validează local (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "Mută în folder"
 msgid "Multiline on Shift+Enter"
 msgstr "Multilinie cu Shift+Enter"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Trebuie să corespundă blocului <0>oauth-provider \"name\"</0> de pe serverul IRC (opțiunea <1>userinfo-url</1> din obbyircd)."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "Nu s-a trimis. Scrie comanda pe o singură linie"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Netrimis. Reconectează-te sau folosește un chat în care botul oferă această comandă"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Neautentificat"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Notă: modificarea metadatelor canalului necesită permisiuni de operator (@) sau mai mari. Modificările vor fi vizibile pentru toți utilizatorii care suportă specificația METADATA."
@@ -4709,6 +4766,10 @@ msgstr "Identitate OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Autentificare OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "Oops! Rețeaua s-a împărțit! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Opac — serverul interoghează endpointul userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "Lipește CSS aici sau încarcă un fișier .css"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Lipește aici JSON-ul cu reguli sau încarcă un fișier .json"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Lipește URL-ul tenantului tău, de ex. https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "Pronume"
 msgid "Protected topic (+t)"
 msgstr "Subiect protejat (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Șablon de furnizor"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Furnizorul nu a returnat niciun token bearer."
@@ -5325,6 +5398,13 @@ msgstr "a executat"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Jurnal brut"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Autentifică-te din nou cu {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "Recuperarea a eșuat: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Roșu"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Înlocuiește URI-ul de redirecționare (opțional)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "Scanează acest cod QR cu aplicația de autentificare, apoi confirmă cu
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Programează întâlniri și amintește-le canalului înainte de început."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Scopes (separate prin spații)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Derulează chatul la acest răspuns"
@@ -6156,6 +6244,10 @@ msgstr "Parolă server"
 msgid "Server Password (PASS)"
 msgstr "Parolă server (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Numele furnizorului pe server"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "Serverul a respins cererea ({code})."
@@ -6421,9 +6513,22 @@ msgstr "Afișată în spatele mesajelor, păstrată în acest browser"
 msgid "Sidebar background"
 msgstr "Fundal bară laterală"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Autentifică-te cu {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Autentifică-te la furnizor pentru a-l lega de contul tău. Apoi te poți conecta cu el la conexiunile viitoare (SASL OAUTHBEARER și IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Deconectează-te"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "Autentificarea a eșuat, conversezi ca invitat. Conectează-te din nou s
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Autentificarea a eșuat. Verifică numele contului și parola"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Autentificat"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Autentificat (token expirat)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Autentificat (tokenul expiră în ~{mins} min)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Conectat la"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Se autentifică…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "Comută lista de membri"
 msgid "Toggle Notifications"
 msgstr "Comută notificările"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Tip de token"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "instrument"
@@ -7291,6 +7417,10 @@ msgstr "Folosește o foaie de stil mai mică. Aceasta nu încape în spațiul de
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Folosește cel puțin {PASSWORD_MIN_LENGTH} caractere."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Autentificare cu OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

@@ -816,6 +816,10 @@ msgstr "Android 拒绝了此更新，因为它由其他人签名。请从发布�
 msgid "Anonymous Analytics:"
 msgstr "匿名分析："
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "任何发布 /.well-known/openid-configuration 并签发 JWT 访问令牌的 IdP。"
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "应用"
@@ -1649,6 +1653,22 @@ msgstr "客户端"
 msgid "Client"
 msgstr "客户端"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "客户端 ID"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "客户端 ID 来自 console.cloud.google.com -> APIs & Services -> Credentials。服务器端：jwks-file 来自 https://www.googleapis.com/oauth2/v3/certs。"
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "客户端 ID 来自 github.com/settings/developers。不透明令牌；服务器需要一个 userinfo-url 为 \"https://api.github.com/user\" 的 oauth-provider。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "必须填写客户端 ID。"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "客户端上限 (+l)"
@@ -1800,6 +1820,10 @@ msgstr "配置"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "配置通知声音和高亮提示"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "由网络管理员配置。"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "标记为离开时的默认消息"
 msgid "Default Nickname"
 msgstr "默认昵称"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "默认：<0>{redirectDefault}</0>。请在你的 IdP 中注册此地址。"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "延迟显示加入"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "在聊天中显示所有服务器事件"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "显示名称"
 
@@ -3527,6 +3556,22 @@ msgstr "IRC 服务器："
 msgid "is now known as **{newNick}**"
 msgstr "现在称为 **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "签发者为 https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "签发者为 https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "签发者 URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "必须填写签发者 URL。"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "已保存的聊天记录会保留在此设备上。重新添加的网络只有在 bouncer 分配了相同 ID 时才能取回这些记录。"
@@ -3606,6 +3651,10 @@ msgstr "跳转到消息"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "跳到最早的一条"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — 服务器在本地验证（Logto / Auth0 / Keycloak / Google id_token）"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "移动到文件夹"
 msgid "Multiline on Shift+Enter"
 msgstr "Shift+Enter 换行"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "必须与 IRC 服务器上的 <0>oauth-provider \"name\"</0> 块一致（obbyircd 的 <1>userinfo-url</1> 配置）。"
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "未发送。请将命令写在一行内"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "未发送。请重新连接，或在机器人提供此命令的聊天中使用"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "未登录"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "注意：修改频道元数据需要管理员（@）或更高权限。更改对所有支持 METADATA 规范的用户可见。"
@@ -4709,6 +4766,10 @@ msgstr "OAuth 身份"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "OAuth2 / OIDC 登录"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "哎呀！网络分裂！⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "管理员"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "不透明 — 服务器查询 userinfo 端点（GitHub / Discord / Slack）"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "在此粘贴 CSS 或上传 .css 文件"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "在此粘贴规则 JSON 或上传 .json 文件"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "粘贴你的租户 URL，例如 https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "代词"
 msgid "Protected topic (+t)"
 msgstr "保护主题 (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "提供方预设"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "提供方未返回 bearer 令牌。"
@@ -5325,6 +5398,13 @@ msgstr "执行了"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "原始日志"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "使用 {0} 重新登录"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "恢复失败：{0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "红色"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "覆盖重定向 URI（可选）"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "用验证器应用扫描此二维码，然后输入它显示的 6 位验
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "安排聚会并在开始前提醒频道。"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "作用域（以空格分隔）"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "将聊天滚动到此回复"
@@ -6156,6 +6244,10 @@ msgstr "服务器密码"
 msgid "Server Password (PASS)"
 msgstr "服务器密码 (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "服务器上的提供方名称"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "服务器拒绝了请求（{code}）。"
@@ -6421,9 +6513,22 @@ msgstr "显示在消息后面，保存在此浏览器中"
 msgid "Sidebar background"
 msgstr "侧边栏背景"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "使用 {0} 登录"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "使用提供商登录，将其关联到你的账户。之后你可以在以后的连接中使用它登录（SASL OAUTHBEARER 和 IRCV3BEARER）。"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "退出登录"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "登录失败，你正以访客身份聊天。请重新登录或修正密
 msgid "Sign-in failed. Check the account name and password"
 msgstr "登录失败。请检查账户名和密码"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "已登录"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "已登录（令牌已过期）"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "已登录（令牌约 {mins} 分钟后过期）"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "登录时间"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "正在登录…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "切换成员列表"
 msgid "Toggle Notifications"
 msgstr "切换通知"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "令牌类型"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "工具"
@@ -7291,6 +7417,10 @@ msgstr "请使用较小的样式表。此样式表超出了此浏览器的存储
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "请至少使用 {PASSWORD_MIN_LENGTH} 个字符。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "使用 OAuth2 登录（SASL IRCV3BEARER）"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx

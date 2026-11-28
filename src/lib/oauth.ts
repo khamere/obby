@@ -13,6 +13,8 @@
 // override it we use `<origin>/oauth/callback`, which the SPA serves via
 // the OAuthCallback component.
 
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import type { ServerOAuthConfig } from "../types";
 
 export interface OidcMetadata {
@@ -306,7 +308,7 @@ export interface OAuthProviderPreset {
   issuer: string | null;
   defaultScopes: string;
   // Helper text shown under the issuer field when this preset is picked.
-  hint?: string;
+  hint?: MessageDescriptor;
   // Token kind the IRC server expects. "jwt" (default) means the server
   // validates locally against JWKS; "opaque" means it hits a userinfo
   // endpoint.
@@ -322,35 +324,35 @@ export const OAUTH_PRESETS: OAuthProviderPreset[] = [
     label: "Custom OIDC provider",
     issuer: null,
     defaultScopes: "openid",
-    hint: "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens.",
+    hint: msg`Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens.`,
   },
   {
     id: "logto",
     label: "Logto",
     issuer: null,
     defaultScopes: "openid",
-    hint: "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc",
+    hint: msg`Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc`,
   },
   {
     id: "auth0",
     label: "Auth0",
     issuer: null,
     defaultScopes: "openid profile",
-    hint: "Issuer is https://<your-tenant>.us.auth0.com/",
+    hint: msg`Issuer is https://<your-tenant>.us.auth0.com/`,
   },
   {
     id: "keycloak",
     label: "Keycloak",
     issuer: null,
     defaultScopes: "openid",
-    hint: "Issuer is https://<host>/realms/<realm>",
+    hint: msg`Issuer is https://<host>/realms/<realm>`,
   },
   {
     id: "google",
     label: "Google",
     issuer: "https://accounts.google.com",
     defaultScopes: "openid email profile",
-    hint: "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs.",
+    hint: msg`Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs.`,
     tokenKind: "jwt",
   },
   {
@@ -358,7 +360,7 @@ export const OAUTH_PRESETS: OAuthProviderPreset[] = [
     label: "GitHub",
     issuer: "https://github.com",
     defaultScopes: "read:user user:email",
-    hint: 'Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url "https://api.github.com/user".',
+    hint: msg`Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url "https://api.github.com/user".`,
     tokenKind: "opaque",
     authorizeEndpoint: "https://github.com/login/oauth/authorize",
     tokenEndpoint: "https://github.com/login/oauth/access_token",

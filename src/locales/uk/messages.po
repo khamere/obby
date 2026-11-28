@@ -816,6 +816,10 @@ msgstr "Android відхилив оновлення, бо його підпис�
 msgid "Anonymous Analytics:"
 msgstr "Анонімна аналітика:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Будь-який IdP, що публікує /.well-known/openid-configuration і видає токени доступу JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Застосунок"
@@ -1649,6 +1653,22 @@ msgstr "клієнт"
 msgid "Client"
 msgstr "Клієнт"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID клієнта"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID клієнта з console.cloud.google.com -> APIs & Services -> Credentials. На сервері: jwks-file з https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID клієнта з github.com/settings/developers. Непрозорі токени; серверу потрібен oauth-provider з userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "Вкажіть ID клієнта."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
 msgstr "Ліміт клієнтів (+l)"
@@ -1800,6 +1820,10 @@ msgstr "Налаштувати"
 #: src/components/pages/pageSections.tsx
 msgid "Configure notification sounds and highlights"
 msgstr "Налаштувати звуки сповіщень та виділення"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Налаштовано адміністратором вашої мережі."
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
@@ -2241,6 +2265,10 @@ msgstr "Стандартне повідомлення при позначенн�
 msgid "Default Nickname"
 msgstr "Стандартний псевдонім"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Типово: <0>{redirectDefault}</0>. Зареєструйте цю адресу у своєму IdP."
+
 #: src/lib/namedModeRegistry.ts
 msgid "Delay Joins"
 msgstr "Відкладені входи"
@@ -2440,6 +2468,7 @@ msgid "Display all server events in chat"
 msgstr "Відображати всі події сервера в чаті"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Відображуване ім'я"
 
@@ -3527,6 +3556,22 @@ msgstr "IRC сервери:"
 msgid "is now known as **{newNick}**"
 msgstr "тепер відомий як **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Видавець: https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Видавець: https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL видавця"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "Вкажіть URL видавця."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
 msgstr "Збережена історія чату залишиться на цьому пристрої. Додана знову мережа отримає її назад, лише якщо bouncer надасть їй той самий ID."
@@ -3606,6 +3651,10 @@ msgstr "Перейти до повідомлення"
 #: src/components/ui/MentionJumpBar.tsx
 msgid "Jump to the oldest one"
 msgstr "Перейти до найстарішої"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — сервер перевіряє локально (Logto / Auth0 / Keycloak / Google id_token)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
@@ -4216,6 +4265,10 @@ msgstr "Перемістити в папку"
 msgid "Multiline on Shift+Enter"
 msgstr "Багаторядковий на Shift+Enter"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Має збігатися з блоком <0>oauth-provider \"name\"</0> на IRC-сервері (параметр <1>userinfo-url</1> в obbyircd)."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
 #: src/components/voice/VoicePipOverlay.tsx
@@ -4677,6 +4730,10 @@ msgstr "Не надіслано. Запишіть команду в один р�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Не надіслано. Перепідключіться або скористайтеся чатом, де бот пропонує цю команду"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Вхід не виконано"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Примітка: для зміни метаданих каналу потрібні права оператора (@) або вище. Зміни будуть видимі всім користувачам, які підтримують специфікацію METADATA."
@@ -4709,6 +4766,10 @@ msgstr "Ідентичність OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Вхід через OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4819,6 +4880,10 @@ msgstr "Ой! Розрив мережі! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Оп"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Непрозорий — сервер звертається до userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -5019,6 +5084,10 @@ msgstr "Вставте CSS сюди або завантажте файл .css"
 #: src/components/ui/settings/BridgeRulesField.tsx
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Вставте сюди JSON із правилами або завантажте файл .json"
+
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Вставте URL свого тенанта, наприклад https://my-tenant.logto.app/oidc"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
@@ -5273,6 +5342,10 @@ msgstr "Займенники"
 msgid "Protected topic (+t)"
 msgstr "Захищена тема (+t)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Шаблон провайдера"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Провайдер не повернув bearer-токен."
@@ -5325,6 +5398,13 @@ msgstr "виконав"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Необроблений журнал"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Увійти знову через {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5461,6 +5541,10 @@ msgstr "Відновлення не вдалося: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Червоний"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Власний URI переспрямування (необов’язково)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5845,6 +5929,10 @@ msgstr "Скануйте цей QR-код застосунком-автенти�
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Плануйте зустрічі й нагадуйте про них каналу заздалегідь."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Області доступу (через пробіл)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Прокрутити чат до цієї відповіді"
@@ -6156,6 +6244,10 @@ msgstr "Пароль сервера"
 msgid "Server Password (PASS)"
 msgstr "Пароль сервера (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Ім’я провайдера на сервері"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Server rejected the request ({code})."
 msgstr "Сервер відхилив запит ({code})."
@@ -6421,9 +6513,22 @@ msgstr "Показується за повідомленнями, зберіга
 msgid "Sidebar background"
 msgstr "Тло бічної панелі"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Увійти через {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Увійдіть через провайдера, щоб прив'язати його до свого облікового запису. Потім ви зможете входити через нього під час наступних підключень (SASL OAUTHBEARER та IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Вийти"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6433,10 +6538,27 @@ msgstr "Не вдалося увійти, ви спілкуєтеся як гі�
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Не вдалося увійти. Перевірте ім’я облікового запису та пароль"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Вхід виконано"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Вхід виконано (термін дії токена минув)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Вхід виконано (токен спливе за ~{mins} хв)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Час входу"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Виконується вхід…"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
@@ -7037,6 +7159,10 @@ msgstr "Перемкнути список учасників"
 msgid "Toggle Notifications"
 msgstr "Перемкнути сповіщення"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Тип токена"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "інструмент"
@@ -7291,6 +7417,10 @@ msgstr "Використайте меншу таблицю стилів. Ця н
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Використовуйте щонайменше {PASSWORD_MIN_LENGTH} символів."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Входити через OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/ServerSettingsPage.tsx
