@@ -226,18 +226,18 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
         !state.servers.find((s) => s.id === serverId)?.bouncerNetid
       ) {
         const childId = generateDeterministicId(serverId, netid);
-        if (
-          state.servers.some(
-            (s) => s.id === childId && s.name !== attributes.name,
-          )
-        ) {
+        const child = state.servers.find((s) => s.id === childId);
+        if (child && child.name !== attributes.name) {
           store.setState((current) => ({
             servers: current.servers.map((s) =>
               s.id === childId ? { ...s, name: attributes.name } : s,
             ),
           }));
         }
-        const saved = storage.servers.load();
+        // A bound network's row and saved profile are renamed together, so
+        // only a rename or a network we have not bound reads the saved list.
+        const saved =
+          child?.name === attributes.name ? [] : storage.servers.load();
         if (saved.some((s) => s.id === childId && s.name !== attributes.name)) {
           storage.servers.save(
             saved.map((s) =>

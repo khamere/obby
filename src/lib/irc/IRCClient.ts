@@ -2826,10 +2826,14 @@ export class IRCClient implements IRCClientContext {
       // Now request the caps we want from the accumulated list
       const capsToRequest: string[] = [];
       const saslEnabled = this.saslEnabled.get(serverId) ?? false;
+      // The control connection follows the bouncer's network list, so a
+      // connection bound to one network leaves the list updates to it.
+      const isBoundNetwork = this.bouncerBindings.has(serverId);
       for (const cap of accumulated) {
         if (
           (this.ourCaps.includes(cap) || cap.startsWith("draft/metadata")) &&
-          (cap !== "sasl" || saslEnabled)
+          (cap !== "sasl" || saslEnabled) &&
+          (cap !== "soju.im/bouncer-networks-notify" || !isBoundNetwork)
         ) {
           capsToRequest.push(cap);
         }
