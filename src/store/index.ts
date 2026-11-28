@@ -3152,6 +3152,10 @@ const useStore = create<AppState>((set, get) => ({
       const wantsHistory = server.capabilities?.includes("draft/chathistory");
       if (wantsHistory || !hasUserInfo)
         setTimeout(() => {
+          const isClosed = !get()
+            .servers.find((s) => s.id === serverId)
+            ?.privateChats?.some((pc) => pc.id === newPrivateChat.id);
+          if (isClosed) return;
           sendOpenChatFirst(get(), serverId, username, () => {
             if (wantsHistory)
               ircClient.requestChathistoryLatest(serverId, username);

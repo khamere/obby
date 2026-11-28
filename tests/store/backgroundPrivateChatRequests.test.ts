@@ -127,6 +127,19 @@ describe("requests for private chats opened in the background", () => {
     expect(sent("WHO")).toHaveLength(19);
   });
 
+  test("a chat closed the moment it opens asks for nothing", () => {
+    useStore.getState().openPrivateChat(SERVER, "fleeting");
+    const chat = useStore
+      .getState()
+      .servers.find((s) => s.id === SERVER)
+      ?.privateChats?.find((pc) => pc.username === "fleeting");
+    useStore.getState().deletePrivateChat(SERVER, chat?.id ?? "");
+    vi.advanceTimersByTime(60_000);
+
+    expect(sent("WHO")).toEqual([]);
+    expect(sent("CHATHISTORY")).toEqual([]);
+  });
+
   test("chats that need no request leave the queue to those that do", () => {
     const known = Array.from({ length: 8 }, (_, i) => ({
       username: `known${i}`,
