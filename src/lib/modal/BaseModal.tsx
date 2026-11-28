@@ -5,8 +5,9 @@ import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useSwipeToDismiss } from "../../hooks/useSwipeToDismiss";
-import { findTextField } from "../focus";
+import { findTextField, findTopModalDialog } from "../focus";
 import { stopTouchOutsideMap } from "../leafletMap";
+import { getFocusableElements } from "./utils/focusTrap";
 
 export interface BaseModalProps {
   isOpen: boolean;
@@ -71,6 +72,29 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
   }, [isOpen, onClose, closeOnEsc]);
+
+  // Tab wraps inside the top dialog so keyboard users never land on the page
+  // behind the scrim.
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleTab = (e: KeyboardEvent) => {
+      const modal = modalRef.current;
+      if (e.key !== "Tab" || e.defaultPrevented || !modal) return;
+      if (!findTopModalDialog()?.contains(modal)) return;
+      const focusable = getFocusableElements(modal);
+      const first = focusable[0] ?? modal;
+      const last = focusable[focusable.length - 1] ?? modal;
+      const active = document.activeElement;
+      const isLeaving =
+        !modal.contains(active) ||
+        (e.shiftKey ? active === first || active === modal : active === last);
+      if (!isLeaving) return;
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    };
+    document.addEventListener("keydown", handleTab);
+    return () => document.removeEventListener("keydown", handleTab);
+  }, [isOpen]);
 
   // A dialog that is unmounted rather than closed gets no closed render, so
   // we hand focus back to its opener in the cleanup, unless the caller has
