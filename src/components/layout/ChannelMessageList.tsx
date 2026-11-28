@@ -955,10 +955,12 @@ export const ChannelMessageList = forwardRef<
       const newLength = channelMessages.length;
       const newFirstId = channelMessages[0]?.id ?? null;
       const delta = newLength - prevFilteredLengthRef.current;
+      // A page at the message cap drops as many rows at the bottom as it adds at the top, so we also tell a prepend by the old first row moving down.
       if (
         prevFilteredLengthRef.current > 0 &&
-        delta > 0 &&
-        newFirstId !== prevFirstMsgIdRef.current
+        newFirstId !== prevFirstMsgIdRef.current &&
+        (delta > 0 ||
+          channelMessages.some((m) => m.id === prevFirstMsgIdRef.current))
       )
         pendingPrependRef.current = true;
 
@@ -991,15 +993,14 @@ export const ChannelMessageList = forwardRef<
       const wasAboveBottom =
         container.scrollTop + container.clientHeight <
         prevHeight - SCROLL_TOLERANCE;
-      if (
-        wasAboveBottom &&
-        prevHeight > 0 &&
-        newHeight > prevHeight &&
-        wasPrepend
-      ) {
-        const delta = newHeight - prevHeight;
-        container.scrollTop += delta;
-        resizeObserverPrevSHRef.current = newHeight;
+      if (wasAboveBottom && prevHeight > 0 && wasPrepend) {
+        const grew = newHeight > prevHeight;
+        if (grew) container.scrollTop += newHeight - prevHeight;
+        // Rows can also leave the bottom in the same commit, so we then put
+        // the row the reader was looking at back in place.
+        const isAnchored = keepViewAnchor(container);
+        if (isAnchored) pendingPrependRef.current = false;
+        if (grew || isAnchored) resizeObserverPrevSHRef.current = newHeight;
       }
 
       if (keepAnchoredRow()) resizeObserverPrevSHRef.current = newHeight;

@@ -236,6 +236,80 @@ describe("private chat history pagination", () => {
   });
 });
 
+describe("an older page at the message cap", () => {
+  const ROW = 20;
+  const restore: (() => void)[] = [];
+
+  afterEach(() => {
+    for (const undo of restore.splice(0)) undo();
+  });
+
+  // Rows sit one under another from the top of the list and move with its scroll position, as a browser lays them out.
+  const layOutRows = (list: HTMLElement) => {
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (this === list) return new DOMRect(0, 0, 800, 300);
+      if (!this.hasAttribute("data-message-id")) return original.call(this);
+      const rows = [...list.querySelectorAll("[data-message-id]")];
+      return new DOMRect(
+        0,
+        rows.indexOf(this) * ROW - list.scrollTop,
+        800,
+        ROW,
+      );
+    };
+    restore.push(() => {
+      HTMLElement.prototype.getBoundingClientRect = original;
+    });
+  };
+
+  it.each([
+    ["as many rows below as it adds above", 2],
+    ["fewer rows below than it adds above", 3],
+  ])("keeps the row being read in place when the page drops %s", (_, added) => {
+    const rows = Array.from({ length: 60 }, (_, i) => makeMsg(`m-${i}`));
+    useStore.setState({ messages: { [defaultProps.channelKey]: rows } });
+    const { container } = render(
+      <ChannelMessageList
+        {...defaultProps}
+        initialScrollState={{ scrollTop: 400, visibleCount: 100 }}
+      />,
+    );
+    const list = container.querySelector(".obby-chat-area") as HTMLElement;
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: 300,
+    });
+    Object.defineProperty(list, "scrollHeight", {
+      configurable: true,
+      get: () => list.querySelectorAll("[data-message-id]").length * ROW,
+    });
+    layOutRows(list);
+    // Seed the measured height, then read from the middle of the list.
+    act(() =>
+      useStore.setState({
+        messages: { [defaultProps.channelKey]: [...rows] },
+      }),
+    );
+    list.scrollTop = 400;
+    fireEvent.scroll(list);
+    expect(list.querySelector('[data-message-id="m-20"]')).not.toBeNull();
+
+    act(() =>
+      useStore.setState({
+        messages: {
+          [defaultProps.channelKey]: [
+            ...Array.from({ length: added }, (_, i) => makeMsg(`older-${i}`)),
+            ...rows.slice(0, -2),
+          ],
+        },
+      }),
+    );
+
+    expect(list.scrollTop).toBe(400 + added * ROW);
+  });
+});
+
 describe("an older page the server refuses", () => {
   const RETRY_WAIT_MS = 5_000;
   const requests = () =>
