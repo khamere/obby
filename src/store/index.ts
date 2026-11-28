@@ -1201,6 +1201,7 @@ export interface AppState {
     channelId?: string,
   ) => void;
   pauseActiveMedia: () => void;
+  resumeActiveMedia: () => void;
   stopActiveMedia: () => void;
   setMediaInlineVisible: (visible: boolean, currentTime?: number) => void;
   setActiveMediaThumbnail: (url: string, thumbnailUrl: string) => void;
@@ -4324,6 +4325,18 @@ const useStore = create<AppState>((set, get) => ({
         ui: {
           ...state.ui,
           activeMedia: { ...state.ui.activeMedia, isPlaying: false },
+        },
+      };
+    });
+  },
+
+  resumeActiveMedia: () => {
+    set((state) => {
+      if (state.ui.activeMedia === null) return state;
+      return {
+        ui: {
+          ...state.ui,
+          activeMedia: { ...state.ui.activeMedia, isPlaying: true },
         },
       };
     });
