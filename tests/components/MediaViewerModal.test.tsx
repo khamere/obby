@@ -1131,4 +1131,84 @@ describe("filmstrip probing", () => {
     await waitFor(() => expect(pending.size).toBe(5));
     expect(pending.has("https://example.com/p7.png")).toBe(true);
   });
+
+  test("stops asking a file host the server withdrew while links wait their turn", async () => {
+    const urls = Array.from(
+      { length: 6 },
+      (_, i) => `https://files.example/p${i + 1}.png`,
+    );
+    vi.mocked(store.getChannelMessages).mockReturnValue(
+      urls.map((content, i) => ({
+        id: `m${i + 1}`,
+        msgid: `m${i + 1}`,
+        content,
+        serverId: "s1",
+        channelId: "c1",
+        type: "message",
+        timestamp: new Date(),
+        userId: "user1",
+        reactions: [],
+      })) as unknown as ReturnType<typeof store.getChannelMessages>,
+    );
+    // At Safe media only the server's file host admits these links.
+    vi.mocked(store.default).mockImplementation(((
+      selector: (state: unknown) => unknown,
+    ) =>
+      typeof selector === "function"
+        ? selector({
+            messages: {},
+            globalSettings: { mediaVisibilityLevel: 1 },
+          })
+        : null) as typeof store.default);
+    let fileHosts = ["https://files.example"];
+    vi.mocked(store.default.getState).mockImplementation(
+      () =>
+        ({
+          messages: {},
+          servers: [{ id: "s1", fileHosts, channels: [] }],
+        }) as unknown as ReturnType<typeof store.default.getState>,
+    );
+    vi.mocked(mediaProbe.getCachedProbeResult).mockReturnValue(undefined);
+    const pending = new Map<string, () => void>();
+    vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(
+      (probeUrl: string) =>
+        new Promise((resolve) => {
+          pending.set(probeUrl, () =>
+            resolve({ type: "image", streamable: false, skipped: false }),
+          );
+        }),
+    );
+    onTestFinished(() => {
+      vi.mocked(store.getChannelMessages).mockReturnValue([
+        defaultMessage,
+      ] as unknown as ReturnType<typeof store.getChannelMessages>);
+      vi.mocked(store.default.getState).mockImplementation(
+        () =>
+          ({ messages: {}, servers: [] }) as unknown as ReturnType<
+            typeof store.default.getState
+          >,
+      );
+      vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(() =>
+        Promise.resolve({ type: "image", streamable: false, skipped: false }),
+      );
+    });
+
+    render(
+      <MediaViewerModal
+        isOpen={true}
+        url="https://files.example/p1.png"
+        sourceMsgId="m1"
+        onClose={vi.fn()}
+        serverId="s1"
+        channelId="c1"
+      />,
+    );
+    await waitFor(() => expect(pending.size).toBe(4));
+
+    fileHosts = [];
+    for (const settle of [...pending.values()]) settle();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect([...pending.keys()].sort()).toEqual(urls.slice(0, 4).sort());
+  });
 });

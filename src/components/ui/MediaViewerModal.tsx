@@ -901,6 +901,12 @@ export function MediaViewerModal({
       while (!cancelled) {
         const probeUrl = urlsToProbe.shift();
         if (probeUrl === undefined) return;
+        // The server can withdraw its file host while a link waits its turn,
+        // so we ask its rules again right before each request.
+        const liveFilehost = serverFilehosts(
+          useStore.getState().servers.find((s) => s.id === serverId),
+        );
+        if (!canShowMedia(probeUrl, mediaSettings, liveFilehost)) continue;
         const result = await probeMediaUrl(probeUrl, serverId);
         if (cancelled) return;
         if (result && !result.skipped && result.type !== null) {
