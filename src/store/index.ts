@@ -330,6 +330,17 @@ function closeServerConnections(serverIds: Iterable<string>): void {
   }
 }
 export const saveServersToLocalStorage = storage.servers.save;
+
+// A change the browser cannot store lasts only until the next reload, so we tell the user.
+function notifyStorageFull(): void {
+  useStore.getState().addGlobalNotification({
+    type: "warn",
+    command: storage.STORAGE_FULL_COMMAND,
+    code: "",
+    message: storage.STORAGE_FULL_COMMAND,
+    serverId: "",
+  });
+}
 export const loadSavedMetadata = storage.metadata.load;
 const saveMetadataToLocalStorage = storage.metadata.save;
 const loadSavedGlobalSettings = storage.settings.load;
@@ -1690,7 +1701,7 @@ const useStore = create<AppState>((set, get) => ({
         addedAt: savedServer?.addedAt || Date.now(),
         oauth: mergedOauth ?? savedServer?.oauth,
       });
-      saveServersToLocalStorage(updatedServers);
+      if (!saveServersToLocalStorage(updatedServers)) notifyStorageFull();
 
       set((state) => {
         const existingServerIndex = state.servers.findIndex(
@@ -4574,14 +4585,7 @@ const useStore = create<AppState>((set, get) => ({
         globalSettings: newGlobalSettings,
       };
     });
-    if (!saved)
-      get().addGlobalNotification({
-        type: "warn",
-        command: storage.STORAGE_FULL_COMMAND,
-        code: "",
-        message: storage.STORAGE_FULL_COMMAND,
-        serverId: "",
-      });
+    if (!saved) notifyStorageFull();
   },
 
   // Ignore list actions
@@ -4816,7 +4820,7 @@ const useStore = create<AppState>((set, get) => ({
         isBouncerControl: false,
         addedAt: Date.now(),
       });
-      storage.servers.save(savedServers);
+      if (!storage.servers.save(savedServers)) notifyStorageFull();
     }
 
     // Seed an in-memory Server row in "connecting" state so the UI

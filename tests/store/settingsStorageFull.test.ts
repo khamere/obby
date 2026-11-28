@@ -1,6 +1,12 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
-import useStore from "../../src/store";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import ircClient from "../../src/lib/ircClient";
+import useStore, { type AppState } from "../../src/store";
 import { STORAGE_FULL_COMMAND } from "../../src/store/localStorage";
+import type { Server } from "../../src/types";
+import {
+  installLocalStorageBacking,
+  lsBacking,
+} from "../fixtures/localStorageBacking";
 
 function refuseWrites(): void {
   vi.mocked(window.localStorage.setItem).mockImplementation(() => {
@@ -80,5 +86,73 @@ describe("a server change the browser cannot store", () => {
     expect(() =>
       useStore.getState().updateServer("s1", { host: "irc.b" }),
     ).toThrow("Storage is full");
+  });
+});
+
+describe("a server added while the browser cannot store it", () => {
+  beforeEach(() => {
+    installLocalStorageBacking();
+    vi.spyOn(ircClient, "connect").mockImplementation(
+      async (name, host, port, _nick, _pw, _acct, _saslPw, serverId) =>
+        ({
+          id: serverId ?? "unexpected",
+          name,
+          host,
+          port,
+          channels: [],
+          privateChats: [],
+          isConnected: true,
+          connectionState: "connected",
+          users: [],
+        }) as Server,
+    );
+    useStore.setState({
+      servers: [],
+      globalNotifications: [],
+    } as Partial<AppState>);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useStore.setState({
+      servers: [],
+      globalNotifications: [],
+    } as Partial<AppState>);
+  });
+
+  const addServer = () =>
+    useStore
+      .getState()
+      .connect(
+        "net",
+        "wss://irc.example.com:443",
+        443,
+        "alice",
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+
+  test("still connects and says that storage is full", async () => {
+    refuseWrites();
+
+    const server = await addServer();
+
+    expect(server.isConnected).toBe(true);
+    const notices = useStore.getState().globalNotifications;
+    expect(notices).toHaveLength(1);
+    expect(notices[0].command).toBe(STORAGE_FULL_COMMAND);
+  });
+
+  test("shows no notice when the server is stored", async () => {
+    await addServer();
+
+    expect(lsBacking.get("savedServers")).toContain("irc.example.com");
+    expect(useStore.getState().globalNotifications).toEqual([]);
   });
 });
