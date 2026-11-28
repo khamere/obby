@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { maskCredentials } from "../../../src/lib/irc/maskCredentials";
+
+describe("maskCredentials", () => {
+  it.each([
+    ["AUTHENTICATE YTEAYTEAcGFzczEyMw==", "AUTHENTICATE ***"],
+    ["PASS s3cret", "PASS ***"],
+    ["OPER admin s3cret", "OPER admin ***"],
+    ["SETPASS :s3cret", "SETPASS ***"],
+    [
+      "REGISTER alice alice@example.org :s3cret",
+      "REGISTER alice alice@example.org ***",
+    ],
+    [
+      "PRIVMSG NickServ :IDENTIFY alice s3cret",
+      "PRIVMSG NickServ :IDENTIFY ***",
+    ],
+    [
+      "PRIVMSG nickserv@services.example :identify s3cret",
+      "PRIVMSG nickserv@services.example :identify ***",
+    ],
+    ["NICKSERV IDENTIFY alice s3cret", "NICKSERV IDENTIFY ***"],
+    ["NS :IDENTIFY s3cret", "NS :IDENTIFY ***"],
+    [
+      "BOUNCER ADDNETWORK host=irc.example;pass=s3cret;nickname=alice",
+      "BOUNCER ADDNETWORK host=irc.example;pass=***;nickname=alice",
+    ],
+    ["BOUNCER CHANGENETWORK 3 pass=s3cret", "BOUNCER CHANGENETWORK 3 pass=***"],
+  ])("hides the secret in %s", (line, masked) => {
+    expect(maskCredentials(line)).toBe(masked);
+  });
+
+  it("hides our own message to NickServ when the server echoes it", () => {
+    expect(
+      maskCredentials(
+        "@msgid=abc;time=2026-01-01T00:00:00.000Z :alice!~u@host PRIVMSG NickServ :IDENTIFY alice s3cret",
+      ),
+    ).toBe(
+      "@msgid=abc;time=2026-01-01T00:00:00.000Z :alice!~u@host PRIVMSG NickServ :IDENTIFY ***",
+    );
+  });
+
+  it("hides the secret in a line that was dropped before sending", () => {
+    expect(
+      maskCredentials("** dropped TX (socket not open): OPER admin s3cret"),
+    ).toBe("** dropped TX (socket not open): OPER admin ***");
+    expect(maskCredentials("** dropped TX (not sent): PASS s3cret")).toBe(
+      "** dropped TX (not sent): PASS ***",
+    );
+    expect(
+      maskCredentials(
+        `** dropped TX (line break or NUL): ${JSON.stringify("PRIVMSG #c :hi\r\nPASS s3cret")}`,
+      ),
+    ).toBe(
+      `** dropped TX (line break or NUL): ${JSON.stringify("PRIVMSG #c :hi\r\nPASS ***")}`,
+    );
+  });
+
+  it.each([
+    "AUTHENTICATE PLAIN",
+    "AUTHENTICATE SCRAM-SHA-256",
+    "AUTHENTICATE +",
+    "AUTHENTICATE *",
+    "PRIVMSG #chan :IDENTIFY is a word",
+    "PRIVMSG NickServ :HELP",
+    ":ergo.test REGISTER SUCCESS alice :Account successfully registered",
+    ":ergo.test 491 alice :OPER failed",
+    ":NickServ!NickServ@services NOTICE alice :You are now identified",
+    "WEBPUSH REGISTER https://push.example/x p256dh=abc;auth=def",
+    "PING :token",
+  ])("leaves %s as it is", (line) => {
+    expect(maskCredentials(line)).toBe(line);
+  });
+});
