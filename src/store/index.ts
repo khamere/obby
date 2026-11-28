@@ -1,5 +1,6 @@
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
+import { NARROW_VIEW_QUERY } from "../hooks/useMediaQuery";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
 import { BOT_TOOLS_TAG, encodeBotToolsValue } from "../lib/botTools";
 import { encodeBouncerAttrs } from "../lib/bouncerAttrs";
@@ -115,8 +116,6 @@ import type {
   SidePane,
   UISelections,
 } from "./types";
-
-const NARROW_VIEW_QUERY = "(max-width: 768px)";
 
 // Namespace UUID for generating deterministic channel/chat IDs
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";

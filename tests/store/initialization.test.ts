@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const NARROW_VIEW_QUERY = "(max-width: 768px)";
+import { NARROW_VIEW_QUERY } from "../../src/hooks/useMediaQuery";
 
 // Each test re-imports the entire store (resetModules + dynamic import) to re-run
 // the matchMedia-based init under a fresh mock. Transforming/evaluating the full
