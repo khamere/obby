@@ -12,6 +12,14 @@ function isEditableActive(): boolean {
   );
 }
 
+const ACTIVATABLE_SELECTOR =
+  "button, a[href], summary, [role='button'], [role='switch'], [role='checkbox'], [role='menuitem'], [role='tab']";
+
+// A focused control takes Space as its own activation key, so we leave it there.
+function isActivatableActive(): boolean {
+  return !!document.activeElement?.matches(ACTIVATABLE_SELECTOR);
+}
+
 // Insert text into a React-controlled input/textarea at the current cursor position.
 // Using the native prototype setter triggers React's synthetic onChange.
 function insertText(
@@ -69,6 +77,7 @@ export function useAutoFocusTyping(
 
       // Don't steal focus from an already-focused editable element
       if (isEditableActive()) return;
+      if (e.key === " " && isActivatableActive()) return;
 
       // We give stray typing to an open dialog's field so the chat behind it never gets it.
       const dialog = findTopModalDialog();
