@@ -57,6 +57,20 @@ describe("maskCredentials", () => {
   });
 
   it.each([
+    ["SETPASS :abc\u2028def", "SETPASS ***"],
+    ["PASS abc\u2029def", "PASS ***"],
+    [
+      "PRIVMSG NickServ :IDENTIFY alice abc\u2028def",
+      "PRIVMSG NickServ :IDENTIFY ***",
+    ],
+  ])(
+    "hides a secret holding a Unicode line separator in %j",
+    (line, masked) => {
+      expect(maskCredentials(line)).toBe(masked);
+    },
+  );
+
+  it.each([
     "AUTHENTICATE PLAIN",
     "AUTHENTICATE SCRAM-SHA-256",
     "AUTHENTICATE +",

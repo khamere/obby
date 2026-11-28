@@ -30,13 +30,13 @@ function hideAfter(params: string, keep: number): string {
 
 // A services command keeps its verb, since that says what was asked, and hides its arguments.
 function hideServiceArguments(text: string): string {
-  const match = /^( *:?\S+)(.*)$/.exec(text);
+  const match = /^( *:?\S+)(.*)$/s.exec(text);
   if (!match?.[2].trim()) return text;
   return `${match[1]} ${HIDDEN}`;
 }
 
 function maskLine(line: string): string {
-  const parts = /^((?:@\S+ +)?)((?::\S+ +)?)(\S+)(.*)$/.exec(line);
+  const parts = /^((?:@\S+ +)?)((?::\S+ +)?)(\S+)(.*)$/s.exec(line);
   if (!parts) return line;
   const [, tags, source, rawCommand, params] = parts;
   const command = rawCommand.toUpperCase();
@@ -44,7 +44,7 @@ function maskLine(line: string): string {
 
   // With echo-message the server sends our own message to NickServ back to us.
   if (command === "PRIVMSG" || command === "NOTICE") {
-    const target = /^( +(\S+) +:)(.*)$/.exec(params);
+    const target = /^( +(\S+) +:)(.*)$/s.exec(params);
     if (target && /^nickserv(?:@\S*)?$/i.test(target[2]))
       return `${head}${target[1]}${hideServiceArguments(target[3])}`;
     return line;
