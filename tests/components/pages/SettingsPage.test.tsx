@@ -320,6 +320,13 @@ describe("SettingsPage", () => {
     vi.useFakeTimers();
     render(<SettingsPage page={{ kind: "settings" }} />);
 
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+
     emit("METADATA_FAIL", {
       serverId: "server1",
       code: "KEY_NO_PERMISSION",
@@ -327,6 +334,9 @@ describe("SettingsPage", () => {
       key: "status",
     });
 
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue(
+      "busy",
+    );
     expect(screen.queryByText(/Save failed/)).toBeNull();
     vi.useRealTimers();
   });

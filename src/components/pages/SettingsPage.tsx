@@ -291,13 +291,17 @@ const SettingsContent: React.FC<
     const onMetadataFail = (event: {
       serverId: string;
       code: string;
+      target?: string;
       key?: string;
     }) => {
+      if (event.serverId !== serverId) return;
+      const target = event.target?.toLowerCase();
+      const ownNick = ircClient.getCurrentUser(serverId)?.username;
+      if (target && target !== "*" && target !== ownNick?.toLowerCase()) return;
       const id = Object.keys(METADATA_KEYS).find(
         (settingId) => METADATA_KEYS[settingId] === event.key,
       );
-      if (event.serverId !== serverId || !id) return;
-      if (sentProfileRef.current[id] === undefined) return;
+      if (!id || sentProfileRef.current[id] === undefined) return;
       if (!dropProfileDraft(id)) return;
       const msg = event.code;
       setRefusedProfile((refused) => ({
