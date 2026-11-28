@@ -315,6 +315,18 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
           lastError: { code, subcommand, attribute, netid, description },
         }),
       }));
+      // A network connection the bouncer refuses for its own network id was
+      // bound to a network that no longer exists.
+      const network = store.getState().servers.find((s) => s.id === serverId);
+      if (
+        code === "INVALID_NETID" &&
+        network?.bouncerServerId &&
+        netid !== undefined &&
+        network.bouncerNetid === netid
+      ) {
+        dropNetwork(store, network.bouncerServerId, netid, false);
+        return;
+      }
       if (subcommand.toUpperCase() !== "DELNETWORK") return;
       // A failure that names no network answers the only delete we sent.
       const pending = pendingNetids(store.getState(), serverId);
@@ -387,9 +399,19 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
     if (!listedNetids) return;
     snapshots.delete(batchKey);
     // The batch is the bouncer's whole network list, so a network we still
-    // hold that is missing from it was deleted while we were not listening.
-    const held = store.getState().bouncers[serverId]?.networks ?? {};
-    for (const netid of Object.keys(held))
+    // hold or have saved that is missing from it was deleted while we were
+    // not listening.
+    const held = Object.keys(
+      store.getState().bouncers[serverId]?.networks ?? {},
+    );
+    const saved = storage.servers
+      .load()
+      .flatMap((s) =>
+        s.bouncerServerId === serverId && s.bouncerNetid
+          ? [s.bouncerNetid]
+          : [],
+      );
+    for (const netid of new Set([...held, ...saved]))
       if (!listedNetids.has(netid)) dropNetwork(store, serverId, netid, false);
     // The dialog asked about one network, so it closes when its id names
     // another one by now. A dialog opened before we knew the network takes
