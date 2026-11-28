@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
@@ -1648,7 +1649,10 @@ const useStore = create<AppState>((set, get) => ({
         const idx = pre.findIndex((s) => s.id === existingSavedServer.id);
         if (idx !== -1) {
           pre[idx] = { ...pre[idx], oauth: oauthConfig };
-          saveServersToLocalStorage(pre);
+          if (!saveServersToLocalStorage(pre))
+            throw new Error(
+              t`Storage is full. Remove the chat background or custom CSS.`,
+            );
         }
       }
       const oauthBearerEnabled = !!(

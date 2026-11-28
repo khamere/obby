@@ -167,3 +167,66 @@ describe("a server added while the browser cannot store it", () => {
     expect(useStore.getState().globalNotifications).toEqual([]);
   });
 });
+
+describe("a fresh OAuth login the browser cannot store", () => {
+  beforeEach(() => {
+    installLocalStorageBacking();
+    lsBacking.set(
+      "savedServers",
+      JSON.stringify([
+        {
+          id: "s1",
+          host: "wss://irc.example.com:443",
+          port: 443,
+          nickname: "alice",
+          channels: [],
+          saslEnabled: false,
+        },
+      ]),
+    );
+    useStore.setState({
+      servers: [],
+      globalNotifications: [],
+    } as Partial<AppState>);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    useStore.setState({
+      servers: [],
+      globalNotifications: [],
+    } as Partial<AppState>);
+  });
+
+  test("stops before the login can read the old one from storage", async () => {
+    const connect = vi.spyOn(ircClient, "connect");
+    refuseWrites();
+
+    await expect(
+      useStore
+        .getState()
+        .connect(
+          "net",
+          "wss://irc.example.com:443",
+          443,
+          "alice",
+          false,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          false,
+          {
+            enabled: true,
+            providerLabel: "SSO",
+            issuer: "https://sso.example.com",
+            clientId: "obby",
+            accessToken: "fresh-token",
+          },
+        ),
+    ).rejects.toThrow("Storage is full");
+    expect(connect).not.toHaveBeenCalled();
+  });
+});
