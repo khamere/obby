@@ -337,7 +337,8 @@ export const ChannelMessageList = forwardRef<
       },
       getScrollState: () => ({
         scrollTop: lastScrollTopRef.current,
-        isAtBottom: wasAtBottomRef.current,
+        // A jump scrolls from the bottom toward its row, so the list is not at the bottom while it holds one.
+        isAtBottom: wasAtBottomRef.current && !isHoldingRef.current,
         visibleCount: visibleMessageCountRef.current,
       }),
     }));
