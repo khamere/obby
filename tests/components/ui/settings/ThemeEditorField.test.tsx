@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { ThemeEditorField } from "../../../../src/components/ui/settings/ThemeEditorField";
@@ -55,6 +55,14 @@ describe("ThemeEditorField theme name", () => {
     const { name } = openEditor();
     fireEvent.change(name(), { target: { value: "Mine " } });
     expect(name().value).toBe("Mine ");
+  });
+
+  it("keeps a new name when the editor goes away while the field still has focus", () => {
+    const { stored, name } = openEditor();
+    name().focus();
+    fireEvent.change(name(), { target: { value: "Night shift" } });
+    cleanup();
+    expect(parseThemeJson(stored.value)?.name).toBe("Night shift");
   });
 
   it("puts the old name back when the field is left blank", () => {

@@ -28,6 +28,7 @@ export const ThemeEditorField: React.FC<SettingComponentProps> = ({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const settings = useStore((s) => s.globalSettings);
   const linked = useThemeLinkState().theme;
@@ -166,19 +167,19 @@ export const ThemeEditorField: React.FC<SettingComponentProps> = ({
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm text-discord-text-normal">
             <span className="w-40">{t`Theme name`}</span>
-            {/* A stored theme needs a name, so we store the name once the field is left and keep the old one when it is blank */}
+            {/* A stored theme needs a name, so we store each name as it is typed, skip a blank one, and show the stored name again once the field is left */}
             <input
-              key={current.name}
               type="text"
-              defaultValue={current.name}
+              value={nameDraft ?? current.name}
               maxLength={60}
               disabled={disabled}
-              onBlur={(e) => {
+              onChange={(e) => {
+                setNameDraft(e.target.value);
                 const name = e.target.value.trim();
-                if (!name) e.target.value = current.name;
-                else if (name !== current.name)
+                if (name && name !== current.name)
                   onChange(serializeTheme({ ...current, name }));
               }}
+              onBlur={() => setNameDraft(null)}
               className="flex-1 bg-discord-dark-400 text-discord-text-normal rounded px-2 py-1"
             />
           </label>
