@@ -18,7 +18,7 @@ vi.mock("../../../src/store", () => {
 });
 
 // Get reference to the mocked function
-import useStore from "../../../src/store";
+import useStore, { serverSupportsMetadata } from "../../../src/store";
 
 const mockStore = vi.mocked(useStore);
 const mockSetState = vi.mocked(useStore.setState);
@@ -150,6 +150,7 @@ describe("ChannelSettingsPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(serverSupportsMetadata).mockReturnValue(true);
     const mockState = createMockState();
     applyMockState(mockState);
     mockSetState.mockImplementation((updater) => {
@@ -253,6 +254,40 @@ describe("ChannelSettingsPage", () => {
       "server1",
       "MODE #testchannel +b newuser!*@*",
     );
+  });
+
+  test("offers an operator the mode switches on a server without METADATA", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "settings" });
+
+    const nav = screen.getByRole("navigation");
+    expect(nav).toHaveTextContent("General");
+    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent(
+      "Settings",
+    );
+    expect(
+      screen.getByRole("switch", { name: "Invite-only (+i)" }),
+    ).toBeInTheDocument();
+  });
+
+  test("shows the topic but no metadata fields on a server without METADATA", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "general" });
+
+    expect(
+      screen.getByPlaceholderText("Welcome to the channel!"),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("#testchannel")).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(
+        "https://example.com/avatar/{size}/channel.jpg",
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("General Support Channel"),
+    ).not.toBeInTheDocument();
   });
 
   test("goes back to chat from the back button", () => {

@@ -336,10 +336,10 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     (u) => u.username === currentUser?.username,
   );
   const userHasOpPermission = hasOpPermission(currentUserInChannel?.status);
-  const { canEditMetadata, canEditAdvanced } =
+  const access =
     server && channel
       ? getChannelSettingsAccess(server, channel)
-      : { canEditMetadata: false, canEditAdvanced: false };
+      : { isOp: false, canEditMetadata: false, canEditAdvanced: false };
 
   const clearLists = useCallback(() => {
     useStore.setState((state) => {
@@ -636,10 +636,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     );
   }
 
-  const sections = getChannelSettingsSections({
-    canEditMetadata,
-    canEditAdvanced,
-  });
+  const sections = getChannelSettingsSections(access);
   const activeId = sections.some((s) => s.id === sectionId)
     ? sectionId
     : "bans";
@@ -678,82 +675,86 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
             className="field-input w-full"
           />
         </SettingRow>
-        <SettingRow
-          id="channel.avatar"
-          title={t`Avatar`}
-          description={
-            server?.filehost
-              ? t`Upload an image or enter a URL. Use ${sizeToken} in the URL for dynamic sizing.`
-              : t`Enter a URL. Use ${sizeToken} in the URL for dynamic sizing. Example: https://example.com/avatar/${sizeToken}/channel.jpg`
-          }
-        >
-          {server?.filehost ? (
-            <AvatarUpload
-              currentAvatarUrl={text("avatar")}
-              onAvatarUrlChange={(url) => {
-                edit("avatar", url);
-                void commitText("avatar", url);
-              }}
-              serverId={serverId}
-              channelName={channelName}
-            />
-          ) : (
-            <div className="flex flex-col gap-3">
-              <input
-                type="text"
-                value={text("avatar")}
-                onChange={(e) => edit("avatar", e.target.value)}
-                onBlur={() => void commitText("avatar")}
-                placeholder={t`https://example.com/avatar/${sizeToken}/channel.jpg`}
-                className="field-input w-full"
-              />
-              {canShowAvatarUrl(
-                text("avatar"),
-                serverFilehosts(server),
-                mediaLevelToSettings(mediaLevel),
-              ) && (
-                <img
-                  src={text("avatar").replace("{size}", "64")}
-                  alt={t`Channel avatar preview`}
-                  className="w-16 h-16 rounded-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
+        {access.canEditMetadata && (
+          <>
+            <SettingRow
+              id="channel.avatar"
+              title={t`Avatar`}
+              description={
+                server?.filehost
+                  ? t`Upload an image or enter a URL. Use ${sizeToken} in the URL for dynamic sizing.`
+                  : t`Enter a URL. Use ${sizeToken} in the URL for dynamic sizing. Example: https://example.com/avatar/${sizeToken}/channel.jpg`
+              }
+            >
+              {server?.filehost ? (
+                <AvatarUpload
+                  currentAvatarUrl={text("avatar")}
+                  onAvatarUrlChange={(url) => {
+                    edit("avatar", url);
+                    void commitText("avatar", url);
                   }}
+                  serverId={serverId}
+                  channelName={channelName}
                 />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <input
+                    type="text"
+                    value={text("avatar")}
+                    onChange={(e) => edit("avatar", e.target.value)}
+                    onBlur={() => void commitText("avatar")}
+                    placeholder={t`https://example.com/avatar/${sizeToken}/channel.jpg`}
+                    className="field-input w-full"
+                  />
+                  {canShowAvatarUrl(
+                    text("avatar"),
+                    serverFilehosts(server),
+                    mediaLevelToSettings(mediaLevel),
+                  ) && (
+                    <img
+                      src={text("avatar").replace("{size}", "64")}
+                      alt={t`Channel avatar preview`}
+                      className="w-16 h-16 rounded-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
+                </div>
               )}
-            </div>
-          )}
-        </SettingRow>
-        <SettingRow
-          id="channel.display-name"
-          title={t`Display name`}
-          description={t`Enter a name with any spaces, emoji, or symbols. IRC commands still use the real name (${channelName}).`}
-          field={
-            <input
-              type="text"
-              value={text("display-name")}
-              onChange={(e) => edit("display-name", e.target.value)}
-              onBlur={() => void commitText("display-name")}
-              placeholder={t`General Support Channel`}
-              className="field-input w-full"
+            </SettingRow>
+            <SettingRow
+              id="channel.display-name"
+              title={t`Display name`}
+              description={t`Enter a name with any spaces, emoji, or symbols. IRC commands still use the real name (${channelName}).`}
+              field={
+                <input
+                  type="text"
+                  value={text("display-name")}
+                  onChange={(e) => edit("display-name", e.target.value)}
+                  onBlur={() => void commitText("display-name")}
+                  placeholder={t`General Support Channel`}
+                  className="field-input w-full"
+                />
+              }
             />
-          }
-        />
-        <SettingRow
-          id="channel.draft/emoji"
-          title={t`Custom emoji pack`}
-          description={t`Enter the URL of an IRCv3 custom-emoji pack JSON document. Its shortcodes override the network pack in this channel. Leave blank for the network default.`}
-          field={
-            <input
-              type="url"
-              value={text("draft/emoji")}
-              onChange={(e) => edit("draft/emoji", e.target.value)}
-              onBlur={() => void commitText("draft/emoji")}
-              placeholder="https://example.com/emoji/channel/general.json"
-              className="field-input w-full"
+            <SettingRow
+              id="channel.draft/emoji"
+              title={t`Custom emoji pack`}
+              description={t`Enter the URL of an IRCv3 custom-emoji pack JSON document. Its shortcodes override the network pack in this channel. Leave blank for the network default.`}
+              field={
+                <input
+                  type="url"
+                  value={text("draft/emoji")}
+                  onChange={(e) => edit("draft/emoji", e.target.value)}
+                  onBlur={() => void commitText("draft/emoji")}
+                  placeholder="https://example.com/emoji/channel/general.json"
+                  className="field-input w-full"
+                />
+              }
             />
-          }
-        />
+          </>
+        )}
       </SettingGroup>
       <SettingGroup>
         <SettingRow
@@ -794,13 +795,15 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           </div>
         </SettingRow>
       </SettingGroup>
-      <p className="text-xs text-discord-text-muted px-1">
-        <Trans>
-          Note: Channel metadata requires operator (@) or higher permissions to
-          modify. Changes will be visible to all users who support the METADATA
-          specification.
-        </Trans>
-      </p>
+      {access.canEditMetadata && (
+        <p className="text-xs text-discord-text-muted px-1">
+          <Trans>
+            Note: Channel metadata requires operator (@) or higher permissions
+            to modify. Changes will be visible to all users who support the
+            METADATA specification.
+          </Trans>
+        </p>
+      )}
     </>
   );
 

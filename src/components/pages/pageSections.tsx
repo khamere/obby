@@ -119,6 +119,7 @@ export function getChannelSettingsAccess(server: Server, channel: Channel) {
     channel.users.find((u) => u.username === nick)?.status,
   );
   return {
+    isOp,
     canEditMetadata: isOp && serverSupportsMetadata(server.id),
     canEditAdvanced:
       isOp && !!(server.namedModes?.supported || server.isUnrealIRCd),
@@ -126,11 +127,11 @@ export function getChannelSettingsAccess(server: Server, channel: Channel) {
 }
 
 export function getChannelSettingsSections(access: {
-  canEditMetadata: boolean;
+  isOp: boolean;
   canEditAdvanced: boolean;
 }): PageSectionEntry[] {
   return [
-    ...(access.canEditMetadata
+    ...(access.isOp
       ? [
           {
             id: "general",
@@ -158,7 +159,7 @@ export function getChannelSettingsSections(access: {
       icon: <FaUserPlus className={iconClass} />,
       keywords: ["invite exception", "invex"],
     },
-    ...(access.canEditMetadata
+    ...(access.isOp
       ? [
           {
             id: "settings",
