@@ -96,7 +96,11 @@ import {
 } from "./mentionLog";
 import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
-import { dropPacedRequest, sendNowIfQueued } from "./pacedRequests";
+import {
+  dropPacedRequest,
+  sendNowIfQueued,
+  sendOpenChatFirst,
+} from "./pacedRequests";
 import {
   markKeyedJoin,
   markPendingJoin,
@@ -3143,21 +3147,17 @@ const useStore = create<AppState>((set, get) => ({
       // Add MONITOR for this user (server-specific)
       ircClient.monitorAdd(serverId, [username]);
 
-      // Request chathistory for this new PM (if server supports it)
-      if (server.capabilities?.includes("draft/chathistory")) {
-        setTimeout(() => {
-          ircClient.requestChathistoryLatest(serverId, username);
-        }, 50);
-      }
-
-      // Only request WHO if we don't already have complete user info
-      if (!hasUserInfo) {
-        // Request WHO to get their current status (H=here/green, G=gone/yellow) using WHOX to also get account
-        // Fields: u=username, h=hostname, n=nickname, f=flags, a=account, r=realname
-        setTimeout(() => {
-          ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
-        }, 100);
-      }
+      // Many messages can open many chats at once, so a chat that is not open
+      // waits its turn for its history and WHO, and opening it sends them.
+      setTimeout(() => {
+        sendOpenChatFirst(get(), serverId, username, () => {
+          if (server.capabilities?.includes("draft/chathistory"))
+            ircClient.requestChathistoryLatest(serverId, username);
+          // WHOX fields: u=username, h=hostname, n=nickname, f=flags (H here, G gone), a=account, r=realname
+          if (!hasUserInfo)
+            ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
+        });
+      }, 50);
 
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)

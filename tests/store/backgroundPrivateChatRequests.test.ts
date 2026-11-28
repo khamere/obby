@@ -1,0 +1,95 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import ircClient from "../../src/lib/ircClient";
+import type { AppState } from "../../src/store";
+import useStore from "../../src/store";
+import { clearPacedRequests } from "../../src/store/pacedRequests";
+
+// A burst of private messages from many people opens many chats at once; the
+// server must not get a WHO and a history request for every one of them in
+// the same moment, while the chat the user opens is still served at once.
+const SERVER = "burst-srv";
+const OTHER = "other-srv";
+
+describe("requests for private chats opened in the background", () => {
+  let sendRaw: ReturnType<typeof vi.spyOn>;
+  const sent = (command: string) =>
+    sendRaw.mock.calls
+      .map((call: unknown[]) => call[1] as string)
+      .filter((line: string) => line.startsWith(command));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    ircClient.nicks.set(SERVER, "me");
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.set(
+      SERVER,
+      { id: SERVER, channels: [], capabilities: ["draft/chathistory"] },
+    );
+    const server = (id: string) => ({
+      id,
+      name: id,
+      host: `${id}.test`,
+      port: 6697,
+      channels: [],
+      privateChats: [],
+      users: [],
+      isConnected: true,
+      capabilities: ["draft/chathistory"],
+    });
+    useStore.setState(
+      (state) =>
+        ({
+          servers: [server(SERVER), server(OTHER)],
+          messages: {},
+          ui: {
+            ...state.ui,
+            selectedServerId: OTHER,
+            perServerSelections: {},
+          },
+        }) as unknown as Partial<AppState>,
+    );
+  });
+
+  afterEach(() => {
+    clearPacedRequests(SERVER);
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    ircClient.nicks.delete(SERVER);
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.delete(
+      SERVER,
+    );
+  });
+
+  test("go out a few at a time, and opening a chat sends its own at once", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    vi.advanceTimersByTime(100);
+
+    expect(sent("WHO").length).toBeLessThan(10);
+    expect(sent("CHATHISTORY").length).toBeLessThan(10);
+
+    useStore.getState().openChat(SERVER, "peer19");
+
+    expect(sent("WHO")).toContain("WHO peer19 %cuhnfrao");
+    expect(sent("CHATHISTORY")).toContain("CHATHISTORY LATEST peer19 * 50");
+  });
+
+  test("a chat the user opens gets its WHO and history without waiting", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    useStore.getState().openChat(SERVER, "newcomer");
+    vi.advanceTimersByTime(100);
+
+    expect(sent("WHO")).toContain("WHO newcomer %cuhnfrao");
+    expect(sent("CHATHISTORY")).toContain("CHATHISTORY LATEST newcomer * 50");
+  });
+
+  test("every background chat gets its requests in the end", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    vi.advanceTimersByTime(60_000);
+
+    expect(sent("WHO")).toHaveLength(20);
+    expect(sent("CHATHISTORY")).toHaveLength(20);
+  });
+});
