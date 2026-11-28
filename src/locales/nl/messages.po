@@ -5344,6 +5344,7 @@ msgstr "Laad opnieuw om verder te gaan. Kopieer de foutdetails om het probleem t
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Verwijderen"

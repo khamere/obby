@@ -5344,6 +5344,7 @@ msgstr "Pokračujte znovunačtením. Chcete-li problém nahlásit, zkopírujte p
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Odebrat"
