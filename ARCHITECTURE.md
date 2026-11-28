@@ -1,7 +1,7 @@
 # Obby Architecture
 
 > **Modern IRC Client** - React + TypeScript + TailwindCSS + Tauri
-> Next-generation IRC client supporting websockets only
+> IRC client over WebSocket in the browser and over raw TCP/TLS in the native apps
 
 ## 🏗️ Project Structure
 
@@ -27,7 +27,7 @@ Obby/
 
 ### Frontend
 
-- **React 18** - UI framework with strict mode
+- **React 19** - UI framework with strict mode
 - **TypeScript** - Type safety and developer experience
 - **TailwindCSS** - Utility-first CSS framework
 - **DaisyUI** - Component library built on Tailwind
@@ -85,7 +85,7 @@ interface AppState {
 
 Event-driven IRC client supporting:
 
-- WebSocket-only connections (no raw TCP)
+- WebSocket connections in the browser, raw TCP/TLS sockets in the native apps
 - SASL authentication
 - IRC v3 message tags
 - Capability negotiation
@@ -118,7 +118,7 @@ interface EventMap {
 #### UI Components (`src/components/ui/`)
 
 - **AddServerModal** - Server connection dialog
-- **UserSettings** - User preferences
+- **SettingsPage** (`src/components/pages/`) - User preferences
 - **EmojiSelector** - Emoji picker
 - **ColorPicker** - Theme customization
 - **AutocompleteDropdown** - Tab completion
@@ -325,7 +325,7 @@ The Babel plugin (`@lingui/babel-plugin-lingui-macro`) transforms `t` and `Trans
 
 ### Supported locales
 
-`en es fr zh pt de it ro` — defined in `lingui.config.ts` and the `SUPPORTED` array in `src/main.tsx`.
+`en es fr zh zh-TW pt de it ro ru fi ja pl nl ko tr uk sv cs` — defined in `lingui.config.ts`. `src/main.tsx` derives its `SUPPORTED` list from the compiled catalogs.
 
 ### File layout
 
@@ -340,11 +340,10 @@ lingui.config.ts   # Locale list, PO format, catalog paths
 ### Adding a new locale
 
 1. Add the locale code to `locales` in `lingui.config.ts`
-2. Add it to `SUPPORTED` in `src/main.tsx`
-3. Add a `<option>` for it in the Language `<select>` in `src/components/ui/UserSettings.tsx`
-4. Run `npm run i18n:extract` → creates `src/locales/{locale}/messages.po`
-5. Fill in translations (manually or via an AI agent — see AGENTS.md)
-6. Run `npm run i18n:compile` → produces `src/locales/{locale}/messages.mjs`
+2. Add the code and the language's own name to `LOCALES` in `src/components/pages/SettingsPage.tsx`
+3. Run `npm run i18n:extract` → creates `src/locales/{locale}/messages.po`
+4. Fill in translations (manually or via an AI agent — see AGENTS.md)
+5. Run `npm run i18n:compile` → produces `src/locales/{locale}/messages.mjs`
 
 ### Tooling scripts
 
