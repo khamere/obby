@@ -913,7 +913,11 @@ export const MessageItem = memo((props: MessageItemProps) => {
       data-message-id={message.id}
       data-md-author={copyAuthor}
       data-md-time={copyTime}
-      data-md-source={messageContent}
+      data-md-source={
+        message.bridgedOriginal !== undefined
+          ? stripIrcFormatting(messageContent)
+          : messageContent
+      }
       data-header={showHeader ? "true" : "false"}
       data-bridged={message.bridgedVia ? "true" : undefined}
       className={`obby-message-row px-4 hover:bg-discord-message-hover group relative transition-colors duration-150 ${
