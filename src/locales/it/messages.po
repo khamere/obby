@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 volta} other {{c} volte}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# è entrato} other {# sono entrati}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# è uscito} other {# sono usciti}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# si è disconnesso} other {# si sono disconnessi}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# risultato} other {# risultati}}"
@@ -6125,6 +6137,7 @@ msgstr "Mostra espulsioni"
 msgid "show less"
 msgstr "mostra meno"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6134,6 +6147,7 @@ msgstr "Mostra meno"
 msgid "show more"
 msgstr "mostra di più"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Mostra di più"

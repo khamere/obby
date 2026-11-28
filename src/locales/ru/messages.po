@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 раз} few {{c} раза} many {{c} раз} other {{
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# зашёл} few {# зашли} many {# зашли} other {# зашли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# вышел} few {# вышли} many {# вышли} other {# вышли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# отключился} few {# отключились} many {# отключились} other {# отключились}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# результат} few {# результата} many {# результатов} other {# результата}}"
@@ -6125,6 +6137,7 @@ msgstr "Показывать исключения"
 msgid "show less"
 msgstr "показать меньше"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6134,6 +6147,7 @@ msgstr "Свернуть"
 msgid "show more"
 msgstr "показать больше"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Показать ещё"

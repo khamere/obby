@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 dată} few {{c} ori} other {{c} ori}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# s-a alăturat} few {# s-au alăturat} other {# s-au alăturat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# a plecat} few {# au plecat} other {# au plecat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# s-a deconectat} few {# s-au deconectat} other {# s-au deconectat}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}"
@@ -6125,6 +6137,7 @@ msgstr "Afișați expulzările"
 msgid "show less"
 msgstr "arată mai puțin"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6134,6 +6147,7 @@ msgstr "Arată mai puțin"
 msgid "show more"
 msgstr "arată mai mult"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Arată mai mult"
