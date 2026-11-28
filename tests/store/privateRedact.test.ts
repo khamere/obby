@@ -86,6 +86,14 @@ describe("deleting a private message", () => {
     );
   });
 
+  it("keeps the peer's credit when the deletion arrives again", () => {
+    feed(":bob!u@h REDACT me from-bob");
+    feed(":bob!u@h REDACT me from-bob");
+    expect(useStore.getState().messages[KEY][0].tags?.[REDACTED_BY_TAG]).toBe(
+      "sender",
+    );
+  });
+
   it("removes the line we deleted", () => {
     feed(":me!u@h REDACT bob from-me");
     expect(types()).toEqual([

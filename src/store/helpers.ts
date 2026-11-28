@@ -385,6 +385,8 @@ export function isHistoryEvent(
 }
 
 export function redactedMessage(original: Message, sender: string): Message {
+  // A server can send a deletion again with history, so we keep who the first one credited.
+  if (original.tags?.[REDACTED_BY_TAG]) return original;
   return {
     id: original.id,
     msgid: original.msgid,
