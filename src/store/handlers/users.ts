@@ -10,6 +10,7 @@ import { moveChatMute } from "../../lib/mutes";
 import { releaseVoiceClient } from "../../lib/voice";
 import type { Channel, Message, User } from "../../types";
 import {
+  findWhois,
   generateDeterministicId,
   getCurrentSelection,
   isCurrentUserOf,
@@ -679,7 +680,25 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return server;
       });
 
-      return { servers: updatedServers };
+      // A finished WHOIS answer would keep showing the user as online, so we keep only that the nick is gone, which also makes the profile ask again.
+      const serverWhois = state.whoisData[serverId];
+      const whoisKey = findWhois(serverWhois, username)?.nick;
+      if (!whoisKey) return { servers: updatedServers };
+      return {
+        servers: updatedServers,
+        whoisData: {
+          ...state.whoisData,
+          [serverId]: {
+            ...serverWhois,
+            [whoisKey]: {
+              nick: whoisKey,
+              specialMessages: [],
+              timestamp: Date.now(),
+              isComplete: true,
+            },
+          },
+        },
+      };
     });
 
     if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
