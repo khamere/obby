@@ -587,6 +587,18 @@ describe("own and linked stylesheets", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("refuses a stylesheet over a million characters, own or linked", async () => {
+    const huge = ".a{color:red}".repeat(100_000);
+    expect(huge.length).toBeGreaterThan(1_000_000);
+    expect(() => saveOwnCss(huge)).toThrow("too-large");
+    expect(backing.has("obby.customCss")).toBe(false);
+
+    remote.body = huge;
+    await setCssLink(LINK);
+    expect(getCustomCssState().linkStatus).toBe("error");
+    expect(backing.has("obby.customCss.linkCache")).toBe(false);
+  });
+
   it("reports own CSS that cannot be stored and applies none of it", () => {
     saveOwnCss(".kept{}");
     vi.mocked(localStorage.setItem).mockImplementation(() => {

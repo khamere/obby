@@ -19,7 +19,9 @@ const LINK_KEY = "obby.customCss.link";
 const LINK_CACHE_KEY = "obby.customCss.linkCache";
 const STYLE_ID = "obby-custom-css";
 const LINK_STYLE_ID = "obby-custom-css-link";
-export const MAX_CSS_CHARS = 5_000_000;
+// Browsers keep only a few million characters per site for all of Obby's
+// local data, so we let a stylesheet take a small share of it.
+export const MAX_CSS_CHARS = 1_000_000;
 
 export type LinkStatus = "none" | "loading" | "ok" | "cached" | "error";
 
