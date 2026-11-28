@@ -112,6 +112,8 @@ Put the `.json` file somewhere with a stable link and share the link:
   { "host": "irc.example.net", "bot": "Relay", "label": "Relay (matrix)", "formats": ["[{nick}] (MTX): {text}"] }
   ```
 
+- `bbcode`: optional, `true` for a bot that relays the site's BBCode as typed.
+  See [BBCode from the site](#bbcode-from-the-site). Only with `bot`.
 - `note`: free text, ignored by Obby.
 
 Templates are literal text with placeholders:
@@ -135,6 +137,23 @@ hand: each compiles to a bounded pattern, so a rules file loaded from a link
 cannot make Obby hang. A file is rejected as a whole when it is not JSON, not
 `"version": 1`, larger than 1 MB or has more than 500 rules; a single invalid
 rule is skipped and counted.
+
+## BBCode from the site
+
+Some bots relay a post exactly as it was typed on the site, tags included.
+With `"bbcode": true` on the bot's rule, Obby shows the common tags as
+formatting: `[b]`, `[i]`, `[u]`, `[s]` and `[color=...]`. A colour becomes the
+nearest IRC colour; a colour Obby does not know is left out.
+
+Addresses always stay visible. `[url]` and `[img]` show the address itself,
+and `[url=https://example.com]the page[/url]` shows
+`the page (https://example.com)`. An image is previewed only when its site
+passes your media settings, like any other link, and opening a link asks
+first. Only `http://` and `https://` addresses are converted.
+
+A tag without its partner, an address Obby would not link in full, and any
+other tag stay as typed. Hover the name to see the line as the bot sent it.
+Lines already on screen keep their look until they load again.
 
 ## Adding a bridge
 
