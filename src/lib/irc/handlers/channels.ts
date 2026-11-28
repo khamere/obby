@@ -135,7 +135,11 @@ export function handleNames(
   const channelName = parv[2];
   const namesStr = parv.slice(3).join(" ").trim();
   const names = namesStr.startsWith(":") ? namesStr.substring(1) : namesStr;
-  const newUsers = parseNamesResponse(names);
+  const prefix = ctx.isupportValues.get(serverId)?.get("PREFIX");
+  const newUsers = parseNamesResponse(
+    names,
+    prefix === undefined ? undefined : prefix.replace(/^\([^)]*\)/, ""),
+  );
   ctx.triggerEvent("NAMES", {
     serverId,
     channelName,
