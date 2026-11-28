@@ -13,7 +13,7 @@ const URL_KEY = "obby.userFilehost.url";
 const TOKEN_KEY = "obby.userFilehost.token";
 const EXPIRY_KEY = "obby.userFilehost.expiry";
 
-/** How long an upload lives, stored as the header value; "" keeps it forever. */
+/** How long an upload lives, stored as the header value; "" sends no header, so the host's own default applies. */
 export const UPLOAD_EXPIRIES = ["", "1h", "1d", "7d"] as const;
 export type UploadExpiry = (typeof UPLOAD_EXPIRIES)[number];
 
