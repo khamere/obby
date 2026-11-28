@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
+  clampPan,
   clampZoom,
   MediaViewerModal,
   ZOOM_MAX,
@@ -143,6 +144,19 @@ describe("clampZoom", () => {
   });
 });
 
+describe("clampPan", () => {
+  test("allows half the overflow of the zoomed image on either side", () => {
+    expect(clampPan(500, 800, 2, 1000)).toBe(300);
+    expect(clampPan(-500, 800, 2, 1000)).toBe(-300);
+    expect(clampPan(120, 800, 2, 1000)).toBe(120);
+  });
+
+  test("keeps an image that fits the view centred", () => {
+    expect(clampPan(40, 400, 2, 1000)).toBe(0);
+    expect(clampPan(-40, 400, 2, 1000)).toBe(0);
+  });
+});
+
 describe("MediaViewerModal", () => {
   const defaultProps = {
     isOpen: true,
@@ -215,10 +229,25 @@ describe("MediaViewerModal", () => {
     );
   });
 
+  // jsdom does no layout, so we give the image and its view the sizes a
+  // browser would measure.
+  const layOut = (
+    img: HTMLElement,
+    image: { width: number; height: number },
+    view: { width: number; height: number },
+  ) => {
+    Object.defineProperty(img, "offsetWidth", { value: image.width });
+    Object.defineProperty(img, "offsetHeight", { value: image.height });
+    const parent = img.parentElement as HTMLElement;
+    Object.defineProperty(parent, "clientWidth", { value: view.width });
+    Object.defineProperty(parent, "clientHeight", { value: view.height });
+  };
+
   test("dragging when zoomed pans the image", () => {
     render(<MediaViewerModal {...defaultProps} />);
     const img = screen.getByRole("img", { name: "Image preview" });
     const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 });
 
     // Zoom in first so drag is enabled
     fireEvent.click(img);
@@ -229,6 +258,42 @@ describe("MediaViewerModal", () => {
 
     expect((img as HTMLImageElement).style.transform).toBe(
       "translate(50px, 30px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a long drag stops where the zoomed image edge meets the view edge", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 });
+
+    fireEvent.click(img);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+      fireEvent.mouseMove(dialog, { clientX: 2100, clientY: 1600 });
+      fireEvent.mouseUp(dialog);
+    }
+
+    // At 2x the image is 1600x1200, so it can move 300px and 200px before
+    // its edge comes into the 1000x800 view.
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(300px, 200px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a zoomed image smaller than the view stays centred when dragged", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 100, height: 80 }, { width: 1000, height: 800 });
+
+    fireEvent.click(img);
+    fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+    fireEvent.mouseMove(dialog, { clientX: 900, clientY: 700 });
+    fireEvent.mouseUp(dialog);
+
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, 0px) scale(2) rotate(0deg)",
     );
   });
 

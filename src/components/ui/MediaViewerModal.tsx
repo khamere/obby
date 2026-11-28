@@ -95,6 +95,18 @@ export function clampZoom(z: number): number {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 }
 
+/** Limits a pan offset on one axis so the zoomed image keeps filling the
+ *  view where it is larger than the view, and stays centred where it is not. */
+export function clampPan(
+  offset: number,
+  size: number,
+  zoom: number,
+  view: number,
+): number {
+  const limit = Math.max(0, (size * zoom - view) / 2);
+  return limit === 0 ? 0 : Math.min(limit, Math.max(-limit, offset));
+}
+
 function formatAudioTime(t: number): string {
   if (!Number.isFinite(t) || t < 0) return "--:--";
   const m = Math.floor(t / 60);
@@ -661,13 +673,27 @@ export function MediaViewerModal({
     : 0;
 
   // Apply transform directly to the DOM element — zero React re-renders during gestures.
-  const applyTransform = useCallback((z: number, tx: number, ty: number) => {
-    zoomRef.current = z;
-    translateRef.current = { x: tx, y: ty };
-    if (imgRef.current) {
-      imgRef.current.style.transform = `translate(${tx}px, ${ty}px) scale(${z}) rotate(${rotationRef.current}deg)`;
-    }
-  }, []);
+  const applyTransform = useCallback(
+    (z: number, panX: number, panY: number) => {
+      const img = imgRef.current;
+      const view = img?.parentElement;
+      let tx = panX;
+      let ty = panY;
+      if (img && view) {
+        const turned = rotationRef.current % 180 !== 0;
+        const width = turned ? img.offsetHeight : img.offsetWidth;
+        const height = turned ? img.offsetWidth : img.offsetHeight;
+        tx = clampPan(panX, width, z, view.clientWidth);
+        ty = clampPan(panY, height, z, view.clientHeight);
+      }
+      zoomRef.current = z;
+      translateRef.current = { x: tx, y: ty };
+      if (img) {
+        img.style.transform = `translate(${tx}px, ${ty}px) scale(${z}) rotate(${rotationRef.current}deg)`;
+      }
+    },
+    [],
+  );
 
   const rotateImage = useCallback(() => {
     rotationRef.current = (rotationRef.current + 90) % 360;
