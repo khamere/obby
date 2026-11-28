@@ -16,7 +16,12 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
   // WHOIS event handlers
   ircClient.on("WHOIS_USER", ({ serverId, nick, username, host, realname }) => {
     store.setState((state) => {
-      const serverWhois = state.whoisData[serverId] || {};
+      // An entry for the nick in another spelling, such as an earlier No such nick, would hide this answer.
+      const serverWhois = Object.fromEntries(
+        Object.entries(state.whoisData[serverId] || {}).filter(
+          ([k]) => k === nick || k.toLowerCase() !== nick.toLowerCase(),
+        ),
+      );
       const existingData = serverWhois[nick] || {
         nick,
         specialMessages: [],

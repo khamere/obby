@@ -39,6 +39,17 @@ describe("a WHOIS for a nick that is not on the server", () => {
     expect(whois().Ghost.isComplete).toBe(true);
   });
 
+  it("shows a nick that came back in another spelling after an earlier No such nick", () => {
+    ircClient.replayLines(serverId, [
+      ":irc.test 401 me ghost :No such nick",
+      ":irc.test 311 me Ghost gh host.example * :Ghost",
+      ":irc.test 318 me ghost :End of /WHOIS list",
+    ]);
+
+    expect(Object.keys(whois())).toEqual(["Ghost"]);
+    expect(whois().Ghost).toMatchObject({ username: "gh", isComplete: true });
+  });
+
   it("still shows No such nick as a server reply", () => {
     const reply = vi.fn();
     ircClient.on("SERVER_REPLY", reply);
