@@ -37,4 +37,10 @@ describe("settingsRegistry search", () => {
       "preferences.language",
     );
   });
+
+  it("finds a setting by words from its title and its keywords", () => {
+    expect(
+      settingsRegistry.search("clear history").map((r) => r.setting.id),
+    ).toContain("preferences.historyUsage");
+  });
 });

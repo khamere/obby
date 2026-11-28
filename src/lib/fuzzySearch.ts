@@ -108,6 +108,16 @@ export const fuzzyMatch = (query: string, target: string): FuzzyMatchResult => {
   return NO_MATCH;
 };
 
+// A query of several words often spans separate texts, such as "raw log" over
+// a page's keywords, so it scores like one text when each word starts a word.
+export function wordsAcrossScore(query: string, texts: string[]): number {
+  const words = query.trim().split(/\s+/);
+  if (words.length < 2) return 0;
+  const startsAWord = (word: string) =>
+    texts.some((text) => fuzzyMatch(word, text).score >= 70);
+  return words.every(startsAWord) ? 70 : 0;
+}
+
 export function bestMatches<T>(
   items: readonly T[],
   query: string,
