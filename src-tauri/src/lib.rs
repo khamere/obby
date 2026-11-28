@@ -22,6 +22,7 @@ async fn open_external_url(_app: tauri::AppHandle, url: String) -> Result<(), St
     use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{NSString, NSURL};
 
+    check_web_url(&url)?;
     let ns_url = NSURL::URLWithString(&NSString::from_str(&url)).ok_or("invalid url")?;
     if NSWorkspace::sharedWorkspace().openURL(&ns_url) {
         Ok(())
@@ -35,16 +36,50 @@ async fn open_external_url(_app: tauri::AppHandle, url: String) -> Result<(), St
 async fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
 
+    check_web_url(&url)?;
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|e| e.to_string())
 }
 
+/// Chat links can name anything, so the system is only ever asked to open a web page.
+fn check_web_url(url: &str) -> Result<(), String> {
+    match tauri::Url::parse(url) {
+        Ok(parsed) if matches!(parsed.scheme(), "http" | "https") => Ok(()),
+        _ => Err("only http and https links can be opened".into()),
+    }
+}
+
+/// The largest file we save from a link, so a server that never stops sending cannot fill memory.
+const DOWNLOAD_MAX_BYTES: usize = 512 * 1024 * 1024;
+const DOWNLOAD_CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+const DOWNLOAD_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+fn append_capped(buffer: &mut Vec<u8>, chunk: &[u8], cap: usize) -> Result<(), String> {
+    if buffer.len() + chunk.len() > cap {
+        return Err(format!(
+            "the file is larger than {} MB",
+            cap / (1024 * 1024)
+        ));
+    }
+    buffer.extend_from_slice(chunk);
+    Ok(())
+}
+
 #[tauri::command]
 async fn download_image(app: tauri::AppHandle, url: String) -> Result<String, String> {
-    let response = reqwest::get(&url).await.map_err(|e| e.to_string())?;
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    save_bytes(app, extract_filename(&url), bytes.to_vec()).await?;
+    check_web_url(&url)?;
+    let client = reqwest::Client::builder()
+        .connect_timeout(DOWNLOAD_CONNECT_TIMEOUT)
+        .read_timeout(DOWNLOAD_READ_TIMEOUT)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut response = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        append_capped(&mut bytes, &chunk, DOWNLOAD_MAX_BYTES)?;
+    }
+    save_bytes(app, safe_file_name(&extract_filename(&url), "image"), bytes).await?;
     Ok(String::new())
 }
 
@@ -68,9 +103,19 @@ async fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> R
         .and_then(|value| value.to_str().ok())
         .and_then(|value| base64::engine::general_purpose::STANDARD.decode(value).ok())
         .and_then(|name| String::from_utf8(name).ok())
+        .unwrap_or_default();
+    save_bytes(app, safe_file_name(&filename, "file"), bytes).await
+}
+
+/// Keeps only the last part of a name the webview suggests, since iOS writes the
+/// file under that name into a directory of ours before sharing it.
+fn safe_file_name(name: &str, fallback: &str) -> String {
+    std::path::Path::new(name)
+        .file_name()
+        .and_then(|name| name.to_str())
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "file".into());
-    save_bytes(app, filename, bytes).await
+        .unwrap_or(fallback)
+        .to_string()
 }
 
 fn extract_filename(url: &str) -> String {
@@ -355,4 +400,40 @@ pub fn run() {
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn opens_only_web_links() {
+        assert!(check_web_url("https://example.com/page").is_ok());
+        assert!(check_web_url("HTTP://EXAMPLE.COM/").is_ok());
+        assert!(check_web_url("file:///etc/passwd").is_err());
+        assert!(check_web_url("javascript:alert(1)").is_err());
+        assert!(check_web_url("smb://host/share").is_err());
+        assert!(check_web_url("not a url").is_err());
+    }
+
+    #[test]
+    fn a_download_stops_at_the_size_cap() {
+        let mut buffer = Vec::new();
+        assert!(append_capped(&mut buffer, &[0; 6], 10).is_ok());
+        assert!(append_capped(&mut buffer, &[0; 4], 10).is_ok());
+        assert!(append_capped(&mut buffer, &[0; 1], 10).is_err());
+        assert_eq!(buffer.len(), 10);
+    }
+
+    #[test]
+    fn a_suggested_file_name_cannot_leave_the_directory() {
+        assert_eq!(safe_file_name("photo.jpg", "file"), "photo.jpg");
+        assert_eq!(
+            safe_file_name("../../Library/Preferences/app.plist", "file"),
+            "app.plist"
+        );
+        assert_eq!(safe_file_name("/etc/hosts", "file"), "hosts");
+        assert_eq!(safe_file_name("..", "file"), "file");
+        assert_eq!(safe_file_name("", "image"), "image");
+    }
 }
