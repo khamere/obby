@@ -857,6 +857,23 @@ describe("ChannelMessageList opening a chat never read", () => {
     expect(list.dataset.opening).toBe("placing");
   });
 
+  it("opens on the oldest message it holds when an older page never arrives", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(20_000));
+
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-351");
+  });
+
   it("opens a long backlog on the oldest message it holds and leaves it unread", async () => {
     useStore.setState({
       servers: [neverRead(true)],
