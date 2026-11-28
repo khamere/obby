@@ -17,6 +17,7 @@ import { ThemeField } from "../../../components/ui/settings/ThemeField";
 import { ThemeLinkField } from "../../../components/ui/settings/ThemeLinkField";
 import { UpdateCheckField } from "../../../components/ui/settings/UpdateCheckField";
 import { UserFilehostField } from "../../../components/ui/settings/UserFilehostField";
+import { isNickWord } from "../../clientCommands";
 import { isTauriAndroid, isTauriIOS } from "../../platformUtils";
 import { FONT_SIZE_MAX, FONT_SIZE_MIN } from "../../typography";
 import settingsRegistry from "../registry";
@@ -46,10 +47,10 @@ const profileSettings: SettingDefinition[] = [
     placeholder: msg`Enter nickname...`,
     searchKeywords: ["nick", "username", "name", "identity"],
     priority: 1,
+    // Servers differ in which characters and lengths they allow, so we reject only what no server takes as one nick.
     validation: {
       required: true,
-      maxLength: 30,
-      pattern: /^[a-zA-Z0-9_\-[\]{}\\`|^]+$/,
+      custom: (value) => isNickWord(String(value)),
     },
   },
   {

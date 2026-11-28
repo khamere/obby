@@ -5,6 +5,13 @@ import SettingsPage from "../../../src/components/pages/SettingsPage";
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
 }));
+const hooks = vi.hoisted(
+  () => new Map<string, Set<(payload: unknown) => void>>(),
+);
+const emit = (event: string, payload: unknown) =>
+  act(() => {
+    for (const hook of hooks.get(event) ?? []) hook(payload);
+  });
 
 vi.mock("../../../src/store", () => {
   const useStore = vi.fn((selector?: (s: unknown) => unknown) =>
@@ -24,6 +31,12 @@ vi.mock("../../../src/lib/ircClient", () => ({
       realname: "Tester",
       metadata: {},
     })),
+    on: vi.fn((event: string, hook: (payload: unknown) => void) => {
+      hooks.set(event, (hooks.get(event) ?? new Set()).add(hook));
+    }),
+    deleteHook: vi.fn((event: string, hook: (payload: unknown) => void) => {
+      hooks.get(event)?.delete(hook);
+    }),
   },
 }));
 
@@ -232,6 +245,47 @@ describe("SettingsPage", () => {
       "server1",
       "METADATA * SET color :#123456",
     );
+    vi.useRealTimers();
+  });
+
+  it("does not send an invalid nickname and says why", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "bad nick,x" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(state.current.changeNick).not.toHaveBeenCalled();
+    expect(screen.getByText("Invalid value")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("puts the nickname back when the server refuses it", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "taken" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.changeNick).toHaveBeenCalledWith("server1", "taken");
+    expect(screen.getByDisplayValue("taken")).toBeInTheDocument();
+
+    emit("NICK_ERROR", {
+      serverId: "server1",
+      code: "433",
+      error: "Nickname already in use",
+      nick: "taken",
+      message: "Nickname is already in use",
+    });
+
+    expect(screen.getByDisplayValue("tester")).toBeInTheDocument();
     vi.useRealTimers();
   });
 });

@@ -227,6 +227,11 @@ const SettingsContent: React.FC<
     for (const [id, value] of Object.entries(profileDraft)) {
       if (value === current[id] || value === sentProfileRef.current[id])
         continue;
+      if (
+        id === "profile.nickname" &&
+        !settingsRegistry.validate(id, value).valid
+      )
+        continue;
       sentProfileRef.current[id] = value;
       if (id === "profile.nickname") {
         if (value) changeNick(currentServer.id, value);
@@ -259,6 +264,22 @@ const SettingsContent: React.FC<
 
   const saveProfileRef = useRef(saveProfile);
   saveProfileRef.current = saveProfile;
+
+  const dropProfileDraft = (id: string) => {
+    delete sentProfileRef.current[id];
+    setProfileDraft(({ [id]: _dropped, ...rest }) => rest);
+  };
+
+  // The server keeps our nick when it refuses a new one, so the field goes back to the nick we have.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page remounts when the selected server changes
+  useEffect(() => {
+    const serverId = currentServer?.id;
+    const onNickError = (event: { serverId: string }) => {
+      if (event.serverId === serverId) dropProfileDraft("profile.nickname");
+    };
+    ircClient.on("NICK_ERROR", onNickError);
+    return () => ircClient.deleteHook("NICK_ERROR", onNickError);
+  }, []);
 
   const handleOperUp = () => {
     if (operName.trim() && operPassword.trim() && currentServer) {
@@ -340,6 +361,15 @@ const SettingsContent: React.FC<
                   setting={setting}
                   value={profileValue(setting.id)}
                   onChange={(value) => setProfileField(setting.id, value)}
+                  error={
+                    setting.id === "profile.nickname" &&
+                    profileDraft[setting.id] !== undefined
+                      ? settingsRegistry.validate(
+                          setting.id,
+                          profileDraft[setting.id],
+                        ).error
+                      : undefined
+                  }
                 >
                   {setting.id === "profile.avatar" && currentServer && (
                     <AvatarUpload
