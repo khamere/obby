@@ -23,7 +23,7 @@ for key in \
     VITE_HIDE_SERVER_LIST)
       [ "$value" = "true" ] && json=true || json=false ;;
     VITE_DEFAULT_IRC_CHANNELS)
-      json="[$(json_escape "$(printf '%s' "$value" | tr -d "'\"")" | sed 's/ *, */","/g; s/^ */"/; s/ *$/"/')]" ;;
+      json="[$(json_escape "$(printf '%s' "$value" | sed "s/^[\"']//; s/[\"']\$//")" | sed 's/ *, */","/g; s/^ */"/; s/ *$/"/')]" ;;
     *)
       json="\"$(json_escape "$value")\"" ;;
   esac

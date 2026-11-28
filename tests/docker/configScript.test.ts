@@ -64,6 +64,14 @@ describe("container start script", () => {
     ]);
   });
 
+  test("keeps quotes inside channel names", () => {
+    runScript({ VITE_DEFAULT_IRC_CHANNELS: `#release"notes,#it's` });
+    expect(readConfig().VITE_DEFAULT_IRC_CHANNELS).toEqual([
+      '#release"notes',
+      "#it's",
+    ]);
+  });
+
   test.each([['Say "hi" net'], ["Back\\slash & co"], ["a|b\\\\c"]])(
     "writes a valid manifest for the network name %s",
     (name) => {
