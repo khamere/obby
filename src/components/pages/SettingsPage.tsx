@@ -298,11 +298,16 @@ const SettingsContent: React.FC<
       const target = event.target?.toLowerCase();
       const ownNick = ircClient.getCurrentUser(serverId)?.username;
       if (target && target !== "*" && target !== ownNick?.toLowerCase()) return;
-      const id = Object.keys(METADATA_KEYS).find(
-        (settingId) => METADATA_KEYS[settingId] === event.key,
+      const pending = Object.keys(METADATA_KEYS).filter(
+        (settingId) => sentProfileRef.current[settingId] !== undefined,
       );
-      if (!id || sentProfileRef.current[id] === undefined) return;
-      if (!dropProfileDraft(id)) return;
+      // Some refusals name no key, so we pin them on the one profile field waiting for an answer.
+      const id = event.key
+        ? pending.find((settingId) => METADATA_KEYS[settingId] === event.key)
+        : pending.length === 1
+          ? pending[0]
+          : undefined;
+      if (!id || !dropProfileDraft(id)) return;
       const msg = event.code;
       setRefusedProfile((refused) => ({
         ...refused,

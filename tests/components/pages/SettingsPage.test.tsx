@@ -341,6 +341,24 @@ describe("SettingsPage", () => {
     vi.useRealTimers();
   });
 
+  it("puts back the one pending field when a refusal names no key", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    emit("METADATA_FAIL", { serverId: "server1", code: "VALUE_INVALID" });
+
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue("");
+    expect(screen.getByText("Save failed: VALUE_INVALID")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it("keeps a newer nickname when the server refuses an earlier one", () => {
     vi.useFakeTimers();
     render(<SettingsPage page={{ kind: "settings" }} />);
