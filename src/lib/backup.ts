@@ -10,6 +10,10 @@ export const BACKUP_FORMAT = "obby-backup";
 export const BACKUP_VERSION = 1;
 export const PASSWORD_MIN_LENGTH = 8;
 const PBKDF2_ITERATIONS = 600_000;
+// A damaged or crafted file could name a cost that keeps the key derivation
+// busy for hours, so we accept only a range around the one we write.
+const MIN_ITERATIONS = 100_000;
+const MAX_ITERATIONS = 10_000_000;
 
 export type BackupError = "not-a-backup" | "wrong-password" | "unsupported";
 
@@ -119,7 +123,9 @@ function parseBackupFile(text: string): BackupFile {
   if (
     file.kdf?.name !== "PBKDF2" ||
     file.kdf.hash !== "SHA-256" ||
-    typeof file.kdf.iterations !== "number" ||
+    !Number.isInteger(file.kdf.iterations) ||
+    file.kdf.iterations < MIN_ITERATIONS ||
+    file.kdf.iterations > MAX_ITERATIONS ||
     typeof file.kdf.salt !== "string" ||
     file.cipher?.name !== "AES-GCM" ||
     typeof file.cipher.iv !== "string" ||

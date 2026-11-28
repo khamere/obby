@@ -82,6 +82,17 @@ describe("encrypted backup", () => {
     }
   });
 
+  it.each([0, -1, 1.5, 99_999, 10_000_001, 2_000_000_000])(
+    "refuses a file with a key cost of %d",
+    async (iterations) => {
+      const file = JSON.parse(await encryptBackup(entries, "pw-long-enough"));
+      file.kdf.iterations = iterations;
+      await expect(
+        decryptBackup(JSON.stringify(file), "pw-long-enough"),
+      ).rejects.toMatchObject({ code: "not-a-backup" });
+    },
+  );
+
   it("refuses a newer format", async () => {
     const file = JSON.parse(await encryptBackup(entries, "pw-long-enough"));
     file.version = 99;
