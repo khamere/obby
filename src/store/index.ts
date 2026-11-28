@@ -913,12 +913,6 @@ export interface AppState {
     msgid: string,
     reason?: string,
   ) => void;
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => void;
   verifyAccount: (serverId: string, account: string, code: string) => void;
   // Registers the nick we use.
   claimNick: (
@@ -2140,15 +2134,6 @@ const useStore = create<AppState>((set, get) => ({
     reason?: string,
   ) => {
     ircClient.sendRedact(serverId, target, msgid, reason);
-  },
-
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => {
-    ircClient.registerAccount(serverId, account, email, password);
   },
 
   verifyAccount: (serverId: string, account: string, code: string) => {

@@ -667,25 +667,6 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
       }
     }
 
-    const pendingReg = state.pendingRegistration;
-    if (pendingReg && pendingReg.serverId === serverId) {
-      preventCapEnd = true;
-      if (server?.capabilities?.includes("draft/account-registration")) {
-        store
-          .getState()
-          .registerAccount(
-            serverId,
-            pendingReg.account,
-            pendingReg.email,
-            pendingReg.password,
-          );
-        store.setState({ pendingRegistration: null });
-      } else {
-        store.setState({ pendingRegistration: null });
-        preventCapEnd = false;
-      }
-    }
-
     if (state.ui.linkSecurityWarnings.some((w) => w.serverId === serverId)) {
       preventCapEnd = true;
     }
@@ -748,6 +729,18 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
     patchServer(serverId, () => ({
       nickClaim: { ...claim, stage: "verify", failure: undefined },
     }));
+  });
+  // Servers register only the nick a client holds, so we send the account
+  // asked for when adding the server once the server has welcomed us.
+  ircClient.on("ready", ({ serverId }) => {
+    const pending = store.getState().pendingRegistration;
+    if (pending?.serverId !== serverId) return;
+    store.setState({ pendingRegistration: null });
+    if (!ircClient.hasCapability(serverId, "draft/account-registration"))
+      return;
+    store
+      .getState()
+      .claimNick(serverId, pending.account, pending.email, pending.password);
   });
   // The server logs us in after REGISTER or VERIFY succeeds, so we save the
   // login only once it has accepted the account.
