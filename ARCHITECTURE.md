@@ -401,10 +401,14 @@ This means commits automatically stay in sync — you never need to run extract 
   - Server-specific filehost URLs (per-server configuration)
   - Global trusted media URLs (build-time configuration via `VITE_TRUSTED_MEDIA_URLS`)
   - Useful for chat bridge integrations (Matterbridge, Matrix bridges)
-- **Content Display Settings**:
-  - `showSafeMedia`: Display media from trusted sources only
-  - `showExternalContent`: Display all external media (requires user confirmation)
-- **URL Validation**: `isUrlFromTrustedSource()` validates URLs against all trusted sources
+- **Media preview level** (`globalSettings.mediaVisibilityLevel`, Settings → Media):
+  - Off: no previews
+  - Safe: the server's filehost and the global trusted media URLs
+  - Trusted Sources: adds known embed services (YouTube, Vimeo, …)
+  - All Content: every link
+- **Allowed sites** (`globalSettings.mediaAllowedHosts`): sites the user adds also preview at Safe and Trusted Sources
+- **URL Validation**: `canShowMedia()` in `src/lib/mediaUtils.ts` checks a URL against the level
+  (through `mediaLevelToSettings()`), the filehosts and the allowed sites before any request
 
 ## 📋 Implementation Guidelines
 
