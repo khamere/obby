@@ -34,7 +34,6 @@ describe("useAutoFocusTyping", () => {
 
   it.each([
     ["a button", "<button>Mentions</button>"],
-    ["a link", "<a href='#x'>link</a>"],
     ["a role=button element", "<div role='button' tabindex='0'>row</div>"],
     ["a menu item", "<div role='menuitem' tabindex='0'>item</div>"],
     ["a switch", "<div role='switch' tabindex='0'>switch</div>"],
@@ -47,6 +46,12 @@ describe("useAutoFocusTyping", () => {
   it("still sends a letter typed on a button to the composer", () => {
     focusNew("<button>Mentions</button>");
     press("a");
+    expect(document.activeElement).toBe(composer);
+  });
+
+  it("still sends Space on a link to the composer, since Enter activates a link", () => {
+    focusNew("<a href='https://example.org'>example.org</a>");
+    press(" ");
     expect(document.activeElement).toBe(composer);
   });
 

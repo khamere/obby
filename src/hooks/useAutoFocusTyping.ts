@@ -13,7 +13,7 @@ function isEditableActive(): boolean {
 }
 
 const ACTIVATABLE_SELECTOR =
-  "button, a[href], summary, [role='button'], [role='switch'], [role='checkbox'], [role='menuitem'], [role='tab']";
+  "button, summary, [role='button'], [role='switch'], [role='checkbox'], [role='menuitem'], [role='tab']";
 
 // A focused control takes Space as its own activation key, so we leave it there.
 function isActivatableActive(): boolean {
