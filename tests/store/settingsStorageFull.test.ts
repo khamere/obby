@@ -52,3 +52,22 @@ describe("a settings change the browser cannot store", () => {
     );
   });
 });
+
+describe("a server change the browser cannot store", () => {
+  const saved = JSON.stringify([
+    { id: "s1", host: "irc.a", port: 6697, nickname: "me", channels: [] },
+  ]);
+
+  beforeEach(() => {
+    vi.mocked(window.localStorage.getItem).mockImplementation((k: string) =>
+      k === "savedServers" ? saved : null,
+    );
+    refuseWrites();
+  });
+
+  test("fails, so the settings page keeps the edit and shows why", () => {
+    expect(() =>
+      useStore.getState().updateServer("s1", { host: "irc.b" }),
+    ).toThrow("Storage is full");
+  });
+});

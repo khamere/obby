@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
@@ -3590,7 +3591,11 @@ const useStore = create<AppState>((set, get) => ({
 
     if (serverIndex !== -1) {
       savedServers[serverIndex] = { ...savedServers[serverIndex], ...config };
-      saveServersToLocalStorage(savedServers);
+      // The connection code reads the server from storage, so a change we cannot store must not look saved.
+      if (!saveServersToLocalStorage(savedServers))
+        throw new Error(
+          t`Storage is full. Remove the chat background or custom CSS.`,
+        );
     }
     // A bouncer network left dialling an address its bouncer no longer has would retry there, so we close it.
     const moved = savedServers[serverIndex];
