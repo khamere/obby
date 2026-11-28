@@ -169,8 +169,7 @@ export function registerXxxHandlers(store: StoreApi<AppState>) {
 `src/store/handlers/*.ts` and call the new register function from `handlers/index.ts`.
 
 **Important:** `store.setState()` callbacks must **return** `Partial<AppState>`. The store
-uses Immer (`immer` package is a dependency), but the Immer middleware is not currently wired
-into `create()` — direct mutation of `state` inside `setState` will silently not work.
+has no Immer middleware, so direct mutation of `state` inside `setState` will silently not work.
 
 ### What real servers do
 
