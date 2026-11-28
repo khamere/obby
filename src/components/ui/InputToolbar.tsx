@@ -49,7 +49,7 @@ export function InputToolbar({
           onClick={onColorPickerClick}
         >
           <div
-            className="w-4 h-4 rounded-full border-2 border-white-700"
+            className="w-4 h-4 rounded-full border-2 border-current"
             style={{
               backgroundColor:
                 selectedColor === "inherit"
