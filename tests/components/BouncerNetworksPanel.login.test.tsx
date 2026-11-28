@@ -19,7 +19,10 @@ vi.mock("../../src/store", () => ({
 
 // A bouncer acknowledges its network capabilities before it checks the login,
 // so the panel shows up for a connection the bouncer then turns away.
-function seed(server: Record<string, unknown>) {
+function seed(
+  server: Record<string, unknown>,
+  ui: Record<string, unknown> = {},
+) {
   state = {
     servers: [{ id: "bnc", name: "bouncer", ...server }],
     bouncers: {
@@ -31,7 +34,7 @@ function seed(server: Record<string, unknown>) {
         networks: {},
       },
     },
-    ui: { pendingBouncerEdit: null },
+    ui: { pendingBouncerEdit: null, ...ui },
     bouncerAddNetwork: vi.fn(),
     bouncerChangeNetwork: vi.fn(),
     bouncerConnectNetwork: vi.fn(),
@@ -76,6 +79,48 @@ describe("BouncerNetworksPanel without a login", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByText("Log in again"));
     expect(editConnection).toHaveBeenCalledWith("bnc", "auth");
+  });
+
+  it("leaves the login button to the connection strip beside a wide panel", () => {
+    seed(
+      {
+        isConnected: false,
+        connectionState: "disconnected",
+        loginRefused: true,
+      },
+      { isChannelListVisible: true },
+    );
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+
+    expect(
+      screen.getByText(
+        "The server refused your login. Fix your account name or password to connect",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Log in again")).toBeNull();
+  });
+
+  it("offers the login on a phone, where the channel list is its own screen", () => {
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...wide(query),
+      matches: true,
+    })) as typeof window.matchMedia;
+    try {
+      seed(
+        {
+          isConnected: false,
+          connectionState: "disconnected",
+          loginRefused: true,
+        },
+        { isChannelListVisible: true },
+      );
+      render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+
+      expect(screen.getByText("Log in again")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = wide;
+    }
   });
 
   it("shows the loading state while the login is under way", () => {

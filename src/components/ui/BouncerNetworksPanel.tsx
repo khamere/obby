@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { v5 as uuidv5 } from "uuid";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import ircClient from "../../lib/ircClient";
 import useStore from "../../store";
 import type { BouncerNetwork } from "../../types";
@@ -61,6 +62,11 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
     s.servers.find((srv) => srv.id === bouncerServerId),
   );
   const isTouch = useIsTouchInput();
+  // The connection strip in the channel list offers the login, so we repeat
+  // it only where that list is off screen.
+  const isNarrowView = useMediaQuery();
+  const isChannelListVisible = useStore((s) => s.ui.isChannelListVisible);
+  const showLoginAction = isNarrowView || !isChannelListVisible;
   const servers = useStore((s) => s.servers);
   const bouncerAddNetwork = useStore((s) => s.bouncerAddNetwork);
   const bouncerChangeNetwork = useStore((s) => s.bouncerChangeNetwork);
@@ -272,15 +278,17 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
                     password to connect
                   </Trans>
                 </p>
-                <button
-                  type="button"
-                  onClick={() => editConnection(bouncerServerId, "auth")}
-                  className={`mt-2 px-4 py-2 rounded button-primary text-sm font-semibold flex items-center gap-2 transition-colors ${
-                    isTouch ? "min-h-11" : ""
-                  }`}
-                >
-                  <FaSignInAlt /> <Trans>Log in again</Trans>
-                </button>
+                {showLoginAction && (
+                  <button
+                    type="button"
+                    onClick={() => editConnection(bouncerServerId, "auth")}
+                    className={`mt-2 px-4 py-2 rounded button-primary text-sm font-semibold flex items-center gap-2 transition-colors ${
+                      isTouch ? "min-h-11" : ""
+                    }`}
+                  >
+                    <FaSignInAlt /> <Trans>Log in again</Trans>
+                  </button>
+                )}
               </div>
             ) : !bouncer?.listed && networks.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 p-10 text-discord-text-muted">
