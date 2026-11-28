@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
+import {
+  isServerMuted,
+  isSilenced,
+  muteChat,
+  muteServer,
+  resetMutesForTests,
+} from "../../src/lib/mutes";
 import useStore from "../../src/store";
 import { useChannelFolders } from "../../src/store/channelFolders";
 import * as history from "../../src/store/handlers/history";
@@ -166,6 +173,24 @@ describe("removing a server forgets what we kept for it", () => {
       false,
     );
     expectOnlyKeptLeft();
+  });
+
+  test("a removed server's mutes leave the next network with its id unmuted", () => {
+    resetMutesForTests();
+    const channel = { kind: "channel" as const, name: "#a" };
+    for (const id of [NETWORK, KEPT]) {
+      muteServer(id, null);
+      muteChat(id, channel, null);
+    }
+
+    useStore.getState().deleteServer(NETWORK);
+
+    expect(isServerMuted(NETWORK)).toBe(false);
+    expect(isSilenced(NETWORK, channel, false)).toBe(false);
+    expect(isServerMuted(KEPT)).toBe(true);
+    const mutes = saved("obby.mutes");
+    expect(Object.keys(mutes.servers)).toEqual([KEPT]);
+    expect(Object.keys(mutes.chats)).toEqual([`${KEPT}/channel:#a`]);
   });
 
   test("removing the bouncer takes the bouncer's own state with it", () => {

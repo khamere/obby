@@ -172,6 +172,17 @@ export function unmuteChat(serverId: string, chat: string | ChatRef): void {
   save({ ...state, chats: without(state.chats, keysOf(serverId, chat)) });
 }
 
+export function forgetServerMutes(serverId: string): void {
+  load();
+  const prefix = `${serverId}/`;
+  const chats = Object.fromEntries(
+    Object.entries(state.chats).filter(([key]) => !key.startsWith(prefix)),
+  );
+  const { [serverId]: removed, ...servers } = state.servers;
+  if (removed || Object.keys(chats).length < Object.keys(state.chats).length)
+    save({ servers, chats });
+}
+
 // We move a mute along with a nick change or a channel rename, so the chat
 // stays muted under its new name. A mute that has run out stays behind, or
 // it would replace a running one under the new name.

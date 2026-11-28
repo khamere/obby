@@ -24,6 +24,7 @@ import {
   type MediaType,
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
+import { forgetServerMutes } from "../lib/mutes";
 import { encodeStoredSaslPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
 import { serializeSearchQuery } from "../lib/search/searchQuery";
@@ -452,6 +453,7 @@ function forgetSavedServerData(ids: ReadonlySet<string>): void {
   forget(selections.perServerSelections ?? {}, (perServerSelections) =>
     saveUISelections({ ...selections, perServerSelections }),
   );
+  for (const id of ids) forgetServerMutes(id);
 }
 
 // No connecting server takes over a selection that names a removed server, so we start with none.
