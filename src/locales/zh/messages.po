@@ -7016,6 +7016,7 @@ msgid "Use /{0}"
 msgstr "使用 /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "请使用不含空格或逗号的名称"
 

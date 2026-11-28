@@ -7016,6 +7016,7 @@ msgid "Use /{0}"
 msgstr "Використати /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Використовуйте назву без пробілів і ком"
 
