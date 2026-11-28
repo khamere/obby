@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { generateDeterministicId } from "../store/helpers";
 
 // Muting, kept in this browser. A muted server or chat is silent: no sound,
-// no notification and no red dot from anything in it, mentions included; a
+// no notification and no unread mark from anything in it, mentions included; a
 // mention from a muted channel is kept in the inbox, already seen. Mutes
 // either last until a given time or until the user unmutes.
 
@@ -49,6 +49,7 @@ const STORAGE_KEY = "obby.mutes";
 let state: MuteState = { servers: {}, chats: {} };
 let loaded = false;
 const listeners = new Set<() => void>();
+let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
 // We name a chat id through the servers the app has loaded. The store hands
 // them in, since it imports this module.
@@ -121,22 +122,54 @@ function load(): void {
   } catch {
     state = { servers: {}, chats: {} };
   }
+  watchExpiry();
 }
 
-function save(next: MuteState): void {
-  const now = Date.now();
-  // drop expired mutes so storage doesn't grow forever
+function pruned(from: MuteState, now: number): MuteState {
   const prune = <T extends MuteEntry>(map: Record<string, T>) =>
     Object.fromEntries(
       Object.entries(map).filter(([, entry]) => active(entry, now)),
     );
-  state = { servers: prune(next.servers), chats: prune(next.chats) };
+  return { servers: prune(from.servers), chats: prune(from.chats) };
+}
+
+// A timed mute ends with no user action, and every view that hides marks for
+// it has to show them again then. We change only this tab's copy, since
+// writing storage here would overwrite a mute another tab has set since.
+function watchExpiry(): void {
+  clearTimeout(expiryTimer);
+  expiryTimer = undefined;
+  const next = nextMuteExpiry();
+  if (next === undefined) return;
+  expiryTimer = setTimeout(
+    () => {
+      expiryTimer = undefined;
+      const now = Date.now();
+      const nextState = pruned(state, now);
+      const ended =
+        Object.keys(nextState.servers).length !==
+          Object.keys(state.servers).length ||
+        Object.keys(nextState.chats).length !== Object.keys(state.chats).length;
+      if (ended) {
+        state = nextState;
+        for (const l of listeners) l();
+      }
+      watchExpiry();
+    },
+    Math.min(next - Date.now() + 1, 0x7fffffff),
+  );
+}
+
+function save(next: MuteState): void {
+  // drop expired mutes so storage doesn't grow forever
+  state = pruned(next, Date.now());
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // storage disabled: the mute still applies for this session
   }
   for (const l of listeners) l();
+  watchExpiry();
 }
 
 /** `until`: epoch ms, or null for "until I unmute". */
@@ -290,7 +323,7 @@ export function isServerMuted(serverId: string, now?: number): boolean {
 }
 
 /**
- * Whether a notification (sound, desktop notification, red dot) for a
+ * Whether a notification (sound, desktop notification, unread mark) for a
  * message in this chat should be suppressed. A mention changes nothing: a
  * mute is a mute.
  */
@@ -371,6 +404,8 @@ export function useMutes(): MuteState {
 
 // test hook
 export function resetMutesForTests(): void {
+  clearTimeout(expiryTimer);
+  expiryTimer = undefined;
   state = { servers: {}, chats: {} };
   loaded = false;
   derivedIds.clear();
