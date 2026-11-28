@@ -2011,14 +2011,15 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     }
 
     // Handle link previews
+    const previewTargetId = mtags?.["+reply"] ?? mtags?.["+draft/reply"];
     if (
       mtags &&
       (mtags["obsidianirc/link-preview-title"] ||
         mtags["obsidianirc/link-preview-snippet"] ||
         mtags["obsidianirc/link-preview-meta"]) &&
-      mtags["+reply"]
+      previewTargetId
     ) {
-      const replyMessageId = mtags["+reply"];
+      const replyMessageId = previewTargetId;
 
       const server = store
         .getState()
@@ -2032,9 +2033,13 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           (c) => c.name.toLowerCase() === channelName.toLowerCase(),
         );
       } else {
-        // Private chat
+        // A preview of the peer's private message is aimed at our nick.
+        const peer =
+          channelName.toLowerCase() === currentUser?.username.toLowerCase()
+            ? sender
+            : channelName;
         channel = server.privateChats?.find(
-          (pc) => pc.username.toLowerCase() === channelName.toLowerCase(),
+          (pc) => pc.username.toLowerCase() === peer.toLowerCase(),
         );
       }
 
