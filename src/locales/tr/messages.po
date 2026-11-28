@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Bot olarak işaretle - genellikle 'on' veya boş"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
 
@@ -3788,6 +3791,8 @@ msgstr "Okundu olarak işaretle"
 msgid "Mark as verified"
 msgstr "Doğrulanmış olarak işaretle"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Tüm ağlardaki tüm sohbetleri okundu olarak işaretle"
@@ -4391,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "Henüz eğik çizgi komutu yok"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5157,7 @@ msgstr "Tepki Ver"
 msgid "reacted to this message"
 msgstr "bu mesaja tepki verdi"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6207,8 +6213,8 @@ msgid "Signed on"
 msgstr "Giriş yaptı"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve kırmızı noktasını gizler."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve okunmamış işaretlerini gizler."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

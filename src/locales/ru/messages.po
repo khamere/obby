@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Пометить как бота — обычно «on» или пусто"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Отметить как прочитанное"
 
@@ -3788,6 +3791,8 @@ msgstr "Отметить как прочитанное"
 msgid "Mark as verified"
 msgstr "Отметить как проверенный"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Отметить все чаты во всех сетях прочитанными"
@@ -4391,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "Слеш-команд пока нет"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Без звука, уведомлений и красной точки для сообщений этого человека."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Без звука, уведомлений и отметки непрочитанного для сообщений этого человека."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Без звука, уведомлений и красной точки из этого канала, даже при упоминании."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Без звука, уведомлений и отметки непрочитанного из этого канала, даже при упоминании."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5157,7 @@ msgstr "Реакция"
 msgid "reacted to this message"
 msgstr "отреагировал на это сообщение"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6207,8 +6213,8 @@ msgid "Signed on"
 msgstr "В сети с"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Отключает всё на этом сервере, включая упоминания и личные сообщения, и скрывает его красную точку."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Отключает всё на этом сервере, включая упоминания и личные сообщения, и скрывает его отметки непрочитанного."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

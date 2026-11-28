@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "봇으로 표시 - 보통 'on' 또는 비워두기"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "읽음으로 표시"
 
@@ -3788,6 +3791,8 @@ msgstr "읽음으로 표시"
 msgid "Mark as verified"
 msgstr "확인됨으로 표시"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "모든 네트워크의 모든 채팅을 읽음으로 표시"
@@ -4391,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "아직 슬래시 명령이 없습니다"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "이 사람의 메시지에 소리, 알림, 빨간 점을 표시하지 않습니다."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "이 사람의 메시지에 소리, 알림, 읽지 않음 표시를 하지 않습니다."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "누군가 나를 언급하더라도 이 채널에서 소리, 알림, 빨간 점을 표시하지 않습니다."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "누군가 나를 언급하더라도 이 채널에서 소리, 알림, 읽지 않음 표시를 하지 않습니다."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5157,7 @@ msgstr "반응"
 msgid "reacted to this message"
 msgstr "이 메시지에 반응했습니다"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6207,8 +6213,8 @@ msgid "Signed on"
 msgstr "접속 시각"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "멘션과 개인 메시지를 포함해 이 서버의 모든 것을 음소거하고 빨간 점을 숨깁니다."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "멘션과 개인 메시지를 포함해 이 서버의 모든 것을 음소거하고 읽지 않음 표시를 숨깁니다."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

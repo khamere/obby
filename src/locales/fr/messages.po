@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marquer comme bot, généralement 'on' ou vide"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marquer comme lu"
 
@@ -3788,6 +3791,8 @@ msgstr "Marquer comme lu"
 msgid "Mark as verified"
 msgstr "Marquer comme vérifié"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marquer toutes les discussions de tous les réseaux comme lues"
@@ -4391,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "Aucune commande slash pour le moment"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Ni son, ni notification, ni point rouge pour les messages de cette personne."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Ni son, ni notification, ni marque de non-lu pour les messages de cette personne."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Ni son, ni notification, ni point rouge pour ce salon, même quand quelqu'un vous mentionne."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Ni son, ni notification, ni marque de non-lu pour ce salon, même quand quelqu'un vous mentionne."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5157,7 @@ msgstr "Réagir"
 msgid "reacted to this message"
 msgstr "a réagi à ce message"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -6207,8 +6213,8 @@ msgid "Signed on"
 msgstr "Connecté depuis"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Met tout ce serveur en sourdine, mentions et messages privés compris, et masque son point rouge."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Met tout ce serveur en sourdine, mentions et messages privés compris, et masque ses marques de non-lu."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
