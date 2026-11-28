@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Kuukausi sitten"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Vastaus sillatulle käyttäjälle tai viestiin, jolla ei ole linkitettävää tunnistetta, lähetetään muodossa ”nimi: tekstisi”, jotta lukijat, jotka eivät näe vastauslinkkiä, tietävät kenelle vastaat."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Obbyn päälle lisättävä tyylitiedosto jaetusta linkistä ja/tai omasi. Sivupalkin riveillä on data-network-host, joten voit muotoilla yksittäisiä verkkoja. Kaikki, mikä lataisi muita tiedostoja, poistetaan."
 
@@ -5864,6 +5868,10 @@ msgstr "Lähetetään"
 msgid "Sending…"
 msgstr "Lähetetään…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Lähetetään muodossa <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Lähetetty salaamattomana, koska OTR salaa vain tekstin"
@@ -6274,6 +6282,10 @@ msgstr "Kaiutin {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Tämä selain ei tue kaiuttimen valintaa."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Aloita vastaus henkilön nimellä"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

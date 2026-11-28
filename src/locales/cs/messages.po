@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Před měsícem"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Odpověď přemostěnému uživateli nebo na zprávu bez ID, na které lze odkázat, se odešle jako „jméno: váš text“, aby čtenáři, kteří odkaz na odpověď nevidí, věděli, komu odpovídáte."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Styl použitý nad Obby, ze sdíleného odkazu a/nebo váš vlastní. Řádky postranního panelu mají data-network-host, takže můžete stylovat jednotlivé sítě. Vše, co by načítalo jiné soubory, je odstraněno."
 
@@ -5864,6 +5868,10 @@ msgstr "Odesílání"
 msgid "Sending…"
 msgstr "Odesílání…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Odešle se jako <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Odesláno nešifrovaně, protože OTR šifruje jen text"
@@ -6274,6 +6282,10 @@ msgstr "Reproduktor {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Výběr reproduktoru není v tomto prohlížeči podporován."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Začínat odpověď jménem dané osoby"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

@@ -207,6 +207,7 @@ describe("Metadata Display Features", () => {
         bridgedUsers: true,
         multilineOnShiftEnter: true,
         autoFallbackToSingleLine: true,
+        nameInReplies: true,
         mediaVisibilityLevel: 3,
         mediaAllowedHosts: [],
         enableMarkdownRendering: false,

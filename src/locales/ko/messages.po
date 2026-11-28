@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "한 달 전"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "브리지된 사용자에게 보내는 답장이나 연결할 ID가 없는 메시지에 대한 답장은 \"이름: 내 텍스트\" 형식으로 전송되므로, 답장 링크를 볼 수 없는 독자도 누구에게 답하는지 알 수 있습니다."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "공유 링크 및/또는 직접 작성한 CSS를 Obby 위에 적용하는 스타일시트입니다. 사이드바 행에 data-network-host가 있어 네트워크별로 스타일을 지정할 수 있습니다. 다른 파일을 불러오는 항목은 모두 제거됩니다."
 
@@ -5864,6 +5868,10 @@ msgstr "보내는 중"
 msgid "Sending…"
 msgstr "보내는 중…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "전송 형식: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "OTR은 텍스트만 암호화하므로 암호화 없이 전송됨"
@@ -6274,6 +6282,10 @@ msgstr "스피커 {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "이 브라우저에서는 스피커 선택을 지원하지 않습니다."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "답장을 상대의 이름으로 시작"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

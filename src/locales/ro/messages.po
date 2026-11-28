@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Acum o lună"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Un răspuns către un utilizator prin punte, sau la un mesaj fără ID spre care să trimită, este trimis ca „nume: textul tău”, ca cititorii care nu văd legătura de răspuns să știe cui răspunzi."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "O foaie de stil aplicată peste Obby, dintr-un link partajat și/sau a ta. Rândurile din bara laterală au data-network-host, ca să poți stiliza fiecare rețea. Orice ar încărca alte fișiere este eliminat."
 
@@ -5864,6 +5868,10 @@ msgstr "Se trimite"
 msgid "Sending…"
 msgstr "Se trimite…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Se trimite ca <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Trimis necriptat deoarece OTR criptează doar text"
@@ -6274,6 +6282,10 @@ msgstr "Difuzor {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Selectarea difuzorului nu este acceptată în acest browser."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Începe un răspuns cu numele persoanei"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

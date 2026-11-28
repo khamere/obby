@@ -27,6 +27,29 @@ Nothing changes on the wire: Obby rewrites the line only in its own memory
 when it arrives. Switch **Show bridged users as themselves** off to see lines
 as the bot sent them.
 
+## Replying to a bridged user
+
+A website shows no reply link, so a reader there cannot tell whom a reply
+answers. A reply to a bridged user therefore starts with their name:
+
+```text
+mara: thanks
+```
+
+- The line above the message box says **Sent as `mara: …`** before you send.
+  The message box itself holds only what you typed.
+- A text that already opens with the name (`mara: thanks`, `@mara thanks`) is
+  sent as typed, and so is a `/me` action.
+- IRC clients still get the reply link, so the message shows as a reply there.
+- For a web user who joined under a wrapped nick such as `(Tobias)`, the name
+  is that nick.
+- The same applies to a reply to any channel message that has no ID to link
+  to, which then starts with the sender's nick.
+- Private chats and whispers are sent as typed.
+
+Switch it off at **Settings → Preferences → Input → Start a reply with the
+person's name**.
+
 ## Where the rules come from
 
 Each bot has its own format, so Obby needs to be told which bot speaks for

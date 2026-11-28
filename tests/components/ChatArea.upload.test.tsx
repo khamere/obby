@@ -110,7 +110,11 @@ describe("a file sent from the composer", () => {
     vi.restoreAllMocks();
   });
 
-  async function sendFile(caption: string, capabilities: string[]) {
+  async function sendFile(
+    caption: string,
+    capabilities: string[],
+    onReplyPicked?: () => void,
+  ) {
     vi.spyOn(ircClient, "hasCapability").mockImplementation((_, cap) =>
       capabilities.includes(cap),
     );
@@ -122,6 +126,7 @@ describe("a file sent from the composer", () => {
       },
     });
     fireEvent.keyDown(input, { key: "ArrowUp", ctrlKey: true });
+    onReplyPicked?.();
     fireEvent.change(input, { target: { value: caption } });
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
     await waitFor(() => expect(sent.length).toBeGreaterThan(0));
@@ -173,6 +178,47 @@ describe("a file sent from the composer", () => {
         autoFallbackToSingleLine: true,
       },
     }));
+  });
+
+  describe("in reply to a bridged person", () => {
+    const sentAs = () => document.querySelector("[data-reply-sent-as]");
+    const withNames = (nameInReplies: boolean) =>
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, nameInReplies },
+      }));
+
+    beforeEach(() => {
+      useStore.setState({
+        messages: {
+          "server1-channel1": [
+            { ...replied, userId: "mara", bridgedVia: "Bot" },
+          ],
+        },
+      });
+    });
+
+    afterEach(() => withNames(true));
+
+    it("says so above the message box and starts the caption with the name", async () => {
+      await sendFile("look", [], () =>
+        expect(sentAs()).toHaveTextContent("Sent as mara: …"),
+      );
+
+      expect(sent).toHaveLength(1);
+      expect(replyTags(sent[0])).toEqual(answersTheMessage);
+      expect(sent[0].endsWith(` PRIVMSG #general :mara: look ${link}`)).toBe(
+        true,
+      );
+    });
+
+    it("posts the caption as typed when the setting is off", async () => {
+      withNames(false);
+      await sendFile("look", [], () => expect(sentAs()).toBeNull());
+
+      expect(sent).toHaveLength(1);
+      expect(replyTags(sent[0])).toEqual(answersTheMessage);
+      expect(sent[0].endsWith(` PRIVMSG #general :look ${link}`)).toBe(true);
+    });
   });
 
   it("runs a typed command on its text alone and keeps the file attached", () => {

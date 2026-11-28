@@ -84,6 +84,7 @@ import { toggleNotificationSound } from "../../lib/notificationVolume";
 import { showOwnPrivateMessage } from "../../lib/ownPrivateMessage";
 import { isMac, isMobileDevice, isTauriMobile } from "../../lib/platformUtils";
 import { maxRecordingBytes } from "../../lib/recordingLimits";
+import { replyNameFor, withReplyName } from "../../lib/replyName";
 import {
   regionRecordingSupported,
   screenRecordingAllowed,
@@ -991,6 +992,10 @@ export const ChatArea: React.FC<{
     selectedFormatting,
     localReplyTo,
   });
+  const replyName =
+    selectedChannel && !selectedPrivateChat && globalSettings.nameInReplies
+      ? replyNameFor(localReplyTo, currentUser?.username)
+      : null;
 
   // Reactions hook
   const {
@@ -1638,7 +1643,13 @@ export const ChatArea: React.FC<{
           line,
         ) !== "none";
       if (!encrypted) {
-        ircClient.sendText(selectedServerId, target, line, {
+        const named =
+          selectedChannel &&
+          !selectedPrivateChat &&
+          globalSettings.nameInReplies
+            ? withReplyName(line, replyTo, currentUser?.username)
+            : line;
+        ircClient.sendText(selectedServerId, target, named, {
           replyTo: replyTo?.msgid,
           joinLines: globalSettings.autoFallbackToSingleLine,
         });
@@ -2511,6 +2522,7 @@ export const ChatArea: React.FC<{
                 <MessageReply
                   replyMessage={localReplyTo}
                   theme="discord"
+                  sentAs={replyName}
                   onClose={() => {
                     setLocalReplyTo(null);
                     setNavHighlightedMsgId(null);
