@@ -1,7 +1,9 @@
+import { i18n } from "@lingui/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
 import ircClient from "../../../src/lib/ircClient";
+import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -423,6 +425,40 @@ describe("SettingsPage", () => {
 
     expect(screen.getByDisplayValue("averyvery")).toBeInTheDocument();
     vi.useRealTimers();
+  });
+
+  it("shows a refusal in the language picked after it arrived", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "RATE_LIMITED",
+      target: "*",
+      key: "status",
+    });
+
+    try {
+      act(() => {
+        i18n.load("de", deMessages);
+        i18n.activate("de");
+      });
+      rerender(<SettingsPage page={{ kind: "settings" }} />);
+      expect(
+        screen.getByText("Speichern fehlgeschlagen: RATE_LIMITED"),
+      ).toBeInTheDocument();
+    } finally {
+      act(() => {
+        i18n.activate("en");
+      });
+      vi.useRealTimers();
+    }
   });
 
   it("offers the avatar upload only when the server has a file host", () => {

@@ -316,11 +316,7 @@ const SettingsContent: React.FC<
           ? pending[0]
           : undefined;
       if (!id || !dropProfileDraft(id)) return;
-      const msg = event.code;
-      setRefusedProfile((refused) => ({
-        ...refused,
-        [id]: t`Save failed: ${msg}`,
-      }));
+      setRefusedProfile((refused) => ({ ...refused, [id]: event.code }));
     };
     ircClient.on("NICK_ERROR", onNickError);
     ircClient.on("NICK", onNick);
@@ -331,6 +327,11 @@ const SettingsContent: React.FC<
       ircClient.deleteHook("METADATA_FAIL", onMetadataFail);
     };
   }, []);
+
+  const refusalText = (id: string) => {
+    const msg = refusedProfile[id];
+    return msg === undefined ? undefined : t`Save failed: ${msg}`;
+  };
 
   const handleOperUp = () => {
     if (operName.trim() && operPassword.trim() && currentServer) {
@@ -419,7 +420,7 @@ const SettingsContent: React.FC<
                           setting.id,
                           profileDraft[setting.id],
                         ).error
-                      : refusedProfile[setting.id]
+                      : refusalText(setting.id)
                   }
                 >
                   {setting.id === "profile.avatar" &&
