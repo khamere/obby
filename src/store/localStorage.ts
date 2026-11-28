@@ -28,6 +28,20 @@ const KEYS = {
   DRAFTS: "drafts",
 } as const;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+// A saved map that is unreadable or of the wrong shape reads as empty, so a
+// damaged key costs that one map instead of the whole app.
+function loadRecord<T>(key: string): T {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(key) || "{}");
+    return (isRecord(data) ? data : {}) as T;
+  } catch {
+    return {} as T;
+  }
+}
+
 export const mentionLog = {
   load: (): MentionEntry[] => {
     try {
@@ -54,15 +68,7 @@ export const mentionLog = {
 };
 
 export const bouncerGroupAccents = {
-  load: (): Record<string, string> => {
-    try {
-      return JSON.parse(
-        localStorage.getItem(KEYS.BOUNCER_GROUP_ACCENTS) || "{}",
-      );
-    } catch {
-      return {};
-    }
-  },
+  load: (): Record<string, string> => loadRecord(KEYS.BOUNCER_GROUP_ACCENTS),
   save: (map: Record<string, string>) => {
     localStorage.setItem(KEYS.BOUNCER_GROUP_ACCENTS, JSON.stringify(map));
   },
@@ -70,11 +76,15 @@ export const bouncerGroupAccents = {
 
 export const servers = {
   load: (): ServerConfig[] => {
-    const data: ServerConfig[] = JSON.parse(
-      localStorage.getItem(KEYS.SERVERS) || "[]",
-    );
+    let data: unknown;
+    try {
+      data = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(data)) return [];
     // A restored backup is stored as it was written, so we give every server a channel list here.
-    return data
+    return (data.filter(isRecord) as unknown as ServerConfig[])
       .map((server) => ({
         ...server,
         channels: Array.isArray(server.channels) ? server.channels : [],
@@ -150,9 +160,7 @@ export const settings = {
 };
 
 export const channelOrder = {
-  load: (): ChannelOrderMap => {
-    return JSON.parse(localStorage.getItem(KEYS.CHANNEL_ORDER) || "{}");
-  },
+  load: (): ChannelOrderMap => loadRecord(KEYS.CHANNEL_ORDER),
 
   save: (data: ChannelOrderMap) => {
     localStorage.setItem(KEYS.CHANNEL_ORDER, JSON.stringify(data));
@@ -160,13 +168,7 @@ export const channelOrder = {
 };
 
 export const channelFolders = {
-  load: (): ChannelFoldersMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.CHANNEL_FOLDERS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): ChannelFoldersMap => loadRecord(KEYS.CHANNEL_FOLDERS),
 
   save: (data: ChannelFoldersMap) => {
     localStorage.setItem(KEYS.CHANNEL_FOLDERS, JSON.stringify(data));
@@ -174,13 +176,7 @@ export const channelFolders = {
 };
 
 export const pinnedChats = {
-  load: (): PinnedPrivateChatsMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.PINNED_PMS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): PinnedPrivateChatsMap => loadRecord(KEYS.PINNED_PMS),
 
   save: (data: PinnedPrivateChatsMap) => {
     localStorage.setItem(KEYS.PINNED_PMS, JSON.stringify(data));
@@ -192,13 +188,7 @@ export const pinnedChats = {
 // closed chat from coming back on the next reload until there is newer
 // activity.
 export const closedChats = {
-  load: (): ClosedPrivateChatsMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.CLOSED_PMS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): ClosedPrivateChatsMap => loadRecord(KEYS.CLOSED_PMS),
 
   save: (data: ClosedPrivateChatsMap) => {
     localStorage.setItem(KEYS.CLOSED_PMS, JSON.stringify(data));
@@ -223,9 +213,6 @@ export const closedChats = {
     closedChats.save(data);
   },
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 // Unsent message text per chat. Anything else found under the key reads as no drafts.
 export const drafts = {

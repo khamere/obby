@@ -8,7 +8,14 @@ interface Migration {
 }
 
 function v1_addServerTimestamps(): void {
-  const servers = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+  let servers: unknown;
+  try {
+    servers = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+  } catch {
+    return;
+  }
+  // The server list loader drops a value that is not a list, so there is nothing to migrate.
+  if (!Array.isArray(servers)) return;
   let needsMigration = false;
 
   const baseTimestamp = Date.now() - servers.length * 1000;
