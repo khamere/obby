@@ -141,6 +141,24 @@ describe("joining a channel from the UI", () => {
 });
 
 describe("restoring the open channel at connect", () => {
+  test("sends one JOIN for a saved channel restored by name", () => {
+    seed({ savedChannels: ["#saved"] });
+    useStore.setState((state) => ({
+      ui: {
+        ...state.ui,
+        perServerSelections: {
+          [SERVER]: {
+            selectedChannelId: "stale",
+            selectedChannelName: "#saved",
+            selectedPrivateChatId: null,
+          },
+        },
+      },
+    }));
+    welcome();
+    expect(sentJoins()).toEqual(["JOIN #saved"]);
+  });
+
   test("sends one JOIN per channel on a reconnect", () => {
     const held: Channel = {
       id: "held",

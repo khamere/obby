@@ -2876,7 +2876,10 @@ const useStore = create<AppState>((set, get) => ({
           server &&
           !ch?.needsKey &&
           !leftReasonOf(server.id, channelName) &&
-          !isPendingJoin(server.id, channelName)
+          !isPendingJoin(server.id, channelName) &&
+          !ircClient.joinsDuringReady
+            .get(server.id)
+            ?.has(channelName.toLowerCase())
         ) {
           const isVoiceOrStream =
             channelName.startsWith("^") || channelName.startsWith("$");
