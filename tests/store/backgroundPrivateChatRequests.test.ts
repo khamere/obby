@@ -92,4 +92,20 @@ describe("requests for private chats opened in the background", () => {
     expect(sent("WHO")).toHaveLength(20);
     expect(sent("CHATHISTORY")).toHaveLength(20);
   });
+
+  test("a chat closed before its turn asks for nothing", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    vi.advanceTimersByTime(100);
+    const chat = useStore
+      .getState()
+      .servers.find((s) => s.id === SERVER)
+      ?.privateChats?.find((pc) => pc.username === "peer15");
+    useStore.getState().deletePrivateChat(SERVER, chat?.id ?? "");
+    vi.advanceTimersByTime(60_000);
+
+    expect(sent("WHO")).not.toContain("WHO peer15 %cuhnfrao");
+    expect(sent("CHATHISTORY")).not.toContain("CHATHISTORY LATEST peer15 * 50");
+    expect(sent("WHO")).toHaveLength(19);
+  });
 });

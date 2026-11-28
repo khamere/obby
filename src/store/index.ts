@@ -3199,6 +3199,7 @@ const useStore = create<AppState>((set, get) => ({
       if (privateChat) {
         storage.closedChats.record(serverId, privateChat.username, new Date());
         setDraft(serverId, privateChat.username, "");
+        dropPacedRequest(serverId, privateChat.username);
       }
 
       // If the deleted private chat was selected, clear the selection
