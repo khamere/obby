@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "ブリッジルール"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "ブリッジ経由のユーザー"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "カスタムアクセントカラー"
 msgid "Custom chat font name"
 msgstr "カスタムチャットフォント名"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "カスタム CSS"
@@ -2895,6 +2900,10 @@ msgstr "ファイルは送信されていません。暗号化が機能しなく
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "ファイルは送信されていません。暗号鍵が変わりました。新しい鍵を確認するか、暗号化を終了して暗号化せずにアップロードしてください。"
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "ファイルのアップロード"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

@@ -1137,6 +1137,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Bridge rules"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Bridged users"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2049,6 +2053,7 @@ msgstr "Custom accent colour"
 msgid "Custom chat font name"
 msgstr "Custom chat font name"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Custom CSS"
@@ -2894,6 +2899,10 @@ msgstr "File not uploaded: encryption stopped working. Start encryption again, o
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "File uploads"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

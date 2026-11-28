@@ -1,6 +1,8 @@
+import { i18n } from "@lingui/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
+import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -113,6 +115,23 @@ describe("SettingsPage", () => {
     );
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector("select")).toBeTruthy();
+  });
+
+  it("translates every group heading on the preferences page", () => {
+    i18n.load("de", deMessages);
+    i18n.activate("de");
+    try {
+      render(
+        <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+      );
+      for (const heading of ["Custom CSS", "Bridged users", "File uploads"]) {
+        expect(screen.queryByText(heading)).toBeNull();
+      }
+      expect(screen.getByText("Gebridgte Benutzer")).toBeTruthy();
+      expect(screen.getByText("Datei-Uploads")).toBeTruthy();
+    } finally {
+      i18n.activate("en");
+    }
   });
 
   it("shows the single line fallback on when no value is stored", () => {

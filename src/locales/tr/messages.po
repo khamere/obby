@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Köprü kuralları"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Köprülenmiş kullanıcılar"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Özel vurgu rengi"
 msgid "Custom chat font name"
 msgstr "Özel sohbet yazı tipi adı"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Özel CSS"
@@ -2895,6 +2900,10 @@ msgstr "Dosya yüklenmedi: şifreleme çalışmayı durdurdu. Yeniden başlatın
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Dosya yüklenmedi: şifreleme anahtarı değişti. Yeni anahtarı inceleyin ya da şifrelemeyi bitirip şifresiz yükleyin."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Dosya yüklemeleri"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

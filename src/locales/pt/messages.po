@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Regras de ponte"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Usuários de pontes"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Cor de destaque personalizada"
 msgid "Custom chat font name"
 msgstr "Nome da fonte do chat personalizada"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "CSS personalizado"
@@ -2895,6 +2900,10 @@ msgstr "Arquivo não enviado: a criptografia parou de funcionar. Inicie de novo,
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Arquivo não enviado: a chave de criptografia mudou. Verifique a nova chave, ou encerre a criptografia para enviar sem criptografia."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Envio de arquivos"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

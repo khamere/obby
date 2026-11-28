@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "브리지 규칙"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "브리지 사용자"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "사용자 지정 강조 색상"
 msgid "Custom chat font name"
 msgstr "사용자 지정 채팅 글꼴 이름"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "사용자 CSS"
@@ -2895,6 +2900,10 @@ msgstr "파일이 업로드되지 않았습니다. 암호화가 작동을 멈췄
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "파일이 업로드되지 않았습니다. 암호화 키가 변경되었습니다. 새 키를 확인하거나, 암호화를 종료한 뒤 암호화 없이 업로드하세요."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "파일 업로드"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

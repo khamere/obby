@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Правила мостів"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Користувачі через мости"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Власний акцентний колір"
 msgid "Custom chat font name"
 msgstr "Назва власного шрифту чату"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Власний CSS"
@@ -2895,6 +2900,10 @@ msgstr "Файл не завантажено: шифрування перест�
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Файл не завантажено: ключ шифрування змінився. Перевірте новий ключ або завершіть шифрування, щоб завантажити без нього."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Завантаження файлів"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

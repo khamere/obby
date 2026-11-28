@@ -1138,6 +1138,10 @@ msgstr "Bouncer：{networkName}"
 msgid "Bridge rules"
 msgstr "橋接規則"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "橋接使用者"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "自訂強調色"
 msgid "Custom chat font name"
 msgstr "自訂聊天字型名稱"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "自訂 CSS"
@@ -2895,6 +2900,10 @@ msgstr "檔案未上傳：加密已停止運作。請重新開始加密，或結
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "檔案未上傳：加密金鑰已變更。請查看新金鑰，或結束加密以明文上傳。"
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "檔案上傳"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

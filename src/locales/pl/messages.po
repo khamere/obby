@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Reguły mostków"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Użytkownicy z mostków"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Własny kolor akcentu"
 msgid "Custom chat font name"
 msgstr "Nazwa własnej czcionki czatu"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Własny CSS"
@@ -2895,6 +2900,10 @@ msgstr "Plik nie został wysłany: szyfrowanie przestało działać. Uruchom je 
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Plik nie został wysłany: klucz szyfrowania się zmienił. Sprawdź nowy klucz albo zakończ szyfrowanie, aby wysłać bez szyfrowania."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Przesyłanie plików"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

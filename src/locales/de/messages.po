@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Bridge-Regeln"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Gebridgte Benutzer"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Eigene Akzentfarbe"
 msgid "Custom chat font name"
 msgstr "Name der eigenen Chat-Schriftart"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Eigenes CSS"
@@ -2895,6 +2900,10 @@ msgstr "Datei nicht hochgeladen: die Verschlüsselung funktioniert nicht mehr. S
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Datei nicht hochgeladen: der Verschlüsselungsschlüssel hat sich geändert. Prüfe den neuen Schlüssel, oder beende die Verschlüsselung und lade unverschlüsselt hoch."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Datei-Uploads"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

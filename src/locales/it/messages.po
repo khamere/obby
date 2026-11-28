@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Regole dei bridge"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Utenti dei bridge"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Colore di accento personalizzato"
 msgid "Custom chat font name"
 msgstr "Nome del carattere chat personalizzato"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "CSS personalizzato"
@@ -2895,6 +2900,10 @@ msgstr "File non caricato: la cifratura ha smesso di funzionare. Riavviala, oppu
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "File non caricato: la chiave di cifratura è cambiata. Controlla la nuova chiave, oppure termina la cifratura per caricare in chiaro."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Caricamento file"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

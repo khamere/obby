@@ -1138,6 +1138,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Pravidla mostů"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Uživatelé z mostů"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -2050,6 +2054,7 @@ msgstr "Vlastní zvýrazňující barva"
 msgid "Custom chat font name"
 msgstr "Název vlastního písma chatu"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Vlastní CSS"
@@ -2895,6 +2900,10 @@ msgstr "Soubor neodeslán: šifrování přestalo fungovat. Spusťte šifrován�
 #: src/components/layout/ChatArea.tsx
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Soubor neodeslán: šifrovací klíč se změnil. Zkontrolujte nový klíč, nebo ukončete šifrování a nahrajte nezašifrovaně."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Nahrávání souborů"
 
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"

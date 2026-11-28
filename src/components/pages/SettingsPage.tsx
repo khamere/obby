@@ -96,6 +96,9 @@ const subcategoryLabel = (name: string): string => {
     Updates: t`Updates`,
     Devices: t`Devices`,
     "Audio Processing": t`Audio Processing`,
+    "Custom CSS": t`Custom CSS`,
+    "Bridged users": t`Bridged users`,
+    "File uploads": t`File uploads`,
   };
   return labels[name] ?? name;
 };
