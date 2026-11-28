@@ -287,6 +287,14 @@ const SettingsContent: React.FC<
     const onNickError = (event: { serverId: string }) => {
       if (event.serverId === serverId) dropProfileDraft("profile.nickname");
     };
+    // The server can shorten a nick it accepts, so the field shows the nick it gave us.
+    const onNick = (event: { serverId: string; newNick: string }) => {
+      if (
+        event.serverId === serverId &&
+        event.newNick === ircClient.getCurrentUser(serverId)?.username
+      )
+        dropProfileDraft("profile.nickname");
+    };
     // A refused profile field goes back to the server's value, with the server's reason code under it.
     const onMetadataFail = (event: {
       serverId: string;
@@ -315,9 +323,11 @@ const SettingsContent: React.FC<
       }));
     };
     ircClient.on("NICK_ERROR", onNickError);
+    ircClient.on("NICK", onNick);
     ircClient.on("METADATA_FAIL", onMetadataFail);
     return () => {
       ircClient.deleteHook("NICK_ERROR", onNickError);
+      ircClient.deleteHook("NICK", onNick);
       ircClient.deleteHook("METADATA_FAIL", onMetadataFail);
     };
   }, []);

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
+import ircClient from "../../../src/lib/ircClient";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -72,6 +73,11 @@ const makeState = () => ({
 describe("SettingsPage", () => {
   beforeEach(() => {
     state.current = makeState();
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      username: "tester",
+      realname: "Tester",
+      metadata: {},
+    } as unknown as ReturnType<typeof ircClient.getCurrentUser>);
   });
 
   it("saves a toggle as soon as it is switched", () => {
@@ -390,6 +396,32 @@ describe("SettingsPage", () => {
       "server1",
       "available",
     );
+    vi.useRealTimers();
+  });
+
+  it("shows the nick the server gave when it accepts a changed one", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "averyveryverylongnick" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      username: "averyvery",
+      realname: "Tester",
+      metadata: {},
+    } as unknown as ReturnType<typeof ircClient.getCurrentUser>);
+    emit("NICK", {
+      serverId: "server1",
+      oldNick: "tester",
+      newNick: "averyvery",
+    });
+
+    expect(screen.getByDisplayValue("averyvery")).toBeInTheDocument();
     vi.useRealTimers();
   });
 
