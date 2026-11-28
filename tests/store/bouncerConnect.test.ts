@@ -101,23 +101,31 @@ describe("bouncerConnectNetwork action", () => {
     expect(child?.name).toBe("Libera");
   });
 
-  test("persists the child ServerConfig with parent's credentials", async () => {
+  test("persists the child ServerConfig with its linkage and no secrets", async () => {
+    const saved = JSON.parse(lsBacking.get("savedServers") ?? "[]");
+    saved[0] = {
+      ...saved[0],
+      password: "server-pass",
+      operUsername: "oper",
+      operPassword: "oper-pass",
+      oauth: { enabled: true, accessToken: "token" },
+    };
+    lsBacking.set("savedServers", JSON.stringify(saved));
+
     await useStore.getState().bouncerConnectNetwork(BOUNCER_ID, "42");
-    const saved = JSON.parse(lsBacking.get("savedServers") ?? "[]") as Array<{
-      bouncerNetid?: string;
-      bouncerServerId?: string;
-      saslAccountName?: string;
-      saslPassword?: string;
-      host?: string;
-      port?: number;
-    }>;
-    const child = saved.find((s) => s.bouncerNetid === "42");
+    const child = (
+      JSON.parse(lsBacking.get("savedServers") ?? "[]") as Array<
+        Record<string, unknown>
+      >
+    ).find((s) => s.bouncerNetid === "42");
     expect(child).toBeDefined();
     expect(child?.bouncerServerId).toBe(BOUNCER_ID);
-    expect(child?.saslAccountName).toBe("alice");
-    expect(child?.saslPassword).toBe("secret");
     expect(child?.host).toBe("wss://soju.example");
     expect(child?.port).toBe(6697);
+    expect(child?.saslPassword).toBeUndefined();
+    expect(child?.password).toBeUndefined();
+    expect(child?.operPassword).toBeUndefined();
+    expect(child?.oauth).toBeUndefined();
   });
 
   test("repeated calls for the same netid are idempotent for persistence", async () => {

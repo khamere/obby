@@ -1,4 +1,5 @@
 import type { ServerConfig } from "../types";
+import { withoutSecrets } from "./helpers";
 import { KEYS, migrationVersion } from "./localStorage";
 
 interface Migration {
@@ -29,15 +30,33 @@ function v1_addServerTimestamps(): void {
   }
 }
 
+// A bouncer network's saved row can hold a copy of its bouncer's login or
+// outlive its bouncer unseen, so we strip the copies and drop the orphans.
+function v2_dropBouncerNetworkSecrets(): void {
+  const raw = localStorage.getItem(KEYS.SERVERS);
+  if (!raw) return;
+  const servers: ServerConfig[] = JSON.parse(raw);
+  const ids = new Set(servers.map((server) => server.id));
+  const kept = servers
+    .filter((s) => !s.bouncerServerId || ids.has(s.bouncerServerId))
+    .map((s) => (s.bouncerServerId ? withoutSecrets(s) : s));
+  localStorage.setItem(KEYS.SERVERS, JSON.stringify(kept));
+}
+
 const migrations: Migration[] = [
   {
     version: 1,
     name: "addServerTimestamps",
     run: v1_addServerTimestamps,
   },
+  {
+    version: 2,
+    name: "dropBouncerNetworkSecrets",
+    run: v2_dropBouncerNetworkSecrets,
+  },
 ];
 
-const CURRENT_VERSION = 1;
+const CURRENT_VERSION = 2;
 
 export function runPendingMigrations(): void {
   const current = migrationVersion.get();

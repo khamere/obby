@@ -85,6 +85,7 @@ import {
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
+  withoutSecrets,
 } from "./helpers";
 import { withLeftChannels } from "./leftChannelRows";
 import * as storage from "./localStorage";
@@ -4833,7 +4834,7 @@ const useStore = create<AppState>((set, get) => ({
     const savedServers = storage.servers.load();
     if (!savedServers.find((s) => s.id === childId)) {
       savedServers.push({
-        ...savedParent,
+        ...withoutSecrets(savedParent),
         id: childId,
         name: friendly,
         bouncerServerId,
