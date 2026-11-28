@@ -603,6 +603,32 @@ describe("own and linked stylesheets", () => {
     expect(styleText()).toBe("#root{color:red}");
   });
 
+  it.each(["/?lang=de?nocss", "/?lang=de&nocss", "/#top?nocss"])(
+    "applies no custom CSS with nocss added to %s",
+    (address) => {
+      backing.set("obby.customCss", "#root{display:none!important}");
+      window.history.replaceState(null, "", address);
+      try {
+        loadCustomCss();
+        expect(getCustomCssState().own).toBe("#root{display:none!important}");
+        expect(styleText()).toBeNull();
+      } finally {
+        window.history.replaceState(null, "", "/");
+      }
+    },
+  );
+
+  it("applies custom CSS when nocss is only part of a parameter value", () => {
+    backing.set("obby.customCss", "#root{color:red}");
+    window.history.replaceState(null, "", "/?channel=%23nocss");
+    try {
+      loadCustomCss();
+      expect(styleText()).toBe("#root{color:red}");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("stores no link cache when no link is set", () => {
     backing.set("obby.customCss.linkCache", ".b{color:red}");
     loadCustomCss();

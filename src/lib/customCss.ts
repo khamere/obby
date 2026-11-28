@@ -788,9 +788,10 @@ let loaded = false;
 export function loadCustomCss(): void {
   if (loaded) return;
   loaded = true;
+  // We also take nocss typed after a query or fragment the address already has, as in ?lang=de?nocss.
   suspended =
     typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).has("nocss");
+    /[?&]nocss(?=[=&#]|$)/.test(window.location.search + window.location.hash);
   const link = storageGet(LINK_KEY);
   update({
     own: sanitizeCss(storageGet(OWN_KEY)),
