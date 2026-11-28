@@ -1359,14 +1359,17 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     onRefusal(serverId, "UNKNOWN_COMMAND", []),
   );
 
+  // A server added in this session has its login saved only once its socket
+  // is open, so we look for its parked history after the welcome.
+  ircClient.on("ready", ({ serverId }) => {
+    const server =
+      store.getState().servers.find((s) => s.id === serverId) ??
+      ircClient.servers.get(serverId);
+    if (server) void adoptHistoryForServer(server);
+  });
+
   ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
-    if (connectionState === "connected") {
-      const server =
-        store.getState().servers.find((s) => s.id === serverId) ??
-        ircClient.servers.get(serverId);
-      if (server) void adoptHistoryForServer(server);
-      return;
-    }
+    if (connectionState === "connected") return;
     ircClient.clearDiskOnlyBatches(serverId);
     // A request the closed socket dropped never answers, so the next page after a reconnect starts its own.
     for (const key of forwardFetches.keys())
