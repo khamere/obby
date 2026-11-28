@@ -314,7 +314,7 @@ fn start(
     let backend = {
         let _ = (monitor, crop);
         let (program, args) = record_command(rect, &path_str, audio);
-        Backend::Process(Command::new(&program).args(&args).spawn().map_err(|e| {
+        Backend::Process(recorder_command(&program, &args).spawn().map_err(|e| {
             let _ = std::fs::remove_file(&path);
             format!("could not start {program}: {e}")
         })?)
@@ -322,6 +322,15 @@ fn start(
 
     *slot = Some(Recording { backend, path });
     Ok(path_str)
+}
+
+/// We give the recorder no input, since one reading a terminal can wait on a
+/// question nobody sees, such as whether to overwrite the file we created.
+#[cfg(not(target_os = "windows"))]
+fn recorder_command(program: &str, args: &[String]) -> Command {
+    let mut command = Command::new(program);
+    command.args(args).stdin(std::process::Stdio::null());
+    command
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -597,6 +606,19 @@ mod tests {
             let _ = child.kill();
             let _ = child.wait();
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_recorder_reads_no_terminal() {
+        let args = ["-c".to_string(), "readlink /proc/self/fd/0".to_string()];
+        let output = recorder_command("sh", &args)
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap()
+            .wait_with_output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "/dev/null");
     }
 
     #[test]
