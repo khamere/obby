@@ -1080,6 +1080,8 @@ export class IRCClient implements IRCClientContext {
         //registerAllProtocolHandlers(this);
         this.welcomed.delete(server.id);
         this.loginRefused.delete(server.id);
+        // A server can start taking a key between connections, so each connection asks for every key again.
+        this.invalidMetadataKeys.delete(server.id);
 
         this.triggerEvent("rawLine", {
           serverId: server.id,
