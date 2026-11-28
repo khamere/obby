@@ -292,6 +292,7 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
   const [activeSessionIdx, setActiveSessionIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
 
   const whoisData = useStore((s) => findWhois(s.whoisData[serverId], username));
@@ -566,25 +567,18 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 flex flex-col gap-6">
         <section className="flex flex-col items-center gap-2 text-center">
           <div className="w-20 h-20 rounded-full overflow-hidden flex items-center justify-center bg-discord-dark-400 shrink-0">
-            {canShowAvatar ? (
+            {canShowAvatar && avatarUrl !== failedAvatarUrl ? (
               <img
                 src={avatarUrl}
                 alt={displayName}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  const fallback = e.currentTarget
-                    .nextElementSibling as HTMLElement | null;
-                  if (fallback) fallback.style.display = "flex";
-                }}
+                onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
               />
-            ) : null}
-            <div
-              className="w-full h-full items-center justify-center text-3xl font-bold text-white"
-              style={{ display: canShowAvatar ? "none" : "flex" }}
-            >
-              {displayName[0]?.toUpperCase()}
-            </div>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-white">
+                {displayName[0]?.toUpperCase()}
+              </div>
+            )}
           </div>
 
           <h3 className="mt-1 text-xl font-bold text-discord-text-strong flex items-center gap-2 flex-wrap justify-center">
