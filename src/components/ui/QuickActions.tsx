@@ -62,7 +62,6 @@ const QuickActions: React.FC = () => {
   const ui = useStore((s) => s.ui);
   const channelList = useStore((s) => s.channelList);
   const globalSettings = useStore((s) => s.globalSettings);
-  const currentUser = useStore((s) => s.currentUser);
   const { i18n } = useLingui();
   const runResult = useResultActions();
   const isTouch = useIsTouchInput();
@@ -118,7 +117,7 @@ const QuickActions: React.FC = () => {
         currentServerId,
         currentSelection,
         globalSettings,
-        currentUser,
+        currentServerId ? ircClient.getCurrentUser(currentServerId) : null,
       ),
       ownNick: currentServerId
         ? ircClient.getCurrentUser(currentServerId)?.username
@@ -132,7 +131,6 @@ const QuickActions: React.FC = () => {
     channelList,
     ui,
     globalSettings,
-    currentUser,
     currentServerId,
     currentSelection,
     i18n,
