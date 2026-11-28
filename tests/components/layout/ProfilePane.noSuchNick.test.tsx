@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ProfilePane from "../../../src/components/layout/ProfilePane";
 import ircClient from "../../../src/lib/ircClient";
@@ -22,7 +22,7 @@ const setupStore = (whoisData: unknown) => {
         connectionState: "connected",
       },
     ],
-    whoisData: { server1: { ghost: whoisData } },
+    whoisData: whoisData ? { server1: { ghost: whoisData } } : {},
   } as never);
 };
 
@@ -33,14 +33,16 @@ describe("the profile of a nick that is not on the server", () => {
 
   it("stops loading once the server has said there is no such nick", () => {
     vi.spyOn(ircClient, "whois").mockImplementation(() => {});
-    setupStore({
-      nick: "ghost",
-      specialMessages: [],
-      timestamp: Date.now(),
-      isComplete: true,
-    });
+    setupStore(undefined);
 
     render(<ProfilePane target={target} />);
+    expect(screen.getByText("Loading WHOIS data...")).toBeTruthy();
+
+    act(() => {
+      ircClient.replayLines("server1", [
+        ":irc.test 401 me ghost :No such nick",
+      ]);
+    });
 
     expect(screen.queryByText("Loading WHOIS data...")).toBeNull();
     expect(screen.getByText("Offline")).toBeTruthy();
