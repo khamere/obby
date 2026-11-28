@@ -1,8 +1,12 @@
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  type BridgedSender,
+  bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
@@ -10,7 +14,7 @@ import {
   typedBotCommand,
 } from "../../../src/components/chat/completionProviders";
 import type { CompletionProvider } from "../../../src/hooks/useCompletion";
-import type { Channel, Server, User } from "../../../src/types";
+import type { Channel, Message, Server, User } from "../../../src/types";
 
 const users: User[] = [
   { id: "1", username: "alice", isOnline: true },
@@ -60,6 +64,138 @@ describe("nickProvider", () => {
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
+  });
+});
+
+function line(userId: string, extra: Partial<Message> = {}): Message {
+  return {
+    id: `${userId}-${extra.bridgedVia ?? "plain"}`,
+    type: "message",
+    content: "hi",
+    timestamp: new Date("2024-01-01T12:00:00Z"),
+    userId,
+    channelId: "channel1",
+    serverId: "server1",
+    reactions: [],
+    replyMessage: null,
+    mentioned: [],
+    ...extra,
+  };
+}
+
+describe("bridgedSenders", () => {
+  const viaBot = { bridgedVia: "Bot" };
+
+  it("lists each relayed person once, newest first, in the newest spelling", () => {
+    expect(
+      bridgedSenders([
+        line("mara", viaBot),
+        line("alice"),
+        line("Tobi", viaBot),
+        line("MARA", viaBot),
+      ]),
+    ).toEqual([
+      { name: "MARA", via: "Bot" },
+      { name: "Tobi", via: "Bot" },
+    ]);
+  });
+
+  it("leaves out a web user who is on IRC under a wrapped nick", () => {
+    expect(
+      bridgedSenders([
+        line("(Tobias)", { displayNick: "Tobias", bridgedVia: "web" }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("leaves out a name that would be sent as a command", () => {
+    expect(bridgedSenders([line("/quit", viaBot)])).toEqual([]);
+  });
+
+  it("keeps the newest label for a name relayed from two places", () => {
+    expect(
+      bridgedSenders([
+        line("mara", { bridgedVia: "Relay (site)" }),
+        line("mara", { bridgedVia: "Relay (matrix)" }),
+      ]),
+    ).toEqual([{ name: "mara", via: "Relay (matrix)" }]);
+  });
+
+  it("stops at the most recent people once the limit is reached", () => {
+    const lines = Array.from({ length: 60 }, (_, i) => line(`n${i}`, viaBot));
+    const names = bridgedSenders(lines).map((s) => s.name);
+    expect(names).toHaveLength(50);
+    expect(names[0]).toBe("n59");
+    expect(names[49]).toBe("n10");
+    expect(bridgedSenders(lines, 2).map((s) => s.name)).toEqual(["n59", "n58"]);
+  });
+
+  it("hands back one shared empty list when nobody was relayed", () => {
+    expect(bridgedSenders([])).toBe(NO_BRIDGED_SENDERS);
+    expect(bridgedSenders([line("alice"), line("bob")])).toBe(
+      NO_BRIDGED_SENDERS,
+    );
+  });
+});
+
+describe("nickProvider with bridged names", () => {
+  const bridged: BridgedSender[] = [
+    { name: "boris", via: "Bot" },
+    { name: "boa", via: "Bot" },
+    { name: "ALICE", via: "Bot" },
+    { name: "mara", via: "Relay (site)" },
+    { name: "Tobi.K|web", via: "Bot" },
+    { name: "Ünal", via: "Bot" },
+  ];
+  const nicks = nickProvider(users, bridged);
+  const item = (query: string) => nicks.getItems(query)[0];
+
+  it("lists members first and bridged names after them, each block A-Z", () => {
+    expect(nicks.getItems("bo").map((u) => u.username)).toEqual([
+      "bob",
+      "Bobby",
+      "boa",
+      "boris",
+    ]);
+  });
+
+  it("keeps only the member's row for a bridged name spelled the same", () => {
+    const found = nicks.getItems("ali");
+    expect(found).toHaveLength(1);
+    expect(found[0].id).toBe("1");
+    expect(found[0].bridgedVia).toBeUndefined();
+
+    const all = nicks.getItems("");
+    expect(all).toHaveLength(users.length + 5);
+    expect(new Set(all.map(nicks.getKey)).size).toBe(all.length);
+    expect(nicks.getKey(item("mar"))).toBe("bridged:mara");
+  });
+
+  it("writes a bridged name like a nick and skips one typed out in full", () => {
+    expect(complete(nicks, "mar")).toBe("mara: ");
+    expect(complete(nicks, "hey mar")).toBe("hey mara ");
+    expect(nicks.getItems("mara")).toEqual([]);
+  });
+
+  it("completes names with punctuation and letters outside ASCII as they are", () => {
+    expect(complete(nicks, "tob")).toBe("Tobi.K|web: ");
+    expect(complete(nicks, "ün")).toBe("Ünal: ");
+  });
+
+  it("marks a bridged row with the place it was relayed from", () => {
+    const { unmount } = render(<div>{nicks.renderItem(item("mar"))}</div>);
+    expect(screen.getByText("via Relay (site)")).toBeInTheDocument();
+    unmount();
+
+    render(<div>{nicks.renderItem(item("ali"))}</div>);
+    expect(screen.queryByText(/^via /)).toBeNull();
+  });
+
+  it("offers the members alone when no bridged names are given", () => {
+    expect(nickProvider(users).getItems("")).toHaveLength(users.length);
+    expect(nickProvider(users, NO_BRIDGED_SENDERS).getItems("")).toEqual(
+      nickProvider(users).getItems(""),
+    );
   });
 });
 

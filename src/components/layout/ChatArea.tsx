@@ -107,9 +107,11 @@ import type { Channel, Message as MessageType, User } from "../../types";
 import { COMMAND_DETAIL_ID, CommandArgHint } from "../chat/CommandArgHint";
 import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
+  bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
@@ -887,9 +889,17 @@ export const ChatArea: React.FC<{
         : []),
     [selectedChannel?.users, selectedPrivateChat, currentUser],
   );
+  const bridgedLines =
+    globalSettings.bridgedUsers && selectedServerId && selectedChannel
+      ? messages[`${selectedServerId}-${selectedChannel.id}`]
+      : undefined;
+  const bridgedNames = useMemo(
+    () => (bridgedLines ? bridgedSenders(bridgedLines) : NO_BRIDGED_SENDERS),
+    [bridgedLines],
+  );
   const memberProvider = useMemo(
-    () => nickProvider(completionUsers),
-    [completionUsers],
+    () => nickProvider(completionUsers, bridgedNames),
+    [completionUsers, bridgedNames],
   );
   const slashCommandProvider = useMemo(
     () =>
@@ -1156,6 +1166,8 @@ export const ChatArea: React.FC<{
   // box holds this chat's text, so edits are recorded under it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the chat is read through a ref; its key and whether it is loaded drive the effect
   useEffect(() => {
+    // An open completion holds the text of the chat we left, so we close it before its keys write that text here.
+    setCompletionInput(NO_COMPLETION_INPUT);
     if (!channelKey) {
       textOwnerRef.current = null;
       return;

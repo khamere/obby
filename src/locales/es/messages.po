@@ -7191,6 +7191,7 @@ msgstr "Muy relajado"
 msgid "Very Strict"
 msgstr "Muy estricto"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

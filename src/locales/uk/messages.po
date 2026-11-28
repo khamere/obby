@@ -7191,6 +7191,7 @@ msgstr "Дуже розслаблений"
 msgid "Very Strict"
 msgstr "Дуже строгий"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

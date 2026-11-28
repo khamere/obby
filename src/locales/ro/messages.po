@@ -7191,6 +7191,7 @@ msgstr "Foarte relaxat"
 msgid "Very Strict"
 msgstr "Foarte strict"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
