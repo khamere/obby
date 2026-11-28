@@ -157,8 +157,9 @@ None. The key is fixed. No new stored value, ref or tracker.
 - **Chat switched while the picker is open:** the pick goes into the chat now shown, at its end.
 - **Enter pick from the search:** the library prevents the key's default, so no line break or send reaches the
   composer.
-- **Touch with a hardware keyboard, narrow:** the key opens the sheet but focus stays in the composer, so the
-  search needs a tap.
+- **Touch with a hardware keyboard, narrow:** the key blurs the composer before it opens the sheet, because the
+  sheet takes no focus and keys left in the composer would type and send behind it. The next typed key goes to the
+  picker search as stray typing. Escape closes the sheet; the key closes it once focus is in the search.
 - **Selection left in a blurred box** is replaced by a pick, as by a stray paste. The programmatic write clears
   the browser's undo stack, so the replaced text cannot be undone.
 - **Focus on no field with the picker open:** Escape still closes it; the shortcut goes to the browser.

@@ -257,9 +257,22 @@ describe("the emoji picker shortcut", () => {
     expect(ctrlE(input)).toBe(false);
     expect(pickerShown()).toBe(true);
 
-    ctrlE(screen.getByLabelText("Search emoji"));
+    const search = screen.getByLabelText("Search emoji");
+    search.focus();
+    expect(document.activeElement).toBe(search);
+    ctrlE(search);
     expect(pickerShown()).toBe(false);
     expect(document.activeElement).toBe(input);
+  });
+
+  it("takes focus out of the composer when it opens the touch sheet", () => {
+    setMedia({ narrow: true, touch: true });
+    renderChat();
+    const input = fill("draft", 5);
+    input.focus();
+    expect(ctrlE(input)).toBe(false);
+    expect(pickerShown()).toBe(true);
+    expect(document.activeElement).not.toBe(input);
   });
 
   it("names the key on the smiley", () => {

@@ -2315,6 +2315,9 @@ export const ChatArea: React.FC<{
     e.preventDefault();
     e.stopPropagation();
     if (e.repeat || !canPickEmoji || command.choices.length > 0) return;
+    // We blur the composer because the touch sheet takes no focus, so keys left there would type
+    // and send behind it.
+    if (isTouch) inputRef.current?.blur();
     openEmojiPicker();
   };
 
