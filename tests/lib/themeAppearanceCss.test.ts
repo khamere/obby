@@ -175,4 +175,14 @@ describe("index.css under the theme's appearance", () => {
     expect(resolve(inline, "background-color")).toBe("rgb(31 41 55)");
     expect(resolve(block, "background-color")).toBe("rgb(31 41 55)");
   });
+
+  it.each(["light", "dark"] as const)(
+    "gives native controls the %s colour scheme",
+    (appearance) => {
+      page(appearance, "");
+      expect(resolve(document.documentElement, "color-scheme")).toBe(
+        appearance,
+      );
+    },
+  );
 });

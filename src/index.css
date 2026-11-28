@@ -413,9 +413,12 @@ body {
   background-color: rgb(var(--obby-bg-sidebar));
 }
 
-/* Light themes: native controls, scrollbars and form widgets follow */
+/* Native controls, scrollbars and form widgets follow the theme */
 html[data-appearance="light"] {
   color-scheme: light;
+}
+html[data-appearance="dark"] {
+  color-scheme: dark;
 }
 
 /* Chat text uses its own font and spacing */
