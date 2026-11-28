@@ -168,19 +168,38 @@ describe("restoring the open channel at connect", () => {
     expect(sentJoins()).toEqual(["JOIN #saved"]);
   });
 
+  const held = (name: string): Channel => ({
+    id: "held",
+    name,
+    isPrivate: false,
+    serverId: SERVER,
+    unreadCount: 0,
+    isMentioned: false,
+    messages: [],
+    users: [],
+  });
+
   test("sends one JOIN per channel on a reconnect", () => {
-    const held: Channel = {
-      id: "held",
-      name: "#saved",
-      isPrivate: false,
-      serverId: SERVER,
-      unreadCount: 0,
-      isMentioned: false,
-      messages: [],
-      users: [],
-    };
-    seed({ savedChannels: ["#saved"], heldChannels: [held] });
+    seed({ savedChannels: ["#saved"], heldChannels: [held("#saved")] });
     welcome();
     expect(sentJoins()).toEqual(["JOIN #saved"]);
+  });
+
+  test("sends one JOIN for a held bouncer channel restored by name", () => {
+    seed({ server: { bouncerNetid: "1" }, heldChannels: [held("#held")] });
+    useStore.setState((state) => ({
+      ui: {
+        ...state.ui,
+        perServerSelections: {
+          [SERVER]: {
+            selectedChannelId: "stale",
+            selectedChannelName: "#held",
+            selectedPrivateChatId: null,
+          },
+        },
+      },
+    }));
+    welcome();
+    expect(sentJoins()).toEqual(["JOIN #held"]);
   });
 });

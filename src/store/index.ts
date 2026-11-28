@@ -2891,6 +2891,10 @@ const useStore = create<AppState>((set, get) => ({
             ircClient.isCapNegotiationComplete(server.id)
           ) {
             ircClient.sendRaw(server.id, `JOIN ${channelName}`);
+            // The client rejoins held channels after registering, so we record this JOIN for it to skip.
+            ircClient.joinsDuringReady
+              .get(server.id)
+              ?.add(channelName.toLowerCase());
           }
         }
 
