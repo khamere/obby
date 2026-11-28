@@ -241,6 +241,55 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     expect(screen.queryByTestId("bouncer-form-host")).toBeNull();
   });
 
+  it("lets the user fix and save again after the bouncer refuses a new network", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    fireEvent.click(screen.getByTestId("bouncer-add-network-button"));
+    fireEvent.change(screen.getByTestId("bouncer-form-host"), {
+      target: { value: "irc.example.net" },
+    });
+    fireEvent.click(screen.getByTestId("bouncer-form-save"));
+    expect(screen.getByTestId("bouncer-form-save")).toBeDisabled();
+
+    failWith("ADDNETWORK", "Failed to add network");
+
+    expect(screen.getByText("Failed to add network")).toBeInTheDocument();
+    expect(screen.getByTestId("bouncer-form-host")).toHaveValue(
+      "irc.example.net",
+    );
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId("bouncer-form-save"));
+    expect(bouncerAddNetwork).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the other network's values when the edit switches to it", () => {
+    seed({
+      networks: {
+        "7": {
+          netid: "7",
+          attributes: { name: "TestNet", host: "irc.example.org" },
+        },
+        "8": {
+          netid: "8",
+          attributes: { name: "OtherNet", host: "irc.example.com" },
+        },
+      },
+    });
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    fireEvent.click(screen.getByTestId("bouncer-row-edit-7"));
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("TestNet");
+
+    act(() =>
+      testStore.setState({
+        ui: { pendingBouncerEdit: { bouncerServerId: "bnc", netid: "8" } },
+      }),
+    );
+
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("OtherNet");
+    expect(screen.getByTestId("bouncer-form-host")).toHaveValue(
+      "irc.example.com",
+    );
+  });
+
   it("does not carry an edit over to another bouncer with the same network id", () => {
     const { rerender } = render(<BouncerNetworksPanel bouncerServerId="bnc" />);
     editName("Renamed");
