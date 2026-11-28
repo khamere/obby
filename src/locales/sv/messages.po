@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# objekt} other {# objekt}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# nyckel} other {# nycklar}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# nätverk — välj ett att ansluta till} other {# nätverk — välj ett att ansluta till}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} har bjudit in dig att spela."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} inaktiv"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} nätverk{1} — välj ett att gå med i"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Anslut till en server för att hantera operatörsinställningar."
 msgid "Connect to the server to list its channels."
 msgstr "Anslut till servern för att lista dess kanaler."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Ansluten"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Ansluten som gäst"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Ansluter..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Ansluter…"
 
@@ -2310,6 +2314,10 @@ msgstr "Koppla från {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Koppla från soju bouncer?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Frånkopplad"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

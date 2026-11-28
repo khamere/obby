@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# kohta} other {# kohtaa}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# avain} other {# avaimia}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# verkko — valitse liityttävä verkko} other {# verkkoa — valitse liityttävä verkko}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} on kutsunut sinut pelaamaan."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} joutilaana"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} verkko{1} — valitse yksi liittyäksesi"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Yhdistä palvelimeen hallitaksesi operaattoriasetuksia."
 msgid "Connect to the server to list its channels."
 msgstr "Yhdistä palvelimeen nähdäksesi sen kanavat."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Yhdistetty"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Yhdistetty vieraana"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Yhdistetään..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Yhdistetään…"
 
@@ -2310,6 +2314,10 @@ msgstr "Katkaise yhteys: {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Katkaistaanko yhteys soju-bounceriin?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Ei yhteyttä"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# элемент} few {# элемента} many {# эл
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# ключ} few {# ключа} many {# ключей} other {# ключей}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# сеть — выберите, к какой подключиться} few {# сети — выберите, к какой подключиться} many {# сетей — выберите, к какой подключиться} other {# сети — выберите, к какой подключиться}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} приглашает вас сыграть."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} без активности"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} сеть{1} — выберите одну для подключения"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Подключитесь к серверу, чтобы управлят�
 msgid "Connect to the server to list its channels."
 msgstr "Подключитесь к серверу, чтобы увидеть его каналы."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Подключено"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Подключено как гость"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Подключение..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -2310,6 +2314,10 @@ msgstr "Отключиться от {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Отключиться от soju bouncer?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Отключено"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

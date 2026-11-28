@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# item} other {# items}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# sleutel} other {# sleutels}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# netwerk — kies er een om mee te verbinden} other {# netwerken — kies er een om mee te verbinden}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} heeft je uitgenodigd om te spelen."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} inactief"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} netwerk{1} — kies er een om deel te nemen"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Maak verbinding met een server om operatorinstellingen te beheren."
 msgid "Connect to the server to list its channels."
 msgstr "Maak verbinding met de server om de kanalen te tonen."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Verbonden"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Verbonden als gast"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Verbinding maken..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Verbinden…"
 
@@ -2310,6 +2314,10 @@ msgstr "Verbinding met {name} verbreken?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Verbinding met soju bouncer verbreken?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Verbroken"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

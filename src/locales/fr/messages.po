@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# élément} other {# éléments}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# clé} other {# clés}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# réseau — choisissez-en un à rejoindre} other {# réseaux — choisissez-en un à rejoindre}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} vous a invité à jouer."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} d'inactivité"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} réseau{1} — choisissez-en un à rejoindre"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Connectez-vous à un serveur pour gérer les paramètres d'opérateur."
 msgid "Connect to the server to list its channels."
 msgstr "Connectez-vous au serveur pour lister ses salons."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Connecté"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Connecté en tant qu'invité"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Connexion en cours..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Connexion…"
 
@@ -2310,6 +2314,10 @@ msgstr "Se déconnecter de {name} ?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Se déconnecter du bouncer soju ?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Déconnecté"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

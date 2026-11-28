@@ -59,6 +59,11 @@ msgstr "{0, plural, one {# item} other {# items}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# key} other {# keys}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -86,12 +91,6 @@ msgstr "{0} has invited you to play."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} idle"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} network{1} — pick one to join"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1780,6 +1779,10 @@ msgstr "Connect to a server to manage operator settings."
 msgid "Connect to the server to list its channels."
 msgstr "Connect to the server to list its channels."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Connected"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Connected as a guest"
@@ -1800,6 +1803,7 @@ msgid "Connecting..."
 msgstr "Connecting..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Connecting…"
 
@@ -2309,6 +2313,10 @@ msgstr "Disconnect from {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Disconnect from soju bouncer?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Disconnected"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

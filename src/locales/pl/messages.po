@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# element} few {# elementy} many {# elementów} other {
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# klucz} few {# klucze} many {# kluczy} other {# klucza}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# sieć — wybierz jedną, do której dołączysz} few {# sieci — wybierz jedną, do której dołączysz} many {# sieci — wybierz jedną, do której dołączysz} other {# sieci — wybierz jedną, do której dołączysz}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} zaprasza Cię do gry."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} bezczynny"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} sieci{1} — wybierz jedną, aby dołączyć"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Połącz się z serwerem, aby zarządzać ustawieniami operatora."
 msgid "Connect to the server to list its channels."
 msgstr "Połącz się z serwerem, aby wyświetlić jego kanały."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Połączono"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Połączono jako gość"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Łączenie..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Łączenie…"
 
@@ -2310,6 +2314,10 @@ msgstr "Rozłączyć z {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Rozłączyć z bouncerem soju?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Rozłączono"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

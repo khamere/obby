@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# elemento} other {# elementi}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# chiave} other {# chiavi}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# rete — scegline una a cui unirti} other {# reti — scegline una a cui unirti}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} ti ha invitato a giocare."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} di inattività"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} rete{1} — scegline una a cui unirti"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Connettiti a un server per gestire le impostazioni dell'operatore."
 msgid "Connect to the server to list its channels."
 msgstr "Connettiti al server per elencarne i canali."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Connesso"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Connesso come ospite"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Connessione..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Connessione in corso…"
 
@@ -2310,6 +2314,10 @@ msgstr "Disconnettersi da {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Disconnettersi dal bouncer soju?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Disconnesso"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

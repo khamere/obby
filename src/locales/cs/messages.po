@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# položka} few {# položky} many {# položek} other {#
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# klíč} few {# klíče} many {# klíčů} other {# klíčů}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# síť — vyberte jednu, ke které se připojíte} few {# sítě — vyberte jednu, ke které se připojíte} many {# sítě — vyberte jednu, ke které se připojíte} other {# sítí — vyberte jednu, ke které se připojíte}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} vás pozval(a) ke hře."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "nečinný {0}"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} síť{1} — vyberte jednu k připojení"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Připojte se k serveru a spravujte nastavení operátora."
 msgid "Connect to the server to list its channels."
 msgstr "Připojte se k serveru a zobrazte jeho kanály."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Připojeno"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Připojeno jako host"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Připojování..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Připojování…"
 
@@ -2310,6 +2314,10 @@ msgstr "Odpojit od {name}?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "Odpojit od soju bounceru?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Odpojeno"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

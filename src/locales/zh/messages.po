@@ -60,6 +60,11 @@ msgstr "{0, plural, other {# 个项目}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, other {# 个键}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, other {# 个网络 — 选择一个加入}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} 邀请你一起玩。"
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "闲置 {0}"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} 个网络{1} — 选择一个加入"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "连接到服务器以管理操作员设置。"
 msgid "Connect to the server to list its channels."
 msgstr "连接到服务器以列出其频道。"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "已连接"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "以访客身份连接"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "正在连接..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "正在连接…"
 
@@ -2310,6 +2314,10 @@ msgstr "断开与 {name} 的连接？"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "断开与 soju bouncer 的连接？"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "已断开"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

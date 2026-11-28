@@ -313,10 +313,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
           </div>
         )}
 
-        <span className="obby-server-name">
-          {isControl ? "Bouncer: " : ""}
-          {displayName}
-        </span>
+        <span className="obby-server-name">{serverName}</span>
 
         {server.loginRefused && (
           <div

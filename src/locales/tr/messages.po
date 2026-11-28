@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# öğe} other {# öğe}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# anahtar} other {# anahtar}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# ağ — katılmak için birini seçin} other {# ağ — katılmak için birini seçin}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} seni oynamaya davet etti."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} boşta"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} ağ{1} — katılmak için birini seçin"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "Operatör ayarlarını yönetmek için bir sunucuya bağlanın."
 msgid "Connect to the server to list its channels."
 msgstr "Kanallarını listelemek için sunucuya bağlanın."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Bağlı"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Misafir olarak bağlı"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "Bağlanıyor..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
@@ -2310,6 +2314,10 @@ msgstr "{name} bağlantısı kesilsin mi?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "soju bouncer bağlantısı kesilsin mi?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Bağlı değil"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"

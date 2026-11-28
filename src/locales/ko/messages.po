@@ -60,6 +60,11 @@ msgstr "{0, plural, other {# 항목}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, other {# 키}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, other {네트워크 #개 — 참여할 네트워크를 선택하세요}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0}님이 게임에 초대했습니다."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} 유휴"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0}개 네트워크{1} — 참여할 네트워크를 선택하세요"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -1781,6 +1780,10 @@ msgstr "운영자 설정을 관리하려면 서버에 연결하세요."
 msgid "Connect to the server to list its channels."
 msgstr "서버에 연결해 채널 목록을 확인하세요."
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "연결됨"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "게스트로 연결됨"
@@ -1801,6 +1804,7 @@ msgid "Connecting..."
 msgstr "연결 중..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connecting…"
 msgstr "연결 중…"
 
@@ -2310,6 +2314,10 @@ msgstr "{name}에서 연결을 끊을까요?"
 #: src/components/ui/BouncerDisconnectConfirmModal.tsx
 msgid "Disconnect from soju bouncer?"
 msgstr "soju bouncer 연결을 끊을까요?"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "연결 끊김"
 
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
