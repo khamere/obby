@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { obbyPeerTrust } from "../../src/lib/e2ee/obbyIdentity";
+import { otrPeerTrust } from "../../src/lib/e2ee/otr/identity";
 import ircClient from "../../src/lib/ircClient";
 import {
   isServerMuted,
@@ -217,5 +219,20 @@ describe("removing a server forgets what we kept for it", () => {
     useStore.getState().deleteServer(NETWORK);
 
     expect(useStore.getState().tictactoe.open).toEqual(open);
+  });
+
+  test("a removed server's key pins leave the next network with its id no key to resume with", () => {
+    for (const trust of [obbyPeerTrust, otrPeerTrust])
+      for (const id of [NETWORK, KEPT]) trust.pin(id, "Bob", "fingerprint");
+
+    useStore.getState().deleteServer(NETWORK);
+
+    for (const trust of [obbyPeerTrust, otrPeerTrust]) {
+      expect(trust.get(NETWORK, "bob")).toBeNull();
+      expect(trust.shouldAutoResume(NETWORK, "bob")).toBe(false);
+      expect(trust.get(KEPT, "bob")).not.toBeNull();
+    }
+    for (const key of ["obsidian.obby.peers", "obsidian.otr.peers"])
+      expect(Object.keys(saved(key))).toEqual([`${KEPT}:bob`]);
   });
 });

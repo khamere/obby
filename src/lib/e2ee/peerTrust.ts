@@ -29,6 +29,7 @@ export interface PeerTrustStore {
   setAutoResume(serverId: string, nick: string, enabled: boolean): void;
   // True when a peer is pinned and has not been opted out of re-encrypting.
   shouldAutoResume(serverId: string, nick: string): boolean;
+  forgetServer(serverId: string): void;
 }
 
 export function createPeerTrustStore(storageKey: string): PeerTrustStore {
@@ -95,6 +96,14 @@ export function createPeerTrustStore(storageKey: string): PeerTrustStore {
     shouldAutoResume(serverId, nick) {
       const peer = load()[peerKey(serverId, nick)];
       return !!peer && peer.autoResume !== false;
+    },
+    forgetServer(serverId) {
+      const peers = load();
+      const prefix = peerKey(serverId, "");
+      const kept = Object.fromEntries(
+        Object.entries(peers).filter(([key]) => !key.startsWith(prefix)),
+      );
+      if (Object.keys(kept).length < Object.keys(peers).length) save(kept);
     },
   };
 }
