@@ -988,10 +988,10 @@ export function adoptParkedHistory(
   );
 }
 
-export async function deleteParkedHistory(
+function findParkedHistory(
   isWanted: (address: string) => boolean,
-): Promise<void> {
-  const servers = await enqueue([] as string[], (db) =>
+): Promise<string[]> {
+  return enqueue([] as string[], (db) =>
     inTx(db, [META], "readonly", async (tx) =>
       (
         await awaitRequest<ParkedHistory[]>(
@@ -1004,7 +1004,19 @@ export async function deleteParkedHistory(
         .map((entry) => entry.name.slice(PARKED_PREFIX.length)),
     ),
   );
-  for (const server of servers) await deleteServerHistory(server);
+}
+
+export async function hasParkedHistory(
+  isWanted: (address: string) => boolean,
+): Promise<boolean> {
+  return (await findParkedHistory(isWanted)).length > 0;
+}
+
+export async function deleteParkedHistory(
+  isWanted: (address: string) => boolean,
+): Promise<void> {
+  for (const server of await findParkedHistory(isWanted))
+    await deleteServerHistory(server);
 }
 
 // Moves the rows in a range to where `moved` puts them and returns the bytes

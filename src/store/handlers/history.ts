@@ -15,6 +15,7 @@ import {
   gapsFor,
   type HistoryGap,
   type HistoryRow,
+  hasParkedHistory,
   hasRowForEach,
   hasServerHistory,
   type NewHistoryRow,
@@ -425,14 +426,24 @@ export function settleSavedHistory(
 }
 
 // The networks a bouncer deleted earlier left their history parked under the bouncer's address and login.
+function isParkedNetworkOf(
+  bouncer: Parameters<typeof serverLoginAddress>[0],
+): (parked: string) => boolean {
+  const address = serverAddress(bouncer);
+  const login = serverLoginAddress(bouncer).slice(address.length);
+  return (parked) => parked.startsWith(`${address}/`) && parked.endsWith(login);
+}
+
+export function hasParkedNetworkHistory(
+  bouncer: Parameters<typeof serverLoginAddress>[0],
+): Promise<boolean> {
+  return hasParkedHistory(isParkedNetworkOf(bouncer));
+}
+
 export function deleteParkedNetworkHistory(
   bouncer: Parameters<typeof serverLoginAddress>[0],
 ): Promise<void> {
-  const address = serverAddress(bouncer);
-  const login = serverLoginAddress(bouncer).slice(address.length);
-  return deleteParkedHistory(
-    (parked) => parked.startsWith(`${address}/`) && parked.endsWith(login),
-  );
+  return deleteParkedHistory(isParkedNetworkOf(bouncer));
 }
 
 const conversationKey = (serverId: string, target: string) =>

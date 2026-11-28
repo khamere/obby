@@ -103,6 +103,15 @@ describe("removing a bouncer and its saved history", () => {
     expect(await db.hasServerHistory(OTHER_LOGIN)).toBe(true);
   });
 
+  test("the dialog finds what the bouncer's earlier networks saved under its login", async () => {
+    const history = await import("../../src/store/handlers/history");
+    const bouncer = store.getState().servers[0];
+
+    expect(await history.hasParkedNetworkHistory(bouncer)).toBe(true);
+    await history.deleteParkedNetworkHistory(bouncer);
+    expect(await history.hasParkedNetworkHistory(bouncer)).toBe(false);
+  });
+
   test("keeping the history parks what its turned-off networks saved, for when they are added again", async () => {
     store.getState().confirmDisconnectBouncer(false);
 
