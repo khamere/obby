@@ -235,6 +235,34 @@ describe("ServerSettingsPage", () => {
     );
   });
 
+  test("saves an oper password in any script and opers up with it", () => {
+    serverState.sendRaw.mockClear();
+    render(
+      <ServerSettingsPage
+        page={{
+          kind: "serverSettings",
+          serverId: "server1",
+          section: "operator",
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByPlaceholderText("IRC operator username"), {
+      target: { value: "admin" },
+    });
+    const password = screen.getByPlaceholderText("Operator password");
+    fireEvent.change(password, { target: { value: "опер€" } });
+    fireEvent.focusOut(password);
+
+    expect(decodeStoredPassword(saved.config.operPassword as string)).toBe(
+      "опер€",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Oper up" }));
+    expect(serverState.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "OPER admin опер€",
+    );
+  });
+
   test("hides the stored passwords row once the user forgets them", () => {
     render(
       <ServerSettingsPage

@@ -5,7 +5,10 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import ircClient from "../../lib/ircClient";
 import { Button } from "../../lib/modal/components";
 import { getBuiltinOAuthConfig } from "../../lib/oauth";
-import { encodeStoredPassword } from "../../lib/sasl/storedPassword";
+import {
+  decodeStoredPassword,
+  encodeStoredPassword,
+} from "../../lib/sasl/storedPassword";
 import useStore, { loadSavedServers } from "../../store";
 import {
   getLoginState,
@@ -321,7 +324,11 @@ const ServerSettingsPage: React.FC<PageProps<"serverSettings">> = ({
             ? {
                 operUsername: draft.operName.trim(),
                 ...(draft.operPassword.trim()
-                  ? { operPassword: btoa(draft.operPassword.trim()) }
+                  ? {
+                      operPassword: encodeStoredPassword(
+                        draft.operPassword.trim(),
+                      ),
+                    }
                   : {}),
               }
             : {}),
@@ -362,7 +369,9 @@ const ServerSettingsPage: React.FC<PageProps<"serverSettings">> = ({
 
   const effectiveOperPassword =
     draft.operPassword.trim() ||
-    (serverConfig?.operPassword ? atob(serverConfig.operPassword) : "");
+    (serverConfig?.operPassword
+      ? decodeStoredPassword(serverConfig.operPassword)
+      : "");
   const handleOperUp = () =>
     sendRaw(
       page.serverId,
