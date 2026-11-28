@@ -595,11 +595,14 @@ export function serverSupportsMetadata(
   serverId: string,
 ): boolean {
   const server = state.servers.find((s) => s.id === serverId);
-  const supports =
+  // A server that takes no keys (max-keys=0) fails every request, so we treat it as one without METADATA.
+  const storesNoKeys = (cap: string) =>
+    /(^|,)max-keys=0(,|$)/.test(server?.capabilityValues?.[cap] ?? "");
+  return (
     server?.capabilities?.some(
-      (cap) => cap === "draft/metadata-2" || cap.startsWith("draft/metadata"),
-    ) ?? false;
-  return supports;
+      (cap) => cap.startsWith("draft/metadata") && !storesNoKeys(cap),
+    ) ?? false
+  );
 }
 
 export function serverSupportsChathistory(
