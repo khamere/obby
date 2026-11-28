@@ -881,6 +881,7 @@ msgstr "지금 인증"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "연결 시 인증"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "OPER 이름"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper 이름"
 
@@ -4782,10 +4784,6 @@ msgstr "Oper 이름"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "연결 시 OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "연결 시 Oper 인증"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Oper 비밀번호"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "OPER 실행"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper 사용자 이름"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

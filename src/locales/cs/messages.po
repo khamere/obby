@@ -881,6 +881,7 @@ msgstr "Ověřit nyní"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Ověřit při připojení"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Jméno OPER"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Jméno operátora"
 
@@ -4782,10 +4784,6 @@ msgstr "Jméno operátora"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER při připojení"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Operátor při připojení"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Heslo operátora"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Přihlásit OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Uživatelské jméno operátora"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

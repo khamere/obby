@@ -881,6 +881,7 @@ msgstr "Autenticati ora"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Autenticati alla connessione"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Nome operatore"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Nome oper"
 
@@ -4782,10 +4784,6 @@ msgstr "Nome oper"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Operatore alla connessione"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper alla connessione"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Password oper"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Diventa operatore"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nome utente operatore"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

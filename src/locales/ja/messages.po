@@ -881,6 +881,7 @@ msgstr "今すぐ認証"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "接続時に認証"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "OPER 名"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper名"
 
@@ -4782,10 +4784,6 @@ msgstr "Oper名"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "接続時に OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "接続時にOperになる"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Operパスワード"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "OPER を実行"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Operユーザー名"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

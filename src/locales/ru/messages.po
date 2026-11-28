@@ -881,6 +881,7 @@ msgstr "Аутентифицироваться сейчас"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Аутентифицироваться при подключении"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Имя оператора"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Имя оператора"
 
@@ -4782,10 +4784,6 @@ msgstr "Имя оператора"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER при подключении"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Войти как оператор при подключении"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Пароль оператора"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Войти как оператор"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Имя пользователя оператора"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

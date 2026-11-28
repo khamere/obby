@@ -881,6 +881,7 @@ msgstr "Uwierzytelnij teraz"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Uwierzytelniaj przy połączeniu"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Nazwa OPER"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Nazwa operatora"
 
@@ -4782,10 +4784,6 @@ msgstr "Nazwa operatora"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER przy połączeniu"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Operator przy połączeniu"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Hasło operatora"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Zaloguj jako OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nazwa użytkownika operatora"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

@@ -881,6 +881,7 @@ msgstr "Todenna nyt"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Todenna yhdistettäessä"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Operaattorin nimi"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper-nimi"
 
@@ -4782,10 +4784,6 @@ msgstr "Oper-nimi"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Operaattori yhdistettäessä"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper yhdistäessä"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Oper-salasana"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Ota operaattori käyttöön"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper-käyttäjänimi"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

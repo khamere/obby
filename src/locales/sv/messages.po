@@ -881,6 +881,7 @@ msgstr "Autentisera nu"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Autentisera vid anslutning"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Operatörsnamn"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper-namn"
 
@@ -4782,10 +4784,6 @@ msgstr "Oper-namn"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER vid anslutning"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper vid anslutning"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Oper-lösenord"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Logga in som operatör"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper-användarnamn"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

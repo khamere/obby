@@ -880,6 +880,7 @@ msgstr "Authenticate now"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Authenticate on connect"
 
@@ -4774,6 +4775,7 @@ msgid "Oper name"
 msgstr "Oper name"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper Name"
 
@@ -4781,10 +4783,6 @@ msgstr "Oper Name"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Oper on connect"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper on Connect"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4798,10 +4796,6 @@ msgstr "Oper Password"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Oper up"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper Username"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"

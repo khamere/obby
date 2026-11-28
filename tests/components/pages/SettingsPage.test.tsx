@@ -2,6 +2,7 @@ import { i18n } from "@lingui/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
+import { settingsRegistry } from "../../../src/lib/settings";
 import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
 
 const state = vi.hoisted(() => ({
@@ -115,6 +116,22 @@ describe("SettingsPage", () => {
     );
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector("select")).toBeTruthy();
+  });
+
+  it("names each account row as settings search names it", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "account" }} />,
+    );
+    const rows = settingsRegistry
+      .getByCategory("account")
+      .filter((setting) => !setting.hidden);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const setting of rows) {
+      const row = container.querySelector(`[id="setting-${setting.id}"]`);
+      expect(row?.querySelector("span")?.textContent).toBe(
+        i18n._(setting.title),
+      );
+    }
   });
 
   it("translates every group heading on the preferences page", () => {

@@ -881,6 +881,7 @@ msgstr "Şimdi kimlik doğrula"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate on connect"
 msgstr "Bağlanırken kimlik doğrula"
 
@@ -4775,6 +4776,7 @@ msgid "Oper name"
 msgstr "Operatör adı"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper Name"
 msgstr "Oper Adı"
 
@@ -4782,10 +4784,6 @@ msgstr "Oper Adı"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Bağlanınca OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Bağlanırken Oper Ol"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
@@ -4799,10 +4797,6 @@ msgstr "Oper Şifresi"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Operatör olarak giriş yap"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper Kullanıcı Adı"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
