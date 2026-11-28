@@ -1027,6 +1027,9 @@ export class IRCClient implements IRCClientContext {
       this.saslMechanisms.delete(server.id);
       server.capabilities = [];
       server.capabilityValues = undefined;
+      // MONITOR waits for this connection's own ISUPPORT, and a refused TAGMSG speaks only for the connection that refused it.
+      this.registered.delete(server.id);
+      this.tagmsgRefused.delete(server.id);
       // Network selection belongs to the session, not just its first socket.
       const bouncerNetid = this.bouncerBindings.get(server.id);
       if (bouncerNetid) this.pendingBouncerBind.set(server.id, bouncerNetid);

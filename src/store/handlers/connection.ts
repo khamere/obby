@@ -719,10 +719,6 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         return { servers: updatedServers };
       });
 
-      // MONITOR all pinned users
-      const usernames = sortedPinnedChats.map((pc) => pc.username);
-      ircClient.monitorAdd(serverId, usernames);
-
       // Request chathistory for each pinned PM
       setTimeout(() => {
         const state = store.getState();
@@ -788,6 +784,31 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
       // or from localStorage if we previously got their metadata.
+    }
+
+    // Presence from an earlier connection may be stale, so every open private chat starts unknown until the server answers.
+    const openChats =
+      store.getState().servers.find((s) => s.id === serverId)?.privateChats ??
+      [];
+    if (openChats.length > 0) {
+      store.setState((state) => ({
+        servers: state.servers.map((s) =>
+          s.id === serverId
+            ? {
+                ...s,
+                privateChats: s.privateChats?.map((pc) =>
+                  pc.isOnline === undefined
+                    ? pc
+                    : { ...pc, isOnline: undefined },
+                ),
+              }
+            : s,
+        ),
+      }));
+      ircClient.monitorAdd(
+        serverId,
+        openChats.map((pc) => pc.username),
+      );
     }
 
     // Unpinned private chats only live in memory, so a reload forgets
