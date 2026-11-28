@@ -6945,6 +6945,10 @@ msgstr "Aktualizovat"
 msgid "Update available"
 msgstr "Dostupná aktualizace"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Tato verze neumí kontrolovat aktualizace."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Aktualizace selhala. Zkuste to prosím znovu."

@@ -6945,6 +6945,10 @@ msgstr "Päivitä"
 msgid "Update available"
 msgstr "Päivitys saatavilla"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Päivitysten tarkistus ei ole käytettävissä tässä versiossa."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Päivitys epäonnistui. Yritä uudelleen."

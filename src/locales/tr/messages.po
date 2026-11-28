@@ -6945,6 +6945,10 @@ msgstr "Güncelle"
 msgid "Update available"
 msgstr "Güncelleme mevcut"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Bu sürümde güncelleme denetimi kullanılamıyor."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Güncelleme başarısız oldu. Lütfen tekrar deneyin."

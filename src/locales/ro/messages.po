@@ -6945,6 +6945,10 @@ msgstr "Actualizează"
 msgid "Update available"
 msgstr "Actualizare disponibilă"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Verificarea actualizărilor nu este disponibilă în această versiune."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Actualizarea a eșuat. Încearcă din nou."
