@@ -3094,17 +3094,7 @@ const useStore = create<AppState>((set, get) => ({
         // Instead, we rely on metadata from shared channels (if user is in a channel with us)
         // or from localStorage if we previously got their metadata.
 
-        // Select existing private chat
-        return {
-          ui: {
-            ...state.ui,
-            perServerSelections: setServerSelection(state, serverId, {
-              selectedChannelId: getCurrentSelection(state).selectedChannelId,
-              selectedPrivateChatId:
-                getCurrentSelection(state).selectedPrivateChatId,
-            }),
-          },
-        };
+        return {};
       }
 
       // Create new private chat
@@ -3173,17 +3163,7 @@ const useStore = create<AppState>((set, get) => ({
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
       // or from localStorage if we previously got their metadata.
 
-      return {
-        servers: updatedServers,
-        ui: {
-          ...state.ui,
-          perServerSelections: setServerSelection(state, serverId, {
-            selectedChannelId: getCurrentSelection(state).selectedChannelId,
-            selectedPrivateChatId:
-              getCurrentSelection(state).selectedPrivateChatId,
-          }),
-        },
-      };
+      return { servers: updatedServers };
     });
   },
 
