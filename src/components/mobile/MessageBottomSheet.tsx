@@ -1,6 +1,14 @@
 import { t } from "@lingui/core/macro";
 import type React from "react";
-import { FaExpand, FaGrinAlt, FaReply, FaTimes } from "react-icons/fa";
+import { useState } from "react";
+import {
+  FaExpand,
+  FaGrinAlt,
+  FaRegCopy,
+  FaReply,
+  FaTimes,
+} from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import BottomSheet from "./BottomSheet";
 
 interface MessageBottomSheetProps {
@@ -10,6 +18,7 @@ interface MessageBottomSheetProps {
   onReact?: (buttonElement: Element) => void;
   onDelete?: () => void;
   onOpenMedia?: () => void;
+  copyText?: string;
   canReply: boolean;
   canReact: boolean;
   canDelete: boolean;
@@ -23,11 +32,18 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
   onReact,
   onDelete,
   onOpenMedia,
+  copyText,
   canReply,
   canReact,
   canDelete,
   canOpenMedia = false,
 }) => {
+  const [hasCopyFailed, setHasCopyFailed] = useState(false);
+  const close = () => {
+    setHasCopyFailed(false);
+    onClose();
+  };
+
   const actions: {
     label: string;
     icon: React.ReactNode;
@@ -41,7 +57,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
       icon: <FaReply />,
       onClick: () => {
         onReply();
-        onClose();
+        close();
       },
     });
   }
@@ -52,8 +68,21 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
       icon: <FaGrinAlt />,
       onClick: (e) => {
         onReact(e.currentTarget);
-        onClose();
+        close();
       },
+    });
+  }
+
+  if (copyText) {
+    actions.push({
+      label: hasCopyFailed ? t`Copy failed, tap to retry` : t`Copy`,
+      icon: <FaRegCopy />,
+      onClick: () => {
+        copyToClipboard(copyText).then((isCopied) =>
+          isCopied ? close() : setHasCopyFailed(true),
+        );
+      },
+      className: hasCopyFailed ? "text-red-400" : undefined,
     });
   }
 
@@ -63,7 +92,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
       icon: <FaExpand />,
       onClick: () => {
         onOpenMedia();
-        onClose();
+        close();
       },
     });
   }
@@ -74,7 +103,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
       icon: <FaTimes />,
       onClick: () => {
         onDelete();
-        onClose();
+        close();
       },
       className: "text-red-400",
     });
@@ -83,7 +112,7 @@ const MessageBottomSheet: React.FC<MessageBottomSheetProps> = ({
   if (actions.length === 0) return null;
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose}>
+    <BottomSheet isOpen={isOpen} onClose={close}>
       <div className="px-2 pb-2">
         {actions.map((action) => (
           <button
