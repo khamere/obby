@@ -164,4 +164,51 @@ describe("requests for private chats opened in the background", () => {
 
     expect(sent("WHO")).toEqual(["WHO stranger %cuhnfrao"]);
   });
+
+  test("a chat still waiting at a reconnect sends its WHO when opened", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    vi.advanceTimersByTime(100);
+    for (const connectionState of ["disconnected", "connected"] as const)
+      ircClient.triggerEvent("connectionStateChange", {
+        serverId: SERVER,
+        connectionState,
+      });
+    vi.advanceTimersByTime(60_000);
+    expect(sent("WHO")).not.toContain("WHO peer19 %cuhnfrao");
+
+    useStore.getState().openChat(SERVER, "peer19");
+
+    expect(sent("WHO")).toContain("WHO peer19 %cuhnfrao");
+  });
+
+  test("a chat the user starts sends one WHO", () => {
+    useStore.getState().openChat(SERVER, "newcomer");
+    vi.advanceTimersByTime(60_000);
+
+    expect(sent("WHO")).toEqual(["WHO newcomer %cuhnfrao"]);
+    expect(sent("CHATHISTORY")).toEqual(["CHATHISTORY LATEST newcomer * 50"]);
+  });
+
+  test("opening a chat whose WHO was answered sends no other", () => {
+    useStore.getState().openPrivateChat(SERVER, "known");
+    vi.advanceTimersByTime(60_000);
+    useStore.setState((state) => ({
+      servers: state.servers.map((s) =>
+        s.id === SERVER
+          ? {
+              ...s,
+              privateChats: s.privateChats?.map((pc) => ({
+                ...pc,
+                realname: "",
+              })),
+            }
+          : s,
+      ),
+    }));
+
+    useStore.getState().openChat(SERVER, "known");
+
+    expect(sent("WHO")).toEqual(["WHO known %cuhnfrao"]);
+  });
 });

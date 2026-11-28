@@ -3011,11 +3011,18 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
-    if (selectedServer && pcObj)
-      sendNowIfQueued(selectedServer.id, pcObj.username);
+    if (
+      selectedServer?.isConnected &&
+      pcObj &&
+      !sendNowIfQueued(selectedServer.id, pcObj.username) &&
+      pcObj.realname === undefined
+    )
+      // A reconnect empties the queue, so we ask for a waiting chat's WHO when it opens.
+      ircClient.sendRaw(selectedServer.id, `WHO ${pcObj.username} %cuhnfrao`);
   },
 
   openPrivateChat: (serverId, username) => {
+    let requestNewChat: (() => void) | undefined;
     set((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
@@ -3150,12 +3157,9 @@ const useStore = create<AppState>((set, get) => ({
       // Many messages can open many chats at once, so a chat that is not open
       // waits its turn for its history and WHO, and opening it sends them.
       const wantsHistory = server.capabilities?.includes("draft/chathistory");
+      // We queue them once the chat exists, so selecting it right away sends them at once.
       if (wantsHistory || !hasUserInfo)
-        setTimeout(() => {
-          const isClosed = !get()
-            .servers.find((s) => s.id === serverId)
-            ?.privateChats?.some((pc) => pc.id === newPrivateChat.id);
-          if (isClosed) return;
+        requestNewChat = () =>
           sendOpenChatFirst(get(), serverId, username, () => {
             if (wantsHistory)
               ircClient.requestChathistoryLatest(serverId, username);
@@ -3163,7 +3167,6 @@ const useStore = create<AppState>((set, get) => ({
             if (!hasUserInfo)
               ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
           });
-        }, 50);
 
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
@@ -3171,6 +3174,7 @@ const useStore = create<AppState>((set, get) => ({
 
       return { servers: updatedServers };
     });
+    requestNewChat?.();
   },
 
   deletePrivateChat: (serverId, privateChatId) => {
