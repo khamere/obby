@@ -964,6 +964,12 @@ export function adoptParkedHistory(
         .sort((a, b) => b.value.at - a.value.at)[0];
       if (!parked) return false;
       const from = parked.name.slice(PARKED_PREFIX.length);
+      // A bouncer that gives a re-created network its old netid brings back
+      // the same server id, whose rows would each clash with themselves.
+      if (from === server) {
+        await awaitRequest(meta.delete(parked.name));
+        return true;
+      }
       await addBytes(
         tx,
         -(await moveRows(
