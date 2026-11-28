@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ProfilePane from "../../../src/components/layout/ProfilePane";
 import ircClient from "../../../src/lib/ircClient";
@@ -54,12 +54,24 @@ describe("the presence of a user who shares no channel with us", () => {
   });
 
   it("is online when the WHOIS finds the user", () => {
-    setupStore({ isOnline: false }, answered);
+    setupStore({}, answered);
 
     render(<ProfilePane target={target} />);
 
     expect(screen.getByText("Online")).toBeTruthy();
     expect(screen.queryByText("Offline")).toBeNull();
+  });
+
+  it("is offline once the server reports the private chat partner offline", () => {
+    setupStore({ isOnline: true }, answered);
+    render(<ProfilePane target={target} />);
+    expect(screen.getByText("Online")).toBeTruthy();
+
+    act(() => {
+      ircClient.replayLines("server1", [":irc.test 731 me :bob"]);
+    });
+
+    expect(screen.getByText("Offline")).toBeTruthy();
   });
 
   it("follows the private chat while the WHOIS is still on its way", () => {

@@ -399,12 +399,14 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
     [whoisData?.channels],
   );
 
-  // We see a user who shares no channel with us only through the WHOIS answer or the private chat.
+  // We see a user who shares no channel with us only through the private chat or the WHOIS answer, and the server reports the chat partner going offline after any answer.
   const isOnline = user
     ? true
-    : whoisData?.isComplete
-      ? !!whoisData.username
-      : !!chat?.isOnline;
+    : chat?.isOnline === false
+      ? false
+      : whoisData?.isComplete
+        ? !!whoisData.username
+        : !!chat?.isOnline;
   const presence = user ?? (isOnline ? chat : undefined);
   const presenceClass = presence?.isAway
     ? "bg-yellow-400"
