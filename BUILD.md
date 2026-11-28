@@ -119,7 +119,7 @@ docker run -p 80:80 obby
 
 #### Building Docker with custom configuration
 
-You can pass build arguments to customize the IRC server settings. The image forwards the same **`VITE_*`** names as **`vite.config.ts`** (IRC, OAuth lock-mode, `VITE_BACKEND_URL`) plus optional **`VITE_GIPHY_API_KEY`** / **`VITE_TENOR_API_KEY`** for GIF search/embeds (`Dockerfile` lists every supported `ARG`).
+You can pass build arguments to customize the IRC server settings. The image forwards the same **`VITE_*`** names as **`vite.config.ts`** (IRC, OAuth lock-mode) plus optional **`VITE_GIPHY_API_KEY`** / **`VITE_TENOR_API_KEY`** for GIF search/embeds (`Dockerfile` lists every supported `ARG`).
 
 ```sh
 docker build \
@@ -131,7 +131,6 @@ docker build \
   --build-arg VITE_DEFAULT_OAUTH_PROVIDER_LABEL="Logto" \
   --build-arg VITE_DEFAULT_OAUTH_ISSUER="https://my-tenant.logto.app/oidc" \
   --build-arg VITE_DEFAULT_OAUTH_CLIENT_ID="m0obbyircd1234" \
-  --build-arg VITE_BACKEND_URL=https://api.example.net \
   --build-arg VITE_TENOR_API_KEY=your-tenor-key \
   -t obby .
 ```
