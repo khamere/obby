@@ -391,6 +391,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ryzyko bezpieczeństwa!</0> To połączenie może być podatne na przechwycenie lub ataki typu man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 godzina"
 
@@ -398,7 +399,12 @@ msgstr "1 godzina"
 msgid "1 new mention"
 msgstr "1 nowa wzmianka"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 tydzień"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 godziny"
 
@@ -1974,6 +1980,10 @@ msgstr "Nie udało się wczytać tego linku. Musi wskazywać bezpośrednio na pl
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nie udało się połączyć z hostem plików. Sprawdź połączenie i spróbuj ponownie."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nie udało się połączyć z hostem plików. Sprawdź połączenie albo zezwól na nagłówki expires-at i x-zipline-deletes-at na hoście (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Nie udało się zarejestrować. Spróbuj ponownie"
@@ -2220,6 +2230,10 @@ msgstr "Usuń to zaproszenie"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Usunąć tę wiadomość? Tej operacji nie można cofnąć."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Usuwaj przesłane pliki po"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4140,6 +4154,10 @@ msgstr "Nazwa sieci"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Sieci na {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nigdy"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

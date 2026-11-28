@@ -390,6 +390,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Security Risk!</0> This connection may be vulnerable to interception or man-in-the-middle attacks."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hour"
 
@@ -397,7 +398,12 @@ msgstr "1 hour"
 msgid "1 new mention"
 msgstr "1 new mention"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 week"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 hours"
 
@@ -1973,6 +1979,10 @@ msgstr "Could not load this link. It must point to the raw .json file."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Could not reach the file host. Check your connection and try again."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Could not register. Try again"
@@ -2219,6 +2229,10 @@ msgstr "Delete this invite"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Delete this message? This cannot be undone."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Delete uploads after"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4139,6 +4153,10 @@ msgstr "Network Name"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Networks on {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Never"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

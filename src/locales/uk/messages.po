@@ -391,6 +391,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ризик безпеки!</0> Це з'єднання може бути вразливим до перехоплення або атак типу «людина посередині»."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 година"
 
@@ -398,7 +399,12 @@ msgstr "1 година"
 msgid "1 new mention"
 msgstr "1 нова згадка"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 тиждень"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 години"
 
@@ -1974,6 +1980,10 @@ msgstr "Не вдалося завантажити це посилання. Во
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання та спробуйте ще раз."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання або дозвольте на хості заголовки expires-at і x-zipline-deletes-at (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Не вдалося зареєструватися. Спробуйте ще раз"
@@ -2220,6 +2230,10 @@ msgstr "Видалити це запрошення"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Видалити це повідомлення? Цю дію неможливо скасувати."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Видаляти завантаження через"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4140,6 +4154,10 @@ msgstr "Назва мережі"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Мережі на {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Ніколи"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

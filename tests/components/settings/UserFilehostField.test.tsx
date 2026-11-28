@@ -1,0 +1,112 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { UserFilehostField } from "../../../src/components/ui/settings/UserFilehostField";
+import type { SettingDefinition } from "../../../src/lib/settings/types";
+import {
+  getUserFilehost,
+  resetUserFilehostForTests,
+  setUserFilehost,
+} from "../../../src/lib/userFilehost";
+
+const setting = { id: "preferences.userFilehost" } as SettingDefinition;
+
+const renderField = () =>
+  render(
+    <UserFilehostField setting={setting} value={null} onChange={vi.fn()} />,
+  );
+
+const select = () =>
+  screen.getByRole("combobox", {
+    name: "Delete uploads after",
+  }) as HTMLSelectElement;
+const address = () =>
+  screen.getByPlaceholderText("https://img.example.com") as HTMLInputElement;
+const saveButton = () => screen.getByRole("button", { name: "Save" });
+const shownLabel = () => select().selectedOptions[0]?.textContent;
+
+describe("UserFilehostField", () => {
+  let store: Map<string, string>;
+  beforeEach(() => {
+    store = new Map();
+    vi.mocked(localStorage.getItem).mockImplementation(
+      (k) => store.get(k) ?? null,
+    );
+    vi.mocked(localStorage.setItem).mockImplementation((k, v) => {
+      store.set(k, v);
+    });
+    vi.mocked(localStorage.removeItem).mockImplementation((k) => {
+      store.delete(k);
+    });
+    resetUserFilehostForTests();
+  });
+  afterEach(() => {
+    vi.mocked(localStorage.getItem).mockReset();
+    vi.mocked(localStorage.setItem).mockReset();
+    vi.mocked(localStorage.removeItem).mockReset();
+    resetUserFilehostForTests();
+  });
+
+  const saveHost = (expiry: "" | "1h" | "1d" | "7d") =>
+    setUserFilehost({ url: "https://img.example.com", token: "tok", expiry });
+
+  it("shows never for a saved host without a time", () => {
+    saveHost("");
+    renderField();
+    expect(select().value).toBe("");
+    expect(shownLabel()).toBe("Never");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it("saves a chosen time with the host", () => {
+    saveHost("");
+    renderField();
+    fireEvent.change(select(), { target: { value: "1d" } });
+    expect(saveButton()).toBeEnabled();
+    fireEvent.click(saveButton());
+    expect(getUserFilehost().expiry).toBe("1d");
+    expect(screen.getByText("File host saved.")).toBeInTheDocument();
+  });
+
+  it("shows a stored time", () => {
+    saveHost("7d");
+    renderField();
+    expect(shownLabel()).toBe("1 week");
+  });
+
+  it("removes the time with the host", () => {
+    saveHost("7d");
+    renderField();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+  });
+
+  it("disables the select while the address is empty", () => {
+    renderField();
+    expect(select()).toBeDisabled();
+  });
+
+  it("goes back to never when the host is saved without an address", () => {
+    saveHost("");
+    renderField();
+    fireEvent.change(select(), { target: { value: "1h" } });
+    fireEvent.change(address(), { target: { value: "" } });
+    fireEvent.click(saveButton());
+    expect(getUserFilehost().expiry).toBe("");
+    expect(shownLabel()).toBe("Never");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it("stores nothing for an invalid address", () => {
+    renderField();
+    fireEvent.change(address(), { target: { value: "img.example.com" } });
+    fireEvent.change(select(), { target: { value: "1h" } });
+    fireEvent.click(saveButton());
+    expect(
+      screen.getByText(
+        "Enter the http(s) address of your Zipline, like https://img.example.com",
+      ),
+    ).toBeInTheDocument();
+    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+    expect(store.size).toBe(0);
+  });
+});

@@ -391,6 +391,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>安全风险！</0>此连接可能遭受拦截或中间人攻击。"
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 小时"
 
@@ -398,7 +399,12 @@ msgstr "1 小时"
 msgid "1 new mention"
 msgstr "1 条新提及"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 周"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 小时"
 
@@ -1974,6 +1980,10 @@ msgstr "无法加载此链接。它必须指向原始 .json 文件。"
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "无法连接文件主机。请检查网络连接后重试。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "无法连接文件主机。请检查网络连接，或在主机上允许 expires-at 和 x-zipline-deletes-at 请求头 (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "注册失败，请重试"
@@ -2220,6 +2230,10 @@ msgstr "删除此邀请"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "删除此消息？此操作无法撤销。"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "上传文件删除时间"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4140,6 +4154,10 @@ msgstr "网络名称"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "{0} 上的网络"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "永不"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

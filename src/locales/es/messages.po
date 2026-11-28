@@ -391,6 +391,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>¡Riesgo de seguridad!</0> Esta conexión puede ser vulnerable a interceptaciones o ataques de tipo man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hora"
 
@@ -398,7 +399,12 @@ msgstr "1 hora"
 msgid "1 new mention"
 msgstr "1 mención nueva"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 semana"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 horas"
 
@@ -1974,6 +1980,10 @@ msgstr "No se pudo cargar este enlace. Debe apuntar al archivo .json sin procesa
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "No se pudo conectar con el servidor de archivos. Comprueba tu conexión e inténtalo de nuevo."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "No se pudo conectar con el servidor de archivos. Comprueba tu conexión o permite las cabeceras expires-at y x-zipline-deletes-at en el servidor (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "No se pudo registrar. Inténtalo de nuevo"
@@ -2220,6 +2230,10 @@ msgstr "Eliminar esta invitación"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "¿Eliminar este mensaje? Esta acción no se puede deshacer."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Eliminar las subidas después de"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4140,6 +4154,10 @@ msgstr "Nombre de red"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Redes en {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nunca"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

@@ -391,6 +391,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Bezpečnostní riziko!</0> Toto připojení může být zranitelné vůči odposlechu nebo útokům typu man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hodina"
 
@@ -398,7 +399,12 @@ msgstr "1 hodina"
 msgid "1 new mention"
 msgstr "1 nová zmínka"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 týden"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 hodin"
 
@@ -1974,6 +1980,10 @@ msgstr "Tento odkaz nelze načíst. Musí vést přímo na soubor .json."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení a zkuste to znovu."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení, nebo na serveru povolte hlavičky expires-at a x-zipline-deletes-at (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Registrace se nezdařila. Zkuste to znovu"
@@ -2220,6 +2230,10 @@ msgstr "Smazat tuto pozvánku"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Smazat tuto zprávu? Tuto akci nelze vrátit zpět."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Mazat nahrané soubory po"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -4140,6 +4154,10 @@ msgstr "Název sítě"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Networks on {0}"
 msgstr "Sítě na {0}"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nikdy"
 
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"

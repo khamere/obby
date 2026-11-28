@@ -3,18 +3,40 @@ import { useSyncExternalStore } from "react";
 // A file host the user brings along, for networks that advertise none.
 // Zipline (https://zipline.diced.sh) is the reference: POST multipart `file`
 // to /api/upload with the account token in the `authorization` header. v3 and
-// v4 differ only in the response shape, and both are read here.
+// v4 differ in the response shape and in the name of the expiry header, and
+// both shapes and both headers are handled here.
 //
 // Settings live in this browser only. The token lets anyone upload as the
 // user, so it never leaves localStorage except in the upload request itself.
 
 const URL_KEY = "obby.userFilehost.url";
 const TOKEN_KEY = "obby.userFilehost.token";
+const EXPIRY_KEY = "obby.userFilehost.expiry";
+
+/** How long an upload lives, stored as the header value; "" keeps it forever. */
+export const UPLOAD_EXPIRIES = ["", "1h", "1d", "7d"] as const;
+export type UploadExpiry = (typeof UPLOAD_EXPIRIES)[number];
+
+export function toUploadExpiry(value: string): UploadExpiry {
+  return (UPLOAD_EXPIRIES as readonly string[]).includes(value)
+    ? (value as UploadExpiry)
+    : "";
+}
+
+/**
+ * Zipline v3 reads `Expires-At` and v4 reads `x-zipline-deletes-at`, each
+ * ignoring the other, so we send both and need not know the version.
+ */
+export function expiryHeaders(expiry: UploadExpiry): Record<string, string> {
+  if (!expiry) return {};
+  return { "expires-at": expiry, "x-zipline-deletes-at": expiry };
+}
 
 export interface UserFilehost {
   /** Origin (plus optional path prefix) of the Zipline instance. */
   url: string;
   token: string;
+  expiry: UploadExpiry;
 }
 
 export function isValidFilehostUrl(value: string): boolean {
@@ -69,14 +91,15 @@ export interface UserFilehostUploadOptions {
 }
 
 /**
- * Upload one file to the user's Zipline. Resolves with the file URL; rejects
- * with a string (not an Error) so the UI can show server text verbatim, like
- * the other uploaders in lib/mediaUpload.
+ * Upload one file to the user's Zipline. Resolves with the file URL. Rejects
+ * with an upload failure code from lib/mediaUpload when the host cannot be
+ * reached, and with a string from the host otherwise.
  */
 export function uploadToUserFilehost(
   file: File,
   opts: UserFilehostUploadOptions,
 ): Promise<string> {
+  const extra = expiryHeaders(opts.host.expiry);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
 
@@ -101,12 +124,10 @@ export function uploadToUserFilehost(
       if (url) resolve(url);
       else reject("File host response did not include a URL");
     });
-    // From a browser this is usually a blocked CORS preflight: the host has
-    // to allow Obby's origin and the authorization header.
+    // The host has to allow Obby's origin, the authorization header and, once
+    // a time is chosen, the two expiry headers, or the preflight fails here.
     xhr.addEventListener("error", () =>
-      reject(
-        "Could not reach the file host. It must allow uploads from this site (CORS).",
-      ),
+      reject(Object.keys(extra).length ? "network-expiry" : "network"),
     );
     xhr.addEventListener("abort", () => reject("Upload cancelled"));
 
@@ -120,6 +141,9 @@ export function uploadToUserFilehost(
 
     xhr.open("POST", ziplineUploadEndpoint(opts.host.url));
     if (opts.host.token) xhr.setRequestHeader("authorization", opts.host.token);
+    for (const [name, value] of Object.entries(extra)) {
+      xhr.setRequestHeader(name, value);
+    }
     const form = new FormData();
     form.append("file", file);
     xhr.send(form);
@@ -150,7 +174,12 @@ function storageSet(key: string, value: string): void {
 
 export function getUserFilehost(): UserFilehost {
   if (!state) {
-    state = { url: storageGet(URL_KEY), token: storageGet(TOKEN_KEY) };
+    const url = storageGet(URL_KEY);
+    state = {
+      url,
+      token: storageGet(TOKEN_KEY),
+      expiry: url ? toUploadExpiry(storageGet(EXPIRY_KEY)) : "",
+    };
   }
   return state;
 }
@@ -159,9 +188,11 @@ export function setUserFilehost(next: UserFilehost): void {
   const url = next.url.trim().replace(/\/+$/, "");
   // A token without a host is useless and a leftover secret.
   const token = url ? next.token.trim() : "";
-  state = { url, token };
+  const expiry = url ? toUploadExpiry(next.expiry) : "";
+  state = { url, token, expiry };
   storageSet(URL_KEY, url);
   storageSet(TOKEN_KEY, token);
+  storageSet(EXPIRY_KEY, expiry);
   for (const l of listeners) l();
 }
 
