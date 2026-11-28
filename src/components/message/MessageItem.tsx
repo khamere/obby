@@ -1244,7 +1244,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
           canReply={canReply}
           canReact={!!message.msgid}
           canDelete={canRedact}
-          copyText={strippedContent}
+          copyText={isUndecryptable ? undefined : strippedContent}
           canOpenMedia={canOpenMedia}
         />
       )}

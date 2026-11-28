@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MessageItem } from "../../src/components/message/MessageItem";
 import { LONG_PRESS_DELAY_MS } from "../../src/hooks/useLongPress";
+import { E2EE_UNDECRYPTABLE_TAG } from "../../src/lib/e2ee/messageFlags";
 import useStore from "../../src/store";
 import type { Channel, Message, Server } from "../../src/types";
 
@@ -113,5 +114,20 @@ describe("MessageItem long-press sheet", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(writeText).toHaveBeenCalledWith("see you at 5");
+  });
+
+  it("offers no Copy for a replayed message it cannot decrypt", () => {
+    const { container } = renderRow({
+      ...message,
+      id: "m2",
+      msgid: "m2",
+      content: "+OK ciphertext-carrier",
+      tags: { [E2EE_UNDECRYPTABLE_TAG]: "1" },
+    });
+
+    holdRow(container, "m2");
+
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
 });
