@@ -56,8 +56,18 @@ function maskLine(line: string): string {
     if (SASL_STEP.test(arg) || SASL_MECHANISM.test(arg)) return line;
     return `${head} ${HIDDEN}`;
   }
+  // A TOTP enrolment challenge carries the shared seed that every later code derives from.
+  if (
+    source &&
+    command === "NOTE" &&
+    /^ +2FA +REGISTRATION_CHALLENGE /i.test(params)
+  )
+    return `${head}${hideAfter(params, 3)}`;
   // The server never sends these commands with a password, and its REGISTER replies are status text.
   if (source) return line;
+  // We stream an OAuth bearer token to the server in 2FA TOKEN pieces when linking it as a factor.
+  if (command === "2FA" && /^ +TOKEN /i.test(params))
+    return `${head}${hideAfter(params, 1)}`;
   if (command === "NICKSERV" || command === "NS")
     return `${head}${hideServiceArguments(params)}`;
   const keep = KEPT_PARAMS[command];

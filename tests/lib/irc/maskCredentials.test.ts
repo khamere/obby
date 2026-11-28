@@ -71,6 +71,18 @@ describe("maskCredentials", () => {
   );
 
   it.each([
+    [
+      ":irc.example NOTE 2FA REGISTRATION_CHALLENGE totp eyJ1cmkiOiJvdHBhdXRoOi8vIn0= :Scan this code",
+      ":irc.example NOTE 2FA REGISTRATION_CHALLENGE totp ***",
+    ],
+    ["2FA TOKEN :eyJhbGciOiJSUzI1NiJ9.eyJzdWIi", "2FA TOKEN ***"],
+  ])("hides the second-factor secret in %s", (line, masked) => {
+    expect(maskCredentials(line)).toBe(masked);
+  });
+
+  it.each([
+    "2FA CHALLENGE totp",
+    ":irc.example NOTE 2FA ENABLED :Two-factor authentication is on",
     "AUTHENTICATE PLAIN",
     "AUTHENTICATE SCRAM-SHA-256",
     "AUTHENTICATE +",
