@@ -66,12 +66,12 @@ describe("BouncerNetworkDisconnectConfirmModal", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   });
 
-  it("promises the saved history back only for a network with the same ID", async () => {
+  it("promises the saved history back to a network with the same server and nickname", async () => {
     (hasSavedHistory as Mock).mockResolvedValue(true);
     render(<BouncerNetworkDisconnectConfirmModal />);
 
     expect(
-      await screen.findByText(/only if the bouncer gives it the same ID/),
+      await screen.findByText(/with the same server and nickname gets it back/),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/Add this network again to get/),

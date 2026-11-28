@@ -12,8 +12,15 @@ import {
 } from "../../src/lib/history/historyDb";
 import ircClient from "../../src/lib/ircClient";
 import useStore from "../../src/store";
+import { generateDeterministicId } from "../../src/store/helpers";
 import type { Server } from "../../src/types";
-import { installLocalStorageBacking } from "../fixtures/localStorageBacking";
+import {
+  installLocalStorageBacking,
+  lsBacking,
+} from "../fixtures/localStorageBacking";
+
+const PARENT = "bnc";
+const childOf = (netid: string) => generateDeterministicId(PARENT, netid);
 
 const serverRow = (id: string, extra: Partial<Server> = {}): Server => ({
   id,
@@ -27,6 +34,52 @@ const serverRow = (id: string, extra: Partial<Server> = {}): Server => ({
   users: [],
   ...extra,
 });
+
+const upstream = {
+  name: "Net",
+  host: "irc.upstream.example",
+  port: "6697",
+  nickname: "Me",
+};
+
+function seedBouncer(netids: string[]) {
+  lsBacking.set(
+    "savedServers",
+    JSON.stringify([
+      {
+        id: PARENT,
+        host: "wss://bouncer.example:6697",
+        port: 6697,
+        nickname: "me",
+        saslAccountName: "user",
+        channels: [],
+        saslEnabled: true,
+      },
+    ]),
+  );
+  useStore.setState({
+    servers: [
+      serverRow(PARENT, { isBouncerControl: true }),
+      ...netids.map((netid) =>
+        serverRow(childOf(netid), {
+          bouncerServerId: PARENT,
+          bouncerNetid: netid,
+        }),
+      ),
+    ],
+    bouncers: {
+      [PARENT]: {
+        serverId: PARENT,
+        supported: true,
+        notifyEnabled: true,
+        listed: true,
+        networks: Object.fromEntries(
+          netids.map((netid) => [netid, { netid, attributes: upstream }]),
+        ),
+      },
+    },
+  });
+}
 
 describe("parked history", () => {
   beforeEach(() => {
@@ -79,6 +132,70 @@ describe("parked history", () => {
     expect(adoptParkedHistory).toHaveBeenCalledWith(
       "irc.example:6697#me",
       server.id,
+    );
+  });
+
+  test("a re-created bouncer network takes the history of the one it replaces", () => {
+    seedBouncer(["7"]);
+    ircClient.triggerEvent("BOUNCER_NETWORK", {
+      serverId: PARENT,
+      netid: "7",
+      deleted: true,
+      attributes: {},
+    });
+    expect(parkServerHistory).toHaveBeenCalledOnce();
+    const [parkedFrom, address] = vi.mocked(parkServerHistory).mock.calls[0];
+    expect(parkedFrom).toBe(childOf("7"));
+
+    // The bouncer gives the network a new id when it is created again.
+    seedBouncer(["9"]);
+    ircClient.triggerEvent("connectionStateChange", {
+      serverId: childOf("9"),
+      connectionState: "connected",
+    });
+    ircClient.triggerEvent("ready", {
+      serverId: childOf("9"),
+      serverName: "bouncer.example",
+      nickname: "Me",
+    });
+
+    expect(adoptParkedHistory).toHaveBeenCalledWith(address, childOf("9"));
+  });
+
+  test("bouncer networks on different upstream servers keep their history apart", () => {
+    seedBouncer(["7"]);
+    useStore.setState((state) => ({
+      bouncers: {
+        [PARENT]: {
+          ...state.bouncers[PARENT],
+          networks: {
+            "7": {
+              netid: "7",
+              attributes: { ...upstream, host: "irc.other.example" },
+            },
+          },
+        },
+      },
+    }));
+    ircClient.triggerEvent("BOUNCER_NETWORK", {
+      serverId: PARENT,
+      netid: "7",
+      deleted: true,
+      attributes: {},
+    });
+    const [, address] = vi.mocked(parkServerHistory).mock.calls[0];
+
+    seedBouncer(["9"]);
+    ircClient.triggerEvent("ready", {
+      serverId: childOf("9"),
+      serverName: "bouncer.example",
+      nickname: "Me",
+    });
+
+    expect(adoptParkedHistory).toHaveBeenCalled();
+    expect(adoptParkedHistory).not.toHaveBeenCalledWith(
+      address,
+      expect.anything(),
     );
   });
 });

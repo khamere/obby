@@ -273,12 +273,20 @@ let replayCounter = 0;
 let registeredStore: StoreApi<AppState> | undefined;
 
 // Removed and re-added servers find their parked history by this address.
-// Bouncer networks share the bouncer's host and port, so theirs adds the netid.
+// Bouncer networks share the bouncer's host and port and get a new netid when
+// created again, so theirs adds the upstream server and nick they use.
 function serverAddress(
-  server: Pick<Server, "host" | "port" | "bouncerNetid">,
+  server: Pick<Server, "host" | "port" | "bouncerNetid" | "bouncerServerId">,
 ): string {
   const address = `${normalizeHost(server.host).toLowerCase()}:${server.port}`;
-  return server.bouncerNetid ? `${address}/${server.bouncerNetid}` : address;
+  if (!server.bouncerNetid) return address;
+  const upstream = server.bouncerServerId
+    ? registeredStore?.getState().bouncers[server.bouncerServerId]?.networks[
+        server.bouncerNetid
+      ]?.attributes
+    : undefined;
+  if (!upstream?.host) return `${address}/${server.bouncerNetid}`;
+  return `${address}/${upstream.host}:${upstream.port ?? ""}/${upstream.nickname ?? ""}`.toLowerCase();
 }
 
 // We add the login to the address, so two accounts on one network never take each other's history.
