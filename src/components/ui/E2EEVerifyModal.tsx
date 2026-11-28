@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useState } from "react";
 import { FaCheck, FaCopy, FaShieldAlt } from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import { formatOtrFingerprint } from "../../lib/e2ee/otr/identity";
 import { e2eeSessionKey } from "../../lib/e2ee/session";
 import BaseModal from "../../lib/modal/BaseModal";
@@ -50,15 +51,12 @@ const E2EEVerifyModal: React.FC<E2EEVerifyModalProps> = ({
   const verified = !keyChanged && session.verified;
 
   const copyPeer = () => {
-    navigator.clipboard
-      .writeText(peerRaw)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      })
-      .catch(() => {
-        // Clipboard access can be denied; the fingerprint stays selectable.
-      });
+    // A refused copy leaves the fingerprint on screen to select.
+    copyToClipboard(peerRaw).then((isCopied) => {
+      if (!isCopied) return;
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   };
 
   return (
