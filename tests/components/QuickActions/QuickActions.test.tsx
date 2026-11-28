@@ -9,6 +9,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import QuickActions from "../../../src/components/ui/QuickActions";
 import ircClient from "../../../src/lib/ircClient";
 import {
+  muteChat,
+  resetMutesForTests,
+  unmuteChat,
+} from "../../../src/lib/mutes";
+import {
   getRecentSearches,
   recordPlace,
   recordSearch,
@@ -93,6 +98,7 @@ const press = (key: string, init: KeyboardEventInit = {}) =>
 describe("QuickActions palette", () => {
   beforeEach(() => {
     isTouch = false;
+    resetMutesForTests();
     openSearchResults.mockClear();
     const data = new Map<string, string>();
     window.localStorage = {
@@ -229,6 +235,24 @@ describe("QuickActions palette", () => {
     expect(screen.getByText("Recent searches")).toBeInTheDocument();
     expect(screen.getByText("release notes")).toBeInTheDocument();
     expect(screen.getByText("Recent places")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /#random/ })).toBeInTheDocument();
+  });
+
+  it("lists an unread chat again when its mute ends while open", () => {
+    muteChat(SID, { kind: "channel", name: "#random" }, null);
+    setup();
+    act(() =>
+      useStore.setState((state) => ({
+        servers: state.servers.map((server) => ({
+          ...server,
+          channels: server.channels.map((c) =>
+            c.id === "c2" ? { ...c, unreadCount: 3 } : c,
+          ),
+        })),
+      })),
+    );
+    expect(screen.queryByRole("option", { name: /#random/ })).toBeNull();
+    act(() => unmuteChat(SID, { kind: "channel", name: "#random" }));
     expect(screen.getByRole("option", { name: /#random/ })).toBeInTheDocument();
   });
 

@@ -52,6 +52,7 @@ import {
   splitRainbowMessage,
   splitRainbowToBytes,
 } from "../lib/rainbow";
+import { withReplyName } from "../lib/replyName";
 import useStore, { serverSupportsMultiline } from "../store";
 import { routeOutgoingPM } from "../store/handlers/e2eeOutbound";
 import { showPresent } from "../store/handlers/history";
@@ -946,6 +947,17 @@ export function useMessageSending({
         if (routed === "sent") return;
       }
 
+      if (
+        selectedChannel &&
+        !selectedPrivateChat &&
+        globalSettings.nameInReplies
+      )
+        cleanedText = withReplyName(
+          cleanedText,
+          localReplyTo,
+          currentUser?.username,
+        );
+
       const lines = cleanedText.split(LINE_BREAK);
       const supportsMultiline = serverSupportsMultiline(selectedServerId);
       const hasMultipleLines = lines.length > 1;
@@ -980,6 +992,7 @@ export function useMessageSending({
       selectedPrivateChat,
       currentUser,
       localReplyTo,
+      globalSettings,
       clearAway,
       handleCommand,
       sendMultilineMessage,
