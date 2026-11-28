@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { bbcodeToIrc } from "./bbcode";
 import {
   type BridgeMatch,
   compileTemplate,
@@ -33,6 +34,7 @@ export interface BridgeRule {
   formats?: string[];
   nickFormat?: string;
   label?: string;
+  bbcode?: boolean;
   note?: string;
 }
 
@@ -58,6 +60,9 @@ function validRule(raw: unknown): BridgeRule | null {
   const hasBot = r.bot !== undefined || r.formats !== undefined;
   const hasNick = r.nickFormat !== undefined;
   if (hasBot === hasNick) return null;
+  if (r.bbcode !== undefined && typeof r.bbcode !== "boolean") return null;
+  // A wrapped nick's line keeps its own IRC codes, which would mix with converted ones.
+  if (hasNick && r.bbcode === true) return null;
   const rule: BridgeRule = { host: r.host };
   if (r.channels) rule.channels = r.channels as string[];
   if (typeof r.label === "string") rule.label = r.label.trim();
@@ -68,6 +73,7 @@ function validRule(raw: unknown): BridgeRule | null {
     if (r.formats.some((f) => !compileTemplate(f, "message"))) return null;
     rule.bot = r.bot;
     rule.formats = r.formats;
+    if (typeof r.bbcode === "boolean") rule.bbcode = r.bbcode;
   } else {
     if (typeof r.nickFormat !== "string") return null;
     if (!compileTemplate(r.nickFormat, "nick")) return null;
@@ -122,6 +128,7 @@ interface CompiledBot {
   via: string;
   channels?: Set<string>;
   formats: RegExp[];
+  bbcode: boolean;
 }
 
 interface CompiledNick {
@@ -166,6 +173,7 @@ export function compileBridgeRules(rules: BridgeRule[]): CompiledRules {
         via: rule.label ?? rule.bot,
         channels: channelSet(rule),
         formats,
+        bbcode: rule.bbcode === true,
       });
       entry.bots.set(bot, list);
     } else if (rule.nickFormat) {
@@ -216,7 +224,7 @@ export function applyBridgeRules(
           return {
             kind: "bot",
             nick: found.nick,
-            text: found.text,
+            text: bot.bbcode ? bbcodeToIrc(found.text) : found.text,
             via: bot.via,
           };
         }

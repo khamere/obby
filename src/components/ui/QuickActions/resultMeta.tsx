@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import { classifyChannelName } from "../../../lib/channelMentions";
 import { fuzzyMatch } from "../../../lib/fuzzySearch";
+import { chatUnread } from "../../../lib/unreadMentions";
 import type { Channel, PrivateChat } from "../../../types";
 import HighlightedText from "../HighlightedText";
 import type { QuickActionResult } from "./types";
@@ -117,14 +118,15 @@ export const UnreadIndicator: React.FC<{ result: QuickActionResult }> = ({
 }) => {
   if (result.type !== "channel" && result.type !== "dm") return null;
   const item = result.data as Channel | PrivateChat;
-  if (item.isMentioned && item.unreadCount > 0) {
+  const { unread } = chatUnread(result.serverId ?? item.serverId, item);
+  if (item.isMentioned && unread > 0) {
     return (
       <span className="shrink-0 bg-discord-red text-white text-xs font-bold rounded-full px-1.5 min-w-[20px] text-center">
-        {item.unreadCount}
+        {unread}
       </span>
     );
   }
-  if (item.unreadCount > 0) {
+  if (unread > 0) {
     return <span className="shrink-0 w-2 h-2 rounded-full bg-white" />;
   }
   return null;
