@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Markera som bot – vanligtvis 'on' eller tomt"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Markera som läst"
 
@@ -3788,6 +3791,8 @@ msgstr "Markera som läst"
 msgid "Mark as verified"
 msgstr "Markera som verifierad"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Markera alla chattar i alla nätverk som lästa"
@@ -5152,6 +5157,7 @@ msgstr "Reagera"
 msgid "reacted to this message"
 msgstr "reagerade på det här meddelandet"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

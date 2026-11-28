@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "봇으로 표시 - 보통 'on' 또는 비워두기"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "읽음으로 표시"
 
@@ -3788,6 +3791,8 @@ msgstr "읽음으로 표시"
 msgid "Mark as verified"
 msgstr "확인됨으로 표시"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "모든 네트워크의 모든 채팅을 읽음으로 표시"
@@ -5152,6 +5157,7 @@ msgstr "반응"
 msgid "reacted to this message"
 msgstr "이 메시지에 반응했습니다"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

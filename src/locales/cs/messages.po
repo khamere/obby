@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Označit jako bot - obvykle 'on' nebo prázdné"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Označit jako přečtené"
 
@@ -3788,6 +3791,8 @@ msgstr "Označit jako přečtené"
 msgid "Mark as verified"
 msgstr "Označit jako ověřené"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Označit všechny chaty ve všech sítích jako přečtené"
@@ -5152,6 +5157,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "reagoval na tuto zprávu"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

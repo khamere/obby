@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Merkitse botiksi – yleensä 'on' tai tyhjä"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Merkitse luetuksi"
 
@@ -3788,6 +3791,8 @@ msgstr "Merkitse luetuksi"
 msgid "Mark as verified"
 msgstr "Merkitse vahvistetuksi"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Merkitse kaikkien verkkojen kaikki keskustelut luetuiksi"
@@ -5152,6 +5157,7 @@ msgstr "Reagoi"
 msgid "reacted to this message"
 msgstr "reagoi tähän viestiin"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marcați ca bot, de obicei 'on' sau gol"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marchează ca citit"
 
@@ -3788,6 +3791,8 @@ msgstr "Marchează ca citit"
 msgid "Mark as verified"
 msgstr "Marchează ca verificat"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marchează toate conversațiile din toate rețelele ca citite"
@@ -5152,6 +5157,7 @@ msgstr "Reacționează"
 msgid "reacted to this message"
 msgstr "a reacționat la acest mesaj"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

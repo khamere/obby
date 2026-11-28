@@ -128,14 +128,37 @@ export function markChatRead(
   ircClient.markreadSet(serverId, targetOf(chat), marker);
 }
 
-// Every chat with unread lines, on every server: the "Read all" button.
-export function markAllChatsRead(store: StoreApi<AppState>): void {
-  for (const server of store.getState().servers) {
+// Every chat with unread lines on one server, or on every server: the "Mark
+// as read" and "Read all" buttons. A server without markers sends no echo to
+// mark the mentions seen, so we mark them here.
+export function markAllChatsRead(
+  store: StoreApi<AppState>,
+  serverId?: string,
+): void {
+  const state = store.getState();
+  // We leave the mentions of a chat whose stored marker has not arrived, since
+  // markChatRead skips it and the marker can still show them as unread.
+  const unreadable: { serverId: string; target: string }[] = [];
+  for (const server of state.servers) {
+    if (serverId !== undefined && server.id !== serverId) continue;
+    const tracks = holdsMarkers(state, server.id);
     for (const chat of [...server.channels, ...(server.privateChats ?? [])]) {
-      if (chat.unreadCount > 0 || chat.isMentioned)
+      if (tracks && chat.readMarker === undefined)
+        unreadable.push({ serverId: server.id, target: targetOf(chat) });
+      else if (chat.unreadCount > 0 || chat.isMentioned)
         markChatRead(store, server.id, chat.id);
     }
   }
+  store.setState((current) => ({
+    mentionLog: markMentionsSeen(
+      current.mentionLog,
+      (m) =>
+        (serverId === undefined || m.serverId === serverId) &&
+        !unreadable.some(
+          (c) => c.serverId === m.serverId && eqIC(c.target, m.channelName),
+        ),
+    ),
+  }));
 }
 
 function viewedChat(state: AppState) {

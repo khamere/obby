@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Bot olarak işaretle - genellikle 'on' veya boş"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
 
@@ -3788,6 +3791,8 @@ msgstr "Okundu olarak işaretle"
 msgid "Mark as verified"
 msgstr "Doğrulanmış olarak işaretle"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Tüm ağlardaki tüm sohbetleri okundu olarak işaretle"
@@ -5152,6 +5157,7 @@ msgstr "Tepki Ver"
 msgid "reacted to this message"
 msgstr "bu mesaja tepki verdi"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

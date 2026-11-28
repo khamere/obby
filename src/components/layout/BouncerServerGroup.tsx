@@ -14,6 +14,7 @@ import useStore from "../../store";
 import { isServerConnecting } from "../../store/helpers";
 import type { Server } from "../../types";
 import ServerBottomSheet from "../mobile/ServerBottomSheet";
+import ServerRowMenu from "./ServerRowMenu";
 
 const DEFAULT_ACCENT = "#fcd34d";
 
@@ -186,6 +187,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
 }) => {
   const { t } = useLingui();
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const network = useStore((s) =>
     server.bouncerServerId && server.bouncerNetid
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
@@ -209,6 +211,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
   const shown = serverUnread(server);
   const level = unreadLevel(shown.unread, shown.mentions);
   const hasMentions = level === "mention";
+  const canMarkRead = level !== "none";
 
   const handleLongPress = useCallback(() => {
     if (isSelected) setBottomSheetOpen(true);
@@ -268,7 +271,12 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
           }
         }}
         onClick={handleClick}
-        onContextMenu={isTouchDevice ? (e) => e.preventDefault() : undefined}
+        onContextMenu={(e) => {
+          if (isTouchDevice) return e.preventDefault();
+          if (!canMarkRead) return;
+          e.preventDefault();
+          setMenuAnchor(e.currentTarget);
+        }}
         {...(isTouchDevice
           ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
           : {})}
@@ -377,11 +385,24 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
         </div>
       </div>
 
+      {!isTouchDevice && (
+        <ServerRowMenu
+          serverId={server.id}
+          anchor={menuAnchor}
+          onClose={() => setMenuAnchor(null)}
+        />
+      )}
+
       {isTouchDevice && (
         <ServerBottomSheet
           isOpen={bottomSheetOpen}
           onClose={() => setBottomSheetOpen(false)}
           serverName={displayName}
+          onMarkRead={
+            canMarkRead
+              ? () => useStore.getState().markAllRead(server.id)
+              : undefined
+          }
           onEdit={onEdit}
           onDisconnect={onDelete}
           isBouncerNetwork={!isControl}

@@ -1156,8 +1156,8 @@ export interface AppState {
   jumpToMention: (entry: MentionEntry) => void;
   dismissMentions: (channelKey: string) => void;
   markAllMentionsSeen: () => void;
-  // Marks every chat on every server read, as the "Read all" button does.
-  markAllRead: () => void;
+  // Marks every chat on one server, or on every server, read.
+  markAllRead: (serverId?: string) => void;
   setTopicModalRequest: (serverId: string, channelId: string) => void;
   clearTopicModalRequest: () => void;
   toggleDarkMode: () => void;
@@ -2872,8 +2872,8 @@ const useStore = create<AppState>((set, get) => ({
     markChatRead(useStore, serverId, channelId);
   },
 
-  markAllRead: () => {
-    markAllChatsRead(useStore);
+  markAllRead: (serverId) => {
+    markAllChatsRead(useStore, serverId);
   },
 
   reorderChannels: (serverId, channelIds) => {

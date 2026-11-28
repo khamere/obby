@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Oznacz jako bota – zazwyczaj 'on' lub puste"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Oznacz jako przeczytane"
 
@@ -3788,6 +3791,8 @@ msgstr "Oznacz jako przeczytane"
 msgid "Mark as verified"
 msgstr "Oznacz jako zweryfikowane"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Oznacz wszystkie czaty we wszystkich sieciach jako przeczytane"
@@ -5152,6 +5157,7 @@ msgstr "Zareaguj"
 msgid "reacted to this message"
 msgstr "zareagował na tę wiadomość"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"

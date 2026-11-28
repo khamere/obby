@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import {
+  FaCheckDouble,
   FaCrown,
   FaPencilAlt,
   FaPlug,
@@ -19,12 +20,17 @@ import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
 import { networkHost } from "../../lib/networkHost";
 import { serverDisplayName } from "../../lib/serverDisplayName";
-import { serverUnread, unreadLevel } from "../../lib/unreadMentions";
+import {
+  serverUnread,
+  unreadLevel,
+  unreadTotals,
+} from "../../lib/unreadMentions";
 import useStore from "../../store";
 import { isServerConnecting } from "../../store/helpers";
 import type { Server } from "../../types";
 import ServerBottomSheet from "../mobile/ServerBottomSheet";
 import { BouncerServerGroup } from "./BouncerServerGroup";
+import ServerRowMenu from "./ServerRowMenu";
 import "./obby-readable-sidebar.css";
 
 const CONNECTION_BADGE_CLASS =
@@ -53,6 +59,7 @@ const ServerIcon: React.FC<ServerIconProps> = ({
 }) => {
   const { t } = useLingui();
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const network = useStore((s) =>
     server.bouncerServerId && server.bouncerNetid
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
@@ -65,6 +72,7 @@ const ServerIcon: React.FC<ServerIconProps> = ({
   const shown = serverUnread(server);
   const level = unreadLevel(shown.unread, shown.mentions);
   const hasMentions = level === "mention";
+  const canMarkRead = level !== "none";
   const hasAlerts = useStore((s) => (s.serverAlerts[server.id] ?? 0) > 0);
 
   const iconUrl = server.icon;
@@ -129,7 +137,12 @@ const ServerIcon: React.FC<ServerIconProps> = ({
           }
         }}
         onClick={handleClick}
-        onContextMenu={isTouchDevice ? (e) => e.preventDefault() : undefined}
+        onContextMenu={(e) => {
+          if (isTouchDevice) return e.preventDefault();
+          if (!canMarkRead) return;
+          e.preventDefault();
+          setMenuAnchor(e.currentTarget);
+        }}
         {...(isTouchDevice
           ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
           : {})}
@@ -256,11 +269,24 @@ const ServerIcon: React.FC<ServerIconProps> = ({
         </div>
       </div>
 
+      {!isTouchDevice && (
+        <ServerRowMenu
+          serverId={server.id}
+          anchor={menuAnchor}
+          onClose={() => setMenuAnchor(null)}
+        />
+      )}
+
       {isTouchDevice && (
         <ServerBottomSheet
           isOpen={bottomSheetOpen}
           onClose={() => setBottomSheetOpen(false)}
           serverName={displayName}
+          onMarkRead={
+            canMarkRead
+              ? () => useStore.getState().markAllRead(server.id)
+              : undefined
+          }
           onEdit={onEdit}
           onDisconnect={onDelete}
           isBouncerNetwork={!!server.bouncerNetid}
@@ -301,6 +327,9 @@ export const ServerList: React.FC<{
     new Set(),
   );
   const isTouchDevice = useIsTouchInput();
+  useMutes(); // re-render when mutes change
+  const shownTotals = unreadTotals(servers);
+  const hasShownUnread = shownTotals.unread > 0 || shownTotals.mentions > 0;
 
   useEffect(() => {
     const handleServerReady = ({ serverId }: { serverId: string }) => {
@@ -446,6 +475,22 @@ export const ServerList: React.FC<{
           });
         })()}
       </div>
+      {hasShownUnread && (
+        <button
+          type="button"
+          className={`obby-read-all mt-2 flex items-center gap-2 rounded-lg bg-discord-dark-400 text-discord-text-muted hover:bg-discord-primary hover:text-discord-text-strong transition-colors duration-200 ${
+            expanded ? "w-full justify-start px-3" : "w-12 justify-center"
+          } ${isTouchDevice ? "min-h-11" : "min-h-9"}`}
+          onClick={() => useStore.getState().markAllRead()}
+          title={t`Mark every chat on every network read`}
+          aria-label={t`Mark every chat on every network read`}
+        >
+          <FaCheckDouble className="flex-shrink-0" />
+          {expanded && (
+            <span className="text-[13px] font-semibold">{t`Read all`}</span>
+          )}
+        </button>
+      )}
     </div>
   );
 };

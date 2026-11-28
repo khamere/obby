@@ -3781,6 +3781,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Позначити як бот - зазвичай 'on' або порожньо"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Позначити як прочитане"
 
@@ -3788,6 +3791,8 @@ msgstr "Позначити як прочитане"
 msgid "Mark as verified"
 msgstr "Позначити як перевірено"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Позначити всі чати в усіх мережах прочитаними"
@@ -5152,6 +5157,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "відреагував на це повідомлення"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
