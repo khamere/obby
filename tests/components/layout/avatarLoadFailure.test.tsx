@@ -138,9 +138,13 @@ describe("an avatar that fails to load", () => {
   });
 
   it("does not hide the next channel's avatar in the header", () => {
-    const { rerender } = render(header(brokenChannel, null));
+    const { container, rerender } = render(header(brokenChannel, null));
+    const fallbackIcon = () =>
+      container.querySelector<SVGElement>(".fallback-hash-icon");
+    expect(fallbackIcon()?.style.display).toBe("none");
     fireEvent.error(shownImage(BROKEN) as HTMLElement);
     expect(shownImage(BROKEN)).toBeUndefined();
+    expect(fallbackIcon()?.style.display).toBe("inline-block");
 
     rerender(header(workingChannel, null));
 
