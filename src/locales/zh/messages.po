@@ -1529,6 +1529,10 @@ msgstr "选择摄像头并预览其画面"
 msgid "Choose your microphone and preview its input level"
 msgstr "选择麦克风并预览其输入电平"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "关闭应用时干净退出：你会离开所有频道，服务器会立即忘记你的会话。"
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1783,6 +1787,10 @@ msgstr "连接到服务器以管理操作员设置。"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "Connect to the server to list its channels."
 msgstr "连接到服务器以列出其频道。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "连接到此服务器以更改会话保持。"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connected"
@@ -2054,9 +2062,21 @@ msgstr "创建时间早于（分钟前）"
 msgid "Creating…"
 msgstr "正在创建…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "当前"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "当前头像"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "当前已关闭"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "当前已开启"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -3297,6 +3317,10 @@ msgstr "信息："
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "关于是谁调用此命令的信息由 bot 提供，服务器无法验证发送者。"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "沿用网络管理员的配置。大多数网络默认让你保持在线。"
+
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3576,6 +3600,10 @@ msgstr "离开频道"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "频道留空可用于通用网络邀请。描述仅用于您自己的记录——只有您能在此列表中看到。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "断开时离开"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -5965,6 +5993,10 @@ msgstr "服务器密码"
 msgid "Server Password (PASS)"
 msgstr "服务器密码 (PASS)"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "服务器拒绝了请求（{code}）。"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "服务器返回了无效的 WebAuthn 质询。"
@@ -5994,6 +6026,10 @@ msgstr "服务器"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "会话"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "会话保持"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6355,6 +6391,14 @@ msgstr "状态消息"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Stay connected in the background"
 msgstr "在后台保持连接"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "留在频道中"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "断开连接后仍留在频道中。"
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -7086,6 +7130,10 @@ msgstr "密码中只能使用拉丁字符"
 msgid "Use photo"
 msgstr "使用照片"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "使用服务器默认设置"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
 msgstr "使用服务器密码"
@@ -7401,6 +7449,10 @@ msgstr "用什么拍打（默认是一条大鳟鱼）"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "您正在做什么"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "断开连接后，你会以幽灵身份留在频道中，用同一账户重新连接时即可从上次离开的地方继续。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

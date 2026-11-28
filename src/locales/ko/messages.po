@@ -1529,6 +1529,10 @@ msgstr "카메라 선택 및 화면 미리보기"
 msgid "Choose your microphone and preview its input level"
 msgstr "마이크 선택 및 입력 레벨 미리보기"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "앱을 닫을 때 깔끔하게 나갑니다. 모든 채널에서 나가고 서버는 세션을 즉시 잊습니다."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1783,6 +1787,10 @@ msgstr "운영자 설정을 관리하려면 서버에 연결하세요."
 #: src/components/pages/ChannelBrowser.tsx
 msgid "Connect to the server to list its channels."
 msgstr "서버에 연결해 채널 목록을 확인하세요."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "유지 설정을 바꾸려면 이 서버에 연결하세요."
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connected"
@@ -2054,9 +2062,21 @@ msgstr "생성 시각 이전 (분 전)"
 msgid "Creating…"
 msgstr "만드는 중…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "현재"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "현재 아바타"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "현재 꺼짐"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "현재 켜짐"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -3297,6 +3317,10 @@ msgstr "정보:"
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "이 명령어를 실행한 사람에 관한 정보는 bot이 제공하며, 서버는 발신자를 확인할 수 없습니다."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "네트워크 운영자가 설정한 값을 따릅니다. 대부분의 네트워크는 기본적으로 온라인 상태를 유지합니다."
+
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3576,6 +3600,10 @@ msgstr "채널 나가기"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "일반 네트워크 초대를 보내려면 채널을 비워두세요. 설명은 본인 기록용일 뿐이며 이 목록에서 본인에게만 표시됩니다."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "연결 끊을 때 나가기"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -5965,6 +5993,10 @@ msgstr "서버 비밀번호"
 msgid "Server Password (PASS)"
 msgstr "서버 비밀번호 (PASS)"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "서버가 요청을 거부했습니다 ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "서버가 유효하지 않은 WebAuthn 챌린지를 반환했습니다."
@@ -5994,6 +6026,10 @@ msgstr "서버"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "세션"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "세션 유지"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6355,6 +6391,14 @@ msgstr "상태 메시지"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Stay connected in the background"
 msgstr "백그라운드에서 연결 유지"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "채널에 남기"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "연결을 끊은 후에도 채널에 남아 있습니다."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -7086,6 +7130,10 @@ msgstr "비밀번호에는 라틴 문자만 사용하세요"
 msgid "Use photo"
 msgstr "사진 사용"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "서버 기본값 사용"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
 msgstr "서버 비밀번호 사용"
@@ -7401,6 +7449,10 @@ msgstr "때릴 물건 (기본값: 큰 송어)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "현재 하고 있는 일"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "연결이 끊겨도 고스트로 채널에 남아 있어, 같은 계정으로 다시 연결하면 이어서 계속할 수 있습니다."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

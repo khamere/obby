@@ -9,6 +9,9 @@
 // can safely call PERSISTENCE GET on first render without spamming
 // servers that don't support it.
 
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
 import ircClient from "../../lib/ircClient";
@@ -20,28 +23,30 @@ interface Props {
 
 type Pref = "ON" | "OFF" | "DEFAULT";
 
-const OPTIONS: { value: Pref; label: string; helper: string }[] = [
+const OPTIONS: {
+  value: Pref;
+  label: MessageDescriptor;
+  helper: MessageDescriptor;
+}[] = [
   {
     value: "ON",
-    label: "Stay in channels",
-    helper:
-      "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account.",
+    label: msg`Stay in channels`,
+    helper: msg`When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account.`,
   },
   {
     value: "OFF",
-    label: "Leave on disconnect",
-    helper:
-      "Clean exit when you close the app: you part every channel and the server forgets your session immediately.",
+    label: msg`Leave on disconnect`,
+    helper: msg`Clean exit when you close the app: you part every channel and the server forgets your session immediately.`,
   },
   {
     value: "DEFAULT",
-    label: "Use server default",
-    helper:
-      "Inherit whatever the network operators have configured. Most networks default to keeping you online.",
+    label: msg`Use server default`,
+    helper: msg`Inherit whatever the network operators have configured. Most networks default to keeping you online.`,
   },
 ];
 
 export const PersistenceSettingsPanel: React.FC<Props> = ({ serverId }) => {
+  const { i18n } = useLingui();
   const server = useStore((s) => s.servers.find((srv) => srv.id === serverId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +73,8 @@ export const PersistenceSettingsPanel: React.FC<Props> = ({ serverId }) => {
     const onFail = (p: { serverId: string; code: string; message: string }) => {
       if (p.serverId !== serverId) return;
       setBusy(false);
-      setError(p.message || `Server rejected the request (${p.code}).`);
+      const code = p.code;
+      setError(p.message || t`Server rejected the request (${code}).`);
     };
     ircClient.on("PERSISTENCE_STATUS", onStatus);
     ircClient.on("PERSISTENCE_FAIL", onFail);
@@ -92,10 +98,10 @@ export const PersistenceSettingsPanel: React.FC<Props> = ({ serverId }) => {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-discord-text-normal font-medium">
-            Session persistence
+            <Trans>Session persistence</Trans>
           </h3>
           <p className="text-discord-text-muted text-sm">
-            Stay in your channels even after you disconnect.
+            <Trans>Stay in your channels even after you disconnect.</Trans>
           </p>
         </div>
         {effective && (
@@ -106,14 +112,18 @@ export const PersistenceSettingsPanel: React.FC<Props> = ({ serverId }) => {
                 : "bg-discord-dark-300 text-discord-text-muted"
             }`}
           >
-            Currently {effective}
+            {effective === "ON" ? (
+              <Trans>Currently on</Trans>
+            ) : (
+              <Trans>Currently off</Trans>
+            )}
           </span>
         )}
       </div>
 
       {!isConnected && (
         <p className="text-xs text-discord-text-muted italic">
-          Connect to this server to change persistence.
+          <Trans>Connect to this server to change persistence.</Trans>
         </p>
       )}
 
@@ -141,16 +151,16 @@ export const PersistenceSettingsPanel: React.FC<Props> = ({ serverId }) => {
                   }`}
                 />
                 <span className="text-discord-text-normal text-sm font-medium">
-                  {opt.label}
+                  {i18n._(opt.label)}
                 </span>
                 {active && (
                   <span className="ml-auto text-xs text-discord-text-muted">
-                    Current
+                    <Trans>Current</Trans>
                   </span>
                 )}
               </div>
               <p className="text-xs text-discord-text-muted mt-1 ml-5">
-                {opt.helper}
+                {i18n._(opt.helper)}
               </p>
             </button>
           );

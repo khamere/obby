@@ -1529,6 +1529,10 @@ msgstr "カメラを選択して映像を確認"
 msgid "Choose your microphone and preview its input level"
 msgstr "マイクを選択して入力レベルを確認"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "アプリを閉じるときにきれいに退出します。すべてのチャンネルから退出し、サーバーはすぐにセッションを破棄します。"
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1783,6 +1787,10 @@ msgstr "オペレーター設定を管理するにはサーバーに接続して
 #: src/components/pages/ChannelBrowser.tsx
 msgid "Connect to the server to list its channels."
 msgstr "サーバーに接続してチャンネル一覧を表示してください。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "維持設定を変更するには、このサーバーに接続してください。"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connected"
@@ -2054,9 +2062,21 @@ msgstr "作成日時の前 (何分前)"
 msgid "Creating…"
 msgstr "作成中…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "現在"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "現在のアバター"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "現在オフ"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "現在オン"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -3297,6 +3317,10 @@ msgstr "情報："
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "このコマンドを実行したユーザーに関する情報は bot によって提供されており、送信者をサーバーで検証することはできません。"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "ネットワーク運営者の設定に従います。ほとんどのネットワークでは既定でオンラインのままになります。"
+
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3576,6 +3600,10 @@ msgstr "チャンネルを退出"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "チャンネルを空欄にすると、汎用のネットワーク招待になります。説明はあなた専用の記録で、このリストで自分にのみ表示されます。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "切断時に退出する"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -5965,6 +5993,10 @@ msgstr "サーバーパスワード"
 msgid "Server Password (PASS)"
 msgstr "サーバーパスワード (PASS)"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "サーバーがリクエストを拒否しました ({code})。"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "サーバーが無効な WebAuthn チャレンジを返しました。"
@@ -5994,6 +6026,10 @@ msgstr "サーバー"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "セッション"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "セッションの維持"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6355,6 +6391,14 @@ msgstr "ステータスメッセージ"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Stay connected in the background"
 msgstr "バックグラウンドで接続を維持"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "チャンネルに残る"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "切断後もチャンネルに残ります。"
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -7086,6 +7130,10 @@ msgstr "パスワードにはラテン文字のみを使用してください"
 msgid "Use photo"
 msgstr "写真を使用"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "サーバーの既定に従う"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
 msgstr "サーバーパスワードを使用する"
@@ -7401,6 +7449,10 @@ msgstr "叩くもの（既定は大きなマス）"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "あなたの行動"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "切断してもゴーストとしてチャンネルに残るため、同じアカウントで再接続すると続きから再開できます。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

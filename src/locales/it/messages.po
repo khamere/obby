@@ -1529,6 +1529,10 @@ msgstr "Scegli la videocamera e visualizza l'anteprima di ciò che vede"
 msgid "Choose your microphone and preview its input level"
 msgstr "Scegli il microfono e visualizza l'anteprima del livello di ingresso"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "Uscita pulita quando chiudi l'app: lasci ogni canale e il server dimentica subito la tua sessione."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1783,6 +1787,10 @@ msgstr "Connettiti a un server per gestire le impostazioni dell'operatore."
 #: src/components/pages/ChannelBrowser.tsx
 msgid "Connect to the server to list its channels."
 msgstr "Connettiti al server per elencarne i canali."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "Connettiti a questo server per cambiare la persistenza."
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Connected"
@@ -2054,9 +2062,21 @@ msgstr "Creato prima di (min fa)"
 msgid "Creating…"
 msgstr "Creazione…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "Attuale"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "Avatar attuale"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "Attualmente disattiva"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "Attualmente attiva"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -3297,6 +3317,10 @@ msgstr "Info:"
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "Le informazioni su chi ha invocato questo comando sono fornite dal bot e il mittente non può essere verificato dal server."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "Eredita ciò che hanno configurato gli operatori della rete. La maggior parte delle reti ti mantiene online per impostazione predefinita."
+
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3576,6 +3600,10 @@ msgstr "Abbandona canale"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "Lascia il canale vuoto per un invito generico alla rete. La descrizione è solo per i tuoi appunti — visibile solo a te in questo elenco."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "Esci alla disconnessione"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -5965,6 +5993,10 @@ msgstr "Password del server"
 msgid "Server Password (PASS)"
 msgstr "Password del server (PASS)"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "Il server ha rifiutato la richiesta ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Il server ha restituito una sfida WebAuthn non valida."
@@ -5994,6 +6026,10 @@ msgstr "Server"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "Sessione"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "Sessione persistente"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6355,6 +6391,14 @@ msgstr "Messaggi di stato"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Stay connected in the background"
 msgstr "Resta connesso in background"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "Resta nei canali"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "Resta nei tuoi canali anche dopo esserti disconnesso."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -7086,6 +7130,10 @@ msgstr "Usa solo caratteri latini nella password"
 msgid "Use photo"
 msgstr "Usa foto"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "Usa l'impostazione del server"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
 msgstr "Usa password del server"
@@ -7401,6 +7449,10 @@ msgstr "Con cosa schiaffeggiarlo (predefinito: una grossa trota)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Cosa stai facendo"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "Quando ti disconnetti, resti nei tuoi canali come un fantasma, così puoi riprendere da dove eri rimasto quando ti riconnetti con lo stesso account."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."
