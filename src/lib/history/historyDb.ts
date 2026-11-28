@@ -953,6 +953,12 @@ export function adoptParkedHistory(
   return enqueue(false, (db) =>
     inTx(db, [ROWS, GAPS, META, TERMS], "readwrite", async (tx) => {
       const meta = tx.objectStore(META);
+      // A bouncer can give a removed network's id to the next network it
+      // creates, whose rows those are from then on, whatever its address.
+      if (await awaitRequest(meta.getKey(parkedName(server)))) {
+        await awaitRequest(meta.delete(parkedName(server)));
+        return true;
+      }
       const parked = (
         await awaitRequest<ParkedHistory[]>(
           meta.getAll(
@@ -964,12 +970,6 @@ export function adoptParkedHistory(
         .sort((a, b) => b.value.at - a.value.at)[0];
       if (!parked) return false;
       const from = parked.name.slice(PARKED_PREFIX.length);
-      // A bouncer that gives a re-created network its old netid brings back
-      // the same server id, whose rows would each clash with themselves.
-      if (from === server) {
-        await awaitRequest(meta.delete(parked.name));
-        return true;
-      }
       await addBytes(
         tx,
         -(await moveRows(
