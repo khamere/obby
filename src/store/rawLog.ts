@@ -37,6 +37,12 @@ export function clearRawLog(serverId: string): void {
   notify();
 }
 
+export function forgetRawLogs(serverIds: Iterable<string>): void {
+  let changed = false;
+  for (const id of serverIds) changed = logs.delete(id) || changed;
+  if (changed) notify();
+}
+
 export function getRawLog(serverId: string): RawLogEntry[] | undefined {
   return logs.get(serverId);
 }

@@ -24,6 +24,7 @@ import {
   type MediaType,
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
+import { forgetServerMutes } from "../lib/mutes";
 import { encodeStoredSaslPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
 import { serializeSearchQuery } from "../lib/search/searchQuery";
@@ -50,6 +51,7 @@ import type {
   User,
   WhoisData,
 } from "../types";
+import { useChannelFolders } from "./channelFolders";
 import { registerAllHandlers } from "./handlers";
 import {
   networkDeleteKey,
@@ -68,7 +70,11 @@ import {
   verifyE2EESession as e2eeVerify,
 } from "./handlers/e2ee";
 import { routeOutgoingPM } from "./handlers/e2eeOutbound";
-import { hasSavedHistory, settleSavedHistory } from "./handlers/history";
+import {
+  deleteParkedNetworkHistory,
+  hasSavedHistory,
+  settleSavedHistory,
+} from "./handlers/history";
 import {
   endOtrSession as otrEnd,
   startOtrSession as otrStart,
@@ -103,7 +109,11 @@ import {
   markPendingJoin,
   setAutomaticJoin,
 } from "./pendingJoins";
-import { appendRawLog, clearRawLog as clearRawLogLines } from "./rawLog";
+import {
+  appendRawLog,
+  clearRawLog as clearRawLogLines,
+  forgetRawLogs,
+} from "./rawLog";
 import type {
   AppPage,
   ChannelOrderMap,
@@ -346,6 +356,115 @@ const saveUISelections = storage.uiSelections.save;
 // break unrelated call sites.
 const patchUISelections = (patch: Partial<UISelections>) =>
   saveUISelections({ ...loadUISelections(), ...patch });
+
+const withoutServers = <T>(
+  map: Record<string, T>,
+  ids: ReadonlySet<string>,
+): Record<string, T> =>
+  Object.keys(map).some((id) => ids.has(id))
+    ? Object.fromEntries(Object.entries(map).filter(([id]) => !ids.has(id)))
+    : map;
+
+// Chats are keyed `${serverId}-${chatId}`, so a kept server whose id extends a removed one keeps its own.
+function withoutServerChats<T>(
+  map: Record<string, T>,
+  ids: ReadonlySet<string>,
+  keptIds: string[],
+): Record<string, T> {
+  const ownerOf = (key: string, candidates: Iterable<string>) => {
+    let owner = "";
+    for (const id of candidates)
+      if (id.length > owner.length && key.startsWith(`${id}-`)) owner = id;
+    return owner;
+  };
+  const isRemoved = (key: string) => {
+    const removed = ownerOf(key, ids);
+    return removed !== "" && ownerOf(key, keptIds).length <= removed.length;
+  };
+  return Object.keys(map).some(isRemoved)
+    ? Object.fromEntries(Object.entries(map).filter(([key]) => !isRemoved(key)))
+    : map;
+}
+
+// What we hold per server id in memory, all of which a removed server takes with it.
+const SERVER_KEYED_STATE = [
+  "channelOrder",
+  "bouncerGroupAccents",
+  "serverAccents",
+  "bouncers",
+  "serverAlerts",
+  "channelList",
+  "channelListBuffer",
+  "channelListFilters",
+  "listingInProgress",
+  "channelMetadataCache",
+  "channelMetadataFetchQueue",
+  "metadataSubscriptions",
+  "activeBatches",
+  "userMetadataRequested",
+  "whoisData",
+  "inviteLinks",
+  "twofaStatus",
+  "twofaCredentials",
+  "aiWorkflows",
+] as const satisfies readonly (keyof AppState)[];
+
+function withoutServerState(
+  state: AppState,
+  ids: ReadonlySet<string>,
+  keptIds: string[],
+): Partial<AppState> {
+  const mentionLog = state.mentionLog.filter((m) => !ids.has(m.serverId));
+  return {
+    ...(Object.fromEntries(
+      SERVER_KEYED_STATE.map((key) => [
+        key,
+        withoutServers(state[key] as Record<string, unknown>, ids),
+      ]),
+    ) as Partial<AppState>),
+    messages: withoutServerChats(state.messages, ids, keptIds),
+    historyWindows: withoutServerChats(state.historyWindows, ids, keptIds),
+    typingUsers: withoutServerChats(state.typingUsers, ids, keptIds),
+    tictactoe: {
+      games: withoutServers(state.tictactoe.games, ids),
+      open:
+        state.tictactoe.open && ids.has(state.tictactoe.open.serverId)
+          ? null
+          : state.tictactoe.open,
+    },
+    ...(mentionLog.length < state.mentionLog.length ? { mentionLog } : {}),
+  };
+}
+
+// A bouncer can give a later network the id of a deleted one, so what we saved for a removed server goes with it.
+function forgetSavedServerData(ids: ReadonlySet<string>): void {
+  const forget = <T>(
+    saved: Record<string, T>,
+    save: (kept: Record<string, T>) => void,
+  ) => {
+    const kept = withoutServers(saved, ids);
+    if (kept !== saved) save(kept);
+  };
+  forget(loadChannelOrder(), saveChannelOrder);
+  forget(loadPinnedPrivateChats(), savePinnedPrivateChats);
+  forget(storage.closedChats.load(), storage.closedChats.save);
+  forget(storage.bouncerGroupAccents.load(), storage.bouncerGroupAccents.save);
+  forget(useChannelFolders.getState().folders, (folders) => {
+    storage.channelFolders.save(folders);
+    useChannelFolders.setState({ folders });
+  });
+  const selections = loadUISelections();
+  forget(selections.perServerSelections ?? {}, (perServerSelections) =>
+    saveUISelections({ ...selections, perServerSelections }),
+  );
+  for (const id of ids) forgetServerMutes(id);
+}
+
+// No connecting server takes over a selection that names a removed server, so we start with none.
+function loadSelectedServerId(): string | null {
+  const id = loadUISelections().selectedServerId;
+  return id && loadSavedServers().some((s) => s.id === id) ? id : null;
+}
 
 function serverSupportsMetadata(serverId: string): boolean;
 function serverSupportsMetadata(serverId: string): boolean {
@@ -1427,7 +1546,7 @@ const useStore = create<AppState>((set, get) => ({
 
   // UI state
   ui: {
-    selectedServerId: loadUISelections().selectedServerId, // Load immediately from localStorage
+    selectedServerId: loadSelectedServerId(),
     perServerSelections: loadUISelections().perServerSelections, // Load immediately from localStorage
     sidebarPreferences: loadUISelections().sidebarPreferences || {
       channelList: { isVisible: true, width: 264 },
@@ -3516,6 +3635,10 @@ const useStore = create<AppState>((set, get) => ({
         .filter((s) => s.bouncerServerId === serverId)
         .map((s) => s.id),
     ]);
+    const selectedId = get().ui.selectedServerId;
+    const selectedParentId = get().servers.find(
+      (s) => s.id === selectedId,
+    )?.bouncerServerId;
     closeServerConnections(toRemove);
     for (const id of toRemove) {
       forgetLeftChannels(id);
@@ -3534,12 +3657,6 @@ const useStore = create<AppState>((set, get) => ({
       const remainingServers = state.servers.filter(
         (server) => !toRemove.has(server.id),
       );
-      // A server removed in the background leaves the open chat where it is.
-      const isSelectionKept = remainingServers.some(
-        (server) => server.id === state.ui.selectedServerId,
-      );
-      const newSelectedServerId =
-        remainingServers.length > 0 ? remainingServers[0].id : null;
 
       const clearConnectionState =
         state.connectingServerId && toRemove.has(state.connectingServerId)
@@ -3547,22 +3664,33 @@ const useStore = create<AppState>((set, get) => ({
           : {};
 
       return {
+        ...withoutServerState(
+          state,
+          toRemove,
+          remainingServers.map((s) => s.id),
+        ),
         servers: remainingServers,
         ...clearConnectionState,
         ui: {
           ...state.ui,
-          ...(isSelectionKept
-            ? {}
-            : {
-                selectedServerId: newSelectedServerId,
-                selectedChannelId: newSelectedServerId
-                  ? remainingServers[0].channels[0]?.id || null
-                  : null,
-              }),
+          perServerSelections: withoutServers(
+            state.ui.perServerSelections,
+            toRemove,
+          ),
           disconnectConfirmTarget: null,
         },
       };
     });
+    forgetSavedServerData(toRemove);
+    forgetRawLogs(toRemove);
+
+    // A server removed in the background leaves the open chat where it is,
+    // and a removed network hands the view to its bouncer.
+    if (selectedId && toRemove.has(selectedId)) {
+      const remaining = get().servers;
+      const parent = remaining.find((s) => s.id === selectedParentId);
+      get().selectServer(parent?.id ?? remaining[0]?.id ?? null);
+    }
   },
 
   updateServer: (serverId, config) => {
@@ -3751,9 +3879,21 @@ const useStore = create<AppState>((set, get) => ({
     const state = get();
     const targetId = state.ui.disconnectConfirmTarget;
     if (!targetId) return;
-    for (const server of state.servers)
+    // A turned-off bouncer's networks live only in the saved list, so we settle those too.
+    const servers = [
+      ...state.servers,
+      ...loadSavedServers().filter(
+        (saved) =>
+          saved.bouncerServerId === targetId &&
+          !state.servers.some((s) => s.id === saved.id),
+      ),
+    ];
+    for (const server of servers)
       if (server.id === targetId || server.bouncerServerId === targetId)
         void settleSavedHistory(server, shouldDeleteHistory);
+    const bouncer = state.servers.find((s) => s.id === targetId);
+    if (bouncer && shouldDeleteHistory)
+      void deleteParkedNetworkHistory(bouncer);
     state.deleteServer(targetId);
   },
 
