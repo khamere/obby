@@ -6,10 +6,10 @@ import { GiGlassShot } from "react-icons/gi";
 import { useLongPress } from "../../hooks/useLongPress";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
-import { isServerMuted, useMutes } from "../../lib/mutes";
+import { useMutes } from "../../lib/mutes";
 import { networkHost } from "../../lib/networkHost";
 import { serverDisplayName } from "../../lib/serverDisplayName";
-import { serverHasUnreadMention } from "../../lib/unreadMentions";
+import { serverUnread, unreadLevel } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import { isServerConnecting } from "../../store/helpers";
 import type { Server } from "../../types";
@@ -78,9 +78,12 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
     sortedChildren.some((c) => c.id === selectedServerId);
 
   useMutes(); // re-render when mutes change
-  const hasGroupMentions = [control, ...sortedChildren].some(
-    (s) => !isServerMuted(s.id) && serverHasUnreadMention(s),
+  const groupShown = [control, ...sortedChildren].map(serverUnread);
+  const groupLevel = unreadLevel(
+    groupShown.reduce((sum, s) => sum + s.unread, 0),
+    groupShown.reduce((sum, s) => sum + s.mentions, 0),
   );
+  const hasGroupMentions = groupLevel === "mention";
 
   const dividerColor = hexWithAlpha(accent, 0.2);
 
@@ -198,8 +201,9 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
   );
 
   useMutes(); // re-render when mutes change
-  const hasMentions =
-    !isServerMuted(server.id) && serverHasUnreadMention(server);
+  const shown = serverUnread(server);
+  const level = unreadLevel(shown.unread, shown.mentions);
+  const hasMentions = level === "mention";
 
   const handleLongPress = useCallback(() => {
     if (isSelected) setBottomSheetOpen(true);

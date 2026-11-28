@@ -16,10 +16,10 @@ import { useLongPress } from "../../hooks/useLongPress";
 import ircClient from "../../lib/ircClient";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
-import { isServerMuted, useMutes } from "../../lib/mutes";
+import { useMutes } from "../../lib/mutes";
 import { networkHost } from "../../lib/networkHost";
 import { serverDisplayName } from "../../lib/serverDisplayName";
-import { serverHasUnreadMention } from "../../lib/unreadMentions";
+import { serverUnread, unreadLevel } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import { isServerConnecting } from "../../store/helpers";
 import type { Server } from "../../types";
@@ -62,8 +62,9 @@ const ServerIcon: React.FC<ServerIconProps> = ({
   const host = networkHost(server, network);
 
   useMutes(); // re-render when mutes change
-  const hasMentions =
-    !isServerMuted(server.id) && serverHasUnreadMention(server);
+  const shown = serverUnread(server);
+  const level = unreadLevel(shown.unread, shown.mentions);
+  const hasMentions = level === "mention";
   const hasAlerts = useStore((s) => (s.serverAlerts[server.id] ?? 0) > 0);
 
   const iconUrl = server.icon;

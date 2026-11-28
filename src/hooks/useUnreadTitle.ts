@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import icon from "../../src-tauri/icons/64x64.png?inline";
+import { DOT_COLORS } from "../lib/desktopTray";
+import { isTauri } from "../lib/platformUtils";
 import {
-  DOT_COLORS,
   type UnreadLevel,
   unreadLevel,
   unreadTotals,
-} from "../lib/desktopTray";
-import { isTauri } from "../lib/platformUtils";
+} from "../lib/unreadMentions";
 import { markedFavicon, unreadTitle } from "../lib/unreadTitle";
 import useStore, { type AppState } from "../store";
 

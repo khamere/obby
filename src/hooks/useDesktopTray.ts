@@ -1,11 +1,7 @@
 import { useEffect } from "react";
-import {
-  createDesktopTray,
-  showUnreadState,
-  unreadLevel,
-  unreadTotals,
-} from "../lib/desktopTray";
+import { createDesktopTray, showUnreadState } from "../lib/desktopTray";
 import { isTauriDesktop } from "../lib/platformUtils";
+import { unreadLevel, unreadTotals } from "../lib/unreadMentions";
 import useStore, { type AppState } from "../store";
 
 export function useDesktopTray(): void {
