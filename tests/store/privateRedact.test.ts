@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
+import { REDACTED_BY_TAG } from "../../src/store/helpers";
 import type { Message } from "../../src/types";
 
 // draft/message-redaction in a private chat: the server sends a peer's
@@ -76,6 +77,13 @@ describe("deleting a private message", () => {
       ["from-bob", "system"],
       ["from-me", "message"],
     ]);
+  });
+
+  it("credits the deletion to the peer whatever the case of their nick", () => {
+    feed(":BOB!u@h REDACT me from-bob");
+    expect(useStore.getState().messages[KEY][0].tags?.[REDACTED_BY_TAG]).toBe(
+      "sender",
+    );
   });
 
   it("removes the line we deleted", () => {

@@ -399,7 +399,10 @@ export function redactedMessage(original: Message, sender: string): Message {
     mentioned: [],
     tags: {
       ...original.tags,
-      [REDACTED_BY_TAG]: original.userId === sender ? "sender" : "staff",
+      [REDACTED_BY_TAG]:
+        original.userId.toLowerCase() === sender.toLowerCase()
+          ? "sender"
+          : "staff",
     },
   };
 }
