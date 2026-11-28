@@ -124,6 +124,19 @@ describe("MONITOR after registration", () => {
     for (const line of lines) expect(line.length).toBeLessThan(512 - 64);
   });
 
+  it("keeps each line inside 512 bytes when nicks are not ASCII", () => {
+    const sent = register(SERVER);
+    for (let i = 0; i < 100; i++)
+      ircClient.monitorAdd(SERVER, [`ニックネーム${i}`]);
+    vi.advanceTimersByTime(1000);
+    const lines = monitorLines(sent);
+    expect(
+      lines.flatMap((l) => l.slice("MONITOR + ".length).split(",")),
+    ).toHaveLength(100);
+    for (const line of lines)
+      expect(new TextEncoder().encode(`${line}\r\n`).length).toBeLessThan(512);
+  });
+
   it("skips a nick removed before the line goes out", () => {
     const sent = register(SERVER);
     ircClient.monitorAdd(SERVER, ["alice", "bob"]);

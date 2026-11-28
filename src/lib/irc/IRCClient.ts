@@ -27,6 +27,7 @@ import {
   parseMessageTags,
 } from "../ircUtils";
 import {
+  byteLength,
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
@@ -74,8 +75,8 @@ const PING_INTERVAL_MS = 30_000;
 const PONG_TIMEOUT_MS = 10_000;
 const WAKE_PONG_TIMEOUT_MS = 5_000;
 const MONITOR_GATHER_MS = 250;
-// The targets of one MONITOR line, kept well inside the 512-byte line limit.
-const MONITOR_LINE_TARGETS_MAX = 400;
+// The bytes of targets in one MONITOR line, kept well inside the 512-byte line limit.
+const MONITOR_LINE_TARGET_BYTES_MAX = 400;
 const DEAD_SOCKET_CLOSE_WAIT_MS = 2_000;
 // The server echoes a CAP REQ in its answer behind its own name and our nick, so we keep the request well under the 512-byte line.
 const MAX_CAP_REQ_LINE = 400;
@@ -2563,7 +2564,10 @@ export class IRCClient implements IRCClientContext {
     if (!pending?.size || !this.supportsMonitor(serverId)) return;
     let line = "";
     for (const target of pending) {
-      if (line && line.length + target.length >= MONITOR_LINE_TARGETS_MAX) {
+      if (
+        line &&
+        byteLength(line) + byteLength(target) >= MONITOR_LINE_TARGET_BYTES_MAX
+      ) {
         this.sendRaw(serverId, `MONITOR + ${line}`);
         line = "";
       }
