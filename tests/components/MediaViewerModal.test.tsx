@@ -1057,3 +1057,78 @@ describe("map", () => {
     expect(leafletMocks.mapSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("filmstrip probing", () => {
+  test("probes four links at a time, nearest the opened one first", async () => {
+    const urls = Array.from(
+      { length: 9 },
+      (_, i) => `https://example.com/p${i + 1}.png`,
+    );
+    vi.mocked(store.getChannelMessages).mockReturnValue(
+      urls.map((content, i) => ({
+        id: `m${i + 1}`,
+        msgid: `m${i + 1}`,
+        content,
+        serverId: "s1",
+        channelId: "c1",
+        type: "message",
+        timestamp: new Date(),
+        userId: "user1",
+        reactions: [],
+      })) as unknown as ReturnType<typeof store.getChannelMessages>,
+    );
+    vi.mocked(store.default).mockImplementation(((
+      selector: (state: unknown) => unknown,
+    ) =>
+      typeof selector === "function"
+        ? selector({
+            messages: {},
+            globalSettings: { mediaVisibilityLevel: 3 },
+          })
+        : null) as typeof store.default);
+    vi.mocked(mediaProbe.getCachedProbeResult).mockReturnValue(undefined);
+    const pending = new Map<string, () => void>();
+    vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(
+      (probeUrl: string) =>
+        new Promise((resolve) => {
+          pending.set(probeUrl, () =>
+            resolve({ type: "image", streamable: false, skipped: false }),
+          );
+        }),
+    );
+    onTestFinished(() => {
+      vi.mocked(store.getChannelMessages).mockReturnValue([
+        defaultMessage,
+      ] as unknown as ReturnType<typeof store.getChannelMessages>);
+      vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(() =>
+        Promise.resolve({ type: "image", streamable: false, skipped: false }),
+      );
+    });
+
+    render(
+      <MediaViewerModal
+        isOpen={true}
+        url="https://example.com/p5.png"
+        sourceMsgId="m5"
+        onClose={vi.fn()}
+        serverId="s1"
+        channelId="c1"
+      />,
+    );
+
+    const requested = () => [...pending.keys()].sort();
+    await waitFor(() => expect(pending.size).toBe(4));
+    expect(requested()).toEqual(
+      [
+        "https://example.com/p3.png",
+        "https://example.com/p4.png",
+        "https://example.com/p5.png",
+        "https://example.com/p6.png",
+      ].sort(),
+    );
+
+    pending.get("https://example.com/p4.png")?.();
+    await waitFor(() => expect(pending.size).toBe(5));
+    expect(pending.has("https://example.com/p7.png")).toBe(true);
+  });
+});

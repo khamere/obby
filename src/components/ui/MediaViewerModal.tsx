@@ -88,6 +88,7 @@ const LazyPage = lazy(() =>
 );
 
 const ZOOM_STEP = 0.25;
+const VIEWER_PROBES_AT_ONCE = 4;
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 4;
 
@@ -883,12 +884,24 @@ export function MediaViewerModal({
     // resolve without requiring the user to visit each item individually.
     // probeMediaUrl is already cached at the module level, so previously-visited
     // URLs resolve synchronously on the next tick with no network round-trip.
+    // We probe a few at a time, nearest the opened item first, so the items
+    // in view answer early and no request waits out its timeout in a queue.
     let cancelled = false;
+    const start = Math.max(idx, 0);
     const urlsToProbe = [
-      ...new Set(entries.filter((e) => e.type === null).map((e) => e.url)),
+      ...new Set(
+        entries
+          .map((e, i) => ({ e, distance: Math.abs(i - start) }))
+          .filter(({ e }) => e.type === null)
+          .sort((a, b) => a.distance - b.distance)
+          .map(({ e }) => e.url),
+      ),
     ];
-    for (const probeUrl of urlsToProbe) {
-      probeMediaUrl(probeUrl, serverId).then((result) => {
+    const probeNext = async () => {
+      while (!cancelled) {
+        const probeUrl = urlsToProbe.shift();
+        if (probeUrl === undefined) return;
+        const result = await probeMediaUrl(probeUrl, serverId);
         if (cancelled) return;
         if (result && !result.skipped && result.type !== null) {
           setMediaEntries((prev) =>
@@ -903,8 +916,9 @@ export function MediaViewerModal({
           // navigation. Skipped-trust URLs are left as-is (might still be media).
           setFailedUrls((prev) => new Set([...prev, probeUrl]));
         }
-      });
-    }
+      }
+    };
+    for (let i = 0; i < VIEWER_PROBES_AT_ONCE; i++) void probeNext();
     return () => {
       cancelled = true;
     };
