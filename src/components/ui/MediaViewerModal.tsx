@@ -97,15 +97,20 @@ export function clampZoom(z: number): number {
 }
 
 /** Limits a pan offset on one axis so the zoomed image keeps filling the
- *  view where it is larger than the view, and stays centred where it is not. */
+ *  view where it is larger than the view, and stays where the layout put it
+ *  where it is not. `centre` is how far the layout puts the image's centre
+ *  from the view's centre. */
 export function clampPan(
   offset: number,
   size: number,
   zoom: number,
   view: number,
+  centre = 0,
 ): number {
   const limit = Math.max(0, (size * zoom - view) / 2);
-  return limit === 0 ? 0 : Math.min(limit, Math.max(-limit, offset));
+  return limit === 0
+    ? 0
+    : Math.min(limit - centre, Math.max(-limit - centre, offset));
 }
 
 function formatAudioTime(t: number): string {
@@ -684,8 +689,20 @@ export function MediaViewerModal({
         const turned = rotationRef.current % 180 !== 0;
         const width = turned ? img.offsetHeight : img.offsetWidth;
         const height = turned ? img.offsetWidth : img.offsetHeight;
-        tx = clampPan(panX, width, z, view.clientWidth);
-        ty = clampPan(panY, height, z, view.clientHeight);
+        tx = clampPan(
+          panX,
+          width,
+          z,
+          view.clientWidth,
+          img.offsetLeft + img.offsetWidth / 2 - view.clientWidth / 2,
+        );
+        ty = clampPan(
+          panY,
+          height,
+          z,
+          view.clientHeight,
+          img.offsetTop + img.offsetHeight / 2 - view.clientHeight / 2,
+        );
       }
       zoomRef.current = z;
       translateRef.current = { x: tx, y: ty };

@@ -155,6 +155,11 @@ describe("clampPan", () => {
     expect(clampPan(40, 400, 2, 1000)).toBe(0);
     expect(clampPan(-40, 400, 2, 1000)).toBe(0);
   });
+
+  test("measures the limits from where the layout puts the image", () => {
+    expect(clampPan(500, 800, 2, 1000, 24)).toBe(276);
+    expect(clampPan(-500, 800, 2, 1000, 24)).toBe(-324);
+  });
 });
 
 describe("MediaViewerModal", () => {
@@ -235,9 +240,14 @@ describe("MediaViewerModal", () => {
     img: HTMLElement,
     image: { width: number; height: number },
     view: { width: number; height: number },
+    top = (view.height - image.height) / 2,
   ) => {
     Object.defineProperty(img, "offsetWidth", { value: image.width });
     Object.defineProperty(img, "offsetHeight", { value: image.height });
+    Object.defineProperty(img, "offsetLeft", {
+      value: (view.width - image.width) / 2,
+    });
+    Object.defineProperty(img, "offsetTop", { value: top });
     const parent = img.parentElement as HTMLElement;
     Object.defineProperty(parent, "clientWidth", { value: view.width });
     Object.defineProperty(parent, "clientHeight", { value: view.height });
@@ -278,6 +288,34 @@ describe("MediaViewerModal", () => {
     // its edge comes into the 1000x800 view.
     expect((img as HTMLImageElement).style.transform).toBe(
       "translate(300px, 200px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a long drag reaches both edges of an image the padding sets off centre", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    // 64px of padding above and 16px below put the image's centre 24px
+    // below the view's centre.
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 }, 124);
+
+    fireEvent.click(img);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 1600 });
+      fireEvent.mouseMove(dialog, { clientX: 100, clientY: 100 });
+      fireEvent.mouseUp(dialog);
+    }
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, -224px) scale(2) rotate(0deg)",
+    );
+
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+      fireEvent.mouseMove(dialog, { clientX: 100, clientY: 1600 });
+      fireEvent.mouseUp(dialog);
+    }
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, 176px) scale(2) rotate(0deg)",
     );
   });
 
