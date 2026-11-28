@@ -94,7 +94,7 @@ import {
   selectScreenRegion,
 } from "../../lib/screenRegion";
 import { uploadToUserFilehost, useUserFilehost } from "../../lib/userFilehost";
-import useStore from "../../store";
+import useStore, { loadSavedServers } from "../../store";
 import { sendEncryptedMedia } from "../../store/handlers/e2ee";
 import { injectSystemNotice } from "../../store/handlers/e2eeConversation";
 import {
@@ -714,6 +714,12 @@ export const ChatArea: React.FC<{
     () => servers.find((s) => s.id === selectedServerId),
     [servers, selectedServerId],
   );
+  // We keep the home screen, which fetches the public server list, away while
+  // a saved server that is still reconnecting holds the selection.
+  const isSelectedServerPending =
+    !selectedServer &&
+    !!selectedServerId &&
+    loadSavedServers().some((s) => s.id === selectedServerId);
 
   // Files can go to the user's own host (Settings → File uploads) or to one the
   // server offers: the vendor token uploader (obby.world/FILEHOST) or the
@@ -2396,6 +2402,7 @@ export const ChatArea: React.FC<{
               </div>
             ))}
           {!selectedServer &&
+            !isSelectedServerPending &&
             (homeView === "plugins" ? <PluginsScreen /> : <DiscoverGrid />)}
 
           {/* Keep-alive channel message lists — last 3 channels stay in DOM with
