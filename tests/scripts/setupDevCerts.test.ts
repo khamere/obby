@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const script = path.resolve("scripts/setup-dev-certs.sh");
 
-describe("setup-dev-certs.sh", () => {
+// A Windows shell has no bash on the PATH to run the script with, so we test it on Unix only.
+describe.skipIf(process.platform === "win32")("setup-dev-certs.sh", () => {
   let root: string;
 
   beforeEach(() => {
