@@ -70,6 +70,8 @@ const READ_LINE_LINGER_MS = 4000;
 const UNREAD_CONTEXT_ROWS = 20;
 // How many messages a chat never read loads to reach its first message.
 const NEVER_READ_PAGE_BACK_ROWS = 500;
+// How many missed messages a reconnect loads at most when history is not saved.
+const MISSED_PAGE_BACK_ROWS = 500;
 
 type Opening =
   | { step: "marker" }
@@ -81,6 +83,10 @@ type Opening =
       hasGivenUp?: boolean;
       isRejoin?: boolean;
       awaitsRejoinHistory?: boolean;
+      // The newest message we held when the connection came back.
+      missedAfterId?: string;
+      // The missed message we last asked the page before.
+      pagedBackAt?: string;
     };
 
 // Stable empty array — prevents selector from returning a new [] on every render
@@ -523,6 +529,9 @@ export const ChannelMessageList = forwardRef<
     const tracksReadMarker = useStore((state) =>
       serverTracksReadMarker(state, serverId),
     );
+    const keepsHistory = useStore(
+      (state) => state.globalSettings.keepHistory !== false,
+    );
     // We keep the marker as it stood on arrival, so the "New messages" line
     // stays put while the chat is read. This also deliberately survives a
     // keep-alive tab switch: resetting it when a hidden list becomes visible
@@ -653,6 +662,7 @@ export const ChannelMessageList = forwardRef<
           hasFetched: false,
           isRejoin: true,
           awaitsRejoinHistory: true,
+          missedAfterId: channelMessages.at(-1)?.id,
         });
     }
     // The server sends its marker after we rejoin, and another client may
@@ -800,6 +810,32 @@ export const ChannelMessageList = forwardRef<
         // Following new messages while the user is away can have stopped at the line, so we move past it to the end.
         hasReadPastLineRef.current = true;
         scrollToBottom();
+        return;
+      }
+      // Without saved history a reconnect brings only the newest page, so we page back from the first missed message until a page brings nothing new.
+      const missedAt = opening.missedAfterId
+        ? channelMessages.findIndex((m) => m.id === opening.missedAfterId)
+        : -1;
+      const firstMissed =
+        missedAt >= 0 ? channelMessages[missedAt + 1] : undefined;
+      const missedRows = channelMessages.length - missedAt - 1;
+      if (
+        !keepsHistory &&
+        firstMissed &&
+        firstMissed.id !== opening.pagedBackAt &&
+        !isOverdue &&
+        isServerConnected &&
+        historyTarget &&
+        missedRows >= ircClient.chathistoryPageSize(serverId) &&
+        missedRows < MISSED_PAGE_BACK_ROWS
+      ) {
+        setOpening({ ...opening, pagedBackAt: firstMissed.id });
+        ircClient.requestChathistoryBefore(
+          serverId,
+          historyTarget,
+          new Date(messageTime(firstMissed)).toISOString(),
+          { msgid: firstMissed.msgid },
+        );
         return;
       }
       const index = channelMessages.findIndex((m) => m.id === firstUnreadId);

@@ -2,6 +2,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelMessageList } from "../../../src/components/layout/ChannelMessageList";
+import ircClient from "../../../src/lib/ircClient";
 import useStore from "../../../src/store";
 import {
   loadNewerMessages,
@@ -18,6 +19,8 @@ vi.mock("../../../src/lib/ircClient", () => ({
     on: vi.fn(),
     getCurrentUser: vi.fn(() => ({ id: "u1", username: "tester" })),
     getNick: vi.fn(() => "tester"),
+    requestChathistoryBefore: vi.fn(() => true),
+    chathistoryPageSize: vi.fn(() => 50),
     version: "1.0.0",
   },
 }));
@@ -596,6 +599,106 @@ describe("ChannelMessageList late history", () => {
 
     const line = container.querySelector("[data-unread-line]");
     expect(line?.nextElementSibling?.textContent).toContain("night-2");
+  });
+
+  describe("with history not saved on this device", () => {
+    const missed = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) =>
+        message(`missed-${from + i}`, from + i),
+      );
+    const pageLands = (messages: Message[]) => {
+      act(() => useStore.setState({ servers: [server(true)] }));
+      act(() =>
+        useStore.setState({
+          servers: [server(false)],
+          messages: { [KEY]: messages },
+        }),
+      );
+    };
+    const reconnect = () => {
+      act(() =>
+        useStore.setState({
+          servers: [{ ...server(false), isConnected: false }],
+        }),
+      );
+      act(() => useStore.setState({ servers: [server(false)] }));
+    };
+    const askedBefore = () =>
+      vi
+        .mocked(ircClient.requestChathistoryBefore)
+        .mock.calls.map(([, , , options]) => options?.msgid);
+
+    beforeEach(() => {
+      vi.mocked(ircClient.requestChathistoryBefore).mockClear();
+      // A request shows the chat as loading until its page lands.
+      vi.mocked(ircClient.requestChathistoryBefore).mockImplementation(() => {
+        useStore.setState({ servers: [server(true)] });
+        return true;
+      });
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, keepHistory: false },
+      }));
+    });
+
+    afterEach(() => {
+      vi.mocked(ircClient.requestChathistoryBefore).mockImplementation(
+        () => true,
+      );
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, keepHistory: true },
+      }));
+    });
+
+    it("pages back to the first message missed while disconnected and opens on it", () => {
+      const { container } = render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(101, 150)]);
+      expect(askedBefore()).toEqual(["missed-101"]);
+      pageLands([...readRows(30), ...missed(51, 150)]);
+      pageLands([...readRows(30), ...missed(1, 150)]);
+      pageLands([...readRows(30), ...missed(1, 150)]);
+
+      expect(askedBefore()).toEqual(["missed-101", "missed-51", "missed-1"]);
+      const line = container.querySelector("[data-unread-line]");
+      expect(line?.nextElementSibling?.textContent).toContain("missed-1");
+    });
+
+    it("asks for nothing more when the newest page reaches what we held", () => {
+      render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(1, 20)]);
+
+      expect(askedBefore()).toEqual([]);
+    });
+  });
+
+  it("leaves a reconnect with saved history to the gap fill", () => {
+    vi.mocked(ircClient.requestChathistoryBefore).mockClear();
+    render(<ChannelMessageList {...props} />);
+    act(() =>
+      useStore.setState({
+        servers: [{ ...server(false), isConnected: false }],
+      }),
+    );
+    act(() => useStore.setState({ servers: [server(false)] }));
+    act(() => useStore.setState({ servers: [server(true)] }));
+    act(() =>
+      useStore.setState({
+        servers: [server(false)],
+        messages: {
+          [KEY]: [
+            ...readRows(30),
+            ...Array.from({ length: 50 }, (_, i) =>
+              message(`missed-${101 + i}`, 101 + i),
+            ),
+          ],
+        },
+      }),
+    );
+
+    expect(ircClient.requestChathistoryBefore).not.toHaveBeenCalled();
   });
 
   it("stops waiting for a rejoin page that never comes", () => {
