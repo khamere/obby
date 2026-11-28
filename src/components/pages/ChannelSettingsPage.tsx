@@ -343,7 +343,12 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
   const access =
     server && channel
       ? getChannelSettingsAccess(server, channel)
-      : { isOp: false, canEditMetadata: false, canEditAdvanced: false };
+      : {
+          isOp: false,
+          canRename: false,
+          canEditMetadata: false,
+          canEditAdvanced: false,
+        };
 
   const clearLists = useCallback(() => {
     useStore.setState((state) => {
@@ -678,45 +683,47 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           </>
         )}
       </SettingGroup>
-      <SettingGroup>
-        <SettingRow
-          id="channel.name"
-          title={t`Channel name`}
-          description={t`Rename this channel. Everyone sees the new name.`}
-        >
-          {/* We rename once focus leaves both fields, so the reason goes with it. */}
-          <div
-            className="flex flex-col gap-2"
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-                commitRename();
-            }}
+      {access.canRename && (
+        <SettingGroup>
+          <SettingRow
+            id="channel.name"
+            title={t`Channel name`}
+            description={t`Rename this channel. Everyone sees the new name.`}
           >
-            <input
-              type="text"
-              value={text("name")}
-              onChange={(e) => edit("name", e.target.value)}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder={t`#new-channel-name`}
-              className="field-input w-full"
-            />
-            <input
-              type="text"
-              value={renameReason}
-              onChange={(e) => setRenameReason(e.target.value)}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder={t`Reason (optional)`}
-              className="field-input w-full"
-            />
-          </div>
-        </SettingRow>
-      </SettingGroup>
+            {/* We rename once focus leaves both fields, so the reason goes with it. */}
+            <div
+              className="flex flex-col gap-2"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  commitRename();
+              }}
+            >
+              <input
+                type="text"
+                value={text("name")}
+                onChange={(e) => edit("name", e.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={t`#new-channel-name`}
+                className="field-input w-full"
+              />
+              <input
+                type="text"
+                value={renameReason}
+                onChange={(e) => setRenameReason(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={t`Reason (optional)`}
+                className="field-input w-full"
+              />
+            </div>
+          </SettingRow>
+        </SettingGroup>
+      )}
       {access.canEditMetadata && (
         <p className="text-xs text-discord-text-muted px-1">
           <Trans>

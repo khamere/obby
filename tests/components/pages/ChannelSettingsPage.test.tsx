@@ -51,6 +51,7 @@ describe("ChannelSettingsPage", () => {
         name: "Test Server",
         host: "irc.example.com",
         port: 6667,
+        capabilities: ["draft/channel-rename"],
         channels: [
           {
             name: "#testchannel",
@@ -287,6 +288,22 @@ describe("ChannelSettingsPage", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText("General Support Channel"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("leaves out the channel name on a server without channel-rename", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    const state = createMockState({ status: "@" });
+    state.servers[0].capabilities = [];
+    applyMockState(state);
+    renderPage({ section: "general" });
+
+    expect(
+      screen.getByPlaceholderText("Welcome to the channel!"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Channel name")).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("#new-channel-name"),
     ).not.toBeInTheDocument();
   });
 
