@@ -27,6 +27,7 @@ import {
   parseMessageTags,
 } from "../ircUtils";
 import {
+  byteLength,
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
@@ -2554,16 +2555,32 @@ export class IRCClient implements IRCClientContext {
     }
     // A server without MONITOR would only answer "Unknown command".
     if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR + ${targetsStr}`);
+    this.sendMonitorLines(serverId, "+", targets);
   }
 
   monitorRemove(serverId: string, targets: string[]): void {
     const pending = this.pendingMonitor.get(serverId);
     if (pending) for (const target of targets) pending.delete(target);
     if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR - ${targetsStr}`);
+    this.sendMonitorLines(serverId, "-", targets);
+  }
+
+  // A long list of open chats would overrun the 512-byte line, which a server drops whole, so we spread it over several lines.
+  private sendMonitorLines(
+    serverId: string,
+    op: "+" | "-",
+    targets: string[],
+  ): void {
+    const prefix = `MONITOR ${op} `;
+    let line = "";
+    for (const target of targets) {
+      const next = line ? `${line},${target}` : target;
+      if (line && byteLength(prefix + next) > 510) {
+        this.sendRaw(serverId, prefix + line);
+        line = target;
+      } else line = next;
+    }
+    if (line) this.sendRaw(serverId, prefix + line);
   }
 
   monitorClear(serverId: string): void {

@@ -63,6 +63,27 @@ describe("MONITOR gating", () => {
     expect(sent).toContain("MONITOR + bob");
   });
 
+  it("spreads a long target list over lines that fit the 512-byte limit", () => {
+    const sent = connect(SERVER);
+    feed(
+      SERVER,
+      ":irc.test 001 me :Welcome",
+      ":irc.test 005 me MONITOR=100 CHANTYPES=# :are supported by this server",
+      ":irc.test 376 me :End of /MOTD command.",
+    );
+    const nicks = Array.from(
+      { length: 50 },
+      (_, i) => `friend${String(i).padStart(4, "0")}`,
+    );
+    ircClient.monitorAdd(SERVER, nicks);
+    const lines = sent.filter((l) => l.startsWith("MONITOR + "));
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(510);
+    expect(
+      lines.flatMap((l) => l.slice("MONITOR + ".length).split(",")),
+    ).toEqual(nicks);
+  });
+
   it("never sends MONITOR to a server without it", () => {
     const id = `${SERVER}-2`;
     const sent = connect(id);
