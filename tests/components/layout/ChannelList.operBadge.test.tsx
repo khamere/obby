@@ -60,4 +60,33 @@ describe("ChannelList IRC operator badge", () => {
     render(<ChannelList />);
     expect(screen.queryByLabelText("You are an IRC Operator")).toBeNull();
   });
+
+  it("follows the operator mode another server gives us while it is in the background", () => {
+    vi.restoreAllMocks();
+    ircClient.nicks.set("srv-b", "Me");
+    ircClient.currentUsers.set("srv-b", {
+      id: "me-b",
+      username: "Me",
+      isOnline: true,
+    });
+    const selectB = () =>
+      useStore.setState(
+        (state) =>
+          ({
+            ui: { ...state.ui, selectedServerId: "srv-b" },
+          }) as Partial<AppState>,
+      );
+
+    ircClient.replayLines("srv-b", [":Me MODE Me :+o"]);
+    selectB();
+    const { unmount } = render(<ChannelList />);
+    expect(screen.queryByLabelText("You are an IRC Operator")).not.toBeNull();
+    unmount();
+
+    ircClient.replayLines("srv-b", [":Me MODE Me :-o"]);
+    render(<ChannelList />);
+    expect(screen.queryByLabelText("You are an IRC Operator")).toBeNull();
+    ircClient.currentUsers.delete("srv-b");
+    ircClient.nicks.delete("srv-b");
+  });
 });

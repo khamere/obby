@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { applyUserModeDelta } from "../../lib/irc/utils";
 import ircClient from "../../lib/ircClient";
 import type { Message } from "../../types";
 import {
@@ -11,26 +12,6 @@ import {
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import { bufferChathistoryMessage } from "./batches";
-
-function applyUserModeDelta(prev: string, delta: string): string {
-  const currentModes = new Set(
-    prev.replace(/[+-]/g, "").split("").filter(Boolean),
-  );
-  let adding = true;
-  for (const char of delta) {
-    if (char === "+") {
-      adding = true;
-      continue;
-    }
-    if (char === "-") {
-      adding = false;
-      continue;
-    }
-    if (adding) currentModes.add(char);
-    else currentModes.delete(char);
-  }
-  return [...currentModes].sort().join("");
-}
 
 export function registerChannelHandlers(store: StoreApi<AppState>): void {
   ircClient.on("MODE", ({ serverId, sender, target, modestring, modeargs }) => {
