@@ -1387,7 +1387,10 @@ export function MediaViewerModal({
           style={{
             // Only use the URL as background for images — feeding streams or videos
             // into backgroundImage causes the browser to attempt an image fetch.
-            backgroundImage: isImageEntry ? `url(${currentUrl})` : undefined,
+            // The link comes from chat, so we quote it to keep it one image.
+            backgroundImage: isImageEntry
+              ? `url(${JSON.stringify(currentUrl)})`
+              : undefined,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundColor: "black",

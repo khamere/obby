@@ -159,6 +159,25 @@ describe("MediaViewerModal", () => {
     expect(img).toHaveAttribute("src", defaultProps.url);
   });
 
+  test("backdrop keeps a link with a CSS list inside it as one image", () => {
+    const url =
+      "https://files.example/real.png?x=),url(https://evil.example/b.png";
+    // jsdom drops a quoted url() with a parenthesis in it, so we read the
+    // value handed to the style instead of the parsed one.
+    const setBackground = vi.spyOn(
+      CSSStyleDeclaration.prototype,
+      "backgroundImage",
+      "set",
+    );
+    render(<MediaViewerModal {...defaultProps} url={url} />);
+    expect(setBackground.mock.calls.map(([value]) => value)).toContain(
+      `url("${url}")`,
+    );
+    expect(setBackground.mock.calls.map(([value]) => value)).not.toContain(
+      `url(${url})`,
+    );
+  });
+
   test("has zoom in and zoom out buttons", () => {
     render(<MediaViewerModal {...defaultProps} />);
     expect(screen.getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
