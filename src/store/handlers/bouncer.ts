@@ -316,7 +316,9 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
         }),
       }));
       // A network connection the bouncer refuses for its own network id was
-      // bound to a network that no longer exists.
+      // bound to a network that no longer exists. A delete we are waiting on
+      // is settled by the control connection's answer, which carries the
+      // history choice.
       const network = store.getState().servers.find((s) => s.id === serverId);
       if (
         code === "INVALID_NETID" &&
@@ -324,7 +326,9 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
         netid !== undefined &&
         network.bouncerNetid === netid
       ) {
-        dropNetwork(store, network.bouncerServerId, netid, false);
+        const key = networkDeleteKey(network.bouncerServerId, netid);
+        if (!store.getState().pendingNetworkDeletes[key])
+          dropNetwork(store, network.bouncerServerId, netid, false);
         return;
       }
       if (subcommand.toUpperCase() !== "DELNETWORK") return;
