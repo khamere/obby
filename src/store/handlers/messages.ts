@@ -2074,21 +2074,20 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
       if (!server) return {};
       // A peer deleting their private message aims it at our nick.
       const ownNick = ircClient.getCurrentUser(serverId)?.username;
-      const lowered = (
-        target.toLowerCase() === ownNick?.toLowerCase() ? sender : target
-      ).toLowerCase();
-      const channel: Channel | PrivateChat | undefined = ircClient.isChannel(
-        serverId,
-        target,
-      )
-        ? server.channels.find((c) => c.name.toLowerCase() === lowered)
-        : server.privateChats?.find(
+      const peer =
+        target.toLowerCase() === ownNick?.toLowerCase() ? sender : target;
+      const lowered = peer.toLowerCase();
+      // A private chat the user closed keeps its lines under its own id, so
+      // a deletion reaches them there and a reopened chat never shows them.
+      const channelId = ircClient.isChannel(serverId, target)
+        ? server.channels.find((c) => c.name.toLowerCase() === lowered)?.id
+        : (server.privateChats?.find(
             (pc) => pc.username.toLowerCase() === lowered,
-          );
-      if (!channel) return {};
+          )?.id ?? generateDeterministicId(server.id, peer));
+      if (!channelId) return {};
       return updateMessageByMsgid(
         state,
-        `${server.id}-${channel.id}`,
+        `${server.id}-${channelId}`,
         msgid,
         (original) => redactedMessage(original, sender),
       );

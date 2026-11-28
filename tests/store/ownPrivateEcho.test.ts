@@ -126,6 +126,26 @@ describe("own private message echo", () => {
     ]);
   });
 
+  it("deletes the kept line of a closed chat when we delete it from another session", () => {
+    seed();
+    storage.closedChats.record(
+      serverId,
+      "bob",
+      new Date("2026-11-28T09:00:00.000Z"),
+    );
+    feed(
+      "@msgid=e7;time=2026-11-28T10:00:00.000Z :me!u@h PRIVMSG bob :regretted",
+      ":me!u@h REDACT bob e7",
+    );
+    expect(
+      useStore
+        .getState()
+        .messages[
+          `${serverId}-${generateDeterministicId(serverId, "bob")}`
+        ]?.map((m) => m.type),
+    ).toEqual(["system"]);
+  });
+
   it("lists the chat for a multiline message we sent from another session", () => {
     seed();
     feed(
