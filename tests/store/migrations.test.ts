@@ -35,10 +35,20 @@ describe("runPendingMigrations", () => {
   });
 
   test("leaves list entries that are not objects for the loader to drop", () => {
-    stored.savedServers = JSON.stringify([5, "srv", [1], { id: "a" }]);
+    stored.savedServers = JSON.stringify([
+      5,
+      "srv",
+      [1],
+      { id: "a", host: "irc.a" },
+    ]);
 
     runPendingMigrations();
 
+    expect(JSON.parse(stored.savedServers).slice(0, 3)).toEqual([
+      5,
+      "srv",
+      [1],
+    ]);
     expect(servers.load().map((s) => s.id)).toEqual(["a"]);
   });
 

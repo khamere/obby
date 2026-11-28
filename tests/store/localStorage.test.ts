@@ -183,7 +183,9 @@ describe("servers.load", () => {
 
   test("keeps a saved channel list as it is", () => {
     vi.mocked(window.localStorage.getItem).mockReturnValue(
-      JSON.stringify([{ id: "srv-1", channels: ["#lobby", "#two"] }]),
+      JSON.stringify([
+        { id: "srv-1", host: "irc.a", channels: ["#lobby", "#two"] },
+      ]),
     );
 
     expect(servers.load()[0].channels).toEqual(["#lobby", "#two"]);
@@ -202,10 +204,27 @@ describe("servers.load", () => {
 
   test("drops entries that are not server records", () => {
     vi.mocked(window.localStorage.getItem).mockReturnValue(
-      JSON.stringify([null, "srv", { id: "srv-1", channels: [] }]),
+      JSON.stringify([
+        null,
+        "srv",
+        { id: "srv-1", host: "irc.a", channels: [] },
+      ]),
     );
 
-    expect(servers.load()).toEqual([{ id: "srv-1", channels: [] }]);
+    expect(servers.load()).toEqual([
+      { id: "srv-1", host: "irc.a", channels: [] },
+    ]);
+  });
+
+  test("drops a saved server with no address", () => {
+    vi.mocked(window.localStorage.getItem).mockReturnValue(
+      JSON.stringify([
+        { id: "broken", channels: [] },
+        { id: "srv-1", host: "irc.a", port: 6697, channels: [] },
+      ]),
+    );
+
+    expect(servers.load().map((server) => server.id)).toEqual(["srv-1"]);
   });
 });
 

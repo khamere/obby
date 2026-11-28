@@ -95,8 +95,12 @@ export const servers = {
       return [];
     }
     if (!Array.isArray(data)) return [];
+    // Every connection starts from the address, so we drop an entry without one before it stops the others.
+    const withAddress = data.filter(
+      (entry) => isRecord(entry) && typeof entry.host === "string",
+    ) as ServerConfig[];
     // A restored backup is stored as it was written, so we give every server a channel list here.
-    return (data.filter(isRecord) as unknown as ServerConfig[])
+    return withAddress
       .map((server) => ({
         ...server,
         channels: Array.isArray(server.channels) ? server.channels : [],
