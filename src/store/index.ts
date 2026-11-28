@@ -390,7 +390,6 @@ const SERVER_KEYED_STATE = [
   "bouncers",
   "rawLog",
   "serverAlerts",
-  "unreadServerNotices",
   "channelList",
   "channelListBuffer",
   "channelListFilters",
