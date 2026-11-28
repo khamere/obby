@@ -8,6 +8,9 @@ import { findAddressedName } from "./notifications";
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/g;
 
+// We read a letter of any script beside the name as part of a longer word, since a site name is not limited to IRC nick characters.
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
 /**
  * The name a plain channel reply to `replyTo` starts with, or null for none.
  * A reader on a bridged website sees no reply link, and a line without a msgid
@@ -38,7 +41,9 @@ export function withReplyName(
   const typed = [name, replyTo?.displayNick].some((known) => {
     if (!known) return false;
     const at = findAddressedName(plain, known);
-    return at === 0 || at === 1;
+    if (at !== 0 && at !== 1) return false;
+    const around = `${plain[at - 1] ?? ""}${plain[at + known.trim().length] ?? ""}`;
+    return !WORD_CHARACTER.test(around);
   });
   if (typed) return text;
   const firstLine = body.split(/[\r\n]/, 1)[0];

@@ -105,6 +105,15 @@ describe("the text of a reply to a bridged person", () => {
     );
   });
 
+  it("gets the name when the text opens with a longer word in any script", () => {
+    const ann = line({ userId: "Ann", bridgedVia: "Bot", msgid: "m6" });
+    expect(withReplyName("Année prochaine", ann, "me")).toBe(
+      "Ann: Année prochaine",
+    );
+    expect(withReplyName("@Ann merci", ann, "me")).toBe("@Ann merci");
+    expect(withReplyName("Ann: merci", ann, "me")).toBe("Ann: merci");
+  });
+
   it("gets the name when the name only comes later in the text", () => {
     expect(withReplyName("thanks mara", mara, "me")).toBe("mara: thanks mara");
   });

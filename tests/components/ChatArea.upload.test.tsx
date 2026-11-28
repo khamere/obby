@@ -334,4 +334,31 @@ describe("a file whose upload never starts", () => {
       "see this",
     );
   });
+
+  it("does not carry its reply into the chat opened meanwhile", async () => {
+    useStore.setState({
+      messages: {
+        "server1-channel1": [{ ...replied, userId: "mara", bridgedVia: "Bot" }],
+      },
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [new File(["hello"], "note.txt", { type: "text/plain" })],
+      },
+    });
+    fireEvent.keyDown(input, { key: "ArrowUp", ctrlKey: true });
+    expect(document.querySelector("[data-reply-sent-as]")).not.toBeNull();
+    fireEvent.change(input, { target: { value: "see this" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    await waitFor(() => expect(waitForAuthToken).toHaveBeenCalled());
+
+    act(() => selectChannel("channel2"));
+    await act(async () => refuseToken());
+
+    expect(screen.getByPlaceholderText(/Message #random/i)).toBeInTheDocument();
+    expect(document.querySelector("[data-reply-sent-as]")).toBeNull();
+    expect(screen.queryByLabelText("Cancel reply")).toBeNull();
+  });
 });

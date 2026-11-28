@@ -1317,11 +1317,12 @@ export const ChatArea: React.FC<{
             if (outcome === "failed") {
               updateAttachments(channelKey, () => held);
               // The words go back to the chat they were written in, which may no longer be the open one.
-              if (openChatRef.current?.key === sentFrom?.key)
+              // The reply goes back only into its own chat, since it names a person and a message from there.
+              if (openChatRef.current?.key === sentFrom?.key) {
                 applyText(caption);
-              else if (sentFrom)
+                setLocalReplyTo(replyTo);
+              } else if (sentFrom)
                 setDraft(sentFrom.serverId, sentFrom.name, caption);
-              setLocalReplyTo(replyTo);
               return;
             }
             for (const attachment of held) releasePreview(attachment);
