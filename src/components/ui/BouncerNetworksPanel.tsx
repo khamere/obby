@@ -381,7 +381,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
           <BouncerNetworkForm
             errorAttribute={errorForForm?.attribute}
             errorMessage={errorForForm?.description}
-            isSaving={pendingFor === "*"}
+            isSaving={pendingFor === "*" && !errorForForm}
             onSave={onSubmitAdd}
             onCancel={() => {
               setMode({ kind: "list" });
@@ -396,7 +396,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
             initial={editingNetwork.attributes}
             errorAttribute={errorForForm?.attribute}
             errorMessage={errorForForm?.description}
-            isSaving={pendingFor === editingNetwork.netid}
+            isSaving={pendingFor === editingNetwork.netid && !errorForForm}
             onSave={(attrs) => onSubmitEdit(editingNetwork.netid, attrs)}
             onDelete={() =>
               requestDeleteBouncerNetwork(bouncerServerId, editingNetwork.netid)
