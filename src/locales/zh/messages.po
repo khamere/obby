@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "一个月前"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "回复桥接用户，或回复没有可链接 ID 的消息时，会以“名字: 你的文字”的形式发送，让看不到回复链接的读者也知道你在回复谁。"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "应用在 Obby 之上的样式表，来自共享链接和/或你自己的 CSS。侧边栏的行带有 data-network-host，可为各个网络单独设置样式。任何会加载其他文件的内容都会被移除。"
 
@@ -5870,6 +5874,10 @@ msgstr "发送中"
 msgid "Sending…"
 msgstr "正在发送…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "将发送为 <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "未加密发送，因为 OTR 只加密文本"
@@ -6280,6 +6288,10 @@ msgstr "扬声器 {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "此浏览器不支持扬声器选择。"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "回复时以对方的名字开头"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

@@ -1533,6 +1533,7 @@ const useStore = create<AppState>((set, get) => ({
     enableMultilineInput: true,
     multilineOnShiftEnter: true,
     autoFallbackToSingleLine: true,
+    nameInReplies: true,
     // Media settings
     mediaVisibilityLevel: 1 as MediaVisibilityLevel,
     mediaAllowedHosts: [],

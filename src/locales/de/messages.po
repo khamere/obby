@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Vor einem Monat"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Eine Antwort an einen gebrückten Nutzer oder auf eine Nachricht ohne verlinkbare ID wird als „Name: dein Text“ gesendet, damit Leser, die keinen Antwortlink sehen, wissen, wem du antwortest."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Ein Stylesheet über Obby, aus einem geteilten Link und/oder dein eigenes. Seitenleistenzeilen haben data-network-host, damit du einzelne Netzwerke gestalten kannst. Alles, was andere Dateien laden würde, wird entfernt."
 
@@ -5870,6 +5874,10 @@ msgstr "Wird gesendet"
 msgid "Sending…"
 msgstr "Wird gesendet…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Wird gesendet als <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Unverschlüsselt gesendet, weil OTR nur Text verschlüsselt"
@@ -6280,6 +6288,10 @@ msgstr "Lautsprecher {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Die Lautsprecherauswahl wird in diesem Browser nicht unterstützt."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Antwort mit dem Namen der Person beginnen"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

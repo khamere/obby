@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Місяць тому"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Відповідь користувачу мосту або на повідомлення без ID для посилання надсилається як «ім'я: ваш текст», щоб читачі, які не бачать посилання на відповідь, знали, кому ви відповідаєте."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Таблиця стилів поверх Obby — зі спільного посилання та/або ваша власна. Рядки бічної панелі мають data-network-host, тож можна оформлювати окремі мережі. Усе, що завантажувало б інші файли, видаляється."
 
@@ -5870,6 +5874,10 @@ msgstr "Надсилання"
 msgid "Sending…"
 msgstr "Надсилання…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Буде надіслано як <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Надіслано без шифрування, бо OTR шифрує лише текст"
@@ -6280,6 +6288,10 @@ msgstr "Динамік {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Вибір динаміка не підтримується в цьому браузері."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Починати відповідь з імені співрозмовника"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"

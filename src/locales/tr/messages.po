@@ -427,6 +427,10 @@ msgid "A month ago"
 msgstr "Bir ay önce"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Köprülenen bir kullanıcıya ya da bağlanacak kimliği (ID) olmayan bir mesaja verilen yanıt \"ad: metniniz\" olarak gönderilir; böylece yanıt bağlantısını görmeyen okuyucular kime yanıt verdiğinizi bilir."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Obby'nin üzerine uygulanan, paylaşılan bir bağlantıdan ve/veya kendi CSS'inizden oluşan stil dosyası. Kenar çubuğu satırlarında data-network-host bulunur, böylece ağları tek tek biçimlendirebilirsiniz. Başka dosya yükleyecek her şey kaldırılır."
 
@@ -5870,6 +5874,10 @@ msgstr "Gönderiliyor"
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Şu şekilde gönderilir: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Şifresiz gönderildi çünkü OTR yalnızca metni şifreler"
@@ -6280,6 +6288,10 @@ msgstr "Hoparlör {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Hoparlör seçimi bu tarayıcıda desteklenmiyor."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Yanıta kişinin adıyla başla"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
