@@ -1,6 +1,14 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MessageItem } from "../../src/components/message/MessageItem";
+import { LONG_PRESS_DELAY_MS } from "../../src/hooks/useLongPress";
 import useStore from "../../src/store";
 import type { Channel, Message, Server } from "../../src/types";
 
@@ -16,12 +24,6 @@ vi.mock("../../src/lib/ircClient", () => ({
 
 vi.mock("../../src/hooks/useIsTouchInput", () => ({
   useIsTouchInput: () => true,
-}));
-
-vi.mock("../../src/components/mobile/MessageBottomSheet", () => ({
-  default: ({ copyText }: { copyText?: string }) => (
-    <div data-testid="message-sheet-copy-text">{copyText}</div>
-  ),
 }));
 
 const channel: Channel = {
@@ -61,31 +63,55 @@ const message: Message = {
   mentioned: [],
 };
 
+const renderRow = (row: Message) =>
+  render(
+    <MessageItem
+      message={row}
+      showDate={false}
+      showHeader
+      setReplyTo={vi.fn()}
+      onUsernameContextMenu={vi.fn()}
+      onReactClick={vi.fn()}
+      onReactionUnreact={vi.fn()}
+      onOpenReactionModal={vi.fn()}
+      onDirectReaction={vi.fn()}
+      onRedactMessage={vi.fn()}
+      serverId="server1"
+      channelId="channel1"
+    />,
+  );
+
+const holdRow = (container: HTMLElement, id: string) => {
+  const row = container.querySelector(`[data-message-id="${id}"]`);
+  if (!row) throw new Error("message row not rendered");
+  vi.useFakeTimers();
+  fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+  act(() => {
+    vi.advanceTimersByTime(LONG_PRESS_DELAY_MS);
+  });
+  fireEvent.touchEnd(row);
+  vi.useRealTimers();
+};
+
 beforeEach(() => {
   useStore.setState({ servers: [server] });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("MessageItem long-press sheet", () => {
-  it("offers the message text without IRC formatting for copying", () => {
-    render(
-      <MessageItem
-        message={message}
-        showDate={false}
-        showHeader
-        setReplyTo={vi.fn()}
-        onUsernameContextMenu={vi.fn()}
-        onReactClick={vi.fn()}
-        onReactionUnreact={vi.fn()}
-        onOpenReactionModal={vi.fn()}
-        onDirectReaction={vi.fn()}
-        onRedactMessage={vi.fn()}
-        serverId="server1"
-        channelId="channel1"
-      />,
-    );
-    expect(screen.getByTestId("message-sheet-copy-text").textContent).toBe(
-      "see you at 5",
-    );
+  it("copies the message text without IRC formatting and closes", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    const { container } = renderRow(message);
+
+    holdRow(container, "m1");
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(writeText).toHaveBeenCalledWith("see you at 5");
   });
 });
