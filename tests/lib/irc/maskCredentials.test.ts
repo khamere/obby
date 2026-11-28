@@ -80,7 +80,18 @@ describe("maskCredentials", () => {
     expect(maskCredentials(line)).toBe(masked);
   });
 
+  it("hides the token in a TOKEN GENERATE reply", () => {
+    expect(
+      maskCredentials(
+        ":irc.example TOKEN GENERATE filehost https://files.example/upload :abc.def.ghi",
+      ),
+    ).toBe(
+      ":irc.example TOKEN GENERATE filehost https://files.example/upload ***",
+    );
+  });
+
   it.each([
+    "TOKEN GENERATE filehost",
     "2FA CHALLENGE totp",
     ":irc.example NOTE 2FA ENABLED :Two-factor authentication is on",
     "AUTHENTICATE PLAIN",

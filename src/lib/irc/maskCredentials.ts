@@ -63,6 +63,9 @@ function maskLine(line: string): string {
     /^ +2FA +REGISTRATION_CHALLENGE /i.test(params)
   )
     return `${head}${hideAfter(params, 3)}`;
+  // The token in a TOKEN GENERATE reply works as a bearer credential at the service until it expires.
+  if (source && command === "TOKEN" && /^ +GENERATE /i.test(params))
+    return `${head}${hideAfter(params, 3)}`;
   // The server never sends these commands with a password, and its REGISTER replies are status text.
   if (source) return line;
   // We stream an OAuth bearer token to the server in 2FA TOKEN pieces when linking it as a factor.
