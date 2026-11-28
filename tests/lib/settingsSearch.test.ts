@@ -43,4 +43,13 @@ describe("settingsRegistry search", () => {
       settingsRegistry.search("clear history").map((r) => r.setting.id),
     ).toContain("preferences.historyUsage");
   });
+
+  it.each(["light", "dark mode", "light mode"])(
+    "finds the theme by %j",
+    (query) => {
+      expect(settingsRegistry.search(query)[0]?.setting.id).toBe(
+        "preferences.theme",
+      );
+    },
+  );
 });
