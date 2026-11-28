@@ -13,6 +13,7 @@ import * as history from "../../src/store/handlers/history";
 import { generateDeterministicId } from "../../src/store/helpers";
 import * as storage from "../../src/store/localStorage";
 import type { MentionEntry } from "../../src/store/mentionLog";
+import { appendRawLog, getRawLog } from "../../src/store/rawLog";
 import {
   installLocalStorageBacking,
   lsBacking,
@@ -173,6 +174,15 @@ describe("removing a server forgets what we kept for it", () => {
       false,
     );
     expectOnlyKeptLeft();
+  });
+
+  test("a removed server's network log lines go with it and a kept server keeps its own", () => {
+    appendRawLog(NETWORK, "rx", "PING :a");
+    appendRawLog(KEPT, "rx", "PING :b");
+    useStore.getState().deleteServer(NETWORK);
+
+    expect(getRawLog(NETWORK)).toBeUndefined();
+    expect(getRawLog(KEPT)?.map((e) => e.line)).toEqual(["PING :b"]);
   });
 
   test("a removed server's mutes leave the next network with its id unmuted", () => {

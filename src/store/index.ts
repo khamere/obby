@@ -109,7 +109,11 @@ import {
   markPendingJoin,
   setAutomaticJoin,
 } from "./pendingJoins";
-import { appendRawLog, clearRawLog as clearRawLogLines } from "./rawLog";
+import {
+  appendRawLog,
+  clearRawLog as clearRawLogLines,
+  forgetRawLogs,
+} from "./rawLog";
 import type {
   AppPage,
   ChannelOrderMap,
@@ -388,7 +392,6 @@ const SERVER_KEYED_STATE = [
   "bouncerGroupAccents",
   "serverAccents",
   "bouncers",
-  "rawLog",
   "serverAlerts",
   "channelList",
   "channelListBuffer",
@@ -3679,6 +3682,7 @@ const useStore = create<AppState>((set, get) => ({
       };
     });
     forgetSavedServerData(toRemove);
+    forgetRawLogs(toRemove);
 
     // A server removed in the background leaves the open chat where it is,
     // and a removed network hands the view to its bouncer.
