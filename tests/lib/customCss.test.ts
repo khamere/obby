@@ -580,6 +580,29 @@ describe("own and linked stylesheets", () => {
     expect(linkStyleText()).toBe(".b{background:none} /**/");
   });
 
+  it("loads both stylesheets for editing but applies none with ?nocss in the address", async () => {
+    backing.set("obby.customCss", "#root{display:none!important}");
+    backing.set("obby.customCss.link", LINK);
+    backing.set("obby.customCss.linkCache", ".linked { color: blue; }");
+    window.history.replaceState(null, "", "/?nocss");
+    try {
+      loadCustomCss();
+      await vi.waitFor(() => expect(getCustomCssState().linkStatus).toBe("ok"));
+      expect(getCustomCssState().own).toBe("#root{display:none!important}");
+      expect(getCustomCssState().link).toBe(LINK);
+      expect(styleText()).toBeNull();
+      expect(linkStyleText()).toBeNull();
+      saveOwnCss("#root{color:red}");
+      expect(backing.get("obby.customCss")).toBe("#root{color:red}");
+      expect(styleText()).toBeNull();
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+    resetCustomCssForTests();
+    loadCustomCss();
+    expect(styleText()).toBe("#root{color:red}");
+  });
+
   it("stores no link cache when no link is set", () => {
     backing.set("obby.customCss.linkCache", ".b{color:red}");
     loadCustomCss();

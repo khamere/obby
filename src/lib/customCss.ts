@@ -692,6 +692,9 @@ let state: CustomCssState = {
   linkStatus: "none",
 };
 const listeners = new Set<() => void>();
+// With ?nocss in the address we load the stylesheets for editing but apply
+// none, so one that hides the app can still be fixed or removed.
+let suspended = false;
 
 function storageGet(key: string): string {
   try {
@@ -741,8 +744,11 @@ function update(patch: Partial<CustomCssState>): void {
   state = { ...state, ...patch };
   // Each source gets a <style> element of its own, so a block the linked
   // file leaves open ends with that file and the user's own CSS still applies.
-  applyToDocument(LINK_STYLE_ID, state.linkCss);
-  applyToDocument(STYLE_ID, withLinkedPrefixes(state.own, state.linkCss));
+  applyToDocument(LINK_STYLE_ID, suspended ? "" : state.linkCss);
+  applyToDocument(
+    STYLE_ID,
+    suspended ? "" : withLinkedPrefixes(state.own, state.linkCss),
+  );
   for (const l of listeners) l();
 }
 
@@ -782,6 +788,9 @@ let loaded = false;
 export function loadCustomCss(): void {
   if (loaded) return;
   loaded = true;
+  suspended =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("nocss");
   const link = storageGet(LINK_KEY);
   update({
     own: sanitizeCss(storageGet(OWN_KEY)),
@@ -842,6 +851,7 @@ export function setSecondReadingForTests(
 export function resetCustomCssForTests(): void {
   secondReading = refusedIn;
   loaded = false;
+  suspended = false;
   refreshSeq++;
   state = { own: "", link: "", linkCss: "", linkStatus: "none" };
   applyToDocument(LINK_STYLE_ID, "");

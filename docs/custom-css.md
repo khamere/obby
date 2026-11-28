@@ -11,6 +11,12 @@ It has two parts, and both are optional:
 
 Both are stored in the browser, so each browser or device is set up once.
 
+If a stylesheet hides Obby, open it with `?nocss` added to the address (for
+example `https://obby.example/?nocss`). Obby then starts without any custom
+CSS, and the Custom CSS settings still show both parts, so you can fix or
+remove the stylesheet. Reload without `?nocss` to apply it again. The desktop
+and mobile apps have no address bar, so this works in the web version only.
+
 ## Sharing a stylesheet
 
 Put the `.css` file somewhere with a stable link and share the link:

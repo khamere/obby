@@ -3248,6 +3248,10 @@ msgstr "アイドル"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "{accountName} に確認済みのメールアドレスが登録されている場合、コードを送信しました。"
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "スタイルシートで Obby が見えなくなった場合は、アドレスに ?nocss を付けてカスタム CSS なしで開き、ここでスタイルシートを修正または削除してください。"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "無視リスト"
