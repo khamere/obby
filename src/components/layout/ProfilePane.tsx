@@ -326,6 +326,9 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
   const metadataKeys = useObby ? METADATA_KEYS : LEGACY_METADATA_KEYS;
 
   const user = findServerUser(server, username);
+  const chat = server?.privateChats?.find(
+    (pm) => pm.username.toLowerCase() === username.toLowerCase(),
+  );
   const isOwnProfile =
     ircClient.getNick(serverId)?.toLowerCase() === username.toLowerCase();
 
@@ -395,16 +398,23 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
     [whoisData?.channels],
   );
 
-  const presenceClass = user?.isAway
+  // We see a user who shares no channel with us only through the WHOIS answer or the private chat.
+  const isOnline = user
+    ? true
+    : whoisData?.isComplete
+      ? !!whoisData.username
+      : !!chat?.isOnline;
+  const presence = user ?? (isOnline ? chat : undefined);
+  const presenceClass = presence?.isAway
     ? "bg-yellow-400"
-    : user
+    : isOnline
       ? "bg-discord-green"
       : "bg-discord-dark-500";
   const presenceText = userStatus
     ? userStatus
-    : user?.isAway
+    : presence?.isAway
       ? t`Away`
-      : user
+      : isOnline
         ? t`Online`
         : t`Offline`;
 
@@ -911,15 +921,15 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
           />
         )}
 
-        {(user?.isAway || statusMessages.length > 0) && (
+        {(presence?.isAway || statusMessages.length > 0) && (
           <SettingGroup title={<Trans>Status</Trans>}>
             <div className="flex flex-col gap-2 p-4">
-              {user?.isAway && (
+              {presence?.isAway && (
                 <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg p-3 text-sm text-yellow-200">
                   <span className="font-semibold mr-2">
                     <Trans>Away:</Trans>
                   </span>
-                  {user.awayMessage || (
+                  {presence.awayMessage || (
                     <span className="italic">
                       <Trans>no message</Trans>
                     </span>
