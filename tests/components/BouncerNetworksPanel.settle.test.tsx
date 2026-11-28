@@ -152,6 +152,27 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     expect(screen.getByTestId("bouncer-form-save")).toBeDisabled();
   });
 
+  it("lets the user save again after deleting from the form of a refused change", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("ergo");
+    failWith("CHANGENETWORK", "Failed to update network");
+
+    fireEvent.click(screen.getByTestId("bouncer-form-delete"));
+    // Sending the delete clears the stored refusal, and the bouncer refuses
+    // the delete too.
+    act(clearError);
+    failWith("DELNETWORK", "Failed to delete network");
+
+    fireEvent.change(screen.getByTestId("bouncer-form-name"), {
+      target: { value: "ergo2" },
+    });
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId("bouncer-form-save"));
+    expect(bouncerChangeNetwork).toHaveBeenLastCalledWith("bnc", "7", {
+      name: "ergo2",
+    });
+  });
+
   it("closes the form when the bouncer acknowledges the change", () => {
     render(<BouncerNetworksPanel bouncerServerId="bnc" />);
     editName("Renamed");

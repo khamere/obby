@@ -450,9 +450,15 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
             errorMessage={errorForForm?.description}
             isSaving={pendingFor === editingNetwork.netid && !errorForForm}
             onSave={(attrs) => onSubmitEdit(editingNetwork.netid, attrs)}
-            onDelete={() =>
-              requestDeleteBouncerNetwork(bouncerServerId, editingNetwork.netid)
-            }
+            onDelete={() => {
+              // Sending a delete clears the bouncer's answer to the change, so
+              // we stop waiting for it.
+              setPendingFor(null);
+              requestDeleteBouncerNetwork(
+                bouncerServerId,
+                editingNetwork.netid,
+              );
+            }}
             onCancel={() => {
               setMode({ kind: "list" });
               setPendingFor(null);
