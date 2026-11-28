@@ -107,9 +107,11 @@ import type { Channel, Message as MessageType, User } from "../../types";
 import { COMMAND_DETAIL_ID, CommandArgHint } from "../chat/CommandArgHint";
 import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
+  bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
@@ -887,9 +889,17 @@ export const ChatArea: React.FC<{
         : []),
     [selectedChannel?.users, selectedPrivateChat, currentUser],
   );
+  const bridgedLines =
+    globalSettings.bridgedUsers && selectedServerId && selectedChannel
+      ? messages[`${selectedServerId}-${selectedChannel.id}`]
+      : undefined;
+  const bridgedNames = useMemo(
+    () => (bridgedLines ? bridgedSenders(bridgedLines) : NO_BRIDGED_SENDERS),
+    [bridgedLines],
+  );
   const memberProvider = useMemo(
-    () => nickProvider(completionUsers),
-    [completionUsers],
+    () => nickProvider(completionUsers, bridgedNames),
+    [completionUsers, bridgedNames],
   );
   const slashCommandProvider = useMemo(
     () =>

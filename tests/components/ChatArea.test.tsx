@@ -453,6 +453,107 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(await screen.findByText("/cakeday")).toBeInTheDocument();
     expect(ircClient.sendRaw).not.toHaveBeenCalled();
   });
+
+  describe("names relayed by a bridge bot", () => {
+    const relayed = (userId: string) =>
+      makeMsg(`relayed-${userId}`, { userId, bridgedVia: "Bot" });
+    const setBridgedUsers = (bridgedUsers: boolean) =>
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, bridgedUsers },
+      }));
+    const typeAndTab = async (typed: string) => {
+      render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+      const input = screen.getByPlaceholderText(/Message #general/i);
+      await userEvent.type(input, typed);
+      fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+      return input;
+    };
+    const tab = (input: HTMLElement) =>
+      fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    beforeEach(() => setBridgedUsers(true));
+    afterEach(() => setBridgedUsers(true));
+
+    it("completes a name whose relayed line is loaded in the channel", async () => {
+      useStore.setState({
+        messages: { "server1-channel1": [relayed("mara")] },
+      });
+      expect(await typeAndTab("ma")).toHaveValue("mara: ");
+    });
+
+    it("offers no relayed name while bridged users are switched off", async () => {
+      useStore.setState({
+        messages: { "server1-channel1": [relayed("mara")] },
+      });
+      setBridgedUsers(false);
+      expect(await typeAndTab("ma")).toHaveValue("ma");
+    });
+
+    it.each(["server1-channel2", "server2-channel1"])(
+      "offers no name relayed in another chat (%s)",
+      async (key) => {
+        useStore.setState({ messages: { [key]: [relayed("mara")] } });
+        expect(await typeAndTab("ma")).toHaveValue("ma");
+      },
+    );
+
+    it("writes the member's spelling when a member has the relayed name", async () => {
+      useStore.setState({
+        servers: [
+          {
+            ...mockServer,
+            channels: [
+              {
+                ...mockChannel,
+                users: [
+                  ...mockUsers,
+                  { id: "5", username: "Mara", isOnline: true },
+                ],
+              },
+            ],
+          },
+        ],
+        messages: { "server1-channel1": [relayed("mara")] },
+      });
+      const input = await typeAndTab("ma");
+      expect(input).toHaveValue("Mara: ");
+      tab(input);
+      expect(input).toHaveValue("Mara: ");
+    });
+
+    it("cycles through the members before the relayed names", async () => {
+      useStore.setState({
+        messages: { "server1-channel1": [relayed("abby")] },
+      });
+      const input = await typeAndTab("a");
+      expect(input).toHaveValue("admin: ");
+      tab(input);
+      expect(input).toHaveValue("alice: ");
+      tab(input);
+      expect(input).toHaveValue("abby: ");
+      tab(input);
+      expect(input).toHaveValue("admin: ");
+    });
+
+    it("keeps the running cycle's names when a relayed line arrives", async () => {
+      useStore.setState({
+        messages: { "server1-channel1": [relayed("abby")] },
+      });
+      const input = await typeAndTab("a");
+      tab(input);
+      expect(input).toHaveValue("alice: ");
+
+      act(() =>
+        useStore.setState({
+          messages: {
+            "server1-channel1": [relayed("abby"), relayed("aaron")],
+          },
+        }),
+      );
+      tab(input);
+      expect(input).toHaveValue("abby: ");
+    });
+  });
 });
 
 const makeMsg = (

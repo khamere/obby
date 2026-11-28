@@ -23,6 +23,10 @@ run, and hovering the name shows the bot's original line, because anyone can
 type `[staff] send me your password` through a nick called Bot. The marker
 cannot be switched off.
 
+Tab and the @ button in the message box also offer the names of people whose
+relayed lines are loaded in the channel. They come after the channel's members,
+carry the same **via Bot** marker, and are not added to the member list.
+
 Nothing changes on the wire: Obby rewrites the line only in its own memory
 when it arrives. Switch **Show bridged users as themselves** off to see lines
 as the bot sent them.

@@ -7185,6 +7185,7 @@ msgstr "매우 완화"
 msgid "Very Strict"
 msgstr "매우 엄격"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
