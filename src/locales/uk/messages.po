@@ -5007,7 +5007,7 @@ msgstr "Публікувати у сповіщеннях сервера відп
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "Налаштування"
+msgstr "Параметри"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"

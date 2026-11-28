@@ -5007,7 +5007,7 @@ msgstr "將傳統用戶端在狀態視窗中顯示的回覆發布到伺服器通
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "偏好设置"
+msgstr "偏好設定"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"

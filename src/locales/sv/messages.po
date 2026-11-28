@@ -5007,7 +5007,7 @@ msgstr "Lägg upp de svar som en klassisk klient visar i sitt statusfönster i s
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "Inställningar"
+msgstr "Alternativ"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"

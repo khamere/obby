@@ -5007,7 +5007,7 @@ msgstr "Die Antworten, die ein klassischer Client im Statusfenster zeigt, in den
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "Einstellungen"
+msgstr "Optionen"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
