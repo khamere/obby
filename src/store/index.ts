@@ -91,6 +91,7 @@ import {
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
+  withoutSecrets,
 } from "./helpers";
 import { withLeftChannels } from "./leftChannelRows";
 import * as storage from "./localStorage";
@@ -108,6 +109,7 @@ import {
   markPendingJoin,
   setAutomaticJoin,
 } from "./pendingJoins";
+import { appendRawLog, clearRawLog as clearRawLogLines } from "./rawLog";
 import type {
   AppPage,
   ChannelOrderMap,
@@ -812,15 +814,6 @@ export interface AppState {
   }[];
   // Problems a server reported since the user last opened its notices.
   serverAlerts: Record<string, number>;
-  rawLog: Record<
-    string,
-    {
-      seq: number;
-      direction: "tx" | "rx" | "info";
-      line: string;
-      timestamp: number;
-    }[]
-  >;
   channelList: Record<
     string,
     { channel: string; userCount: number; topic: string }[]
@@ -1325,6 +1318,7 @@ export interface AppState {
     channelId?: string,
   ) => void;
   pauseActiveMedia: () => void;
+  resumeActiveMedia: () => void;
   stopActiveMedia: () => void;
   setMediaInlineVisible: (visible: boolean, currentTime?: number) => void;
   setActiveMediaThumbnail: (url: string, thumbnailUrl: string) => void;
@@ -1506,7 +1500,6 @@ const useStore = create<AppState>((set, get) => ({
   connectingServerId: null,
   isAddingNewServer: false,
   connectionError: null,
-  rawLog: {},
   messages: {},
   historyWindows: {},
   e2eeSessions: {},
@@ -2720,23 +2713,11 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   appendRawLogLine: ({ serverId, direction, line }) => {
-    set((state) => {
-      const existing = state.rawLog[serverId] ?? [];
-      const lastSeq = existing.length ? existing[existing.length - 1].seq : 0;
-      const next = [
-        ...existing,
-        { seq: lastSeq + 1, direction, line, timestamp: Date.now() },
-      ];
-      const MAX = 2000;
-      const trimmed = next.length > MAX ? next.slice(next.length - MAX) : next;
-      return { rawLog: { ...state.rawLog, [serverId]: trimmed } };
-    });
+    appendRawLog(serverId, direction, line);
   },
 
   clearRawLog: (serverId) => {
-    set((state) => ({
-      rawLog: { ...state.rawLog, [serverId]: [] },
-    }));
+    clearRawLogLines(serverId);
   },
 
   selectServer: (serverId, options) => {
@@ -4486,6 +4467,18 @@ const useStore = create<AppState>((set, get) => ({
     });
   },
 
+  resumeActiveMedia: () => {
+    set((state) => {
+      if (state.ui.activeMedia === null) return state;
+      return {
+        ui: {
+          ...state.ui,
+          activeMedia: { ...state.ui.activeMedia, isPlaying: true },
+        },
+      };
+    });
+  },
+
   stopActiveMedia: () => {
     set((state) => ({ ui: { ...state.ui, activeMedia: null } }));
   },
@@ -4962,7 +4955,7 @@ const useStore = create<AppState>((set, get) => ({
     const savedServers = storage.servers.load();
     if (!savedServers.find((s) => s.id === childId)) {
       savedServers.push({
-        ...savedParent,
+        ...withoutSecrets(savedParent),
         id: childId,
         name: friendly,
         bouncerServerId,
@@ -4997,7 +4990,21 @@ const useStore = create<AppState>((set, get) => ({
     });
 
     // We connect with the persisted parent host, since the in-memory one lost its protocol and path.
-    return connectBouncerChild(childId, netid, friendly, savedParent);
+    // A socket that never opens reports no state change, so we mark the row
+    // disconnected ourselves and it offers its reconnect.
+    return connectBouncerChild(childId, netid, friendly, savedParent).catch(
+      (error) => {
+        console.error(`Failed to connect bouncer network ${netid}`, error);
+        set((state) => ({
+          servers: state.servers.map((s) =>
+            s.id === childId
+              ? { ...s, connectionState: "disconnected" as const }
+              : s,
+          ),
+        }));
+        return undefined;
+      },
+    );
   },
 
   sendRaw: (serverId, command) => {
