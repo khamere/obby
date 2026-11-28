@@ -95,8 +95,7 @@ function nearestIrcColour(hex: string): number {
 
 function parseColour(value: string): number | null {
   const v = value.toLowerCase();
-  const named = COLOUR_NAMES[v];
-  if (named) return nearestIrcColour(named);
+  if (Object.hasOwn(COLOUR_NAMES, v)) return nearestIrcColour(COLOUR_NAMES[v]);
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1];
   if (!hex) return null;
   const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;

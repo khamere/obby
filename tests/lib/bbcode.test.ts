@@ -72,6 +72,9 @@ const COLOURS: [string, string][] = [
   ["[color=#12345678]x[/color]", "x"],
   ["[color=red;font-size:99px]x[/color]", "x"],
   ["[color=]x[/color]", "x"],
+  ["[color=constructor]x[/color]", "x"],
+  ["[color=toString]x[/color]", "x"],
+  ["[color=__proto__]x[/color]", "x"],
   ["[color=red]5,5 apples[/color]7", `\x0304${SEP}5,5 apples\x03${SEP}7`],
   [
     "[color=red]a[color=blue]b[/color]c[/color]",
