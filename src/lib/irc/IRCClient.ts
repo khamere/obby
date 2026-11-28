@@ -2578,7 +2578,9 @@ export class IRCClient implements IRCClientContext {
 
   monitorRemove(serverId: string, targets: string[]): void {
     const pending = this.pendingMonitor.get(serverId);
-    if (pending) for (const target of targets) pending.delete(target);
+    const removed = new Set(targets.map((target) => target.toLowerCase()));
+    for (const target of pending ?? [])
+      if (removed.has(target.toLowerCase())) pending?.delete(target);
     if (!this.supportsMonitor(serverId)) return;
     const targetsStr = targets.join(",");
     this.sendRaw(serverId, `MONITOR - ${targetsStr}`);

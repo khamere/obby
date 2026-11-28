@@ -137,6 +137,14 @@ describe("MONITOR after registration", () => {
       expect(new TextEncoder().encode(`${line}\r\n`).length).toBeLessThan(512);
   });
 
+  it("skips a nick removed in another case before the line goes out", () => {
+    const sent = register(SERVER);
+    ircClient.monitorAdd(SERVER, ["Alice", "bob"]);
+    ircClient.monitorRemove(SERVER, ["alice"]);
+    vi.advanceTimersByTime(1000);
+    expect(monitorLines(sent)).toEqual(["MONITOR - alice", "MONITOR + bob"]);
+  });
+
   it("skips a nick removed before the line goes out", () => {
     const sent = register(SERVER);
     ircClient.monitorAdd(SERVER, ["alice", "bob"]);
