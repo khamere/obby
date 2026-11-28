@@ -413,10 +413,7 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         // Create current user with IRC data and any saved metadata
         updatedCurrentUser = {
           ...ircCurrentUser,
-          metadata: {
-            ...(state.currentUser?.metadata || {}),
-            ...userMetadata,
-          },
+          metadata: { ...userMetadata },
         };
       }
 

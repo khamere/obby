@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
+import { readyProcessedServers } from "../../src/store/handlers/connection";
 import type { Server } from "../../src/types";
 
 function server(id: string): Server {
@@ -85,6 +86,33 @@ describe("events from a server other than the selected one", () => {
     });
 
     expect(useStore.getState().currentUser?.username).toBe("Me");
+  });
+
+  it("give the selected server's registration none of another server's profile", () => {
+    readyProcessedServers.delete("srv-b");
+    useStore.setState((state) => ({
+      currentUser: {
+        id: "me-a",
+        username: "Me",
+        isOnline: true,
+        metadata: {
+          avatar: { value: "https://a.example/me.png", visibility: "*" },
+        },
+      },
+      ui: { ...state.ui, selectedServerId: "srv-b" },
+    }));
+    vi.spyOn(ircClient, "getCurrentUser").mockImplementation((id) =>
+      id === "srv-b" ? { id: "me-b", username: "Me", isOnline: true } : null,
+    );
+    ircClient.triggerEvent("ready", {
+      serverId: "srv-b",
+      serverName: "srv-b",
+      nickname: "Me",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-b");
+    expect(me?.metadata?.avatar).toBeUndefined();
   });
 
   it("leave our modes, away state, real name and host alone", () => {
