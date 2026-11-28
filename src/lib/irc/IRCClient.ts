@@ -2565,20 +2565,28 @@ export class IRCClient implements IRCClientContext {
     this.sendMonitorLines(serverId, "-", targets);
   }
 
-  // A long list of open chats would overrun the 512-byte line, which a server drops whole, so we spread it over several lines.
+  // A server drops a MONITOR line longer than 512 bytes whole, and some ignore one naming more targets than NICKLEN, so we spread a long list over several lines.
   private sendMonitorLines(
     serverId: string,
     op: "+" | "-",
     targets: string[],
   ): void {
     const prefix = `MONITOR ${op} `;
+    const perLine =
+      Number(this.isupportValues.get(serverId)?.get("NICKLEN")) ||
+      Number.POSITIVE_INFINITY;
     let line = "";
+    let count = 0;
     for (const target of targets) {
       const next = line ? `${line},${target}` : target;
-      if (line && byteLength(prefix + next) > 510) {
+      if (line && (count >= perLine || byteLength(prefix + next) > 510)) {
         this.sendRaw(serverId, prefix + line);
         line = target;
-      } else line = next;
+        count = 1;
+      } else {
+        line = next;
+        count += 1;
+      }
     }
     if (line) this.sendRaw(serverId, prefix + line);
   }

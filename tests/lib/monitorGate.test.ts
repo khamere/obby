@@ -84,6 +84,22 @@ describe("MONITOR gating", () => {
     ).toEqual(nicks);
   });
 
+  it("names no more targets per line than the server's NICKLEN", () => {
+    const sent = connect(SERVER);
+    feed(
+      SERVER,
+      ":irc.test 001 me :Welcome",
+      ":irc.test 005 me MONITOR=100 NICKLEN=32 CHANTYPES=# :are supported by this server",
+      ":irc.test 376 me :End of /MOTD command.",
+    );
+    const nicks = Array.from({ length: 40 }, (_, i) => `n${i}`);
+    ircClient.monitorAdd(SERVER, nicks);
+    const lines = sent.filter((l) => l.startsWith("MONITOR + "));
+    const perLine = lines.map((l) => l.slice("MONITOR + ".length).split(","));
+    expect(perLine.map((t) => t.length)).toEqual([32, 8]);
+    expect(perLine.flat()).toEqual(nicks);
+  });
+
   it("never sends MONITOR to a server without it", () => {
     const id = `${SERVER}-2`;
     const sent = connect(id);
