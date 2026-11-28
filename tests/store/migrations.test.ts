@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { servers } from "../../src/store/localStorage";
 import { runPendingMigrations } from "../../src/store/migrations";
 
 describe("runPendingMigrations", () => {
@@ -31,6 +32,14 @@ describe("runPendingMigrations", () => {
 
     expect(() => runPendingMigrations()).not.toThrow();
     expect(JSON.parse(stored.savedServers)[1].addedAt).toBeTypeOf("number");
+  });
+
+  test("leaves list entries that are not objects for the loader to drop", () => {
+    stored.savedServers = JSON.stringify([5, "srv", [1], { id: "a" }]);
+
+    runPendingMigrations();
+
+    expect(servers.load().map((s) => s.id)).toEqual(["a"]);
   });
 
   test("gives saved servers without one an added time", () => {

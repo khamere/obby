@@ -1,5 +1,4 @@
-import type { ServerConfig } from "../types";
-import { KEYS, migrationVersion } from "./localStorage";
+import { isRecord, KEYS, migrationVersion } from "./localStorage";
 
 interface Migration {
   version: number;
@@ -20,8 +19,8 @@ function v1_addServerTimestamps(): void {
 
   const baseTimestamp = Date.now() - servers.length * 1000;
 
-  const migrated = servers.map((server: ServerConfig, index: number) => {
-    if (server && !server.addedAt) {
+  const migrated = servers.map((server: unknown, index: number) => {
+    if (isRecord(server) && !server.addedAt) {
       needsMigration = true;
       return {
         ...server,

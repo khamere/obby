@@ -30,7 +30,7 @@ const KEYS = {
   DRAFTS: "drafts",
 } as const;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 // The browser refuses a write when storage is full or closed to us. The change
