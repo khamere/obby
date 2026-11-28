@@ -16,9 +16,11 @@ use std::time::Duration;
 use std::time::Instant;
 use tauri::Manager;
 
-/// How long a recorder gets to finish its file once asked to stop.
-const STOP_TIMEOUT: Duration = Duration::from_secs(10);
-/// How long a recorder gets when the app quits, which nobody should wait on.
+/// How long a recorder gets to finish its file once asked to stop. A slow
+/// machine can still be encoding queued frames, and we wait off the main thread.
+const STOP_TIMEOUT: Duration = Duration::from_secs(120);
+/// How long a recorder gets when its file is thrown away, at cancel or when
+/// the app quits, which nobody should wait on.
 const QUIT_TIMEOUT: Duration = Duration::from_secs(2);
 /// A recorder that cannot open the display or its encoder exits within this.
 #[cfg(not(target_os = "windows"))]
@@ -431,7 +433,7 @@ fn to_mp4(source: &std::path::Path) -> String {
 
 #[tauri::command]
 pub async fn cancel_region_recording(app: tauri::AppHandle) -> Result<(), String> {
-    off_the_main_thread(app, |state| cancel(state, STOP_TIMEOUT)).await
+    off_the_main_thread(app, |state| cancel(state, QUIT_TIMEOUT)).await
 }
 
 /// Ends a recording still running when the app quits, so its recorder does not
@@ -648,6 +650,14 @@ mod tests {
         );
         // SAFETY: signal 0 only asks whether the process still exists.
         assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+    }
+
+    // We throw a recording away when its recorder is killed at stop, so only a
+    // stuck recorder may be killed there.
+    #[test]
+    fn a_recorder_slow_to_finish_its_file_gets_time_at_stop() {
+        assert!(STOP_TIMEOUT >= Duration::from_secs(60));
+        assert!(QUIT_TIMEOUT < STOP_TIMEOUT);
     }
 
     #[test]
