@@ -41,7 +41,9 @@ sends neither, so a default expiration set in Zipline still applies.
 
 Afterwards the link is dead. The message stays in the chat history, the
 preview is gone, the link opens the host's not-found page, and an encrypted
-attachment shows as no longer available on the server.
+attachment shows as no longer available on the server. Expiry only stops new
+downloads from the host: a preview someone already has open stays until they
+reload, and a copy anyone saved stays with them.
 
 ## Metadata is removed first
 

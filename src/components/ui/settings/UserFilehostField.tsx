@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { useIsTouchInput } from "../../../hooks/useIsTouchInput";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import {
   isValidFilehostUrl,
@@ -24,6 +25,7 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
   disabled,
 }) => {
   const { url, token, expiry } = useUserFilehost();
+  const isTouch = useIsTouchInput();
   const [urlDraft, setUrlDraft] = useState(url);
   const [tokenDraft, setTokenDraft] = useState(token);
   const [expiryDraft, setExpiryDraft] = useState<UploadExpiry>(expiry);
@@ -116,7 +118,7 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
           value={effectiveExpiry}
           onChange={(e) => setExpiryDraft(toUploadExpiry(e.target.value))}
           disabled={disabled || !urlDraft.trim()}
-          className={inputClass}
+          className={`${inputClass} ${isTouch ? "min-h-11" : ""}`}
         >
           {expiryOptions.map((o) => (
             <option key={o.value} value={o.value}>

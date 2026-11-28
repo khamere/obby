@@ -8,6 +8,12 @@ import {
   setUserFilehost,
 } from "../../../src/lib/userFilehost";
 
+const input = vi.hoisted(() => ({ isTouch: false }));
+
+vi.mock("../../../src/hooks/useIsTouchInput", () => ({
+  useIsTouchInput: () => input.isTouch,
+}));
+
 const setting = { id: "preferences.userFilehost" } as SettingDefinition;
 
 const renderField = () =>
@@ -44,6 +50,7 @@ describe("UserFilehostField", () => {
     vi.mocked(localStorage.setItem).mockReset();
     vi.mocked(localStorage.removeItem).mockReset();
     resetUserFilehostForTests();
+    input.isTouch = false;
   });
 
   const saveHost = (expiry: "" | "1h" | "1d" | "7d") =>
@@ -108,5 +115,13 @@ describe("UserFilehostField", () => {
     ).toBeInTheDocument();
     expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
     expect(store.size).toBe(0);
+  });
+
+  it("gives the select a full touch target on touch input", () => {
+    renderField();
+    expect(select()).not.toHaveClass("min-h-11");
+    input.isTouch = true;
+    renderField();
+    expect(screen.getAllByRole("combobox")[1]).toHaveClass("min-h-11");
   });
 });
