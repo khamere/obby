@@ -928,6 +928,27 @@ describe("ChatArea drafts", () => {
     );
   });
 
+  it("keeps the opened chat's draft when a name list was open in the chat we left", async () => {
+    setDraft("server1", "#random", "words for random");
+    renderChat();
+    const general = screen.getByPlaceholderText(/Message #general/i);
+    await userEvent.type(general, "a");
+    fireEvent.keyDown(general, { key: "Tab", code: "Tab" });
+    fireEvent.keyDown(general, { key: "Tab", code: "Tab" });
+    expect(general).toHaveValue("alice: ");
+
+    act(() => selectChannel("channel2"));
+    const random = screen.getByPlaceholderText(/Message #random/i);
+    expect(random).toHaveValue("words for random");
+
+    fireEvent.keyDown(document, { key: "Enter", code: "Enter" });
+    expect(random).toHaveValue("words for random");
+    fireEvent.keyDown(random, { key: "Tab", code: "Tab" });
+    expect(random).toHaveValue("words for random");
+    expect(getDraft("server1", "#random")).toBe("words for random");
+    expect(getDraft("server1", "#general")).toBe("alice: ");
+  });
+
   it("records under the new nick after the person in the open chat changes nick", async () => {
     setServer({ privateChats: [alice] });
     select({ selectedChannelId: null, selectedPrivateChatId: "pm1" });

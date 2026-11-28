@@ -1166,6 +1166,8 @@ export const ChatArea: React.FC<{
   // box holds this chat's text, so edits are recorded under it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the chat is read through a ref; its key and whether it is loaded drive the effect
   useEffect(() => {
+    // An open completion holds the text of the chat we left, so we close it before its keys write that text here.
+    setCompletionInput(NO_COMPLETION_INPUT);
     if (!channelKey) {
       textOwnerRef.current = null;
       return;
