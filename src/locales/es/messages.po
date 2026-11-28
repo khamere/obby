@@ -439,6 +439,10 @@ msgid "A month ago"
 msgstr "Hace un mes"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Una respuesta a un usuario puenteado, o a un mensaje sin ID al que enlazar, se envía como «nombre: tu texto», para que quienes no ven el enlace de respuesta sepan a quién respondes."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Una hoja de estilos aplicada sobre Obby, desde un enlace compartido y/o la tuya propia. Las filas de la barra lateral tienen data-network-host para que puedas dar estilo a cada red. Se elimina todo lo que cargaría otros archivos."
 
@@ -3793,6 +3797,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marcar como bot, normalmente 'on' o vacío"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marcar como leído"
 
@@ -3800,6 +3807,8 @@ msgstr "Marcar como leído"
 msgid "Mark as verified"
 msgstr "Marcar como verificado"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marcar todos los chats de todas las redes como leídos"
@@ -4403,12 +4412,12 @@ msgid "No slash commands yet"
 msgstr "Aún no hay comandos con barra"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Sin sonido, notificación ni punto rojo para los mensajes de esta persona."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Sin sonido, notificación ni marca de no leído para los mensajes de esta persona."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Sin sonido, notificación ni punto rojo de este canal, incluso cuando alguien te mencione."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Sin sonido, notificación ni marca de no leído de este canal, incluso cuando alguien te mencione."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5164,6 +5173,7 @@ msgstr "Reaccionar"
 msgid "reacted to this message"
 msgstr "reaccionó a este mensaje"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5876,6 +5886,10 @@ msgstr "Enviando"
 msgid "Sending…"
 msgstr "Enviando…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Se envía como <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Enviado sin cifrar porque OTR solo cifra texto"
@@ -6221,8 +6235,8 @@ msgid "Signed on"
 msgstr "Conectado el"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta su punto rojo."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta sus marcas de no leído."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6288,6 +6302,10 @@ msgstr "Altavoz {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "La selección de altavoz no es compatible con este navegador."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Empezar una respuesta con el nombre de la persona"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7199,6 +7217,7 @@ msgstr "Muy relajado"
 msgid "Very Strict"
 msgstr "Muy estricto"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

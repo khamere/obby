@@ -108,6 +108,28 @@ describe("MentionsInbox", () => {
     expect(screen.getByLabelText("Mentions")).toHaveTextContent("");
   });
 
+  it("offers Read all only while an unmuted chat is unread", () => {
+    const withUnread = (unreadCount: number) =>
+      useStore.setState((state) => ({
+        servers: state.servers.map((sv) =>
+          sv.id === "s2"
+            ? {
+                ...sv,
+                channels: sv.channels.map((c) => ({ ...c, unreadCount })),
+              }
+            : sv,
+        ),
+        mentionLog: state.mentionLog.map((m) => ({ ...m, seen: true })),
+      }));
+    withUnread(2);
+    muteChat("s2", two, null);
+    render(<MentionsInbox />);
+    fireEvent.click(screen.getByLabelText("Mentions"));
+    expect(screen.queryByText("Read all")).toBeNull();
+    act(() => unmuteChat("s2", two));
+    expect(screen.getByText("Read all")).toBeInTheDocument();
+  });
+
   it("keeps muted channels out of the badge and folds them away", () => {
     muteChat("s2", two, null);
     render(<MentionsInbox />);

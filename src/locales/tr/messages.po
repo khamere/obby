@@ -439,6 +439,10 @@ msgid "A month ago"
 msgstr "Bir ay önce"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Köprülenen bir kullanıcıya ya da bağlanacak kimliği (ID) olmayan bir mesaja verilen yanıt \"ad: metniniz\" olarak gönderilir; böylece yanıt bağlantısını görmeyen okuyucular kime yanıt verdiğinizi bilir."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Obby'nin üzerine uygulanan, paylaşılan bir bağlantıdan ve/veya kendi CSS'inizden oluşan stil dosyası. Kenar çubuğu satırlarında data-network-host bulunur, böylece ağları tek tek biçimlendirebilirsiniz. Başka dosya yükleyecek her şey kaldırılır."
 
@@ -3793,6 +3797,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Bot olarak işaretle - genellikle 'on' veya boş"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
 
@@ -3800,6 +3807,8 @@ msgstr "Okundu olarak işaretle"
 msgid "Mark as verified"
 msgstr "Doğrulanmış olarak işaretle"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Tüm ağlardaki tüm sohbetleri okundu olarak işaretle"
@@ -4403,12 +4412,12 @@ msgid "No slash commands yet"
 msgstr "Henüz eğik çizgi komutu yok"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5164,6 +5173,7 @@ msgstr "Tepki Ver"
 msgid "reacted to this message"
 msgstr "bu mesaja tepki verdi"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5876,6 +5886,10 @@ msgstr "Gönderiliyor"
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Şu şekilde gönderilir: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Şifresiz gönderildi çünkü OTR yalnızca metni şifreler"
@@ -6221,8 +6235,8 @@ msgid "Signed on"
 msgstr "Giriş yaptı"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve kırmızı noktasını gizler."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve okunmamış işaretlerini gizler."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6288,6 +6302,10 @@ msgstr "Hoparlör {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Hoparlör seçimi bu tarayıcıda desteklenmiyor."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Yanıta kişinin adıyla başla"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7199,6 +7217,7 @@ msgstr "Çok Rahat"
 msgid "Very Strict"
 msgstr "Çok Katı"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

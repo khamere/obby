@@ -439,6 +439,10 @@ msgid "A month ago"
 msgstr "Vor einem Monat"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Eine Antwort an einen gebrückten Nutzer oder auf eine Nachricht ohne verlinkbare ID wird als „Name: dein Text“ gesendet, damit Leser, die keinen Antwortlink sehen, wissen, wem du antwortest."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Ein Stylesheet über Obby, aus einem geteilten Link und/oder dein eigenes. Seitenleistenzeilen haben data-network-host, damit du einzelne Netzwerke gestalten kannst. Alles, was andere Dateien laden würde, wird entfernt."
 
@@ -3793,6 +3797,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Als Bot markieren – normalerweise 'on' oder leer"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Als gelesen markieren"
 
@@ -3800,6 +3807,8 @@ msgstr "Als gelesen markieren"
 msgid "Mark as verified"
 msgstr "Als verifiziert markieren"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Alle Chats in allen Netzwerken als gelesen markieren"
@@ -4403,12 +4412,12 @@ msgid "No slash commands yet"
 msgstr "Noch keine Slash-Befehle"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Kein Ton, keine Benachrichtigung und kein roter Punkt für Nachrichten dieser Person."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Kein Ton, keine Benachrichtigung und keine Ungelesen-Markierung für Nachrichten dieser Person."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Kein Ton, keine Benachrichtigung und kein roter Punkt aus diesem Kanal, auch nicht, wenn dich jemand erwähnt."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Kein Ton, keine Benachrichtigung und keine Ungelesen-Markierung aus diesem Kanal, auch nicht, wenn dich jemand erwähnt."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5164,6 +5173,7 @@ msgstr "Reagieren"
 msgid "reacted to this message"
 msgstr "hat auf diese Nachricht reagiert"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5876,6 +5886,10 @@ msgstr "Wird gesendet"
 msgid "Sending…"
 msgstr "Wird gesendet…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Wird gesendet als <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Unverschlüsselt gesendet, weil OTR nur Text verschlüsselt"
@@ -6221,8 +6235,8 @@ msgid "Signed on"
 msgstr "Angemeldet"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Schaltet alles auf diesem Server stumm, auch Erwähnungen und private Nachrichten, und blendet seinen roten Punkt aus."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Schaltet alles auf diesem Server stumm, auch Erwähnungen und private Nachrichten, und blendet seine Ungelesen-Markierungen aus."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6288,6 +6302,10 @@ msgstr "Lautsprecher {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Die Lautsprecherauswahl wird in diesem Browser nicht unterstützt."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Antwort mit dem Namen der Person beginnen"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7199,6 +7217,7 @@ msgstr "Sehr locker"
 msgid "Very Strict"
 msgstr "Sehr streng"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

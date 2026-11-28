@@ -439,6 +439,10 @@ msgid "A month ago"
 msgstr "Месяц назад"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Ответ пользователю моста или на сообщение без ID для ссылки отправляется как «имя: ваш текст», чтобы читатели, которые не видят ссылку на ответ, знали, кому вы отвечаете."
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "Таблица стилей поверх Obby — из общей ссылки и/или ваша собственная. У строк боковой панели есть data-network-host, чтобы оформлять отдельные сети. Всё, что загружало бы другие файлы, удаляется."
 
@@ -3793,6 +3797,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Пометить как бота — обычно «on» или пусто"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Отметить как прочитанное"
 
@@ -3800,6 +3807,8 @@ msgstr "Отметить как прочитанное"
 msgid "Mark as verified"
 msgstr "Отметить как проверенный"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Отметить все чаты во всех сетях прочитанными"
@@ -4403,12 +4412,12 @@ msgid "No slash commands yet"
 msgstr "Слеш-команд пока нет"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Без звука, уведомлений и красной точки для сообщений этого человека."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Без звука, уведомлений и отметки непрочитанного для сообщений этого человека."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Без звука, уведомлений и красной точки из этого канала, даже при упоминании."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Без звука, уведомлений и отметки непрочитанного из этого канала, даже при упоминании."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5164,6 +5173,7 @@ msgstr "Реакция"
 msgid "reacted to this message"
 msgstr "отреагировал на это сообщение"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5876,6 +5886,10 @@ msgstr "Отправка"
 msgid "Sending…"
 msgstr "Отправка…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Будет отправлено как <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Отправлено без шифрования, потому что OTR шифрует только текст"
@@ -6221,8 +6235,8 @@ msgid "Signed on"
 msgstr "В сети с"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Отключает всё на этом сервере, включая упоминания и личные сообщения, и скрывает его красную точку."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Отключает всё на этом сервере, включая упоминания и личные сообщения, и скрывает его отметки непрочитанного."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6288,6 +6302,10 @@ msgstr "Динамик {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Выбор динамика не поддерживается в этом браузере."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Начинать ответ с имени собеседника"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7199,6 +7217,7 @@ msgstr "Очень мягкий"
 msgid "Very Strict"
 msgstr "Очень строгий"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

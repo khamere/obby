@@ -439,6 +439,10 @@ msgid "A month ago"
 msgstr "一個月前"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "回覆橋接使用者，或回覆沒有可連結 ID 的訊息時，會以「名字: 你的文字」的形式傳送，讓看不到回覆連結的讀者也知道你在回覆誰。"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
 msgstr "套用在 Obby 之上的樣式表，來自共用連結和/或你自己的 CSS。側邊欄的列帶有 data-network-host，可為各個網路分別設定樣式。任何會載入其他檔案的內容都會被移除。"
 
@@ -3793,6 +3797,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "標記為機器人——通常為 'on' 或空白"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "標記為已讀"
 
@@ -3800,6 +3807,8 @@ msgstr "標記為已讀"
 msgid "Mark as verified"
 msgstr "標記為已驗證"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "將所有網路的所有聊天標為已讀"
@@ -4403,12 +4412,12 @@ msgid "No slash commands yet"
 msgstr "尚無斜線指令"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "此人的訊息不再發出聲音、通知或顯示紅點。"
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "此人的訊息不再發出聲音、通知或顯示未讀標記。"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "此頻道不再發出聲音、通知或顯示紅點，即使有人提及你。"
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "此頻道不再發出聲音、通知或顯示未讀標記，即使有人提及你。"
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5164,6 +5173,7 @@ msgstr "添加表情"
 msgid "reacted to this message"
 msgstr "对此消息做出了回应"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5876,6 +5886,10 @@ msgstr "傳送中"
 msgid "Sending…"
 msgstr "正在寄送…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "將傳送為 <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "未加密傳送，因為 OTR 只加密文字"
@@ -6221,8 +6235,8 @@ msgid "Signed on"
 msgstr "登入時間"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "將此伺服器上的所有內容靜音（包括提及與私訊），並隱藏其紅點。"
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "將此伺服器上的所有內容靜音（包括提及與私訊），並隱藏其未讀標記。"
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6288,6 +6302,10 @@ msgstr "喇叭 {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "此瀏覽器不支援選擇喇叭。"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "回覆時以對方的名字開頭"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7199,6 +7217,7 @@ msgstr "非常宽松"
 msgid "Very Strict"
 msgstr "非常严格"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
