@@ -78,6 +78,18 @@ vi.mock("../../src/lib/audioManager", () => ({
   getAudio: () => fakeAudio,
 }));
 
+// The provider's player runs in an iframe jsdom cannot load, so we stand in
+// for it and keep the callbacks the bar hands it.
+const embed = vi.hoisted(() => ({
+  props: null as { onPlay?: () => void } | null,
+}));
+vi.mock("../../src/components/message/EmbedPlayer", () => ({
+  EmbedPlayer: (props: { onPlay?: () => void }) => {
+    embed.props = props;
+    return null;
+  },
+}));
+
 beforeEach(() => {
   mockState.ui.activeMedia = null;
   mockState.ui.openedMedia = null;
@@ -223,6 +235,25 @@ describe("MiniMediaPlayer", () => {
     fireEvent.click(getByLabelText("Play"));
     expect(mockState.resumeActiveMedia).toHaveBeenCalledOnce();
     expect(mockState.playMedia).not.toHaveBeenCalled();
+    expect(mockState.stopActiveMedia).not.toHaveBeenCalled();
+  });
+
+  test("embed: the provider's play event keeps the hidden item's saved position", () => {
+    mockState.ui.activeMedia = {
+      url: "https://youtube.com/watch?v=abc",
+      type: "embed",
+      isPlaying: true,
+      isInlineVisible: false,
+      currentTime: 42,
+      msgid: "msg-1",
+      serverId: "s1",
+      channelId: "c1",
+    };
+    render(<MiniMediaPlayer />);
+    embed.props?.onPlay?.();
+    // Starting the item afresh would drop its saved position.
+    expect(mockState.playMedia).not.toHaveBeenCalled();
+    expect(mockState.stopActiveMedia).not.toHaveBeenCalled();
   });
 
   test("audio: pausing and resuming keeps the loaded source of a link the browser re-encodes", () => {

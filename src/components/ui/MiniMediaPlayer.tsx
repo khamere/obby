@@ -53,7 +53,6 @@ const CloseButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
 export const MiniMediaPlayer: React.FC = () => {
   const activeMedia = useStore((state) => state.ui.activeMedia);
   const openedMedia = useStore((state) => state.ui.openedMedia);
-  const playMedia = useStore((state) => state.playMedia);
   const pauseActiveMedia = useStore((state) => state.pauseActiveMedia);
   const resumeActiveMedia = useStore((state) => state.resumeActiveMedia);
   const stopActiveMedia = useStore((state) => state.stopActiveMedia);
@@ -516,14 +515,7 @@ export const MiniMediaPlayer: React.FC = () => {
                       // not start a video the user paused.
                       if (!useStore.getState().ui.activeMedia?.isPlaying)
                         return;
-                      playMedia(
-                        url,
-                        "embed",
-                        getEmbedThumbnailUrl(url) ?? undefined,
-                        activeMedia.msgid,
-                        activeMedia.serverId,
-                        activeMedia.channelId,
-                      );
+                      resumeActiveMedia();
                     }}
                     onPause={() => pauseActiveMedia()}
                     onEnded={() => stopActiveMedia()}
