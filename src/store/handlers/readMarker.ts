@@ -1,6 +1,5 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
-import { isSilenced } from "../../lib/mutes";
 import { closeChatNotification } from "../../lib/notifications";
 import type { Channel, PrivateChat, Server } from "../../types";
 import {
@@ -129,14 +128,37 @@ export function markChatRead(
   ircClient.markreadSet(serverId, targetOf(chat), marker);
 }
 
-// Every chat with unread lines, on every server: the "Read all" button.
-export function markAllChatsRead(store: StoreApi<AppState>): void {
-  for (const server of store.getState().servers) {
+// Every chat with unread lines on one server, or on every server: the "Mark
+// as read" and "Read all" buttons. A server without markers sends no echo to
+// mark the mentions seen, so we mark them here.
+export function markAllChatsRead(
+  store: StoreApi<AppState>,
+  serverId?: string,
+): void {
+  const state = store.getState();
+  // We leave the mentions of a chat whose stored marker has not arrived, since
+  // markChatRead skips it and the marker can still show them as unread.
+  const unreadable: { serverId: string; target: string }[] = [];
+  for (const server of state.servers) {
+    if (serverId !== undefined && server.id !== serverId) continue;
+    const tracks = holdsMarkers(state, server.id);
     for (const chat of [...server.channels, ...(server.privateChats ?? [])]) {
-      if (chat.unreadCount > 0 || chat.isMentioned)
+      if (tracks && chat.readMarker === undefined)
+        unreadable.push({ serverId: server.id, target: targetOf(chat) });
+      else if (chat.unreadCount > 0 || chat.isMentioned)
         markChatRead(store, server.id, chat.id);
     }
   }
+  store.setState((current) => ({
+    mentionLog: markMentionsSeen(
+      current.mentionLog,
+      (m) =>
+        (serverId === undefined || m.serverId === serverId) &&
+        !unreadable.some(
+          (c) => c.serverId === m.serverId && eqIC(c.target, m.channelName),
+        ),
+    ),
+  }));
 }
 
 function viewedChat(state: AppState) {
@@ -205,13 +227,7 @@ function withUnreadCounts(
               ircClient.getNick(server.id),
               isPrivate,
             );
-      // A muted chat or server keeps its unread count but raises no mention.
-      const silenced =
-        counts.isMentioned && isSilenced(server.id, chat.id, true);
-      const shown = silenced
-        ? { ...counts, mentionCount: 0, isMentioned: false }
-        : counts;
-      return sameCounts(chat, shown) ? chat : { ...chat, ...shown };
+      return sameCounts(chat, counts) ? chat : { ...chat, ...counts };
     });
   }
   return servers === state.servers ? undefined : servers;

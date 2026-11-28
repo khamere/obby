@@ -2,10 +2,13 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { useIsTouchInput } from "../../../hooks/useIsTouchInput";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import {
   isValidFilehostUrl,
   setUserFilehost,
+  toUploadExpiry,
+  type UploadExpiry,
   useUserFilehost,
 } from "../../../lib/userFilehost";
 
@@ -21,15 +24,29 @@ const buttonClass =
 export const UserFilehostField: React.FC<SettingComponentProps> = ({
   disabled,
 }) => {
-  const { url, token } = useUserFilehost();
+  const { url, token, expiry } = useUserFilehost();
+  const isTouch = useIsTouchInput();
   const [urlDraft, setUrlDraft] = useState(url);
   const [tokenDraft, setTokenDraft] = useState(token);
+  const [expiryDraft, setExpiryDraft] = useState<UploadExpiry>(expiry);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => setUrlDraft(url), [url]);
   useEffect(() => setTokenDraft(token), [token]);
+  useEffect(() => setExpiryDraft(expiry), [expiry]);
 
-  const dirty = urlDraft.trim() !== url || tokenDraft.trim() !== token;
+  const effectiveExpiry = urlDraft.trim() ? expiryDraft : "";
+  const dirty =
+    urlDraft.trim() !== url ||
+    tokenDraft.trim() !== token ||
+    effectiveExpiry !== expiry;
+
+  const expiryOptions: { value: UploadExpiry; label: string }[] = [
+    { value: "", label: t`Never` },
+    { value: "1h", label: t`1 hour` },
+    { value: "1d", label: t`24 hours` },
+    { value: "7d", label: t`1 week` },
+  ];
 
   const save = () => {
     const trimmed = urlDraft.trim();
@@ -39,14 +56,20 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
       );
       return;
     }
-    setUserFilehost({ url: trimmed, token: tokenDraft });
+    setUserFilehost({
+      url: trimmed,
+      token: tokenDraft,
+      expiry: effectiveExpiry,
+    });
+    if (!trimmed) setExpiryDraft("");
     setMessage(trimmed ? t`File host saved.` : t`File host removed.`);
   };
 
   const remove = () => {
     setUrlDraft("");
     setTokenDraft("");
-    setUserFilehost({ url: "", token: "" });
+    setExpiryDraft("");
+    setUserFilehost({ url: "", token: "", expiry: "" });
     setMessage(t`File host removed.`);
   };
 
@@ -86,6 +109,23 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
           placeholder={t`Paste your Zipline token`}
           className={inputClass}
         />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-semibold text-discord-text-normal">
+          <Trans>Delete uploads after</Trans>
+        </span>
+        <select
+          value={effectiveExpiry}
+          onChange={(e) => setExpiryDraft(toUploadExpiry(e.target.value))}
+          disabled={disabled || !urlDraft.trim()}
+          className={`${inputClass} ${isTouch ? "min-h-11" : ""}`}
+        >
+          {expiryOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="flex flex-wrap gap-2">
         <button

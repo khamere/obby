@@ -77,6 +77,11 @@ function fenceAfter(text: string, open: string | null): string | null {
   return closes ? null : open;
 }
 
+// We test a line for an opening fence the same way the batches do.
+export function opensCodeFence(line: string): boolean {
+  return fenceAfter(line, null) !== null;
+}
+
 const bytesOf = (parts: readonly string[]) =>
   parts.reduce((n, part) => n + byteLength(part), 0);
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseFilehostUploadResponse } from "../../src/lib/mediaUpload";
+import {
+  describeUploadFailure,
+  parseFilehostUploadResponse,
+} from "../../src/lib/mediaUpload";
 
 describe("parseFilehostUploadResponse (draft/FILEHOST)", () => {
   it("prefers the Location header (spec 201 response)", () => {
@@ -42,5 +45,19 @@ describe("parseFilehostUploadResponse (draft/FILEHOST)", () => {
     expect(
       parseFilehostUploadResponse(null, "ftp://nope.example/x"),
     ).toBeNull();
+  });
+});
+
+describe("describeUploadFailure", () => {
+  it("names the expiry headers when the host is unreachable with a time chosen", () => {
+    const text = describeUploadFailure("network-expiry");
+    expect(text).toContain("expires-at");
+    expect(text).toContain("x-zipline-deletes-at");
+  });
+
+  it("keeps the plain unreachable text without a time", () => {
+    expect(describeUploadFailure("network")).toBe(
+      "Could not reach the file host. Check your connection and try again.",
+    );
   });
 });
