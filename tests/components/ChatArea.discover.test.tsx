@@ -40,7 +40,11 @@ const fetchMock = vi.fn(
     ),
 );
 
-function setup(selectedServerId: string | null, savedIds: string[]) {
+function setup(
+  selectedServerId: string | null,
+  savedIds: string[],
+  savedFields: Record<string, unknown> = {},
+) {
   vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
     key === "savedServers"
       ? JSON.stringify(
@@ -49,6 +53,7 @@ function setup(selectedServerId: string | null, savedIds: string[]) {
             host: "irc.example.net",
             port: 443,
             channels: [],
+            ...savedFields,
           })),
         )
       : null,
@@ -112,6 +117,15 @@ describe("ChatArea home screen", () => {
 
   it("shows the server list when the selection names no saved server", async () => {
     setup("removed-server", ["saved-server"]);
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    await waitFor(() => expect(serverListFetches()).toHaveLength(1));
+  });
+
+  it("shows the server list while a saved bouncer network waits for its upstream", async () => {
+    setup("bouncer-network", ["bouncer-network"], {
+      bouncerServerId: "bouncer",
+      bouncerNetid: "7",
+    });
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
     await waitFor(() => expect(serverListFetches()).toHaveLength(1));
   });
