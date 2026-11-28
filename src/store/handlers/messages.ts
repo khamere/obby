@@ -209,6 +209,16 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     actions.addMessage(notDeliveredRow(serverId, bufferId, content));
   });
 
+  ircClient.on("SEND_FAILED", ({ serverId, label, reason }) => {
+    const server = store.getState().servers.find((s) => s.id === serverId);
+    if (!server) return;
+    const actions = store.getState();
+    const buffer = [...server.channels, ...(server.privateChats ?? [])].find(
+      (b) => hasPendingRow(actions, `${serverId}-${b.id}`, label),
+    );
+    if (buffer) actions.failPendingMessage(serverId, buffer.id, label, reason);
+  });
+
   // Lines dropped before they left: a pending line turns failed, and the rest
   // are counted per chat, since their text was never drawn.
   ircClient.on("linesNotSent", ({ serverId, lines }) => {
