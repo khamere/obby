@@ -93,6 +93,24 @@ describe("requests for private chats opened in the background", () => {
     expect(sent("CHATHISTORY")).toHaveLength(20);
   });
 
+  test("the rest go out one chat a second", () => {
+    for (let i = 0; i < 20; i++)
+      useStore.getState().openPrivateChat(SERVER, `peer${i}`);
+    vi.advanceTimersByTime(100);
+    const first = sent("WHO").length;
+    expect(first).toBeGreaterThan(0);
+
+    for (let second = 1; second <= 5; second++) {
+      vi.advanceTimersByTime(1000);
+      expect(sent("WHO")).toHaveLength(first + second);
+      expect(sent("CHATHISTORY")).toHaveLength(first + second);
+    }
+
+    useStore.getState().openChat(SERVER, "peer19");
+    expect(sent("WHO")).toHaveLength(first + 6);
+    expect(sent("CHATHISTORY")).toHaveLength(first + 6);
+  });
+
   test("a chat closed before its turn asks for nothing", () => {
     for (let i = 0; i < 20; i++)
       useStore.getState().openPrivateChat(SERVER, `peer${i}`);
