@@ -16,6 +16,16 @@ import useStore from "../../store";
 import { MediaErrorBoundary } from "../MediaErrorBoundary";
 import { EmbedPlayer } from "../message/EmbedPlayer";
 
+// A media element reports its source resolved and percent-encoded, so we
+// compare it with the link in that same form.
+function resolvedUrl(url: string): string {
+  try {
+    return new URL(url, document.baseURI).href;
+  } catch {
+    return url;
+  }
+}
+
 const CloseButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <button
     type="button"
@@ -45,6 +55,7 @@ export const MiniMediaPlayer: React.FC = () => {
   const openedMedia = useStore((state) => state.ui.openedMedia);
   const playMedia = useStore((state) => state.playMedia);
   const pauseActiveMedia = useStore((state) => state.pauseActiveMedia);
+  const resumeActiveMedia = useStore((state) => state.resumeActiveMedia);
   const stopActiveMedia = useStore((state) => state.stopActiveMedia);
   const openMedia = useStore((state) => state.openMedia);
 
@@ -91,7 +102,7 @@ export const MiniMediaPlayer: React.FC = () => {
   useEffect(() => {
     const audio = getAudio();
     if (activeMedia?.type === "audio") {
-      if (audio.src !== activeMedia.url) {
+      if (audio.src !== resolvedUrl(activeMedia.url)) {
         audio.src = activeMedia.url;
       }
       if (activeMedia.isPlaying) {
@@ -368,7 +379,7 @@ export const MiniMediaPlayer: React.FC = () => {
                 aria-label={isPlaying ? t`Pause` : t`Play`}
                 className="p-1 rounded hover:bg-discord-dark-500/50 text-discord-text-normal shrink-0"
                 onClick={() =>
-                  isPlaying ? pauseActiveMedia() : playMedia(url, "audio")
+                  isPlaying ? pauseActiveMedia() : resumeActiveMedia()
                 }
               >
                 {isPlaying ? (
@@ -462,7 +473,7 @@ export const MiniMediaPlayer: React.FC = () => {
             aria-label={isPlaying ? t`Pause` : t`Play`}
             className="p-1 rounded hover:bg-discord-dark-500/50 text-discord-text-normal shrink-0"
             onClick={() =>
-              isPlaying ? pauseActiveMedia() : playMedia(url, "video")
+              isPlaying ? pauseActiveMedia() : resumeActiveMedia()
             }
           >
             {isPlaying ? (
@@ -575,7 +586,7 @@ export const MiniMediaPlayer: React.FC = () => {
             aria-label={isPlaying ? t`Pause` : t`Play`}
             className="p-1 rounded hover:bg-discord-dark-500/50 text-discord-text-normal shrink-0"
             onClick={() =>
-              isPlaying ? pauseActiveMedia() : playMedia(url, "embed")
+              isPlaying ? pauseActiveMedia() : resumeActiveMedia()
             }
           >
             {isPlaying ? (
