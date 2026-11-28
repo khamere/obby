@@ -6398,6 +6398,10 @@ msgstr "停止直播"
 msgid "Stop video"
 msgstr "關閉視訊"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "儲存空間已滿。請刪除聊天背景或自訂 CSS。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "已儲存的密碼"

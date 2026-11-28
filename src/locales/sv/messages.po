@@ -6398,6 +6398,10 @@ msgstr "Sluta streama"
 msgid "Stop video"
 msgstr "Stoppa video"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Lagringen är full. Ta bort chattbakgrunden eller egen CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Sparade lösenord"

@@ -13,6 +13,9 @@ import type {
   UISelections,
 } from "./types";
 
+// The command of the notice that a settings change could not be stored.
+export const STORAGE_FULL_COMMAND = "STORAGE_FULL";
+
 const KEYS = {
   SERVERS: "savedServers",
   METADATA: "serverMetadata",
@@ -30,6 +33,17 @@ const KEYS = {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+// The browser refuses a write when storage is full or closed to us. The change
+// still applies for this session, and the caller learns whether it will last.
+function write(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // A saved map that is unreadable or of the wrong shape reads as empty, so a
 // damaged key costs that one map instead of the whole app.
@@ -69,9 +83,8 @@ export const mentionLog = {
 
 export const bouncerGroupAccents = {
   load: (): Record<string, string> => loadRecord(KEYS.BOUNCER_GROUP_ACCENTS),
-  save: (map: Record<string, string>) => {
-    localStorage.setItem(KEYS.BOUNCER_GROUP_ACCENTS, JSON.stringify(map));
-  },
+  save: (map: Record<string, string>) =>
+    write(KEYS.BOUNCER_GROUP_ACCENTS, JSON.stringify(map)),
 };
 
 export const servers = {
@@ -92,9 +105,8 @@ export const servers = {
       .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
   },
 
-  save: (servers: ServerConfig[]) => {
-    localStorage.setItem(KEYS.SERVERS, JSON.stringify(servers));
-  },
+  save: (servers: ServerConfig[]) =>
+    write(KEYS.SERVERS, JSON.stringify(servers)),
 };
 
 // In-memory metadata cache. We intentionally do NOT persist user/channel
@@ -154,33 +166,28 @@ export const settings = {
     }
   },
 
-  save: (data: GlobalSettings) => {
-    localStorage.setItem(KEYS.SETTINGS, JSON.stringify(data));
-  },
+  save: (data: GlobalSettings) => write(KEYS.SETTINGS, JSON.stringify(data)),
 };
 
 export const channelOrder = {
   load: (): ChannelOrderMap => loadRecord(KEYS.CHANNEL_ORDER),
 
-  save: (data: ChannelOrderMap) => {
-    localStorage.setItem(KEYS.CHANNEL_ORDER, JSON.stringify(data));
-  },
+  save: (data: ChannelOrderMap) =>
+    write(KEYS.CHANNEL_ORDER, JSON.stringify(data)),
 };
 
 export const channelFolders = {
   load: (): ChannelFoldersMap => loadRecord(KEYS.CHANNEL_FOLDERS),
 
-  save: (data: ChannelFoldersMap) => {
-    localStorage.setItem(KEYS.CHANNEL_FOLDERS, JSON.stringify(data));
-  },
+  save: (data: ChannelFoldersMap) =>
+    write(KEYS.CHANNEL_FOLDERS, JSON.stringify(data)),
 };
 
 export const pinnedChats = {
   load: (): PinnedPrivateChatsMap => loadRecord(KEYS.PINNED_PMS),
 
-  save: (data: PinnedPrivateChatsMap) => {
-    localStorage.setItem(KEYS.PINNED_PMS, JSON.stringify(data));
-  },
+  save: (data: PinnedPrivateChatsMap) =>
+    write(KEYS.PINNED_PMS, JSON.stringify(data)),
 };
 
 // Private chats the user closed, with the time of the close. CHATHISTORY
@@ -190,9 +197,8 @@ export const pinnedChats = {
 export const closedChats = {
   load: (): ClosedPrivateChatsMap => loadRecord(KEYS.CLOSED_PMS),
 
-  save: (data: ClosedPrivateChatsMap) => {
-    localStorage.setItem(KEYS.CLOSED_PMS, JSON.stringify(data));
-  },
+  save: (data: ClosedPrivateChatsMap) =>
+    write(KEYS.CLOSED_PMS, JSON.stringify(data)),
 
   closedAt: (serverId: string, username: string): string | undefined =>
     closedChats.load()[serverId]?.[username.toLowerCase()],
@@ -290,9 +296,7 @@ export const uiSelections = {
     }
   },
 
-  save: (data: UISelections) => {
-    localStorage.setItem(KEYS.UI_SELECTION, JSON.stringify(data));
-  },
+  save: (data: UISelections) => write(KEYS.UI_SELECTION, JSON.stringify(data)),
 };
 
 export const migrationVersion = {

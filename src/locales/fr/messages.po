@@ -6398,6 +6398,10 @@ msgstr "Arrêter la diffusion"
 msgid "Stop video"
 msgstr "Arrêter la vidéo"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Le stockage est plein. Supprimez le fond du chat ou le CSS personnalisé."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Mots de passe enregistrés"

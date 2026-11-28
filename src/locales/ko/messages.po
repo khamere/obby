@@ -6398,6 +6398,10 @@ msgstr "스트리밍 중지"
 msgid "Stop video"
 msgstr "비디오 중지"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "저장 공간이 가득 찼습니다. 채팅 배경이나 사용자 CSS를 삭제하세요."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "저장된 비밀번호"

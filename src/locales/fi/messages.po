@@ -6398,6 +6398,10 @@ msgstr "Lopeta suoratoisto"
 msgid "Stop video"
 msgstr "Pysäytä video"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Tallennustila on täynnä. Poista keskustelun tausta tai oma CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Tallennetut salasanat"

@@ -4558,16 +4558,25 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   updateGlobalSettings: (settings: Partial<GlobalSettings>) => {
+    let saved = true;
     set((state) => {
       const newGlobalSettings = {
         ...state.globalSettings,
         ...settings,
       };
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
+      saved = saveGlobalSettingsToLocalStorage(newGlobalSettings);
       return {
         globalSettings: newGlobalSettings,
       };
     });
+    if (!saved)
+      get().addGlobalNotification({
+        type: "warn",
+        command: storage.STORAGE_FULL_COMMAND,
+        code: "",
+        message: storage.STORAGE_FULL_COMMAND,
+        serverId: "",
+      });
   },
 
   // Ignore list actions

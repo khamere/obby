@@ -6398,6 +6398,10 @@ msgstr "Yayını durdur"
 msgid "Stop video"
 msgstr "Videoyu durdur"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Depolama alanı dolu. Sohbet arka planını veya özel CSS'i kaldırın."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Kayıtlı parolalar"
