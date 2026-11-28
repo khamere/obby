@@ -138,4 +138,21 @@ describe("a chathistory batch cut off by a drop", () => {
       ),
     ).toEqual(["den line"]);
   });
+
+  it("leaves its edits off the next batch with the same id", () => {
+    feed("netA", ":irc.test BATCH +c chathistory #lounge");
+    feed("netA", "@batch=c :tamsin!u@h REDACT #den d1");
+    feed("netA", ":irc.test BATCH +c chathistory #den");
+    feed(
+      "netA",
+      "@batch=c;time=2026-01-02T10:05:00Z;msgid=d1 :tamsin!u@h PRIVMSG #den :den line",
+    );
+    feed("netA", ":irc.test BATCH -c");
+
+    expect(
+      (useStore.getState().messages["netA-netA-den"] ?? []).map(
+        (m) => m.content,
+      ),
+    ).toEqual(["den line"]);
+  });
 });
