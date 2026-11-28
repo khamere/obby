@@ -6,7 +6,6 @@
 //! drive: macOS has `screencapture`, and elsewhere it is ffmpeg, or
 //! wf-recorder on a wlroots compositor.
 
-use base64::Engine;
 use std::path::PathBuf;
 #[cfg(not(target_os = "windows"))]
 use std::process::Child;
@@ -368,16 +367,17 @@ fn discard_finished(state: &RecorderState) -> Result<(), String> {
     Ok(())
 }
 
-/// Hands the finished recording to the webview and takes it off disk. Base64
-/// rather than raw bytes, because how a byte response reaches JavaScript depends
-/// on which transport the webview negotiated, and a file that arrives subtly
-/// reshaped is one the filehost refuses without saying why.
+/// Hands the finished recording to the webview as raw bytes and takes it off
+/// disk. The page accepts both shapes a byte response can arrive in, so the
+/// file reaches the filehost exactly as it was written.
 #[tauri::command]
-pub async fn take_recording(app: tauri::AppHandle) -> Result<String, String> {
-    off_the_main_thread(app, take).await
+pub async fn take_recording(app: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
+    off_the_main_thread(app, take)
+        .await
+        .map(tauri::ipc::Response::new)
 }
 
-fn take(state: &RecorderState) -> Result<String, String> {
+fn take(state: &RecorderState) -> Result<Vec<u8>, String> {
     let path = state
         .finished
         .lock()
@@ -386,7 +386,7 @@ fn take(state: &RecorderState) -> Result<String, String> {
         .ok_or("no recording is waiting")?;
     let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
     let _ = std::fs::remove_file(&path);
-    Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
+    Ok(bytes)
 }
 
 /// Ends a recording so the file is complete, whichever way it was made.
@@ -465,15 +465,6 @@ mod tests {
         let (_, quiet) = record_command(rect(), "/tmp/out.mov", false);
         let (_, loud) = record_command(rect(), "/tmp/out.mov", true);
         assert!(loud.len() > quiet.len());
-    }
-
-    // The filehost identifies a file by its first bytes, so a QuickTime header
-    // has to survive the trip to the webview exactly.
-    #[test]
-    fn base64_round_trips_the_bytes_a_recording_starts_with() {
-        let header = b"\x00\x00\x00\x14ftypqt  ";
-        let encoded = base64::engine::general_purpose::STANDARD.encode(header);
-        assert_eq!(encoded, "AAAAFGZ0eXBxdCAg");
     }
 
     #[test]
