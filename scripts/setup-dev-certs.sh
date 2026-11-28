@@ -11,7 +11,10 @@ mkcert -install
 env_file="$(dirname "$0")/../.env"
 caroot_line="MKCERT_CAROOT=$(mkcert -CAROOT)"
 # .env also holds the developer's own settings, so we replace only our key.
-{ grep -v '^MKCERT_CAROOT=' "$env_file" 2>/dev/null || true; echo "$caroot_line"; } > "$env_file.tmp"
-cat "$env_file.tmp" > "$env_file"
-rm "$env_file.tmp"
+# We rewrite .env in place from memory so it keeps its mode, and stop on a read error before writing.
+rest=""
+if [ -e "$env_file" ]; then
+  rest=$(grep -v '^MKCERT_CAROOT=' "$env_file") || [ $? -eq 1 ]
+fi
+{ [ -z "$rest" ] || printf '%s\n' "$rest"; echo "$caroot_line"; } > "$env_file"
 echo "Done. Run: docker compose --profile testing up -d"

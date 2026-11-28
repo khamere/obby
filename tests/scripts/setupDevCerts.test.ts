@@ -63,4 +63,31 @@ describe.skipIf(process.platform === "win32")("setup-dev-certs.sh", () => {
       "VITE_HIDE_SERVER_LIST=true\nMKCERT_CAROOT=/ca/root\n",
     );
   });
+
+  it("writes .env in place without a side file that would not keep its mode", () => {
+    fs.writeFileSync(envFile(), "VITE_HIDE_SERVER_LIST=true\n", {
+      mode: 0o600,
+    });
+    // A directory where a side file would go makes any such write fail.
+    fs.mkdirSync(`${envFile()}.tmp`);
+    run();
+    expect(fs.readFileSync(envFile(), "utf8")).toBe(
+      "VITE_HIDE_SERVER_LIST=true\nMKCERT_CAROOT=/ca/root\n",
+    );
+    expect(fs.statSync(envFile()).mode & 0o777).toBe(0o600);
+  });
+
+  it("leaves .env untouched when it cannot be read", () => {
+    fs.writeFileSync(envFile(), "VITE_HIDE_SERVER_LIST=true\n");
+    // A stand-in grep with a read error, since file modes do not stop root.
+    fs.writeFileSync(
+      path.join(root, "bin/grep"),
+      "#!/bin/sh\necho 'grep: .env: Permission denied' >&2\nexit 2\n",
+      { mode: 0o755 },
+    );
+    expect(run).toThrow();
+    expect(fs.readFileSync(envFile(), "utf8")).toBe(
+      "VITE_HIDE_SERVER_LIST=true\n",
+    );
+  });
 });
