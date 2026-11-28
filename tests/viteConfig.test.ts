@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Vite and esbuild refuse to load under jsdom, so we read the build options
@@ -8,7 +9,7 @@ function buildOptionsWith(env: Record<string, string>) {
   const childEnv = { ...process.env };
   delete childEnv.TAURI_DEBUG;
   delete childEnv.TAURI_ENV_DEBUG;
-  const configUrl = `file://${path.resolve("vite.config.ts")}`;
+  const configUrl = pathToFileURL(path.resolve("vite.config.ts")).href;
   const output = execFileSync(
     process.execPath,
     [
