@@ -72,6 +72,15 @@ describe("container start script", () => {
     ]);
   });
 
+  test.each([
+    ["#lobby,#it'", ["#lobby", "#it'"]],
+    ['"#lobby,#it', ['"#lobby', "#it"]],
+    [`"#lobby,#it'`, ['"#lobby', "#it'"]],
+  ])("keeps the unpaired quote in the channel list %s", (channels, names) => {
+    runScript({ VITE_DEFAULT_IRC_CHANNELS: channels });
+    expect(readConfig().VITE_DEFAULT_IRC_CHANNELS).toEqual(names);
+  });
+
   test.each([['Say "hi" net'], ["Back\\slash & co"], ["a|b\\\\c"]])(
     "writes a valid manifest for the network name %s",
     (name) => {
