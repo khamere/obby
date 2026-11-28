@@ -2067,7 +2067,11 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     store.setState((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
-      const lowered = target.toLowerCase();
+      // A peer deleting their private message aims it at our nick.
+      const ownNick = ircClient.getCurrentUser(serverId)?.username;
+      const lowered = (
+        target.toLowerCase() === ownNick?.toLowerCase() ? sender : target
+      ).toLowerCase();
       const channel: Channel | PrivateChat | undefined = ircClient.isChannel(
         serverId,
         target,
