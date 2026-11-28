@@ -174,4 +174,23 @@ describe("removing a server forgets what we kept for it", () => {
     expect(useStore.getState().bouncers).toEqual({});
     expect(Object.keys(useStore.getState().channelOrder)).toEqual([KEPT]);
   });
+
+  test("a removed server's open game lets the next invite open its own", () => {
+    useStore.setState({
+      tictactoe: { games: {}, open: { serverId: NETWORK, opponent: "bob" } },
+    });
+
+    useStore.getState().deleteServer(NETWORK);
+
+    expect(useStore.getState().tictactoe.open).toBeNull();
+  });
+
+  test("removing another server keeps the open game", () => {
+    const open = { serverId: KEPT, opponent: "bob" };
+    useStore.setState({ tictactoe: { games: {}, open } });
+
+    useStore.getState().deleteServer(NETWORK);
+
+    expect(useStore.getState().tictactoe.open).toEqual(open);
+  });
 });

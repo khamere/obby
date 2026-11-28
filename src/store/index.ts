@@ -421,8 +421,11 @@ function withoutServerState(
     historyWindows: withoutServerChats(state.historyWindows, ids, keptIds),
     typingUsers: withoutServerChats(state.typingUsers, ids, keptIds),
     tictactoe: {
-      ...state.tictactoe,
       games: withoutServers(state.tictactoe.games, ids),
+      open:
+        state.tictactoe.open && ids.has(state.tictactoe.open.serverId)
+          ? null
+          : state.tictactoe.open,
     },
     ...(mentionLog.length < state.mentionLog.length ? { mentionLog } : {}),
   };
