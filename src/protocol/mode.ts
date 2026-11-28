@@ -52,8 +52,13 @@ function handleChannelMode(
   const channel = server.channels.find((c: Channel) => c.name === channelName);
   if (!channel) return;
 
-  // Parse the modestring and apply mode changes
-  const changes = parseModestring(modestring, modeargs, server.chanmodes);
+  const statusModes = prefixModes(server.prefix);
+  const changes = parseModestring(
+    modestring,
+    modeargs,
+    server.chanmodes,
+    statusModes,
+  );
 
   if (!historic) {
     // Apply the mode changes to users
@@ -63,7 +68,7 @@ function handleChannelMode(
     applyListModeChanges(serverId, channel, sender, changes, useStore);
 
     // Update channel modes
-    updateChannelModes(serverId, channel, changes, useStore);
+    updateChannelModes(serverId, channel, changes, statusModes, useStore);
   }
 
   // Send notification message
@@ -79,7 +84,8 @@ interface ModeChange {
 function parseModestring(
   modestring: string,
   modeargs: string[],
-  chanmodes?: string,
+  chanmodes: string | undefined,
+  statusModes: string,
 ): ModeChange[] {
   const changes: ModeChange[] = [];
   let argIndex = 0;
@@ -108,6 +114,7 @@ function parseModestring(
       groupB,
       groupC,
       groupD,
+      statusModes,
     );
 
     const change: ModeChange = {
@@ -190,11 +197,12 @@ function updateChannelModes(
   serverId: string,
   channel: Channel,
   changes: ModeChange[],
+  statusModes: string,
   useStore: typeof AppState,
 ) {
   // Only update if there are actual channel mode changes (not user status or list mode changes)
   const channelModeChanges = changes.filter(
-    (change) => !isUserStatusMode(change.mode) && !isListMode(change.mode),
+    (change) => !statusModes.includes(change.mode) && !isListMode(change.mode),
   );
 
   if (channelModeChanges.length === 0) return;
@@ -244,10 +252,9 @@ function updateChannelModes(
   });
 }
 
-function isUserStatusMode(mode: string): boolean {
-  // Check if this is a user status mode (op, voice, etc.) that takes a nickname as argument
-  // These are handled separately and shouldn't affect channel.modes
-  return "ovhqa".includes(mode);
+// A server names its member status modes in PREFIX, and we fall back to the common ones when it sends none.
+function prefixModes(prefix: string | undefined): string {
+  return Object.keys(parsePrefix(prefix ?? "")).join("") || "ovhqa";
 }
 
 function isListMode(mode: string): boolean {
@@ -263,12 +270,13 @@ function modeRequiresArg(
   groupB: string,
   groupC: string,
   groupD: string,
+  statusModes = "ovhqa",
 ): boolean {
   if (groupA.includes(mode) || groupB.includes(mode)) return true;
   if (groupC.includes(mode)) return action === "+";
   if (groupD.includes(mode)) return false;
   // Fallback when CHANMODES is absent
-  if ("ovhqa".includes(mode) || "beI".includes(mode)) return true;
+  if (statusModes.includes(mode) || "beI".includes(mode)) return true;
   if (mode === "k" || mode === "l") return action === "+";
   return false;
 }

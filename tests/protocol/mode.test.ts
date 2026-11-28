@@ -490,6 +490,42 @@ describe("MODE Protocol Handler", () => {
       expect(updatedUser?.status).toBe("~");
     });
 
+    test("gives a member a rank named only in the server's PREFIX", () => {
+      registerModeHandler(mockIRCClient as unknown as IRCClient, useStore);
+      const modeHandler = mockIRCClient.on.mock.calls.find(
+        (call) => call[0] === "MODE",
+      )?.[1];
+      const server = serverWithUser();
+      server.prefix = "(Yqaohv)!~&@%+";
+      server.chanmodes = "Ibe,k,fl,CEMRUimnstu";
+      server.channels[0].modes = "+nt";
+      server.channels[0].users.push({
+        id: "user2",
+        username: "user2",
+        status: "",
+        isOnline: true,
+      });
+      useStore.setState({ servers: [server] });
+
+      modeHandler({
+        serverId: "test-server",
+        sender: "irc.example.com",
+        target: "#testchannel",
+        modestring: "+Yv",
+        modeargs: ["user1", "user2"],
+      });
+
+      const channel = useStore.getState().servers[0].channels[0];
+      expect(channel.users.map((u) => [u.username, u.status])).toEqual([
+        ["user1", "!"],
+        ["user2", "+"],
+      ]);
+      expect(channel.modes).toBe("+nt");
+      expect(
+        useStore.getState().messages["test-server-test-channel"][0].content,
+      ).toBe("sets mode: +Yv user1 user2");
+    });
+
     test("should handle multiple prefixes on same user", () => {
       registerModeHandler(mockIRCClient as unknown as IRCClient, useStore);
 
