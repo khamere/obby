@@ -69,6 +69,13 @@ export class TCPSocket implements ISocket {
       }
 
       if (payload.event.connected === false) {
+        // A server that turns us away can hang up before the connect returns,
+        // and a caller waiting to open hears only about a failed connect.
+        if (this._readyState === 0 && !payload.event.error) {
+          this.onerror?.(
+            new Error("The server closed the connection before it opened"),
+          );
+        }
         this.isConnected = false;
         this._readyState = 3; // CLOSED
         this.onclose?.();

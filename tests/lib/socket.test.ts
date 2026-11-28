@@ -125,6 +125,46 @@ describe("TCPSocket", () => {
     expect(() => socket.send("PING x")).toThrow(/not connected/);
   });
 
+  // A server that throttles or bans a client hangs up right after accepting it,
+  // and a caller that only listens for close once open would wait forever.
+  it("reports a server that hangs up before the connect returns as a failed connect", async () => {
+    const socket = new TCPSocket("ircs://irc.example:6697");
+    const onopen = vi.fn();
+    const onerror = vi.fn();
+    socket.onopen = onopen;
+    socket.onerror = onerror;
+    const clientId = (invoke.mock.calls[0][1] as { clientId: string }).clientId;
+
+    for (const handler of nativeEvents.handlers) {
+      handler({ payload: { id: clientId, event: { connected: false } } });
+    }
+    finishConnect();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(onerror).toHaveBeenCalledTimes(1);
+    expect(onopen).not.toHaveBeenCalled();
+    expect(socket.readyState).toBe(3);
+  });
+
+  it("reports a read error before the connect returns only once", () => {
+    const socket = new TCPSocket("ircs://irc.example:6697");
+    const onerror = vi.fn();
+    socket.onerror = onerror;
+    const clientId = (invoke.mock.calls[0][1] as { clientId: string }).clientId;
+
+    for (const handler of nativeEvents.handlers) {
+      handler({
+        payload: {
+          id: clientId,
+          event: { error: "Read error: reset", connected: false },
+        },
+      });
+    }
+
+    expect(onerror).toHaveBeenCalledTimes(1);
+  });
+
   it("opens normally when nothing closed it first", async () => {
     const socket = new TCPSocket("ircs://irc.example:6697");
     const onopen = vi.fn();
