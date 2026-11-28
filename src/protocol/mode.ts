@@ -365,6 +365,11 @@ function generateModestringAndArgs(
   };
 }
 
+// Servers match list masks without regard to case, so a removal may name an entry in other letters than the list shows.
+function sameMask(mask: string, arg: string | undefined): boolean {
+  return mask.toLowerCase() === arg?.toLowerCase();
+}
+
 function applyListModeChanges(
   serverId: string,
   channel: Channel,
@@ -389,7 +394,7 @@ function applyListModeChanges(
             if (change.action === "+") {
               // Add ban - this replaces any existing ban with the same mask
               updatedChannel.bans = bans.filter(
-                (ban) => ban.mask !== change.arg,
+                (ban) => !sameMask(ban.mask, change.arg),
               );
               updatedChannel.bans.push({
                 mask: change.arg,
@@ -399,7 +404,7 @@ function applyListModeChanges(
             } else if (change.action === "-") {
               // Remove ban
               updatedChannel.bans = bans.filter(
-                (ban) => ban.mask !== change.arg,
+                (ban) => !sameMask(ban.mask, change.arg),
               );
             }
           } else if (change.mode === "e" && change.arg) {
@@ -408,7 +413,7 @@ function applyListModeChanges(
             if (change.action === "+") {
               // Add exception - this replaces any existing exception with the same mask
               updatedChannel.exceptions = exceptions.filter(
-                (exception) => exception.mask !== change.arg,
+                (exception) => !sameMask(exception.mask, change.arg),
               );
               updatedChannel.exceptions.push({
                 mask: change.arg,
@@ -418,7 +423,7 @@ function applyListModeChanges(
             } else if (change.action === "-") {
               // Remove exception
               updatedChannel.exceptions = exceptions.filter(
-                (exception) => exception.mask !== change.arg,
+                (exception) => !sameMask(exception.mask, change.arg),
               );
             }
           } else if (change.mode === "I" && change.arg) {
@@ -427,7 +432,7 @@ function applyListModeChanges(
             if (change.action === "+") {
               // Add invite - this replaces any existing invite with the same mask
               updatedChannel.invites = invites.filter(
-                (invite) => invite.mask !== change.arg,
+                (invite) => !sameMask(invite.mask, change.arg),
               );
               updatedChannel.invites.push({
                 mask: change.arg,
@@ -437,7 +442,7 @@ function applyListModeChanges(
             } else if (change.action === "-") {
               // Remove invite
               updatedChannel.invites = invites.filter(
-                (invite) => invite.mask !== change.arg,
+                (invite) => !sameMask(invite.mask, change.arg),
               );
             }
           }
