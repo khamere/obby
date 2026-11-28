@@ -202,4 +202,69 @@ describe("Nickname retry functionality", () => {
     // Clean up
     changeNickSpy.mockRestore();
   });
+
+  const stateFor = (isRegistered: boolean) =>
+    ({
+      servers: [
+        {
+          id: "test-server",
+          name: "Test Server",
+          host: "test.com",
+          port: 6667,
+          isConnected: true,
+          isRegistered,
+          channels: [],
+          privateChats: [],
+          users: [],
+        },
+      ],
+      ui: {
+        selectedServerId: "test-server",
+        perServerSelections: {},
+        ...defaultUIExtensions,
+      },
+      addGlobalNotification: vi.fn(),
+      appendRawLogLine: vi.fn(),
+    }) as unknown as AppState;
+
+  const taken = (nick: string) => ({
+    serverId: "test-server",
+    code: "433",
+    error: "Nickname already in use",
+    nick,
+    message: "Nickname is already in use",
+  });
+
+  it("keeps the nick of a registered user and shows the refusal", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    const state = stateFor(true);
+    vi.spyOn(useStore, "getState").mockReturnValue(state);
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+
+    ircClient.triggerEvent("NICK_ERROR", taken("othernick"));
+
+    expect(changeNickSpy).not.toHaveBeenCalled();
+    expect(state.addGlobalNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "433", target: "othernick" }),
+    );
+    changeNickSpy.mockRestore();
+  });
+
+  it("stops retrying during registration after three underscores", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    const state = stateFor(false);
+    vi.spyOn(useStore, "getState").mockReturnValue(state);
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+
+    ircClient.triggerEvent("NICK_ERROR", taken("testuser__"));
+    expect(changeNickSpy).toHaveBeenCalledWith("test-server", "testuser___");
+    changeNickSpy.mockClear();
+
+    ircClient.triggerEvent("NICK_ERROR", taken("testuser___"));
+    expect(changeNickSpy).not.toHaveBeenCalled();
+    expect(state.addGlobalNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "433", target: "testuser___" }),
+    );
+    changeNickSpy.mockRestore();
+  });
 });

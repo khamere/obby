@@ -1033,7 +1033,11 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
   });
 
   ircClient.on("NICK_ERROR", ({ serverId, code, error, nick, message }) => {
-    if (code === "433" && nick) {
+    // Only registration needs some nick to go on, so a registered user keeps their nick, and we stop after a few tries.
+    const registered = store
+      .getState()
+      .servers.find((s) => s.id === serverId)?.isRegistered;
+    if (code === "433" && nick && !registered && !nick.endsWith("___")) {
       const newNick = `${nick}_`;
       ircClient.changeNick(serverId, newNick);
 
