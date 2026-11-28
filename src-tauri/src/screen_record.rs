@@ -18,6 +18,8 @@ use tauri::Manager;
 
 /// How long a recorder gets to finish its file once asked to stop.
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long a recorder gets when the app quits, which nobody should wait on.
+const QUIT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// The rectangle to record, in desktop points with the origin at the top left
 /// of the primary screen.
@@ -346,13 +348,19 @@ fn to_mp4(source: &std::path::Path) -> String {
 
 #[tauri::command]
 pub async fn cancel_region_recording(app: tauri::AppHandle) -> Result<(), String> {
-    off_the_main_thread(app, cancel).await
+    off_the_main_thread(app, |state| cancel(state, STOP_TIMEOUT)).await
 }
 
-fn cancel(state: &RecorderState) -> Result<(), String> {
+/// Ends a recording still running when the app quits, so its recorder does not
+/// go on filling the disk, and removes the files nobody will take now.
+pub fn shut_down(state: &RecorderState) {
+    let _ = cancel(state, QUIT_TIMEOUT);
+}
+
+fn cancel(state: &RecorderState, timeout: Duration) -> Result<(), String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     if let Some(recording) = slot.take() {
-        let _ = finish(recording.backend, STOP_TIMEOUT);
+        let _ = finish(recording.backend, timeout);
         let _ = std::fs::remove_file(&recording.path);
     }
     discard_finished(state)
@@ -487,6 +495,37 @@ mod tests {
         );
         // SAFETY: signal 0 only asks whether the process still exists.
         assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+    }
+
+    #[test]
+    fn quitting_ends_the_recorder_and_removes_its_files() {
+        let dir = std::env::temp_dir().join(format!("obby-quit-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let running_path = dir.join("running.mp4");
+        let finished_path = dir.join("finished.mp4");
+        std::fs::write(&running_path, b"partial").unwrap();
+        std::fs::write(&finished_path, b"done").unwrap();
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        let pid = child.id() as libc::pid_t;
+        std::thread::sleep(Duration::from_millis(200));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: running_path.clone(),
+        });
+        *state.finished.lock().unwrap() = Some(finished_path.clone());
+
+        shut_down(&state);
+
+        // SAFETY: signal 0 only asks whether the process still exists.
+        assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+        assert!(!running_path.exists());
+        assert!(!finished_path.exists());
+        assert!(state.running.lock().unwrap().is_none());
+        let _ = std::fs::remove_dir(&dir);
     }
 
     // Sending QuickTime would mean sending something half the clients reading
