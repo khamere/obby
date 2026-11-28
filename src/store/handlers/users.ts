@@ -1032,12 +1032,20 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     appendMessage(store, serverId, targetChannelId, inviteMessage);
   });
 
+  // A server can cut a retried nick back to its NICKLEN, so we count our retries on each connection.
+  const nickRetries = new Map<string, number>();
+  ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
+    if (connectionState === "connected") nickRetries.delete(serverId);
+  });
+
   ircClient.on("NICK_ERROR", ({ serverId, code, error, nick, message }) => {
     // Only registration needs some nick to go on, so a registered user keeps their nick, and we stop after a few tries.
     const registered = store
       .getState()
       .servers.find((s) => s.id === serverId)?.isRegistered;
-    if (code === "433" && nick && !registered && !nick.endsWith("___")) {
+    const retries = nickRetries.get(serverId) ?? 0;
+    if (code === "433" && nick && !registered && retries < 3) {
+      nickRetries.set(serverId, retries + 1);
       const newNick = `${nick}_`;
       ircClient.changeNick(serverId, newNick);
 
