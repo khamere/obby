@@ -182,4 +182,31 @@ describe("ProfilePane", () => {
     await waitFor(() => expect(screen.queryByText("Open Link")).toBeNull());
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
+
+  it("opens a channel we are in under a different case instead of joining it again", () => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    const selectChannel = vi.fn();
+    const joinChannel = vi.fn();
+    useStore.setState({ selectChannel, joinChannel } as never);
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        channels: "@#chan",
+      },
+    });
+    const server = useStore.getState().servers[0];
+    useStore.setState({
+      servers: [
+        { ...server, channels: [{ id: "c1", name: "#Chan", users: [] }] },
+      ],
+    } as never);
+
+    render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getByTitle("Join #chan"));
+
+    expect(selectChannel).toHaveBeenCalledWith("c1", { navigate: true });
+    expect(joinChannel).not.toHaveBeenCalled();
+  });
 });
