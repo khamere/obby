@@ -3704,6 +3704,7 @@ msgstr "Iniciar sesión"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Iniciar sesión de nuevo"
 
@@ -6587,6 +6588,7 @@ msgstr "El servidor rechazó tu entrada. Revisa los modos del canal e inténtalo
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "El servidor rechazó tu inicio de sesión. Corrige tu nombre de cuenta o contraseña para conectarte"
 

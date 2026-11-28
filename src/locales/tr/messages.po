@@ -3704,6 +3704,7 @@ msgstr "Giriş yap"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Tekrar giriş yap"
 
@@ -6587,6 +6588,7 @@ msgstr "Sunucu katılımınızı reddetti. Kanal modlarını kontrol edip tekrar
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Sunucu girişini reddetti. Bağlanmak için hesap adını veya şifreni düzelt"
 

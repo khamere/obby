@@ -9,6 +9,7 @@ import {
   FaPencilAlt,
   FaPlay,
   FaPlus,
+  FaSignInAlt,
   FaTrash,
 } from "react-icons/fa";
 import { v5 as uuidv5 } from "uuid";
@@ -16,6 +17,7 @@ import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import ircClient from "../../lib/ircClient";
 import useStore from "../../store";
 import type { BouncerNetwork } from "../../types";
+import { editConnection } from "../layout/NetworkMenu";
 import { BouncerNetworkForm } from "./BouncerNetworkForm";
 
 interface BouncerNetworksPanelProps {
@@ -259,7 +261,26 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
       <div className="overflow-y-auto flex-1 min-h-0">
         {mode.kind === "list" && (
           <div>
-            {!bouncer?.listed && networks.length === 0 ? (
+            {server?.loginRefused && networks.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+                <FaExclamationCircle className="text-4xl text-red-400" />
+                <p className="text-sm text-discord-text-muted max-w-sm">
+                  <Trans>
+                    The server refused your login. Fix your account name or
+                    password to connect
+                  </Trans>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => editConnection(bouncerServerId, "auth")}
+                  className={`mt-2 px-4 py-2 rounded button-primary text-sm font-semibold flex items-center gap-2 transition-colors ${
+                    isTouch ? "min-h-11" : ""
+                  }`}
+                >
+                  <FaSignInAlt /> <Trans>Log in again</Trans>
+                </button>
+              </div>
+            ) : !bouncer?.listed && networks.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 p-10 text-discord-text-muted">
                 <div className="w-8 h-8 border-2 border-discord-text-muted border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm">

@@ -3704,6 +3704,7 @@ msgstr "Anmelden"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Erneut anmelden"
 
@@ -6587,6 +6588,7 @@ msgstr "Der Server hat deinen Beitritt abgelehnt. Prüfe die Kanalmodi und versu
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Der Server hat deine Anmeldung abgelehnt. Korrigiere deinen Kontonamen oder dein Passwort, um dich zu verbinden"
 

@@ -3704,6 +3704,7 @@ msgstr "Logga in"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Logga in igen"
 
@@ -6587,6 +6588,7 @@ msgstr "Servern nekade dig att gå med. Kontrollera kanalens lägen och försök
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Servern nekade din inloggning. Åtgärda ditt kontonamn eller lösenord för att ansluta"
 

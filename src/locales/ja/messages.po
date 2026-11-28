@@ -3704,6 +3704,7 @@ msgstr "ログイン"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "再度ログイン"
 
@@ -6587,6 +6588,7 @@ msgstr "サーバーが参加を拒否しました。チャンネルモードを
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "サーバーがログインを拒否しました。接続するにはアカウント名またはパスワードを修正してください"
 

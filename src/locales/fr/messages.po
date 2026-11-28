@@ -3704,6 +3704,7 @@ msgstr "Se connecter"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Se reconnecter"
 
@@ -6587,6 +6588,7 @@ msgstr "Le serveur a refusé votre entrée. Vérifiez les modes du salon et rée
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Le serveur a refusé votre connexion. Corrigez votre nom de compte ou votre mot de passe pour vous connecter"
 

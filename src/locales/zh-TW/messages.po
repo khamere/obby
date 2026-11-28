@@ -3704,6 +3704,7 @@ msgstr "登入"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "重新登入"
 
@@ -6587,6 +6588,7 @@ msgstr "伺服器拒絕了你的加入。請檢查頻道模式後再試一次。
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "伺服器拒絕了你的登入。請修正帳號名稱或密碼後再連線"
 

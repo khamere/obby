@@ -3704,6 +3704,7 @@ msgstr "Войти"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Войти снова"
 
@@ -6587,6 +6588,7 @@ msgstr "Сервер отклонил ваш вход. Проверьте реж
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Сервер отклонил вход. Исправьте имя учётной записи или пароль, чтобы подключиться"
 
