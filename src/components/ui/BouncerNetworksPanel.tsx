@@ -392,6 +392,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
 
         {mode.kind === "edit" && editingNetwork && (
           <BouncerNetworkForm
+            key={editingNetwork.netid}
             initial={editingNetwork.attributes}
             errorAttribute={errorForForm?.attribute}
             errorMessage={errorForForm?.description}
