@@ -484,6 +484,10 @@ export const ChannelMessageList = forwardRef<
     const readMarker = channel ? channel.readMarker : privateChat?.readMarker;
     const isServerConnected =
       servers.find((s) => s.id === serverId)?.isConnected === true;
+    // A private chat gets no history load of its own after a reconnect, so we look for an edge in view once the server has welcomed us.
+    const isPrivateChatReady =
+      !!privateChat &&
+      servers.find((s) => s.id === serverId)?.isRegistered === true;
     // An empty older page ends the history only until the chat offers more or reconnects, so we ask again then.
     const olderOfferRef = useRef({ serverHasMore, isServerConnected });
     useLayoutEffect(() => {
@@ -1212,6 +1216,7 @@ export const ChannelMessageList = forwardRef<
       isLoadingNewer,
       isActive,
       isHoldingJump,
+      isPrivateChatReady,
     ]);
 
     // Auto-scroll on new messages — skip when this channel is hidden (display:none).

@@ -773,6 +773,28 @@ describe("a list a page covered while the chat came to offer older history", () 
     expect(requests()).toBe(1);
   });
 
+  it("asks for the older page on its own once the server welcomes us after a reconnect", () => {
+    const { offerOlderHistory, uncover } = renderCoveredList(300, 0);
+    offerOlderHistory();
+    const setLink = (isConnected: boolean, isRegistered: boolean) =>
+      act(() => {
+        useStore.setState((state) => ({
+          servers: state.servers.map((server) => ({
+            ...server,
+            isConnected,
+            isRegistered,
+          })),
+        }));
+      });
+    setLink(false, false);
+    uncover();
+    setLink(true, false);
+    expect(requests()).toBe(0);
+
+    setLink(true, true);
+    expect(requests()).toBe(1);
+  });
+
   // The placeholders above the first message are 150px tall and scroll with the rows.
   const scrollPlaceholdersBy = (scrolledPx: number) => {
     const placeholders = document.querySelector(
