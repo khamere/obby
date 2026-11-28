@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import { v5 as uuidv5 } from "uuid";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
+import ircClient from "../../lib/ircClient";
 import useStore from "../../store";
 import type { BouncerNetwork } from "../../types";
 import { BouncerNetworkForm } from "./BouncerNetworkForm";
@@ -105,21 +106,41 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
     consumePendingBouncerEdit();
   }, [pendingBouncerEdit, bouncerServerId]);
 
-  // Close the inline form optimistically after 500ms with no FAIL;
-  // also LISTNETWORKS to cover deployments without bouncer-networks-notify.
+  // The bouncer answers an add or a change with an acknowledgement or a FAIL,
+  // however long that takes, so the form stays open until one arrives.
+  const notifyEnabled = bouncer?.notifyEnabled;
   // biome-ignore lint/correctness/useExhaustiveDependencies: store actions have unstable refs
   useEffect(() => {
-    if (!bouncer || !pendingFor) return;
-    const timer = setTimeout(() => {
-      if (!bouncer.lastError) {
-        if (pendingFor !== "*") setConfirmedSuccessFor(pendingFor);
-        setMode({ kind: "list" });
-        setPendingFor(null);
-        bouncerListNetworks(bouncerServerId);
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [bouncer, pendingFor, bouncerServerId]);
+    if (!pendingFor) return;
+    const settle = ({
+      serverId,
+      netid,
+    }: {
+      serverId: string;
+      netid: string;
+    }) => {
+      if (serverId !== bouncerServerId) return;
+      if (pendingFor !== "*" && netid !== pendingFor) return;
+      if (pendingFor !== "*") setConfirmedSuccessFor(pendingFor);
+      setMode({ kind: "list" });
+      setPendingFor(null);
+      // Only a bouncer with the notify capability sends the changed network on its own.
+      if (!notifyEnabled) bouncerListNetworks(bouncerServerId);
+    };
+    if (pendingFor === "*") {
+      ircClient.on("BOUNCER_ADDNETWORK_OK", settle);
+      return () => ircClient.deleteHook("BOUNCER_ADDNETWORK_OK", settle);
+    }
+    ircClient.on("BOUNCER_CHANGENETWORK_OK", settle);
+    return () => ircClient.deleteHook("BOUNCER_CHANGENETWORK_OK", settle);
+  }, [pendingFor, bouncerServerId, notifyEnabled]);
+
+  // An answer comes only on the session that got the request, so a dropped
+  // control connection leaves the form free to send it again.
+  const isConnected = server?.isConnected;
+  useEffect(() => {
+    if (!isConnected && pendingFor) setPendingFor(null);
+  }, [isConnected, pendingFor]);
 
   const lastError = bouncer?.lastError;
   const errorForForm = useMemo(() => {

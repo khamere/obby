@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BouncerNetworksPanel } from "../../src/components/ui/BouncerNetworksPanel";
+import ircClient from "../../src/lib/ircClient";
 import useStore from "../../src/store";
 
 vi.mock("../../src/hooks/useIsTouchInput", () => ({
@@ -28,6 +29,15 @@ const clearError = () =>
 const bouncerAddNetwork = vi.fn(clearError);
 const bouncerChangeNetwork = vi.fn(clearError);
 const bouncerListNetworks = vi.fn();
+
+// Lines as soju sends them, through the client's own parser, which names a
+// line without a source after the connection it came on.
+const client = ircClient as unknown as {
+  servers: Map<string, { id: string; name: string }>;
+  handleMessage(data: string, serverId: string): void;
+};
+client.servers.set("bnc", { id: "bnc", name: "bouncer" });
+const receive = (line: string) => act(() => client.handleMessage(line, "bnc"));
 
 const failWith = (subcommand: string, description: string) =>
   act(() =>
@@ -118,5 +128,102 @@ describe("BouncerNetworksPanel waits for the bouncer's answer", () => {
     expect(bouncerChangeNetwork).toHaveBeenLastCalledWith("bnc", "7", {
       name: "ergo2",
     });
+  });
+
+  it("keeps the form open on a slow link until the bouncer refuses", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("ergo");
+
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("ergo");
+
+    failWith("CHANGENETWORK", "Failed to update network");
+    expect(screen.getByText("Failed to update network")).toBeInTheDocument();
+    expect(bouncerListNetworks).not.toHaveBeenCalled();
+  });
+
+  it("closes the form when the bouncer acknowledges the change", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+
+    receive("BOUNCER NETWORK 7 name=Renamed;state=connected");
+    expect(screen.getByTestId("bouncer-form-name")).toBeInTheDocument();
+
+    receive("BOUNCER CHANGENETWORK 7");
+    expect(screen.queryByTestId("bouncer-form-name")).toBeNull();
+    expect(screen.getByTestId("bouncer-row-edit-7")).toBeInTheDocument();
+    // The notify capability already brought the changed network.
+    expect(bouncerListNetworks).not.toHaveBeenCalled();
+  });
+
+  it("asks for the list after an acknowledgement when the bouncer does not notify", () => {
+    seed({ notifyEnabled: false });
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+
+    receive("BOUNCER CHANGENETWORK 7");
+    expect(screen.queryByTestId("bouncer-form-name")).toBeNull();
+    expect(bouncerListNetworks).toHaveBeenCalledWith("bnc");
+  });
+
+  it("ignores the acknowledgement of another network", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+
+    receive("BOUNCER CHANGENETWORK 8");
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("Renamed");
+  });
+
+  it("closes the add form when the bouncer acknowledges the new network", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    fireEvent.click(screen.getByTestId("bouncer-add-network-button"));
+    fireEvent.change(screen.getByTestId("bouncer-form-host"), {
+      target: { value: "irc.example.net" },
+    });
+    fireEvent.click(screen.getByTestId("bouncer-form-save"));
+    expect(bouncerAddNetwork).toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByTestId("bouncer-form-host")).toBeInTheDocument();
+
+    receive("BOUNCER ADDNETWORK 8");
+    expect(screen.queryByTestId("bouncer-form-host")).toBeNull();
+  });
+
+  it("lets the user save again after saving while the control connection is down", () => {
+    testStore.setState({
+      servers: [{ id: "bnc", name: "bouncer", isConnected: false }],
+    });
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+
+    act(() =>
+      testStore.setState({
+        servers: [{ id: "bnc", name: "bouncer", isConnected: true }],
+      }),
+    );
+
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("Renamed");
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
+  });
+
+  it("lets the user save again after the control connection drops", () => {
+    render(<BouncerNetworksPanel bouncerServerId="bnc" />);
+    editName("Renamed");
+    expect(screen.getByTestId("bouncer-form-save")).toBeDisabled();
+
+    act(() =>
+      testStore.setState({
+        servers: [{ id: "bnc", name: "bouncer", isConnected: false }],
+      }),
+    );
+    act(() =>
+      testStore.setState({
+        servers: [{ id: "bnc", name: "bouncer", isConnected: true }],
+      }),
+    );
+
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("Renamed");
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
   });
 });
