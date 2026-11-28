@@ -128,6 +128,23 @@ describe("bouncerConnectNetwork action", () => {
     expect(child?.oauth).toBeUndefined();
   });
 
+  test("marks the child disconnected when its socket never opens", async () => {
+    vi.mocked(ircClient.connect).mockRejectedValueOnce(
+      new Error("Failed to connect to soju.example:6697"),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await useStore
+      .getState()
+      .bouncerConnectNetwork(BOUNCER_ID, "42");
+
+    expect(result).toBeUndefined();
+    const child = useStore
+      .getState()
+      .servers.find((s) => s.bouncerNetid === "42");
+    expect(child?.connectionState).toBe("disconnected");
+  });
+
   test("repeated calls for the same netid are idempotent for persistence", async () => {
     await useStore.getState().bouncerConnectNetwork(BOUNCER_ID, "42");
     await useStore.getState().bouncerConnectNetwork(BOUNCER_ID, "42");

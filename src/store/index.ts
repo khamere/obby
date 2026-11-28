@@ -4869,7 +4869,21 @@ const useStore = create<AppState>((set, get) => ({
     });
 
     // We connect with the persisted parent host, since the in-memory one lost its protocol and path.
-    return connectBouncerChild(childId, netid, friendly, savedParent);
+    // A socket that never opens reports no state change, so we mark the row
+    // disconnected ourselves and it offers its reconnect.
+    return connectBouncerChild(childId, netid, friendly, savedParent).catch(
+      (error) => {
+        console.error(`Failed to connect bouncer network ${netid}`, error);
+        set((state) => ({
+          servers: state.servers.map((s) =>
+            s.id === childId
+              ? { ...s, connectionState: "disconnected" as const }
+              : s,
+          ),
+        }));
+        return undefined;
+      },
+    );
   },
 
   sendRaw: (serverId, command) => {
