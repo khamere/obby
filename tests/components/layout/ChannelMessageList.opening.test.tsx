@@ -844,20 +844,28 @@ describe("ChannelMessageList opening a chat never read", () => {
     expect(list.dataset.opening).toBe("placing");
   });
 
-  it("opens on the newest message when the backlog is long", () => {
+  it("opens a long backlog on the oldest message it holds and leaves it unread", async () => {
     useStore.setState({
       servers: [neverRead(true)],
-      messages: { [KEY]: unreadRows(1, 500) },
+      messages: { [KEY]: unreadRows(451, 50) },
     });
     const { container } = render(<ChannelMessageList {...props} />);
     const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
 
-    expect(loadOlderMessages).not.toHaveBeenCalled();
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 500) } }));
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
     expect(list.dataset.opening).toBe("open");
-    expect(list.scrollTop).toBe(3000);
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-1");
+    expect(list.scrollTop).toBe(952);
+    // The bottom detection looks again two frames after the line is placed.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(isAwayFromPresent()).toBe(true);
   });
 
-  it("opens on the newest message when the backlog grows long while the user is away", () => {
+  it("keeps the line in view when the backlog grows long while the user is away", () => {
     useStore.setState((state) => ({
       servers: [neverRead(true)],
       messages: { [KEY]: unreadRows(451, 50) },
@@ -866,12 +874,10 @@ describe("ChannelMessageList opening a chat never read", () => {
     const { container } = render(<ChannelMessageList {...props} />);
     const list = container.firstElementChild as HTMLElement;
     expect(loadOlderMessages).toHaveBeenCalledTimes(1);
-    // Following new messages while away stops at the line.
-    expect(list.scrollTop).toBe(952);
 
     act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 500) } }));
 
     expect(list.dataset.opening).toBe("open");
-    expect(list.scrollTop).toBeGreaterThanOrEqual(2400);
+    expect(list.scrollTop).toBe(952);
   });
 });

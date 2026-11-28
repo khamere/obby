@@ -800,17 +800,14 @@ export const ChannelMessageList = forwardRef<
       if ((isWaitingForHistory && !isOverdue) || needsMarkerPage) return;
       const container = messagesContainerRef.current;
       if (!container) return;
-      // A chat never read starts at its first message, so we page back to it while the backlog is short and open on the newest message past that.
-      if (opening.after === Number.NEGATIVE_INFINITY && serverHasMore) {
-        // Each page takes a round trip, so we keep paging until the give-up wait ends.
-        if (!hasGivenUp && channelMessages.length < NEVER_READ_PAGE_BACK_ROWS) {
-          loadOlder(false);
-          return;
-        }
-        setOpening({ ...opening, step: "open", hasGivenUp: false });
-        // Following new messages while the user is away can have stopped at the line, so we move past it to the end.
-        hasReadPastLineRef.current = true;
-        scrollToBottom();
+      // A chat never read starts at its first message, so we page back to it until the give-up wait ends while the backlog is short, and a longer one opens on the oldest message we hold with the rest left unread.
+      if (
+        opening.after === Number.NEGATIVE_INFINITY &&
+        serverHasMore &&
+        !hasGivenUp &&
+        channelMessages.length < NEVER_READ_PAGE_BACK_ROWS
+      ) {
+        loadOlder(false);
         return;
       }
       // Without saved history a reconnect brings only the newest page, so we page back from the first missed message until a page brings nothing new.
