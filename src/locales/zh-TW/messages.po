@@ -6673,6 +6673,10 @@ msgid "There is not enough free space for the update."
 msgstr "可用空間不足，無法更新。"
 
 #: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "此備份太大，此瀏覽器的儲存空間放不下。未做任何變更。"
+
+#: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
 msgstr "此備份由較新的 Obby 建立。請先更新。"
 

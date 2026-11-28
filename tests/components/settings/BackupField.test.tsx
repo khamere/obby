@@ -115,4 +115,29 @@ describe("BackupField", () => {
     expect(reload).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+  it("stays on the page and says so when the backup does not fit", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    renderField();
+    pick(new File(["{}"], "b.json", { type: "application/json" }));
+    type(screen.getByPlaceholderText("Password of that backup"), "pw");
+    backup.decryptBackup.mockResolvedValueOnce({
+      savedAt: "2026-11-03T00:00:00Z",
+      entries: { savedServers: "[1]" },
+    });
+    backup.restoreStorage.mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+    await screen.findByText("Replace everything on this device?");
+    fireEvent.click(screen.getByRole("button", { name: "Replace and reload" }));
+    expect(
+      await screen.findByText(
+        "This backup is too large for this browser's storage. Nothing was changed.",
+      ),
+    ).toBeTruthy();
+    expect(reload).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });

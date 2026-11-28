@@ -97,6 +97,23 @@ describe("encrypted backup", () => {
     expect(snapshotStorage()).toEqual(entries);
   });
 
+  it("leaves the device as it was when the backup does not fit", () => {
+    localStorage.setItem("savedServers", '["mine"]');
+    localStorage.setItem("drafts", "{}");
+    const setItem = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, "setItem").mockImplementation((k, v) => {
+      if (k === "huge") throw new DOMException("full", "QuotaExceededError");
+      setItem(k, v);
+    });
+
+    expect(() =>
+      restoreStorage({ first: "x", huge: "y", savedServers: "[]" }),
+    ).toThrow("full");
+    expect(localStorage.getItem("savedServers")).toBe('["mine"]');
+    expect(localStorage.getItem("drafts")).toBe("{}");
+    expect(localStorage.getItem("first")).toBeNull();
+  });
+
   it("leaves the unsent drafts out of the snapshot", () => {
     localStorage.setItem("savedServers", entries.savedServers);
     localStorage.setItem(
