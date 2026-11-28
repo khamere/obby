@@ -84,7 +84,9 @@ function seedBouncer(netids: string[]) {
 describe("parked history", () => {
   beforeEach(() => {
     installLocalStorageBacking();
-    vi.mocked(adoptParkedHistory).mockClear();
+    vi.mocked(adoptParkedHistory)
+      .mockClear()
+      .mockImplementation(async () => false);
     vi.mocked(parkServerHistory).mockClear();
     vi.spyOn(ircClient, "removeServer").mockImplementation(() => {});
   });
@@ -231,5 +233,29 @@ describe("parked history", () => {
       address,
       expect.anything(),
     );
+  });
+
+  test("a bouncer network takes history parked under its netid", async () => {
+    vi.mocked(adoptParkedHistory).mockImplementation(
+      async (address) => address === "bouncer.example:6697/71#user",
+    );
+    seedBouncer(["71"]);
+    ircClient.triggerEvent("ready", {
+      serverId: childOf("71"),
+      serverName: "bouncer.example",
+      nickname: "Me",
+    });
+
+    await vi.waitFor(() =>
+      expect(adoptParkedHistory).toHaveBeenLastCalledWith(
+        "bouncer.example:6697/71#user",
+        childOf("71"),
+      ),
+    );
+    expect(vi.mocked(adoptParkedHistory).mock.calls.map(([a]) => a)).toEqual([
+      "bouncer.example:6697/irc.upstream.example:6697/me#user",
+      "bouncer.example:6697/irc.upstream.example:6697/me",
+      "bouncer.example:6697/71#user",
+    ]);
   });
 });

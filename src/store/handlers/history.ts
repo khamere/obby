@@ -295,6 +295,7 @@ function serverLoginAddress(
     Server,
     "id" | "host" | "port" | "bouncerNetid" | "bouncerServerId"
   >,
+  address = serverAddress(server),
 ): string {
   const configId = server.bouncerServerId ?? server.id;
   const config = storage.servers.load().find((c) => c.id === configId);
@@ -303,13 +304,24 @@ function serverLoginAddress(
     config?.nickname ||
     ""
   ).toLowerCase();
-  return `${serverAddress(server)}#${login}`;
+  return `${address}#${login}`;
 }
 
-// We fall back to the bare address for history parked before logins were part of it.
+// We fall back to the bare address for history parked before logins were part
+// of it, and to the netid for bouncer networks parked before their upstream was.
 async function adoptHistoryForServer(server: Server): Promise<void> {
-  if (await adoptParkedHistory(serverLoginAddress(server), server.id)) return;
-  await adoptParkedHistory(serverAddress(server), server.id);
+  const addresses = new Set([serverAddress(server)]);
+  if (server.bouncerNetid)
+    addresses.add(
+      `${normalizeHost(server.host).toLowerCase()}:${server.port}/${server.bouncerNetid}`,
+    );
+  for (const address of addresses) {
+    if (
+      await adoptParkedHistory(serverLoginAddress(server, address), server.id)
+    )
+      return;
+    if (await adoptParkedHistory(address, server.id)) return;
+  }
 }
 
 function loadedCandidates(
