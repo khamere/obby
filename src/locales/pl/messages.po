@@ -6399,7 +6399,6 @@ msgid "Stop video"
 msgstr "Wyłącz wideo"
 
 #: src/components/ui/GlobalNotifications.tsx
-#: src/store/index.ts
 msgid "Storage is full. Remove the chat background or custom CSS."
 msgstr "Pamięć jest pełna. Usuń tło czatu lub własny CSS."
 

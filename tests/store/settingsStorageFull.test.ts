@@ -80,12 +80,23 @@ describe("a server change the browser cannot store", () => {
       k === "savedServers" ? saved : null,
     );
     refuseWrites();
+    useStore.setState({ globalNotifications: [] });
   });
 
-  test("fails, so the settings page keeps the edit and shows why", () => {
+  afterEach(() => {
+    vi.mocked(window.localStorage.getItem).mockReset();
+    useStore.setState({ globalNotifications: [] });
+  });
+
+  test("says that storage is full instead of failing the caller", () => {
+    // A confirmed nick or login from the server saves through here too, so a throw would end that IRC event early.
     expect(() =>
-      useStore.getState().updateServer("s1", { host: "irc.b" }),
-    ).toThrow("Storage is full");
+      useStore.getState().updateServer("s1", { nickname: "me2" }),
+    ).not.toThrow();
+
+    const notices = useStore.getState().globalNotifications;
+    expect(notices).toHaveLength(1);
+    expect(notices[0].command).toBe(STORAGE_FULL_COMMAND);
   });
 });
 
