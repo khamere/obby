@@ -763,7 +763,10 @@ describe("a list a page covered while the chat came to offer older history", () 
       for (const { callback, target } of observed)
         if (target === area) act(() => callback([], {} as ResizeObserver));
     };
-    return { area, offerOlderHistory, uncover };
+    const resize = (to: number) => {
+      height = to;
+    };
+    return { area, offerOlderHistory, uncover, resize };
   };
 
   const connect = (isConnected: boolean) =>
@@ -822,6 +825,29 @@ describe("a list a page covered while the chat came to offer older history", () 
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("asks nothing when the composer grows at the bottom and a scroll event lands before the list is pinned again", () => {
+    const { area, offerOlderHistory, uncover, resize } = renderCoveredList(
+      1000,
+      400,
+    );
+    offerOlderHistory();
+    uncover();
+    fireEvent.scroll(area);
+    expect(area.scrollTop).toBe(400);
+
+    // The composer takes 100px from the list, and the event for our last pin arrives before the observers run.
+    resize(500);
+    fireEvent.scroll(area);
+    for (const { callback, target } of observed)
+      if (target === area) act(() => callback([], {} as ResizeObserver));
+
+    expect(area.scrollTop).toBe(500);
+    expect(requests()).toBe(0);
+    area.scrollTop = 100;
+    fireEvent.scroll(area);
+    expect(requests()).toBe(1);
   });
 
   it("asks for the older page once the list is shown again with its top in view", () => {

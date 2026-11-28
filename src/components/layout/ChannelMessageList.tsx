@@ -1200,7 +1200,16 @@ export const ChannelMessageList = forwardRef<
     useEffect(() => {
       const container = messagesContainerRef.current;
       if (!container) return;
-      const onScroll = () => loadNearEdgesRef.current(true);
+      let height = container.clientHeight;
+      const onScroll = (event: Event) => {
+        const hasShrunk = container.clientHeight < height;
+        height = container.clientHeight;
+        // A scroll event can land after the list shrank and before its resize
+        // observer pins it to the bottom again, so we leave that event to the
+        // observer, which looks for an edge in view once it has moved.
+        if (hasShrunk && event.type === "scroll") return;
+        loadNearEdgesRef.current(true);
+      };
       container.addEventListener("scroll", onScroll, { passive: true });
       // A chat shorter than the list cannot scroll, so the wheel stands in.
       container.addEventListener("wheel", onScroll, { passive: true });
