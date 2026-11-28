@@ -1398,7 +1398,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             }
             return pm;
           });
-          return { ...s, privateChats: updatedPrivateChats };
+          // WHO flags tell us only that a member is away, so we take the text from this reply for the member lists too.
+          return setUserAway(
+            { ...s, privateChats: updatedPrivateChats },
+            nick,
+            true,
+            awayMessage || undefined,
+            ircClient.getNick(serverId),
+          );
         }
         return s;
       });
