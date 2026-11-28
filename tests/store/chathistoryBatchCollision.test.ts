@@ -88,3 +88,54 @@ describe("chathistory batches with the same id on different servers", () => {
     expect(contents("netB")).toEqual(["[tamsin] second network line"]);
   });
 });
+
+// A server numbers batches afresh on each connection, so the batch a drop
+// cut off can share its id with the next connection's batch for another chat.
+describe("a chathistory batch cut off by a drop", () => {
+  beforeEach(() => {
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    ircClient.nicks.set("netA", "me");
+    chathistoryBuffers.clear();
+    historyEditBuffers.clear();
+    const base = server("netA");
+    useStore.setState({
+      servers: [
+        {
+          ...base,
+          channels: [
+            ...base.channels,
+            { ...base.channels[0], id: "netA-den", name: "#den" },
+          ],
+        },
+      ],
+      messages: {},
+      activeBatches: {},
+      processedMessageIds: new Set(),
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    ircClient.nicks.delete("netA");
+    ircClient.activeBatches.delete("netA");
+  });
+
+  it("leaves its lines out of the next batch with the same id", () => {
+    feed("netA", ":irc.test BATCH +c chathistory #lounge");
+    feed(
+      "netA",
+      "@batch=c;time=2026-01-02T10:00:00Z;msgid=l1 :quill!u@h PRIVMSG #lounge :lounge line",
+    );
+    feed("netA", ":irc.test BATCH +c chathistory #den");
+    feed(
+      "netA",
+      "@batch=c;time=2026-01-02T10:05:00Z;msgid=d1 :tamsin!u@h PRIVMSG #den :den line",
+    );
+    feed("netA", ":irc.test BATCH -c");
+
+    expect(
+      (useStore.getState().messages["netA-netA-den"] ?? []).map(
+        (m) => m.content,
+      ),
+    ).toEqual(["den line"]);
+  });
+});
