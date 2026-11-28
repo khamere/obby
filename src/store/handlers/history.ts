@@ -1524,8 +1524,7 @@ export async function showMessagesFromReadMarker(
     (gap) => gap.from < marker && marker < gap.to,
   );
   const isSaved = lastRead?.time === marker && !isMarkerInGap;
-  // A marker can fall between lines, so a page that reaches back to it shows the server still holds where the user stopped reading.
-  let isMarkerKept = false;
+  let aroundPage: HistoryPage | undefined;
   if (!isSaved && serverSupportsChathistory(store.getState(), serverId))
     await fetchPageToDisk(
       serverId,
@@ -1534,11 +1533,17 @@ export async function showMessagesFromReadMarker(
       marker,
       undefined,
       (page) => {
-        isMarkerKept = page.oldest !== undefined && page.oldest <= marker;
+        aroundPage = page;
       },
     );
   const [firstUnread] = await eventRowsAfter(serverId, lower, marker, 1);
   if (!firstUnread) return false;
+  // A marker can fall between lines, so a page that runs from it to the first unread line shows the server still holds everything in between.
+  const isMarkerKept =
+    aroundPage?.oldest !== undefined &&
+    aroundPage.oldest <= marker &&
+    aroundPage.newest !== undefined &&
+    aroundPage.newest >= firstUnread.time;
   const shown = await showSavedMessagesAround(
     store,
     serverId,

@@ -781,6 +781,22 @@ describe("history windows", { timeout: 2 * WRITE_TIMEOUT_MS }, () => {
       expect(missingNotices(w)).toEqual([]);
     });
 
+    it("says messages may be missing when the page ends before the first unread line we saved", async () => {
+      const w = await boot(["draft/chathistory", "message-tags"]);
+      w.feed(line(120));
+      await vi.waitFor(
+        async () =>
+          expect(await w.db.newestEventRows(SERVER, "#chan", 2)).toHaveLength(
+            1,
+          ),
+        { timeout: WRITE_TIMEOUT_MS },
+      );
+      const { opened } = await openOn(w);
+      w.feed(...page("around", 90, 11));
+      expect(await opened).toBe(true);
+      expect(missingNotices(w)).toHaveLength(1);
+    });
+
     it("says messages may be missing when the server no longer holds the marker", async () => {
       const w = await boot(["draft/chathistory", "message-tags"]);
       const { opened } = await openOn(w);
