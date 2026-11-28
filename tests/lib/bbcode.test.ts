@@ -33,6 +33,10 @@ const FORMATTING: [string, string][] = [
     "[b]open and [i]crossed[/b][/i] [quote]q[/quote] [b]lonely",
     `${B}open and [i]crossed${B}[/i] [quote]q[/quote] [b]lonely`,
   ],
+  ["[b]typo [/i]", "[b]typo [/i]"],
+  ["[b]a [i]b[/u] c[/b]", `${B}a [i]b[/u] c${B}`],
+  ["[i]x[/b] y[/i]", `${I}x[/b] y${I}`],
+  ["[b]open [/i] and [i]x[/i][/b]", `${B}open [/i] and ${I}x${I}${B}`],
   [`[url=${X}][b]label[/url][/b]`, `[b]label (${X}) [/b]`],
   [`${"[b]".repeat(250)}x${"[/b]".repeat(250)}`, `${B}x${B}`],
 ];
