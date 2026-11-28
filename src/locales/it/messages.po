@@ -200,6 +200,10 @@ msgstr "{nick} non ha risposto alla richiesta di crittografia."
 msgid "{nick} ended encryption."
 msgstr "{nick} ha terminato la crittografia."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} è offline. Il tuo messaggio non è stato inviato."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} sta inviando messaggi cifrati che questo dispositivo non può decifrare. Riavvia la cifratura per leggerli."
@@ -1805,6 +1809,7 @@ msgstr "Connessione..."
 
 #: src/components/layout/VoiceChannelView.tsx
 #: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Connessione in corso…"
 
@@ -1862,6 +1867,9 @@ msgstr "Copiato"
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Copia"
 
@@ -2873,6 +2881,7 @@ msgstr "non riuscito"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Caricamento audio non riuscito"
 
@@ -3165,6 +3174,7 @@ msgstr "Cronologia"
 msgid "History disk limit"
 msgstr "Limite disco della cronologia"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3696,6 +3706,8 @@ msgstr "Caricamento dati WHOIS..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -4425,6 +4437,7 @@ msgstr "Nessun altoparlante rilevato."
 msgid "No topic"
 msgstr "Nessun argomento"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "Nessun topic impostato"
@@ -7108,6 +7121,10 @@ msgstr "Usato per pulsanti, selezione e le tue evidenziazioni"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Usato finché questa rete è selezionata"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "Utente"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"

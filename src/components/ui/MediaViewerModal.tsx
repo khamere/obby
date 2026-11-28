@@ -1594,7 +1594,9 @@ export function MediaViewerModal({
               {!isEmptyState && isViewerProbing && (
                 <div className="flex flex-col items-center gap-3 text-discord-text-muted pointer-events-none">
                   <FaSpinner className="animate-spin text-4xl" />
-                  <span className="text-sm">Loading…</span>
+                  <span className="text-sm">
+                    <Trans>Loading…</Trans>
+                  </span>
                 </div>
               )}
               {/* Image */}

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type React from "react";
 
 interface LoadingSpinnerProps {
@@ -9,7 +10,7 @@ interface LoadingSpinnerProps {
 export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = "md",
   className = "",
-  text = "Loading...",
+  text = t`Loading…`,
 }) => {
   const sizeClasses = {
     xs: "w-3 h-3",

@@ -199,6 +199,10 @@ msgstr "{nick} didn't answer the encryption request."
 msgid "{nick} ended encryption."
 msgstr "{nick} ended encryption."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} is offline. Your message was not sent."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
@@ -1804,6 +1808,7 @@ msgstr "Connecting..."
 
 #: src/components/layout/VoiceChannelView.tsx
 #: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Connecting…"
 
@@ -1861,6 +1866,9 @@ msgstr "Copied"
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Copy"
 
@@ -2872,6 +2880,7 @@ msgstr "failed"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Failed to load audio"
 
@@ -3164,6 +3173,7 @@ msgstr "History"
 msgid "History disk limit"
 msgstr "History disk limit"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3695,6 +3705,8 @@ msgstr "Loading WHOIS data..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -4424,6 +4436,7 @@ msgstr "No speaker detected."
 msgid "No topic"
 msgstr "No topic"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "No topic set"
@@ -7107,6 +7120,10 @@ msgstr "Used for buttons, selection and your own highlights"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Used while this network is selected"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "User"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
