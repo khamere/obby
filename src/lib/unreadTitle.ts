@@ -1,4 +1,4 @@
-import type { UnreadLevel } from "./desktopTray";
+import type { UnreadLevel } from "./unreadMentions";
 
 /** The window title carries the count and the app name only, since the
  *  taskbar, screen sharing and the browser history all show it. */

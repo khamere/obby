@@ -11,6 +11,8 @@ import { useLongPress } from "../../hooks/useLongPress";
 import { useHasDraft } from "../../lib/drafts";
 import { processMarkdownInText, serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, type MediaSettings } from "../../lib/mediaUtils";
+import { useMutes } from "../../lib/mutes";
+import { chatUnread } from "../../lib/unreadMentions";
 import useStore, { loadSavedMetadata } from "../../store";
 import type { PrivateChat, Server, User } from "../../types";
 import OperatorKey from "../ui/OperatorKey";
@@ -125,6 +127,8 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
   });
 
   const hasDraft = useHasDraft(privateChat.serverId, privateChat.username);
+  useMutes(); // re-render when mutes change
+  const shown = chatUnread(privateChat.serverId, privateChat);
   const isNarrowView = useStore((s) => s.ui.isNarrowView);
 
   const userMetadata = getUserMetadata(server, privateChat.username);
@@ -341,11 +345,11 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
         )}
         {/* Unread/Mention indicators */}
         {!isSelected &&
-          (privateChat.isMentioned && (privateChat.mentionCount ?? 0) > 0 ? (
+          (shown.mentions > 0 ? (
             <span className="bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] text-center">
-              {privateChat.mentionCount}
+              {shown.mentions}
             </span>
-          ) : privateChat.unreadCount > 0 ? (
+          ) : shown.unread > 0 ? (
             <span className="w-2 h-2 bg-blue-500 rounded-full" />
           ) : null)}
         {!leading && !isTouch && (
