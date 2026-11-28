@@ -805,8 +805,11 @@ export const ChannelMessageList = forwardRef<
         : 0;
       const isLineAtEnd =
         top >= container.scrollHeight - container.clientHeight;
-      // A window loads the rows below the line next, so we wait for them.
-      if (line && isLineAtEnd && isDetached && !isOverdue) return;
+      // The rows below a window's end bring the line or the messages after it, so we ask for them and wait.
+      if ((!line || isLineAtEnd) && isDetached && !isOverdue) {
+        loadNewer();
+        return;
+      }
       setOpening({
         ...opening,
         step: "open",

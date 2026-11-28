@@ -255,7 +255,7 @@ describe("ChannelMessageList opening on the read marker", () => {
 });
 
 describe("ChannelMessageList window below a held row", () => {
-  it("loads newer rows while the row is held", () => {
+  it("loads newer rows while the row is held", async () => {
     vi.mocked(loadNewerMessages).mockResolvedValue();
     const rows = Array.from({ length: 20 }, (_, i) => message(`old-${i}`, i));
     useStore.setState((state) => ({
@@ -267,6 +267,8 @@ describe("ChannelMessageList window below a held row", () => {
       ui: { ...state.ui, isAppFocused: true },
     }));
     const { container } = render(<ChannelMessageList {...props} />);
+    // The opening asks for the rows below the window, and we let that request settle first.
+    await act(async () => {});
     act(() => useStore.getState().revealMessage("old-10"));
     vi.mocked(loadNewerMessages).mockClear();
 
@@ -368,6 +370,58 @@ describe("ChannelMessageList late history", () => {
 
     act(() => vi.advanceTimersByTime(4000));
     expect(container.querySelector(".sticky")).toBeNull();
+  });
+
+  it("asks for the rows below a window that ends on read messages", () => {
+    vi.mocked(loadNewerMessages).mockClear();
+    useStore.setState({
+      messages: { [KEY]: readRows(30) },
+      historyWindows: {
+        [KEY]: { until: Date.parse(at(-1)), present: [], jumpId: 1 },
+      },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+
+    expect((container.firstElementChild as HTMLElement).dataset.opening).toBe(
+      "placing",
+    );
+    expect(loadNewerMessages).toHaveBeenCalledWith(useStore, "s1", "alice");
+  });
+
+  it("waits in a window that ends on read messages until the unread ones arrive", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      messages: { [KEY]: readRows(30) },
+      historyWindows: {
+        [KEY]: { until: Date.parse(at(-1)), present: [], jumpId: 1 },
+      },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    setGeometry(list, 400, 3000);
+    expect(list.dataset.opening).toBe("placing");
+
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const top = this.hasAttribute("data-unread-line") ? 1000 : 0;
+        return { top, bottom: top } as DOMRect;
+      });
+    const unread = Array.from({ length: 30 }, (_, i) =>
+      message(`new-${i}`, i + 1),
+    );
+    act(() =>
+      useStore.setState({
+        messages: { [KEY]: [...readRows(30), ...unread] },
+        historyWindows: {
+          [KEY]: { until: Date.parse(at(30)), present: [], jumpId: 1 },
+        },
+      }),
+    );
+    rect.mockRestore();
+
+    expect(list.dataset.opening).toBe("open");
+    expect(list.scrollTop).toBe(1352);
   });
 
   it("keeps the reading position when an older page lands after the wait", () => {
