@@ -290,6 +290,78 @@ describe("ChannelSettingsPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  test("keeps a mask typed under one list out of the others", () => {
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "exceptions" });
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "Add exception mask (e.g., nick!*@*, *!*@host.com)",
+      }),
+      { target: { value: "friend!*@*" } },
+    );
+    const nav = screen.getByRole("navigation");
+    fireEvent.click(
+      Array.from(nav.querySelectorAll("button")).find((btn) =>
+        btn.textContent?.includes("Bans"),
+      ) as HTMLButtonElement,
+    );
+
+    expect(
+      screen.getByRole("textbox", {
+        name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+      }),
+    ).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Add ban" })).toBeDisabled();
+  });
+
+  test("adds a mask on Enter and asks the server for no lists again", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+
+    const input = screen.getByRole("textbox", {
+      name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+    });
+    fireEvent.change(input, { target: { value: "newuser!*@*" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(vi.mocked(ircClient.sendRaw).mock.calls).toEqual([
+      ["server1", "MODE #testchannel +b newuser!*@*"],
+    ]);
+    expect(input).toHaveValue("");
+    vi.useRealTimers();
+  });
+
+  test("shows a ban the server echoed without asking for the list", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    const view = renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+    const echoed = createMockState({ status: "@" });
+    echoed.servers[0].channels[0].bans = [
+      { mask: "spammer!*@*", setter: "tester", timestamp: 1 },
+    ];
+    applyMockState(echoed);
+    view.rerender(
+      <ChannelSettingsPage page={{ ...basePage, section: "bans" }} />,
+    );
+
+    expect(screen.getByText("spammer!*@*")).toBeInTheDocument();
+    expect(ircClient.sendRaw).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   test("goes back to chat from the back button", () => {
     const state = createMockState();
     applyMockState(state);

@@ -2,14 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  FaCheck,
-  FaEdit,
-  FaPlus,
-  FaSpinner,
-  FaTimes,
-  FaTrash,
-} from "react-icons/fa";
+import { FaCheck, FaEdit, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import ircClient from "../../lib/ircClient";
 import {
   hasOpPermission,
@@ -119,6 +112,18 @@ const MODE_SEND_ORDER = [
 ];
 
 const isListSection = (id: string): id is ListSection => id in LIST_TYPE;
+
+const listModes = (channel: Channel): ChannelMode[] => [
+  ...(channel.bans ?? []).map((ban) => ({ type: "b" as const, ...ban })),
+  ...(channel.exceptions ?? []).map((exception) => ({
+    type: "e" as const,
+    ...exception,
+  })),
+  ...(channel.invites ?? []).map((invite) => ({
+    type: "I" as const,
+    ...invite,
+  })),
+];
 
 function flagEdit(
   letter: string,
@@ -252,7 +257,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
   );
   const channelName = channel?.name ?? page.channelName;
 
-  const [modes, setModes] = useState<ChannelMode[]>([]);
   const [loading, setLoading] = useState(false);
   const originalModesRef = useRef<ParsedModes>({});
   const modeFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -276,11 +280,11 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     setSectionId(page.section ?? "general");
   }, [page.section]);
 
-  const [newMask, setNewMask] = useState("");
+  const [newMasks, setNewMasks] = useState<
+    Partial<Record<ListSection, string>>
+  >({});
   const [editingMask, setEditingMask] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
-  const [removingMasks, setRemovingMasks] = useState(new Set<string>());
 
   // We keep only the user's edits here, keyed by field or mode letter, and show the server's value for everything else.
   const [draft, setDraft] = useState<Record<string, string | boolean>>({});
@@ -359,30 +363,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     });
   }, [serverId, channelName]);
 
-  const parseChannelModes = useCallback((currentChannel: Channel) => {
-    const parsedModes: ChannelMode[] = [
-      ...(currentChannel.bans ?? []).map((ban) => ({
-        type: "b" as const,
-        mask: ban.mask,
-        setter: ban.setter,
-        timestamp: ban.timestamp,
-      })),
-      ...(currentChannel.exceptions ?? []).map((exception) => ({
-        type: "e" as const,
-        mask: exception.mask,
-        setter: exception.setter,
-        timestamp: exception.timestamp,
-      })),
-      ...(currentChannel.invites ?? []).map((invite) => ({
-        type: "I" as const,
-        mask: invite.mask,
-        setter: invite.setter,
-        timestamp: invite.timestamp,
-      })),
-    ];
-    setModes(parsedModes);
-  }, []);
-
   const loadCurrentChannelModes = useCallback(() => {
     const currentServer = useStore
       .getState()
@@ -398,28 +378,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     );
   }, [serverId, channelName]);
 
-  const refreshLists = useCallback(() => {
-    clearLists();
-    void Promise.all([
-      ircClient.sendRaw(serverId, `MODE ${channelName} +b`),
-      ircClient.sendRaw(serverId, `MODE ${channelName} +e`),
-      ircClient.sendRaw(serverId, `MODE ${channelName} +I`),
-    ]).catch((error) => {
-      console.error("Failed to refresh channel mode lists:", error);
-    });
-  }, [serverId, channelName, clearLists]);
-
-  const syncFromChannel = useCallback(() => {
-    const updatedChannel = useStore
-      .getState()
-      .servers.find((s) => s.id === serverId)
-      ?.channels.find((c) => c.name === channelName);
-    if (updatedChannel) {
-      parseChannelModes(updatedChannel);
-      loadCurrentChannelModes();
-    }
-  }, [serverId, channelName, parseChannelModes, loadCurrentChannelModes]);
-
   const fetchChannelModes = useCallback(async () => {
     setLoading(true);
     try {
@@ -430,55 +388,26 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
       await ircClient.sendRaw(serverId, `MODE ${channelName} +I`);
 
       addTimeout(() => {
-        syncFromChannel();
+        loadCurrentChannelModes();
         setLoading(false);
       }, 1000);
     } catch (error) {
       console.error("Failed to fetch channel modes:", error);
       setLoading(false);
     }
-  }, [serverId, channelName, clearLists, syncFromChannel, addTimeout]);
+  }, [serverId, channelName, clearLists, loadCurrentChannelModes, addTimeout]);
 
-  const addMode = async (type: ChannelMode["type"], mask: string) => {
-    setIsAdding(true);
-    try {
-      await ircClient.sendRaw(serverId, `MODE ${channelName} +${type} ${mask}`);
-      setNewMask("");
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(() => {
-          syncFromChannel();
-          setIsAdding(false);
-        }, 1000);
-      }, 500);
-    } catch (error) {
-      console.error(`Failed to add ${type} mode:`, error);
-      setIsAdding(false);
-    }
+  // The server echoes every list change as a MODE line, which updates the channel's lists we show.
+  const addMode = (listSection: ListSection, mask: string) => {
+    ircClient.sendRaw(
+      serverId,
+      `MODE ${channelName} +${LIST_TYPE[listSection]} ${mask}`,
+    );
+    setNewMasks((prev) => ({ ...prev, [listSection]: "" }));
   };
 
-  const removeMode = async (type: ChannelMode["type"], mask: string) => {
-    setRemovingMasks((prev) => new Set(prev).add(mask));
-    const stopRemoving = () =>
-      setRemovingMasks((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(mask);
-        return newSet;
-      });
-    try {
-      await ircClient.sendRaw(serverId, `MODE ${channelName} -${type} ${mask}`);
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(() => {
-          syncFromChannel();
-          stopRemoving();
-        }, 1000);
-      }, 500);
-    } catch (error) {
-      console.error(`Failed to remove ${type} mode:`, error);
-      stopRemoving();
-    }
-  };
+  const removeMode = (type: ChannelMode["type"], mask: string) =>
+    ircClient.sendRaw(serverId, `MODE ${channelName} -${type} ${mask}`);
 
   const cancelEditing = () => {
     setEditingMask(null);
@@ -505,10 +434,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
         `MODE ${channelName} +${type} ${newMask}`,
       );
       cancelEditing();
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(syncFromChannel, 1000);
-      }, 500);
     } catch (error) {
       console.error(`Failed to edit ${type} mode:`, error);
     }
@@ -605,10 +530,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Using channelName instead of channel to avoid infinite loop from object reference changes
   useEffect(() => {
-    if (channel) {
-      setModes([]);
-      fetchChannelModes();
-    }
+    if (channel) fetchChannelModes();
   }, [channelName, fetchChannelModes]);
 
   // A server update settles what we sent, so we drop those edits and show the server's value again.
@@ -1250,8 +1172,10 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           : t`No invitations yet, ask a channel operator to add one`,
       },
     }[listSection];
-    const masks = modes.filter((mode) => mode.type === type);
-    const canAdd = !!newMask.trim() && !isAdding;
+    const masks = listModes(channel).filter((mode) => mode.type === type);
+    const newMask = newMasks[listSection] ?? "";
+    const canAdd = !!newMask.trim();
+    const submit = () => canAdd && addMode(listSection, newMask.trim());
 
     return (
       <>
@@ -1266,23 +1190,28 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
               <input
                 type="text"
                 value={newMask}
-                onChange={(e) => setNewMask(e.target.value)}
+                onChange={(e) =>
+                  setNewMasks((prev) => ({
+                    ...prev,
+                    [listSection]: e.target.value,
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") submit();
+                }}
+                aria-label={copy.placeholder}
                 placeholder={copy.placeholder}
                 className="field-input flex-1 min-w-0"
               />
               <button
                 type="button"
-                onClick={() => canAdd && addMode(type, newMask.trim())}
+                onClick={submit}
                 disabled={!canAdd}
                 aria-label={copy.add}
                 title={copy.add}
                 className="button-primary w-9 h-9 shrink-0 rounded-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isAdding ? (
-                  <FaSpinner className="animate-spin" size={14} />
-                ) : (
-                  <FaPlus size={14} />
-                )}
+                <FaPlus size={14} />
               </button>
             </div>
           )}
@@ -1295,7 +1224,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           ) : (
             masks.map((mode) => {
               const editing = editingMask === mode.mask;
-              const removing = removingMasks.has(mode.mask);
               return (
                 <div
                   key={`${mode.type}-${mode.mask}`}
@@ -1372,16 +1300,11 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
                           <button
                             type="button"
                             onClick={() => removeMode(type, mode.mask)}
-                            disabled={removing}
                             className="icon-button w-10 h-10 rounded-lg"
                             aria-label={t`Remove`}
                             title={t`Remove`}
                           >
-                            {removing ? (
-                              <FaSpinner className="animate-spin" size={13} />
-                            ) : (
-                              <FaTrash size={13} />
-                            )}
+                            <FaTrash size={13} />
                           </button>
                         </>
                       )}
