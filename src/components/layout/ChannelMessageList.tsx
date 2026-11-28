@@ -70,7 +70,7 @@ const READ_LINE_LINGER_MS = 4000;
 const UNREAD_CONTEXT_ROWS = 20;
 // How many messages a chat never read loads to reach its first message.
 const NEVER_READ_PAGE_BACK_ROWS = 500;
-// How many missed messages a reconnect loads at most when history is not saved.
+// How many missed messages a reconnect loads at most when history is not saved; the line then marks the oldest one we hold.
 const MISSED_PAGE_BACK_ROWS = 500;
 
 type Opening =

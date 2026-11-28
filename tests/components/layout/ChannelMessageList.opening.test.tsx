@@ -664,6 +664,19 @@ describe("ChannelMessageList late history", () => {
       expect(line?.nextElementSibling?.textContent).toContain("missed-1");
     });
 
+    it("stops paging at the cap and opens on the oldest missed message it holds", () => {
+      const { container } = render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(551, 600)]);
+      expect(askedBefore()).toEqual(["missed-551"]);
+      pageLands([...readRows(30), ...missed(101, 600)]);
+
+      expect(askedBefore()).toEqual(["missed-551"]);
+      const line = container.querySelector("[data-unread-line]");
+      expect(line?.nextElementSibling?.textContent).toContain("missed-101");
+    });
+
     it("asks for nothing more when the newest page reaches what we held", () => {
       render(<ChannelMessageList {...props} />);
       reconnect();
