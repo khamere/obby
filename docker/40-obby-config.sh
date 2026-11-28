@@ -23,7 +23,7 @@ for key in \
     VITE_HIDE_SERVER_LIST)
       [ "$value" = "true" ] && json=true || json=false ;;
     VITE_DEFAULT_IRC_CHANNELS)
-      json="[$(json_escape "$value" | tr -d "'" | sed 's/ *, */","/g; s/^ */"/; s/ *$/"/')]" ;;
+      json="[$(json_escape "$(printf '%s' "$value" | tr -d "'\"")" | sed 's/ *, */","/g; s/^ */"/; s/ *$/"/')]" ;;
     *)
       json="\"$(json_escape "$value")\"" ;;
   esac
@@ -34,9 +34,9 @@ printf 'globalThis.__OBBY_CONFIG__ = {%s};\n' "${entries%,}" > "$html/config.js"
 if [ "${VITE_HIDE_SERVER_LIST-}" = "true" ] && ! grep -q 'rel="manifest"' "$html/index.html"; then
   name="${VITE_DEFAULT_IRC_SERVER_NAME:-Obby}"
   short=$(printf '%s' "$name" | cut -c1-12)
-  json_name=$(json_escape "$name" | sed 's/[&|]/\\&/g')
-  json_short=$(json_escape "$short" | sed 's/[&|]/\\&/g')
-  html_short=$(printf '%s' "$short" | sed 's/"/\&quot;/g; s/[&|]/\\&/g')
+  json_name=$(json_escape "$name" | sed 's/[\\&|]/\\&/g')
+  json_short=$(json_escape "$short" | sed 's/[\\&|]/\\&/g')
+  html_short=$(printf '%s' "$short" | sed 's/"/\&quot;/g; s/[\\&|]/\\&/g')
   sed "s|__NETWORK_NAME__|$json_name|g; s|__SHORT_NAME__|$json_short|g" \
     "$templates/manifest.webmanifest" > "$html/manifest.webmanifest"
   sed "s|__SHORT_NAME__|$html_short|g" "$templates/head.html" > /tmp/obby-head.html
