@@ -427,6 +427,23 @@ describe("SettingsPage", () => {
     vi.useRealTimers();
   });
 
+  it("keeps a waiting nickname when someone else changes their nick", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "newnick" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    emit("NICK", { serverId: "server1", oldNick: "alice", newNick: "alice2" });
+
+    expect(screen.getByDisplayValue("newnick")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it("shows a refusal in the language picked after it arrived", () => {
     vi.useFakeTimers();
     const { rerender } = render(<SettingsPage page={{ kind: "settings" }} />);
