@@ -699,7 +699,7 @@ async function saveHistoryPage(
   } else if (request?.kind === "around") {
     if (await addIslandGaps(key, target, page, inserted))
       await fetchLinesBesidePage(store, serverId, target, page);
-    request.fill?.onSettled?.(true);
+    request.fill?.onSettled?.(true, page);
   } else if (request?.kind === "after" && request.fill) {
     const filled = findFilledGap(await gapsFor(key, target), request.fill.gap);
     const decision =
@@ -1422,6 +1422,7 @@ function fetchPageToDisk(
   subcommand: "AFTER" | "AROUND",
   time: number,
   gap?: HistoryGap,
+  onPage?: (page: HistoryPage) => void,
 ): Promise<boolean> {
   return new Promise((resolve) => {
     const fill: GapFill = { gap, isDiskOnly: true };
@@ -1429,8 +1430,9 @@ function fetchPageToDisk(
       () => resolve(false),
       SEARCH_FILL_TIMEOUT_MS,
     );
-    fill.onSettled = (isSaved) => {
+    fill.onSettled = (isSaved, page) => {
       window.clearTimeout(timer);
+      if (page) onPage?.(page);
       resolve(isSaved);
     };
     const msgid =
@@ -1522,8 +1524,19 @@ export async function showMessagesFromReadMarker(
     (gap) => gap.from < marker && marker < gap.to,
   );
   const isSaved = lastRead?.time === marker && !isMarkerInGap;
+  // A marker can fall between lines, so a page that reaches back to it shows the server still holds where the user stopped reading.
+  let isMarkerKept = false;
   if (!isSaved && serverSupportsChathistory(store.getState(), serverId))
-    await fetchPageToDisk(serverId, target, "AROUND", marker);
+    await fetchPageToDisk(
+      serverId,
+      target,
+      "AROUND",
+      marker,
+      undefined,
+      (page) => {
+        isMarkerKept = page.oldest !== undefined && page.oldest <= marker;
+      },
+    );
   const [firstUnread] = await eventRowsAfter(serverId, lower, marker, 1);
   if (!firstUnread) return false;
   const shown = await showSavedMessagesAround(
@@ -1538,7 +1551,7 @@ export async function showMessagesFromReadMarker(
   // we say messages before the first unread one may be missing.
   const [stillSaved] = await eventRowsBefore(serverId, lower, marker + 1, 1);
   const conversation = findConversation(store, serverId, target);
-  if (stillSaved?.time !== marker && conversation)
+  if (stillSaved?.time !== marker && !isMarkerKept && conversation)
     showMissingMarker(store, serverId, conversation.channelId, {
       id: -firstUnread.time,
       server: serverId,

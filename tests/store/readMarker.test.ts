@@ -236,6 +236,34 @@ describe("read markers", () => {
     expect(channel()).toMatchObject({ unreadCount: 1, isMentioned: false });
   });
 
+  it("starts a channel the server has no marker for at our JOIN in the server's time", async () => {
+    const { useStore, ircClient, markreadSet, channel } = await boot({
+      selected: false,
+      readMarker: undefined as unknown as string,
+    });
+    useStore.setState((state) => ({
+      messages: {},
+      servers: state.servers.map((s) => ({
+        ...s,
+        channels: s.channels.map((c) => ({ ...c, readMarker: undefined })),
+      })),
+    }));
+    const joinedAt = new Date(BASE + 500).toISOString();
+    ircClient.triggerEvent("JOIN", {
+      serverId: SERVER,
+      username: "tester",
+      channelName: "#chan",
+      time: joinedAt,
+    });
+    ircClient.triggerEvent("MARKREAD", {
+      serverId: SERVER,
+      target: "#chan",
+      timestamp: null,
+    });
+    expect(channel().readMarker).toBe(joinedAt);
+    expect(markreadSet).toHaveBeenCalledWith(SERVER, "#chan", joinedAt);
+  });
+
   it("sends no start marker for a guest, since the server keeps markers only for accounts", async () => {
     const { useStore, ircClient, markreadSet } = await boot({
       selected: false,
