@@ -20,7 +20,9 @@ import {
   serverFilehosts,
 } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
+import { useMutes } from "../../lib/mutes";
 import { renderTopic } from "../../lib/topicRender";
+import { chatUnread } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import type { Channel } from "../../types";
 
@@ -155,7 +157,8 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
   const showAvatar =
     !avatarFailed &&
     canShowAvatarUrl(avatarUrl, serverFilehosts(server), mediaSettings);
-  const mentionCount = channel.mentionCount ?? 0;
+  useMutes(); // re-render when mutes change
+  const shown = chatUnread(serverId, channel);
   const hasDraft = useHasDraft(serverId, channel.name);
   const isNarrowView = useStore((s) => s.ui.isNarrowView);
   // The mark is for text that is out of sight, in a chat that has a message box to return to.
@@ -268,11 +271,11 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
         ) : (
           !isSelected && (
             <span className={isTouch ? "" : "group-hover:hidden"}>
-              {channel.isMentioned && mentionCount > 0 ? (
+              {shown.mentions > 0 ? (
                 <span className="block bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] text-center">
-                  {mentionCount}
+                  {shown.mentions}
                 </span>
-              ) : channel.unreadCount > 0 ? (
+              ) : shown.unread > 0 ? (
                 <span className="block w-2 h-2 bg-blue-500 rounded-full" />
               ) : null}
             </span>

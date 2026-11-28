@@ -1,6 +1,5 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
-import { isSilenced } from "../../lib/mutes";
 import { closeChatNotification } from "../../lib/notifications";
 import type { Channel, PrivateChat, Server } from "../../types";
 import {
@@ -205,13 +204,7 @@ function withUnreadCounts(
               ircClient.getNick(server.id),
               isPrivate,
             );
-      // A muted chat or server keeps its unread count but raises no mention.
-      const silenced =
-        counts.isMentioned && isSilenced(server.id, chat.id, true);
-      const shown = silenced
-        ? { ...counts, mentionCount: 0, isMentioned: false }
-        : counts;
-      return sameCounts(chat, shown) ? chat : { ...chat, ...shown };
+      return sameCounts(chat, counts) ? chat : { ...chat, ...counts };
     });
   }
   return servers === state.servers ? undefined : servers;

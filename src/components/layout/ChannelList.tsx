@@ -42,7 +42,9 @@ import {
 import ircClient from "../../lib/ircClient";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
+import { useMutes } from "../../lib/mutes";
 import { isTauriDesktop, isTauriMobile } from "../../lib/platformUtils";
+import { chatUnread } from "../../lib/unreadMentions";
 import { getLiveVoiceCalls, subscribeLiveVoiceCalls } from "../../lib/voice";
 import useStore, { type AppState } from "../../store";
 import { useChannelFolders } from "../../store/channelFolders";
@@ -385,7 +387,10 @@ export const ChannelList: React.FC = () => {
     ? ""
     : "hover:bg-discord-dark-100 hover:text-discord-channels-active";
 
-  const folderSummaries = summarizeFolders(channelEntries);
+  useMutes(); // re-render when mutes change
+  const folderSummaries = summarizeFolders(channelEntries, (c) =>
+    chatUnread(selectedServerId ?? "", c),
+  );
 
   const renderChannelEntries = () => {
     let folder: ChannelFolder | null = null;

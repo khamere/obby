@@ -3,7 +3,7 @@
 // from its own rule ends up lit with nothing beside it to say where it came from.
 
 import type { Server } from "../types";
-import { isServerMuted } from "./mutes";
+import { isSilenced } from "./mutes";
 
 export type UnreadLevel = "none" | "unread" | "mention";
 
@@ -16,32 +16,51 @@ export function hasUnreadMention(buffer: MentionState): boolean {
   return buffer.isMentioned && (buffer.mentionCount ?? 0) > 0;
 }
 
-/** What a server shows as unread across its chats. A muted server shows nothing. */
-export function serverUnread(server: Server): {
+export interface ShownUnread {
   unread: number;
   mentions: number;
-} {
+}
+
+type CountedChat = MentionState & { id: string; unreadCount: number } & (
+    | { name: string }
+    | { username: string }
+  );
+
+const NOTHING: ShownUnread = { unread: 0, mentions: 0 };
+
+/** What a chat shows as unread. A muted chat, or a chat on a muted server,
+ *  shows nothing and keeps its counts for when the mute ends. */
+export function chatUnread(serverId: string, chat: CountedChat): ShownUnread {
+  const mentions = hasUnreadMention(chat) ? (chat.mentionCount ?? 0) : 0;
+  if (chat.unreadCount === 0 && mentions === 0) return NOTHING;
+  const ref =
+    "username" in chat
+      ? { id: chat.id, kind: "dm" as const, name: chat.username }
+      : { id: chat.id, kind: "channel" as const, name: chat.name };
+  if (isSilenced(serverId, ref, true)) return NOTHING;
+  return { unread: chat.unreadCount, mentions };
+}
+
+/** What a server shows as unread across its chats. */
+export function serverUnread(server: Server): ShownUnread {
   let unread = 0;
   let mentions = 0;
-  if (isServerMuted(server.id)) return { unread, mentions };
   for (const chat of [...server.channels, ...(server.privateChats ?? [])]) {
-    unread += chat.unreadCount;
-    if (hasUnreadMention(chat)) mentions += chat.mentionCount ?? 0;
+    const shown = chatUnread(server.id, chat);
+    unread += shown.unread;
+    mentions += shown.mentions;
   }
   return { unread, mentions };
 }
 
-export function unreadTotals(servers: Server[]): {
-  unread: number;
-  mentions: number;
-} {
+export function unreadTotals(servers: Server[]): ShownUnread {
   let unread = 0;
   let mentions = 0;
-  for (const server of servers)
-    for (const chat of [...server.channels, ...(server.privateChats ?? [])]) {
-      unread += chat.unreadCount;
-      mentions += chat.mentionCount ?? 0;
-    }
+  for (const server of servers) {
+    const shown = serverUnread(server);
+    unread += shown.unread;
+    mentions += shown.mentions;
+  }
   return { unread, mentions };
 }
 

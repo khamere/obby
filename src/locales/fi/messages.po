@@ -4391,12 +4391,12 @@ msgid "No slash commands yet"
 msgstr "Ei vielä kauttaviivakomentoja"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Ei ääntä, ilmoitusta eikä punaista pistettä tämän henkilön viesteistä."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Ei ääntä, ilmoitusta eikä lukemattoman merkkiä tämän henkilön viesteistä."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Ei ääntä, ilmoitusta eikä punaista pistettä tältä kanavalta, ei edes silloin kun joku mainitsee sinut."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Ei ääntä, ilmoitusta eikä lukemattoman merkkiä tältä kanavalta, ei edes silloin kun joku mainitsee sinut."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -6207,8 +6207,8 @@ msgid "Signed on"
 msgstr "Kirjautui sisään"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen punaisen pisteen."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen lukemattomien merkit."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

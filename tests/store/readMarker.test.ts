@@ -893,6 +893,30 @@ describe("read markers", () => {
     expect(channel()).toMatchObject({ unreadCount: 1, isMentioned: false });
   });
 
+  it("keeps the counts of a muted channel and shows them once it is unmuted", async () => {
+    const { useStore, channel } = await boot({ selected: false });
+    const { muteChat, unmuteChat, resetMutesForTests } = await import(
+      "../../src/lib/mutes"
+    );
+    const { chatUnread } = await import("../../src/lib/unreadMentions");
+    resetMutesForTests();
+    muteChat(SERVER, { kind: "channel", name: "#chan" }, null);
+    useStore.setState({
+      messages: {
+        [KEY]: [message(1), { ...message(2), mentioned: ["tester"] }],
+      },
+    });
+    expect(channel()).toMatchObject({
+      unreadCount: 1,
+      mentionCount: 1,
+      isMentioned: true,
+    });
+    expect(chatUnread(SERVER, channel())).toEqual({ unread: 0, mentions: 0 });
+    unmuteChat(SERVER, { kind: "channel", name: "#chan" });
+    expect(chatUnread(SERVER, channel())).toEqual({ unread: 1, mentions: 1 });
+    resetMutesForTests();
+  });
+
   it("marks a chat read when the user leaves it before the marker would go out", async () => {
     vi.useFakeTimers();
     const { useStore, markreadSet, channel } = await boot({ selected: true });

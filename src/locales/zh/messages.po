@@ -4391,12 +4391,12 @@ msgid "No slash commands yet"
 msgstr "暂无斜杠命令"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "此人的消息不再发出声音、通知或显示红点。"
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "此人的消息不再发出声音、通知或显示未读标记。"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "此频道不再发出声音、通知或显示红点，即使有人提及你。"
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "此频道不再发出声音、通知或显示未读标记，即使有人提及你。"
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -6207,8 +6207,8 @@ msgid "Signed on"
 msgstr "登录时间"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "静音此服务器上的所有内容（包括提及和私信），并隐藏其红点。"
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "静音此服务器上的所有内容（包括提及和私信），并隐藏其未读标记。"
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

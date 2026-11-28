@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import icon from "../../src-tauri/icons/64x64.png?inline";
 import { DOT_COLORS } from "../lib/desktopTray";
+import { subscribeMutes } from "../lib/mutes";
 import { isTauri } from "../lib/platformUtils";
 import {
   type UnreadLevel,
@@ -74,10 +75,12 @@ export function useUnreadTitle(): void {
 
     update(useStore.getState());
     const unsubscribe = useStore.subscribe(update);
+    const unsubscribeMutes = subscribeMutes(() => update(useStore.getState()));
     window.addEventListener("pagehide", leave);
     window.addEventListener("pageshow", repaint);
     return () => {
       unsubscribe();
+      unsubscribeMutes();
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("pageshow", repaint);
       clear();

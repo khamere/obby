@@ -4390,12 +4390,12 @@ msgid "No slash commands yet"
 msgstr "No slash commands yet"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "No sound, notification or red dot for messages from this person."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "No sound, notification or unread mark for messages from this person."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "No sound, notification or red dot from this channel, even when someone mentions you."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "No sound, notification or unread mark from this channel, even when someone mentions you."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -6206,8 +6206,8 @@ msgid "Signed on"
 msgstr "Signed on"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Silences everything on this server, including mentions and private messages, and hides its red dot."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"

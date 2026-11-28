@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createDesktopTray, showUnreadState } from "../lib/desktopTray";
+import { subscribeMutes } from "../lib/mutes";
 import { isTauriDesktop } from "../lib/platformUtils";
 import { unreadLevel, unreadTotals } from "../lib/unreadMentions";
 import useStore, { type AppState } from "../store";
@@ -17,6 +18,11 @@ export function useDesktopTray(): void {
       void showUnreadState(level, mentions);
     };
     void createDesktopTray().then(() => update(useStore.getState()));
-    return useStore.subscribe(update);
+    const unsubscribe = useStore.subscribe(update);
+    const unsubscribeMutes = subscribeMutes(() => update(useStore.getState()));
+    return () => {
+      unsubscribe();
+      unsubscribeMutes();
+    };
   }, []);
 }

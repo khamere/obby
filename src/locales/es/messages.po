@@ -4391,12 +4391,12 @@ msgid "No slash commands yet"
 msgstr "Aún no hay comandos con barra"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Sin sonido, notificación ni punto rojo para los mensajes de esta persona."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Sin sonido, notificación ni marca de no leído para los mensajes de esta persona."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Sin sonido, notificación ni punto rojo de este canal, incluso cuando alguien te mencione."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Sin sonido, notificación ni marca de no leído de este canal, incluso cuando alguien te mencione."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -6207,8 +6207,8 @@ msgid "Signed on"
 msgstr "Conectado el"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta su punto rojo."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Silencia todo en este servidor, incluidas las menciones y los mensajes privados, y oculta sus marcas de no leído."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
