@@ -235,6 +235,50 @@ describe("parked history", () => {
     );
   });
 
+  test("bouncer networks to one upstream server with different usernames keep their history apart", () => {
+    seedBouncer(["7"]);
+    useStore.setState((state) => ({
+      bouncers: {
+        [PARENT]: {
+          ...state.bouncers[PARENT],
+          networks: {
+            "7": { netid: "7", attributes: { ...upstream, username: "me/a" } },
+          },
+        },
+      },
+    }));
+    ircClient.triggerEvent("BOUNCER_NETWORK", {
+      serverId: PARENT,
+      netid: "7",
+      deleted: true,
+      attributes: {},
+    });
+    const [, address] = vi.mocked(parkServerHistory).mock.calls[0];
+
+    seedBouncer(["9"]);
+    useStore.setState((state) => ({
+      bouncers: {
+        [PARENT]: {
+          ...state.bouncers[PARENT],
+          networks: {
+            "9": { netid: "9", attributes: { ...upstream, username: "me/b" } },
+          },
+        },
+      },
+    }));
+    ircClient.triggerEvent("ready", {
+      serverId: childOf("9"),
+      serverName: "bouncer.example",
+      nickname: "Me",
+    });
+
+    expect(adoptParkedHistory).toHaveBeenCalled();
+    expect(adoptParkedHistory).not.toHaveBeenCalledWith(
+      address,
+      expect.anything(),
+    );
+  });
+
   test("a bouncer network takes history parked under its netid", async () => {
     vi.mocked(adoptParkedHistory).mockImplementation(
       async (address) => address === "bouncer.example:6697/71#user",
