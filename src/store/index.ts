@@ -69,7 +69,11 @@ import {
   verifyE2EESession as e2eeVerify,
 } from "./handlers/e2ee";
 import { routeOutgoingPM } from "./handlers/e2eeOutbound";
-import { hasSavedHistory, settleSavedHistory } from "./handlers/history";
+import {
+  deleteParkedNetworkHistory,
+  hasSavedHistory,
+  settleSavedHistory,
+} from "./handlers/history";
 import {
   endOtrSession as otrEnd,
   startOtrSession as otrStart,
@@ -3893,9 +3897,21 @@ const useStore = create<AppState>((set, get) => ({
     const state = get();
     const targetId = state.ui.disconnectConfirmTarget;
     if (!targetId) return;
-    for (const server of state.servers)
+    // A turned-off bouncer's networks live only in the saved list, so we settle those too.
+    const servers = [
+      ...state.servers,
+      ...loadSavedServers().filter(
+        (saved) =>
+          saved.bouncerServerId === targetId &&
+          !state.servers.some((s) => s.id === saved.id),
+      ),
+    ];
+    for (const server of servers)
       if (server.id === targetId || server.bouncerServerId === targetId)
         void settleSavedHistory(server, shouldDeleteHistory);
+    const bouncer = state.servers.find((s) => s.id === targetId);
+    if (bouncer && shouldDeleteHistory)
+      void deleteParkedNetworkHistory(bouncer);
     state.deleteServer(targetId);
   },
 

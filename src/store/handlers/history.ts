@@ -7,6 +7,7 @@ import {
   deleteGap,
   deleteMessage,
   deleteMessagesMissingFromPage,
+  deleteParkedHistory,
   deleteServerHistory,
   eventRowsAfter,
   eventRowsBefore,
@@ -421,6 +422,17 @@ export function settleSavedHistory(
   return shouldDelete
     ? deleteServerHistory(server.id)
     : parkServerHistory(server.id, serverLoginAddress(server));
+}
+
+// The networks a bouncer deleted earlier left their history parked under the bouncer's address and login.
+export function deleteParkedNetworkHistory(
+  bouncer: Parameters<typeof serverLoginAddress>[0],
+): Promise<void> {
+  const address = serverAddress(bouncer);
+  const login = serverLoginAddress(bouncer).slice(address.length);
+  return deleteParkedHistory(
+    (parked) => parked.startsWith(`${address}/`) && parked.endsWith(login),
+  );
 }
 
 const conversationKey = (serverId: string, target: string) =>
