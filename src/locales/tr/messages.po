@@ -868,18 +868,9 @@ msgid "Audio Processing"
 msgstr "Ses işleme"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Yönetici erişimi için IRC Operatörü olarak kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Şimdi kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Bağlanırken kimlik doğrula"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -916,10 +907,6 @@ msgstr "{secondsLeft} sn içinde otomatik kapanır"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Mikrofon seviyeni otomatik olarak ayarla"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Bağlanırken otomatik olarak operatör kimliği doğrula"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2689,22 +2676,6 @@ msgstr "Görünen adı girin"
 msgid "Enter nickname..."
 msgstr "Takma adı girin..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Oper şifresini girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Oper şifresini girin..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Oper kullanıcı adını girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Oper kullanıcı adını girin..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Parametreleri [kurallar]:saniye biçiminde girin veya Yapılandır ile oluşturun."
@@ -3364,12 +3335,7 @@ msgstr "IRC Operatörü"
 msgid "IRC operator only (+O)"
 msgstr "Yalnızca IRC operatörleri (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operatör şifresi"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operatör kullanıcı adı"
 
@@ -4707,6 +4673,8 @@ msgid "Open workflow"
 msgstr "İş akışını aç"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Operatör kimlik bilgileri"
 
@@ -4714,35 +4682,18 @@ msgstr "Operatör kimlik bilgileri"
 msgid "Oper name"
 msgstr "Operatör adı"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper Adı"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Bağlanınca OPER"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Bağlanırken Oper Ol"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Operatör parolası"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper Şifresi"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Operatör olarak giriş yap"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper Kullanıcı Adı"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5937,6 +5888,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Sunucu geçersiz bir WebAuthn sınaması döndürdü."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Sunucu ayarları"

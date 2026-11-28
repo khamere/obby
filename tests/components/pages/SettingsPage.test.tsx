@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
+import { settingsRegistry } from "../../../src/lib/settings";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -59,6 +60,30 @@ const makeState = () => ({
 describe("SettingsPage", () => {
   beforeEach(() => {
     state.current = makeState();
+  });
+
+  it("sends the oper login to Server settings, the one place that stores it", () => {
+    render(<SettingsPage page={{ kind: "settings", section: "account" }} />);
+
+    expect(screen.queryByPlaceholderText("Enter oper password")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Server settings" }));
+    expect(state.current.openPage).toHaveBeenCalledWith({
+      kind: "serverSettings",
+      serverId: "server1",
+      section: "operator",
+    });
+  });
+
+  it("finds the oper row when searching settings for oper", () => {
+    const [hit] = settingsRegistry.search("oper");
+    expect(hit?.setting.id).toBe("account.oper");
+
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "account" }} />,
+    );
+    expect(
+      container.querySelector(`[id="setting-${hit?.setting.id}"]`),
+    ).not.toBeNull();
   });
 
   it("saves a toggle as soon as it is switched", () => {

@@ -868,18 +868,9 @@ msgid "Audio Processing"
 msgstr "Procesarea audio"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Autentificați-vă ca operator IRC pentru acces administrativ"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Autentifică-te acum"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Autentifică la conectare"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -916,10 +907,6 @@ msgstr "Se închide automat în {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Ajustați automat volumul microfonului dvs."
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Autentificare automată ca operator la conectare"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2689,22 +2676,6 @@ msgstr "Introdu numele afișat"
 msgid "Enter nickname..."
 msgstr "Introduceți porecla..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Introdu parola oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Introduceți parola oper..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Introdu numele de utilizator oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Introduceți numele de utilizator oper..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Introduceți parametrii sub forma [reguli]:secunde sau construiți-i cu Configurați."
@@ -3364,12 +3335,7 @@ msgstr "Operator IRC"
 msgid "IRC operator only (+O)"
 msgstr "Doar operatori IRC (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Parola operatorului IRC"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Numele de utilizator al operatorului IRC"
 
@@ -4707,6 +4673,8 @@ msgid "Open workflow"
 msgstr "Deschide fluxul de lucru"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Credențiale OPER"
 
@@ -4714,35 +4682,18 @@ msgstr "Credențiale OPER"
 msgid "Oper name"
 msgstr "Numele OPER"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Nume oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER la conectare"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper la conectare"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Parola OPER"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Parolă oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Autentificați-vă ca OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nume utilizator operator"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5937,6 +5888,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Serverul a returnat o provocare WebAuthn invalidă."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Setările serverului"

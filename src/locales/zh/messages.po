@@ -868,18 +868,9 @@ msgid "Audio Processing"
 msgstr "音频处理"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "以 IRC 运营商身份进行管理访问认证"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "立即验证"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "连接时验证"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -916,10 +907,6 @@ msgstr "{secondsLeft} 秒后自动关闭"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "自动调节麦克风音量"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "连接时自动以操作员身份认证"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2689,22 +2676,6 @@ msgstr "输入显示名称"
 msgid "Enter nickname..."
 msgstr "输入昵称..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "输入 oper 密码"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "输入 oper 密码..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "输入 oper 用户名"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "输入 oper 用户名..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "以 [rules]:seconds 格式输入参数，或使用“配置”生成。"
@@ -3364,12 +3335,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "仅限 IRC 管理员 (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC 运营商密码"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC 运营商用户名"
 
@@ -4707,6 +4673,8 @@ msgid "Open workflow"
 msgstr "打开工作流"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER 凭据"
 
@@ -4714,35 +4682,18 @@ msgstr "OPER 凭据"
 msgid "Oper name"
 msgstr "OPER 名称"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper 用户名"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "连接时执行 OPER"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "连接时获取 Oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER 密码"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper 密码"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "执行 OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper 用户名"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5937,6 +5888,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "服务器返回了无效的 WebAuthn 质询。"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "服务器设置"

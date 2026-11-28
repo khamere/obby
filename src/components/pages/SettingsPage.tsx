@@ -21,10 +21,9 @@ import InvitationsPanel from "../ui/InvitationsPanel";
 import PersistenceSettingsPanel from "../ui/PersistenceSettingsPanel";
 import { ProfileBanner } from "../ui/ProfileBanner";
 import { PageShell } from "../ui/page/PageShell";
-import { SettingGroup, SettingRow, Switch } from "../ui/page/SettingRow";
-import { SettingField, TextDraftInput } from "../ui/settings/SettingRenderer";
+import { SettingGroup, SettingRow } from "../ui/page/SettingRow";
+import { SettingField } from "../ui/settings/SettingRenderer";
 import { WebPushFailureLine } from "../ui/settings/WebPushFailureLine";
-import { TextInput } from "../ui/TextInput";
 import type { PageProps } from "./PageHost";
 import { getSettingsSections } from "./pageSections";
 
@@ -147,7 +146,6 @@ const SettingsContent: React.FC<
     sendRaw,
     setName,
     changeNick,
-    updateServer,
     globalSettings,
     updateGlobalSettings,
     openPage,
@@ -173,11 +171,6 @@ const SettingsContent: React.FC<
   const currentServer = servers.find((s) => s.id === ui.selectedServerId);
   const serverConfig = loadSavedServers().find(
     (s) => s.id === ui.selectedServerId,
-  );
-  const [operName, setOperName] = useState(serverConfig?.operUsername ?? "");
-  const [operPassword, setOperPassword] = useState("");
-  const [operOnConnect, setOperOnConnect] = useState(
-    serverConfig?.operOnConnect ?? false,
   );
 
   const ircCurrentUser = currentServer
@@ -259,15 +252,6 @@ const SettingsContent: React.FC<
 
   const saveProfileRef = useRef(saveProfile);
   saveProfileRef.current = saveProfile;
-
-  const handleOperUp = () => {
-    if (operName.trim() && operPassword.trim() && currentServer) {
-      sendRaw(
-        currentServer.id,
-        `OPER ${operName.trim()} ${operPassword.trim()}`,
-      );
-    }
-  };
 
   const sections = getSettingsSections();
   const webPushFailure = useWebPushFailure();
@@ -543,61 +527,26 @@ const SettingsContent: React.FC<
         )}
         <SettingGroup title={<Trans>IRC Operator</Trans>}>
           <SettingRow
-            id="account.operName"
-            title={<Trans>Oper Name</Trans>}
+            id="account.oper"
+            title={<Trans>Oper credentials</Trans>}
             description={
               <Trans>
                 Authenticate as an IRC Operator for administrative access
               </Trans>
             }
-            field={
-              <TextDraftInput
-                value={operName}
-                placeholder={t`Enter oper username`}
-                onCommit={(value) => {
-                  setOperName(value);
-                  updateServer(serverConfig.id, { operUsername: value });
-                }}
-              />
-            }
-          />
-          <SettingRow
-            id="account.operPassword"
-            title={<Trans>Oper Password</Trans>}
-            field={
-              <TextInput
-                type="password"
-                className="field-input"
-                value={operPassword}
-                onChange={(e) => setOperPassword(e.target.value)}
-                placeholder={t`Enter oper password`}
-              />
-            }
-          />
-          <SettingRow
-            id="account.operOnConnect"
-            title={<Trans>Authenticate on connect</Trans>}
-            control={
-              <Switch
-                checked={operOnConnect}
-                label={t`Authenticate on connect`}
-                onChange={(value) => {
-                  setOperOnConnect(value);
-                  updateServer(serverConfig.id, { operOnConnect: value });
-                }}
-              />
-            }
-          />
-          <SettingRow
-            title={<Trans>Authenticate now</Trans>}
             control={
               <button
                 type="button"
-                onClick={handleOperUp}
-                disabled={!operName.trim() || !operPassword.trim()}
-                className="h-8 px-3 rounded-lg bg-discord-button-success-default text-sm text-white hover:bg-discord-button-success-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() =>
+                  openPage({
+                    kind: "serverSettings",
+                    serverId: currentServer.id,
+                    section: "operator",
+                  })
+                }
+                className="h-8 px-3 rounded-lg bg-discord-dark-400 hover:bg-discord-dark-300 text-sm text-discord-text-normal whitespace-nowrap"
               >
-                <Trans>Authenticate now</Trans>
+                <Trans>Server settings</Trans>
               </button>
             }
           />
