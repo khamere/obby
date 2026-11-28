@@ -315,6 +315,24 @@ describe("our user after we switch to another server with the same nick", () => 
     expect(me?.metadata).toBeUndefined();
   });
 
+  it("takes no away state from the newly selected server's away replies", () => {
+    ircClient.triggerEvent("RPL_NOWAWAY", {
+      serverId: "srv-b",
+      message: "You have been marked as being away",
+    });
+    expect(useStore.getState().currentUser?.isAway).toBeFalsy();
+
+    ircClient.triggerEvent("RPL_NOWAWAY", {
+      serverId: "srv-a",
+      message: "You have been marked as being away",
+    });
+    ircClient.triggerEvent("RPL_UNAWAY", {
+      serverId: "srv-b",
+      message: "You are no longer marked as being away",
+    });
+    expect(useStore.getState().currentUser?.isAway).toBe(true);
+  });
+
   it("keeps a key that another server reports as not set", () => {
     useStore.setState((state) => ({
       currentUser: state.currentUser && {

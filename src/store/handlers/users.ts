@@ -1553,9 +1553,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return s;
       });
 
-      // Update current user if this is the selected server
       let updatedCurrentUser = state.currentUser;
-      if (state.ui.selectedServerId === serverId && state.currentUser) {
+      if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
+        state.currentUser
+      ) {
         updatedCurrentUser = {
           ...state.currentUser,
           isAway: true,
@@ -1584,9 +1589,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return s;
       });
 
-      // Update current user if this is the selected server
       let updatedCurrentUser = state.currentUser;
-      if (state.ui.selectedServerId === serverId && state.currentUser) {
+      if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
+        state.currentUser
+      ) {
         updatedCurrentUser = {
           ...state.currentUser,
           isAway: false,
