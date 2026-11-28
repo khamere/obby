@@ -266,6 +266,8 @@ pub fn start_region_recording(
         capture_extension()
     ));
     let path_str = path.to_string_lossy().to_string();
+    #[cfg(target_os = "linux")]
+    create_private_file(&path)?;
 
     #[cfg(target_os = "windows")]
     let backend = {
@@ -280,12 +282,10 @@ pub fn start_region_recording(
     let backend = {
         let _ = (monitor, crop);
         let (program, args) = record_command(rect, &path_str, audio);
-        Backend::Process(
-            Command::new(&program)
-                .args(&args)
-                .spawn()
-                .map_err(|e| format!("could not start {program}: {e}"))?,
-        )
+        Backend::Process(Command::new(&program).args(&args).spawn().map_err(|e| {
+            let _ = std::fs::remove_file(&path);
+            format!("could not start {program}: {e}")
+        })?)
     };
 
     *slot = Some(Recording { backend, path });
@@ -317,12 +317,32 @@ fn stop(state: &RecorderState) -> Result<String, String> {
         return Err("nothing is recording".into());
     };
     finish(recording.backend, STOP_TIMEOUT)?;
-    if !recording.path.exists() {
+    let written = std::fs::metadata(&recording.path)
+        .map(|meta| meta.len() > 0)
+        .unwrap_or(false);
+    if !written {
+        let _ = std::fs::remove_file(&recording.path);
         return Err("the recorder wrote no file".into());
     }
     let ready = to_mp4(&recording.path);
     *state.finished.lock().map_err(|e| e.to_string())? = Some(PathBuf::from(&ready));
     Ok(ready)
+}
+
+/// Linux shares its temp directory between users, so the recording file is
+/// ours alone before the recorder writes into it, and a name someone else
+/// already took is refused. macOS and Windows give each user a private one.
+#[cfg(target_os = "linux")]
+fn create_private_file(path: &std::path::Path) -> Result<(), String> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .map(|_| ())
+        .map_err(|e| format!("could not create {}: {e}", path.display()))
 }
 
 /// Remuxes into MP4 when this system records something else, keeping the
@@ -526,6 +546,21 @@ mod tests {
         assert!(!finished_path.exists());
         assert!(state.running.lock().unwrap().is_none());
         let _ = std::fs::remove_dir(&dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_recording_file_is_private_and_never_one_that_already_exists() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let path =
+            std::env::temp_dir().join(format!("obby-private-test-{}.mp4", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        create_private_file(&path).unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+        assert!(create_private_file(&path).is_err());
+        std::fs::remove_file(&path).unwrap();
     }
 
     // Sending QuickTime would mean sending something half the clients reading
