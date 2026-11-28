@@ -3149,15 +3149,17 @@ const useStore = create<AppState>((set, get) => ({
 
       // Many messages can open many chats at once, so a chat that is not open
       // waits its turn for its history and WHO, and opening it sends them.
-      setTimeout(() => {
-        sendOpenChatFirst(get(), serverId, username, () => {
-          if (server.capabilities?.includes("draft/chathistory"))
-            ircClient.requestChathistoryLatest(serverId, username);
-          // WHOX fields: u=username, h=hostname, n=nickname, f=flags (H here, G gone), a=account, r=realname
-          if (!hasUserInfo)
-            ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
-        });
-      }, 50);
+      const wantsHistory = server.capabilities?.includes("draft/chathistory");
+      if (wantsHistory || !hasUserInfo)
+        setTimeout(() => {
+          sendOpenChatFirst(get(), serverId, username, () => {
+            if (wantsHistory)
+              ircClient.requestChathistoryLatest(serverId, username);
+            // WHOX fields: u=username, h=hostname, n=nickname, f=flags (H here, G gone), a=account, r=realname
+            if (!hasUserInfo)
+              ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
+          });
+        }, 50);
 
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)

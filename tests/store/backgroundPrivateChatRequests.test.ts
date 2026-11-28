@@ -108,4 +108,29 @@ describe("requests for private chats opened in the background", () => {
     expect(sent("CHATHISTORY")).not.toContain("CHATHISTORY LATEST peer15 * 50");
     expect(sent("WHO")).toHaveLength(19);
   });
+
+  test("chats that need no request leave the queue to those that do", () => {
+    const known = Array.from({ length: 8 }, (_, i) => ({
+      username: `known${i}`,
+      realname: `Known ${i}`,
+      account: `known${i}`,
+    }));
+    useStore.setState((state) => ({
+      servers: state.servers.map((s) =>
+        s.id === SERVER
+          ? ({
+              ...s,
+              capabilities: [],
+              channels: [{ id: "c1", name: "#c", users: known }],
+            } as unknown as typeof s)
+          : s,
+      ),
+    }));
+    for (const user of known)
+      useStore.getState().openPrivateChat(SERVER, user.username);
+    useStore.getState().openPrivateChat(SERVER, "stranger");
+    vi.advanceTimersByTime(100);
+
+    expect(sent("WHO")).toEqual(["WHO stranger %cuhnfrao"]);
+  });
 });
