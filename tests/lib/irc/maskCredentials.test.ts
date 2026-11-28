@@ -91,6 +91,8 @@ describe("maskCredentials", () => {
   });
 
   it.each([
+    "AUTHENTICATE TOTP",
+    ":irc.example AUTHENTICATE 2FA-REQUIRED",
     "TOKEN GENERATE filehost",
     "2FA CHALLENGE totp",
     ":irc.example NOTE 2FA ENABLED :Two-factor authentication is on",

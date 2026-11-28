@@ -3,9 +3,9 @@
 
 const HIDDEN = "***";
 
-const SASL_STEP = /^(?:\+|\*)$/;
+const SASL_STEP = /^(?:\+|\*|2FA-REQUIRED)$/;
 const SASL_MECHANISM =
-  /^(?:PLAIN|EXTERNAL|OAUTHBEARER|IRCV3BEARER|SCRAM-SHA-\d+|ECDSA-NIST256P-CHALLENGE|DRAFT-WEBAUTHN-BIO)$/i;
+  /^(?:PLAIN|EXTERNAL|OAUTHBEARER|IRCV3BEARER|SCRAM-SHA-\d+|ECDSA-NIST256P-CHALLENGE|DRAFT-WEBAUTHN-BIO|TOTP)$/i;
 
 // How many leading parameters of each command we keep visible; the rest is a secret.
 const KEPT_PARAMS: Record<string, number> = {
