@@ -170,6 +170,23 @@ describe("ChannelMessageList floods", () => {
     expect(singleQuits(container)).toHaveLength(15);
   });
 
+  it("keeps the expanded button, and its focus, when an older page chains onto its head", () => {
+    const rows = quits(12, 10);
+    setRows(rows);
+    const { container } = render(<ChannelMessageList {...props} />);
+    floodRows(container)[0].focus();
+    fireEvent.click(floodRows(container)[0]);
+    const button = floodRows(container)[0];
+    expect(document.activeElement).toBe(button);
+    act(() => setRows([row("message", "a", 0), ...quits(3, 7, "o"), ...rows]));
+    expect(floodRows(container)[0]).toBe(button);
+    expect(button.isConnected).toBe(true);
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(document.activeElement).toBe(floodRows(container)[0]);
+    expect(floodRows(container)[0].getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("counts the rows above the window", () => {
     setRows([row("message", "a", -10), ...quits(150)]);
     const { container } = render(<ChannelMessageList {...props} />);

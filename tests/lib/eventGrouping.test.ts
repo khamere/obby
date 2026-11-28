@@ -622,6 +622,18 @@ describe("groupConsecutiveEvents — floods", () => {
     const replayed = rows.map((m) => ({ ...m, fromHistory: true }));
     const groups = groupConsecutiveEvents(replayed, base);
     expect(groups.map((g) => g.type)).toEqual(Array(5).fill("eventGroup"));
+    const five = Array.from({ length: 10 }, (_, i) =>
+      ev(i % 2 ? "join" : "quit", `u${Math.floor(i / 2) % 5}`, i),
+    );
+    expect(groupConsecutiveEvents(five, base)).toMatchObject([
+      {
+        type: "eventFlood",
+        floodCounts: [
+          { type: "quit", users: 5 },
+          { type: "join", users: 5 },
+        ],
+      },
+    ]);
   });
 
   it("links rows at most 5000 ms apart", () => {

@@ -526,6 +526,11 @@ export const ChannelMessageList = forwardRef<
     const toggleFlood = (group: EventGroup, row: HTMLButtonElement) => {
       holdRow(row, { keepsOffset: true });
       const isExpanded = isFloodExpanded(group);
+      const container = messagesContainerRef.current;
+      const floodRows = () =>
+        container ? [...container.querySelectorAll("[data-event-flood]")] : [];
+      const index = floodRows().indexOf(row);
+      const hadFocus = document.activeElement === row;
       flushSync(() =>
         setExpandedFloodIds((prev) => {
           const next = new Set(prev);
@@ -534,7 +539,12 @@ export const ChannelMessageList = forwardRef<
           return next;
         }),
       );
-      const container = messagesContainerRef.current;
+      // The row's key changes with its state, so we hold and focus the new button.
+      const replacement = floodRows()[index];
+      if (!row.isConnected && replacement instanceof HTMLButtonElement) {
+        holdRow(replacement, { keepsOffset: true });
+        if (hadFocus) replacement.focus({ preventScroll: true });
+      }
       if (container && isScrolledToBottom(container)) {
         releaseJump();
         wasAtBottomRef.current = true;
@@ -1440,8 +1450,14 @@ export const ChannelMessageList = forwardRef<
               {eventGroups.map((group) => {
                 if (group.type === "eventFlood") {
                   const isExpanded = isFloodExpanded(group);
+                  // An expanded flood is keyed by the row that keeps it expanded,
+                  // which stays in it as the flood grows at either end, so an
+                  // older page leaves its button, focus and hold in place.
+                  const anchorId = isExpanded
+                    ? group.messages.find((m) => expandedFloodIds.has(m.id))?.id
+                    : undefined;
                   return (
-                    <Fragment key={`flood-${group.floodId}`}>
+                    <Fragment key={`flood-${anchorId ?? group.floodId}`}>
                       <EventFloodRow
                         group={group}
                         isExpanded={isExpanded}
