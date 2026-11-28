@@ -405,8 +405,9 @@ This means commits automatically stay in sync — you never need to run extract 
   - Off: no previews
   - Safe: the server's filehost and the global trusted media URLs
   - Trusted Sources: adds known embed services (YouTube, Vimeo, …)
-  - All Content: every link
-- **Allowed sites** (`globalSettings.mediaAllowedHosts`): sites the user adds also preview at Safe and Trusted Sources
+  - All Content: every absolute http(s) link
+- **Allowed sites** (`globalSettings.mediaAllowedHosts`): sites the user adds also preview at Safe and Trusted Sources;
+  a known embed service (YouTube, Tenor, …) still needs Trusted Sources, since its preview contacts other hosts
 - **URL Validation**: `canShowMedia()` in `src/lib/mediaUtils.ts` checks a URL against the level
   (through `mediaLevelToSettings()`), the filehosts and the allowed sites before any request
 
