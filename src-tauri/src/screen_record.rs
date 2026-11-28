@@ -12,6 +12,13 @@ use std::path::PathBuf;
 use std::process::Child;
 use std::process::Command;
 use std::sync::Mutex;
+use std::time::Duration;
+#[cfg(not(target_os = "windows"))]
+use std::time::Instant;
+use tauri::Manager;
+
+/// How long a recorder gets to finish its file once asked to stop.
+const STOP_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// The rectangle to record, in desktop points with the origin at the top left
 /// of the primary screen.
@@ -284,16 +291,31 @@ pub fn start_region_recording(
     Ok(path_str)
 }
 
+/// Waiting for the recorder and moving the file take a while, so we do them
+/// away from the thread that runs the window.
+async fn off_the_main_thread<T: Send + 'static>(
+    app: tauri::AppHandle,
+    work: fn(&RecorderState) -> Result<T, String>,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(move || work(&app.state::<RecorderState>()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// Ends the recording and returns the finished file. The recorder is asked to
 /// stop rather than killed, since only a clean stop writes the index a player
 /// needs to open the file at all.
 #[tauri::command]
-pub fn stop_region_recording(state: tauri::State<'_, RecorderState>) -> Result<String, String> {
+pub async fn stop_region_recording(app: tauri::AppHandle) -> Result<String, String> {
+    off_the_main_thread(app, stop).await
+}
+
+fn stop(state: &RecorderState) -> Result<String, String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     let Some(recording) = slot.take() else {
         return Err("nothing is recording".into());
     };
-    finish(recording.backend)?;
+    finish(recording.backend, STOP_TIMEOUT)?;
     if !recording.path.exists() {
         return Err("the recorder wrote no file".into());
     }
@@ -324,18 +346,22 @@ fn to_mp4(source: &std::path::Path) -> String {
 }
 
 #[tauri::command]
-pub fn cancel_region_recording(state: tauri::State<'_, RecorderState>) -> Result<(), String> {
+pub async fn cancel_region_recording(app: tauri::AppHandle) -> Result<(), String> {
+    off_the_main_thread(app, cancel).await
+}
+
+fn cancel(state: &RecorderState) -> Result<(), String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     if let Some(recording) = slot.take() {
-        let _ = finish(recording.backend);
+        let _ = finish(recording.backend, STOP_TIMEOUT);
         let _ = std::fs::remove_file(&recording.path);
     }
-    discard_finished(&state)
+    discard_finished(state)
 }
 
 /// Takes the waiting recording off disk. A recording never outlives the message
 /// it was made for, so an abandoned one goes before the next one starts.
-fn discard_finished(state: &tauri::State<'_, RecorderState>) -> Result<(), String> {
+fn discard_finished(state: &RecorderState) -> Result<(), String> {
     if let Some(path) = state.finished.lock().map_err(|e| e.to_string())?.take() {
         let _ = std::fs::remove_file(path);
     }
@@ -347,7 +373,11 @@ fn discard_finished(state: &tauri::State<'_, RecorderState>) -> Result<(), Strin
 /// on which transport the webview negotiated, and a file that arrives subtly
 /// reshaped is one the filehost refuses without saying why.
 #[tauri::command]
-pub fn take_recording(state: tauri::State<'_, RecorderState>) -> Result<String, String> {
+pub async fn take_recording(app: tauri::AppHandle) -> Result<String, String> {
+    off_the_main_thread(app, take).await
+}
+
+fn take(state: &RecorderState) -> Result<String, String> {
     let path = state
         .finished
         .lock()
@@ -360,17 +390,36 @@ pub fn take_recording(state: tauri::State<'_, RecorderState>) -> Result<String, 
 }
 
 /// Ends a recording so the file is complete, whichever way it was made.
-fn finish(backend: Backend) -> Result<(), String> {
+fn finish(backend: Backend, timeout: Duration) -> Result<(), String> {
     match backend {
         #[cfg(not(target_os = "windows"))]
         Backend::Process(mut child) => {
             interrupt(&child);
-            let _ = child.wait();
+            wait_or_kill(&mut child, timeout);
             Ok(())
         }
         #[cfg(target_os = "windows")]
-        Backend::Native(recording) => recording.stop(),
+        Backend::Native(recording) => {
+            let _ = timeout;
+            recording.stop()
+        }
     }
+}
+
+/// Kills a recorder that has not exited within `timeout`, so one that hangs
+/// cannot hold up whoever waits for it.
+#[cfg(not(target_os = "windows"))]
+fn wait_or_kill(child: &mut Child, timeout: Duration) {
+    let deadline = Instant::now() + timeout;
+    while Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(_)) => return,
+            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+            Err(_) => break,
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 #[cfg(unix)]
@@ -425,6 +474,28 @@ mod tests {
         let header = b"\x00\x00\x00\x14ftypqt  ";
         let encoded = base64::engine::general_purpose::STANDARD.encode(header);
         assert_eq!(encoded, "AAAAFGZ0eXBxdCAg");
+    }
+
+    #[test]
+    fn a_recorder_that_ignores_the_stop_signal_is_killed() {
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        let pid = child.id() as libc::pid_t;
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            // The shell needs a moment to set the trap before the signal comes.
+            std::thread::sleep(Duration::from_millis(200));
+            let _ = finish(Backend::Process(child), Duration::from_millis(300));
+            let _ = done.send(());
+        });
+        assert!(
+            finished.recv_timeout(Duration::from_secs(5)).is_ok(),
+            "stopping waited for a recorder that never exits"
+        );
+        // SAFETY: signal 0 only asks whether the process still exists.
+        assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
     }
 
     // Sending QuickTime would mean sending something half the clients reading
