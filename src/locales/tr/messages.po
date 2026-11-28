@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 kez} other {{c} kez}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# kişi katıldı} other {# kişi katıldı}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# kişi ayrıldı} other {# kişi ayrıldı}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# kişi bağlantıyı kesti} other {# kişi bağlantıyı kesti}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# sonuç} other {# sonuç}}"
@@ -6111,6 +6123,7 @@ msgstr "Atmaları Göster"
 msgid "show less"
 msgstr "daha az göster"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6120,6 +6133,7 @@ msgstr "Daha az göster"
 msgid "show more"
 msgstr "daha fazla göster"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Daha fazla göster"
