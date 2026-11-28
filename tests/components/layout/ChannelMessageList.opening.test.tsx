@@ -796,6 +796,7 @@ describe("ChannelMessageList opening a chat never read", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     for (const [name] of geometry)
       delete (HTMLElement.prototype as unknown as Record<string, unknown>)[
         name
@@ -824,6 +825,23 @@ describe("ChannelMessageList opening a chat never read", () => {
     const line = list.querySelector("[data-unread-line]");
     expect(line?.nextElementSibling?.textContent).toContain("pm-1");
     expect(list.scrollTop).toBe(952);
+  });
+
+  it("keeps paging back past the placeholder wait while pages keep coming", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(4500));
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(301, 100) } }));
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
   });
 
   it("opens on the newest message when the backlog is long", () => {

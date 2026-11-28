@@ -802,7 +802,8 @@ export const ChannelMessageList = forwardRef<
       if (!container) return;
       // A chat never read starts at its first message, so we page back to it while the backlog is short and open on the newest message past that.
       if (opening.after === Number.NEGATIVE_INFINITY && serverHasMore) {
-        if (!isOverdue && channelMessages.length < NEVER_READ_PAGE_BACK_ROWS) {
+        // Each page takes a round trip, so we keep paging until the give-up wait ends.
+        if (!hasGivenUp && channelMessages.length < NEVER_READ_PAGE_BACK_ROWS) {
           loadOlder(false);
           return;
         }
