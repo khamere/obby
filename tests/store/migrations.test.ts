@@ -66,6 +66,35 @@ describe("bouncer network secrets migration", () => {
     expect(lsBacking.get("migrationVersion")).toBe("2");
   });
 
+  test("keeps an operator password saved for the bouncer network itself", () => {
+    lsBacking.set(
+      "savedServers",
+      JSON.stringify([
+        { id: "bouncer", ...login },
+        {
+          id: "network",
+          ...login,
+          operUsername: "netoper",
+          operPassword: "bmV0b3Blcg==",
+          operOnConnect: true,
+          bouncerServerId: "bouncer",
+          bouncerNetid: "7",
+        },
+      ]),
+    );
+
+    runPendingMigrations();
+
+    const [, network] = savedRows();
+    expect(network).toMatchObject({
+      operUsername: "netoper",
+      operPassword: "bmV0b3Blcg==",
+      operOnConnect: true,
+    });
+    expect(network.saslPassword).toBeUndefined();
+    expect(network.password).toBeUndefined();
+  });
+
   test("drops a bouncer network whose bouncer is no longer saved", () => {
     lsBacking.set(
       "savedServers",

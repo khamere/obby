@@ -36,10 +36,21 @@ function v2_dropBouncerNetworkSecrets(): void {
   const raw = localStorage.getItem(KEYS.SERVERS);
   if (!raw) return;
   const servers: ServerConfig[] = JSON.parse(raw);
-  const ids = new Set(servers.map((server) => server.id));
+  const byId = new Map(servers.map((server) => [server.id, server]));
   const kept = servers
-    .filter((s) => !s.bouncerServerId || ids.has(s.bouncerServerId))
-    .map((s) => (s.bouncerServerId ? withoutSecrets(s) : s));
+    .filter((s) => !s.bouncerServerId || byId.has(s.bouncerServerId))
+    .map((s) => {
+      if (!s.bouncerServerId) return s;
+      // An operator password that differs from the bouncer's was saved for
+      // this network itself, so we keep it to oper up there.
+      const parentOperPassword = byId.get(s.bouncerServerId)?.operPassword;
+      const operPassword =
+        s.operPassword !== parentOperPassword ? s.operPassword : undefined;
+      return {
+        ...withoutSecrets(s),
+        ...(operPassword ? { operPassword } : {}),
+      };
+    });
   localStorage.setItem(KEYS.SERVERS, JSON.stringify(kept));
 }
 
