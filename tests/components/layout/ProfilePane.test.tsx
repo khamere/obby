@@ -209,4 +209,34 @@ describe("ProfilePane", () => {
     expect(selectChannel).toHaveBeenCalledWith("c1", { navigate: true });
     expect(joinChannel).not.toHaveBeenCalled();
   });
+
+  it("opens the channel it joins when the server spells the name in another case", async () => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    const selectChannel = vi.fn();
+    const joinChannel = vi.fn(() => {
+      const joined = useStore.getState().servers[0];
+      useStore.setState({
+        servers: [
+          { ...joined, channels: [{ id: "c2", name: "#Chan", users: [] }] },
+        ],
+      } as never);
+    });
+    useStore.setState({ selectChannel, joinChannel } as never);
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        channels: "@#chan",
+      },
+    });
+
+    render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getByTitle("Join #chan"));
+
+    expect(joinChannel).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(selectChannel).toHaveBeenCalledWith("c2", { navigate: true }),
+    );
+  });
 });
