@@ -203,7 +203,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-discord-dark-200 text-discord-text-normal">
-      <header className="flex items-center gap-3 px-6 py-4 border-b border-discord-dark-300">
+      <header className="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-discord-dark-300">
         {mode.kind !== "list" ? (
           <button
             type="button"
@@ -221,8 +221,8 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
             <FaLayerGroup />
           </span>
         )}
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold text-discord-text-strong truncate">
+        <div className="min-w-0 flex-1 basis-48">
+          <h2 className="text-lg font-semibold text-discord-text-strong break-words">
             {mode.kind === "add" ? (
               <Trans>Add Network</Trans>
             ) : mode.kind === "edit" ? (
@@ -234,7 +234,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
             )}
           </h2>
           {mode.kind === "list" && (
-            <p className="text-xs text-discord-text-muted truncate">
+            <p className="text-xs text-discord-text-muted break-words">
               {networks.length === 0 ? (
                 <Trans>No upstream networks yet.</Trans>
               ) : (
@@ -339,15 +339,15 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
                         )}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-semibold text-discord-text-strong truncate">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="min-w-0 font-semibold text-discord-text-strong break-words">
                             {net.attributes.name || net.netid}
                           </span>
                           <span className="text-xs text-discord-text-muted">
                             {visual.label}
                           </span>
                         </div>
-                        <div className="text-xs text-discord-text-muted truncate">
+                        <div className="text-xs text-discord-text-muted break-words">
                           {net.attributes.host || <Trans>no host set</Trans>}
                           {net.attributes.port ? `:${net.attributes.port}` : ""}
                           {net.attributes.nickname
