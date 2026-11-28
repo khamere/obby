@@ -185,6 +185,23 @@ describe("private chat presence after the client reconnects on its own", () => {
     expect(chat("carol")?.isOnline).toBe(false);
   });
 
+  test("an away message from the last connection is not shown on the next", async () => {
+    const first = await connect();
+    useStore.getState().openPrivateChat(serverId, "carol");
+    first.receive(
+      ":irc.example 730 alice :carol!u@h",
+      ":irc.example 301 alice carol :lunch",
+    );
+    expect(chat("carol")?.awayMessage).toBe("lunch");
+
+    const second = await reconnect(first);
+    endBurst(second);
+    second.receive(":irc.example 730 alice :carol!u@h");
+
+    expect(chat("carol")).toMatchObject({ isOnline: true, isAway: false });
+    expect(chat("carol")?.awayMessage).toBeUndefined();
+  });
+
   test("typing notices go out again on a connection that has not refused them", async () => {
     const first = await connect();
     first.receive(":irc.example 421 alice TAGMSG :Unknown command");

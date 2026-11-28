@@ -797,9 +797,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
             ? {
                 ...s,
                 privateChats: s.privateChats?.map((pc) =>
-                  pc.isOnline === undefined
+                  pc.isOnline === undefined && !pc.isAway && !pc.awayMessage
                     ? pc
-                    : { ...pc, isOnline: undefined },
+                    : {
+                        ...pc,
+                        isOnline: undefined,
+                        isAway: false,
+                        awayMessage: undefined,
+                      },
                 ),
               }
             : s,
