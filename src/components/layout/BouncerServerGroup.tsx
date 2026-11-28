@@ -90,6 +90,7 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
   return (
     <div
       className="obby-bouncer-group relative w-12 rounded-2xl flex flex-col items-center py-2 px-1 gap-1.5 bg-discord-dark-400 transition-all duration-300 group/pill"
+      data-unread={groupLevel === "none" ? undefined : groupLevel}
       style={{
         boxShadow: `inset 3px 0 0 0 ${hexWithAlpha(accent, isAnyMemberSelected ? 1 : 0.55)}`,
       }}
@@ -131,6 +132,10 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
 
       {hasGroupMentions && !isAnyMemberSelected && (
         <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-discord-dark-600 pointer-events-none" />
+      )}
+
+      {groupLevel === "unread" && !isAnyMemberSelected && (
+        <div className="obby-server-unread-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600 pointer-events-none" />
       )}
 
       <button
@@ -246,6 +251,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
         `}
         style={selectedRingStyle}
         data-selected={isSelected}
+        data-unread={level === "none" ? undefined : level}
         data-network-host={host || undefined}
         title={label}
         role="button"
@@ -333,6 +339,10 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
 
         {hasMentions && !isSelected && (
           <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-red-500 rounded-full border-[1.5px] border-discord-dark-600" />
+        )}
+
+        {level === "unread" && !isSelected && (
+          <div className="obby-server-unread-dot absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600" />
         )}
 
         {isSelected && !isTouchDevice && (

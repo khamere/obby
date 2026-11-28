@@ -112,6 +112,7 @@ const ServerIcon: React.FC<ServerIconProps> = ({
           ${isTouchDevice ? "no-touch-action no-select" : ""}
         `}
         data-selected={isSelected}
+        data-unread={level === "none" ? undefined : level}
         data-network-host={host || undefined}
         title={label}
         role="button"
@@ -219,6 +220,10 @@ const ServerIcon: React.FC<ServerIconProps> = ({
 
         {hasMentions && !isSelected && (
           <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-discord-dark-600" />
+        )}
+
+        {level === "unread" && !isSelected && (
+          <div className="obby-server-unread-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-blue-500 rounded-full border-2 border-discord-dark-600" />
         )}
 
         {isSelected && !isTouchDevice && (
