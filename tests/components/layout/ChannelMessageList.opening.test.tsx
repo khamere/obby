@@ -58,6 +58,7 @@ const server = (isLoadingHistory: boolean): Server => ({
   host: "irc.example",
   port: 6697,
   isConnected: true,
+  isRegistered: true,
   capabilities: ["draft/read-marker"],
   account: "me",
   channels: [],

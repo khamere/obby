@@ -308,6 +308,7 @@ describe("an older page the server refuses", () => {
           host: "irc.pebble.example",
           port: 6697,
           isConnected: true,
+          isRegistered: true,
           users: [],
           channels: [],
           privateChats: [
@@ -704,6 +705,7 @@ describe("a list a page covered while the chat came to offer older history", () 
           host: "irc.pebble.example",
           port: 6697,
           isConnected: true,
+          isRegistered: true,
           users: [],
           channels: [],
           privateChats: [
@@ -792,6 +794,28 @@ describe("a list a page covered while the chat came to offer older history", () 
     expect(requests()).toBe(0);
 
     setLink(true, true);
+    expect(requests()).toBe(1);
+  });
+
+  it("asks for nothing while the server has not welcomed us yet and asks once it does", async () => {
+    const { offerOlderHistory, uncover } = renderCoveredList(300, 0);
+    offerOlderHistory();
+    const setLink = (isRegistered: boolean) =>
+      act(() => {
+        useStore.setState((state) => ({
+          servers: state.servers.map((server) => ({
+            ...server,
+            isConnected: true,
+            isRegistered,
+          })),
+        }));
+      });
+    setLink(false);
+    uncover();
+    await act(async () => {});
+    expect(requests()).toBe(0);
+
+    setLink(true);
     expect(requests()).toBe(1);
   });
 

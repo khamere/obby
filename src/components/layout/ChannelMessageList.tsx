@@ -1102,6 +1102,8 @@ export const ChannelMessageList = forwardRef<
       if (!serverHasMore || !historyTarget) return false;
       // A closed connection answers nothing, so we ask on our own account only while connected.
       if (!isReaderScrolling && !isServerConnected) return false;
+      // A server refuses history until it welcomes us and its refusal ends no load, so a private chat waits for the welcome and looks again then.
+      if (privateChat && isServerConnected && !isPrivateChatReady) return false;
       // An empty chat has no oldest message, so the compare is on null: the
       // undefined-vs-null mismatch here used to ask again on every render.
       if ((oldest?.id ?? null) === emptyOlderPageAtRef.current) return false;
