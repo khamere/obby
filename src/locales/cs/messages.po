@@ -5573,6 +5573,7 @@ msgstr "Uložit"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Uložte vše, co Obby v tomto prohlížeči uchovává, do souboru chráněného heslem, nebo uložený soubor vraťte zpět."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Uložení selhalo: {msg}"

@@ -41,7 +41,7 @@ vi.mock("../../../src/lib/ircClient", () => ({
 }));
 
 vi.mock("../../../src/components/ui/AvatarUpload", () => ({
-  default: () => null,
+  default: () => <div data-testid="avatar-upload" />,
 }));
 vi.mock("../../../src/components/ui/InvitationsPanel", () => ({
   default: () => null,
@@ -229,7 +229,7 @@ describe("SettingsPage", () => {
     vi.useFakeTimers();
     render(<SettingsPage page={{ kind: "settings" }} />);
 
-    const color = screen.getByPlaceholderText("#000000");
+    const color = screen.getByPlaceholderText("#5865F2");
     fireEvent.change(color, { target: { value: "#12" } });
     act(() => {
       vi.runAllTimers();
@@ -287,5 +287,74 @@ describe("SettingsPage", () => {
 
     expect(screen.getByDisplayValue("tester")).toBeInTheDocument();
     vi.useRealTimers();
+  });
+
+  it("puts a refused profile field back and shows the server's reason", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "METADATA * SET status :busy",
+    );
+
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "RATE_LIMITED",
+      target: "tester",
+      key: "status",
+    });
+
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue("");
+    expect(screen.getByText("Save failed: RATE_LIMITED")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps a profile field whose key the server refused for someone else", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "KEY_NO_PERMISSION",
+      target: "#chan",
+      key: "status",
+    });
+
+    expect(screen.queryByText(/Save failed/)).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("offers the avatar upload only when the server has a file host", () => {
+    const { unmount } = render(<SettingsPage page={{ kind: "settings" }} />);
+    expect(screen.queryByTestId("avatar-upload")).toBeNull();
+    unmount();
+
+    state.current.servers = [
+      {
+        id: "server1",
+        name: "Test",
+        channels: [],
+        privateChats: [],
+        filehost: "https://files.example",
+      },
+    ];
+    render(<SettingsPage page={{ kind: "settings" }} />);
+    expect(screen.getByTestId("avatar-upload")).toBeInTheDocument();
+  });
+
+  it("shows the default profile color while none is set", () => {
+    const { container } = render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const swatch = container.querySelector<HTMLInputElement>(
+      'input[type="color"]',
+    );
+    expect(swatch?.value.toLowerCase()).toBe("#5865f2");
   });
 });

@@ -5573,6 +5573,7 @@ msgstr "Enregistrer"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Enregistrez tout ce qu'Obby conserve dans ce navigateur dans un fichier protégé par mot de passe, ou réimportez un fichier enregistré."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Échec de l'enregistrement : {msg}"

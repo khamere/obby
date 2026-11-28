@@ -5573,6 +5573,7 @@ msgstr "Speichern"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Speichere alles, was Obby in diesem Browser aufbewahrt, in einer passwortgeschützten Datei, oder spiele eine gespeicherte Datei wieder ein."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Speichern fehlgeschlagen: {msg}"

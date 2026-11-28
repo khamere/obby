@@ -38,7 +38,7 @@ const METADATA_KEYS: Record<string, string> = {
   "profile.pronouns": "pronouns",
 };
 
-// These rows save with the Save profile button, since NICK, SETNAME and METADATA go to the server.
+// These rows go to the server as NICK, SETNAME and METADATA, so we keep each edit as a draft until the server answers.
 const DRAFT_PROFILE_IDS = [
   "profile.nickname",
   "profile.realname",
@@ -157,6 +157,9 @@ const SettingsContent: React.FC<
 
   const { i18n } = useLingui();
   const [profileDraft, setProfileDraft] = useState<Record<string, string>>({});
+  const [refusedProfile, setRefusedProfile] = useState<Record<string, string>>(
+    {},
+  );
   // Profile fields go to the server, so we send them shortly after the last
   // change and once more when the page closes with one still pending.
   const profileSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -214,6 +217,7 @@ const SettingsContent: React.FC<
   const profileValue = (id: string) => profileDraft[id] ?? current[id] ?? "";
   const setProfileField = (id: string, value: SettingValue) => {
     setProfileDraft((draft) => ({ ...draft, [id]: String(value) }));
+    setRefusedProfile(({ [id]: _refused, ...rest }) => rest);
     if (profileSaveTimer.current) clearTimeout(profileSaveTimer.current);
     profileSaveTimer.current = setTimeout(() => {
       profileSaveTimer.current = null;
@@ -277,8 +281,30 @@ const SettingsContent: React.FC<
     const onNickError = (event: { serverId: string }) => {
       if (event.serverId === serverId) dropProfileDraft("profile.nickname");
     };
+    // A refused profile field goes back to the server's value, with the server's reason code under it.
+    const onMetadataFail = (event: {
+      serverId: string;
+      code: string;
+      key?: string;
+    }) => {
+      const id = Object.keys(METADATA_KEYS).find(
+        (settingId) => METADATA_KEYS[settingId] === event.key,
+      );
+      if (event.serverId !== serverId || !id) return;
+      if (sentProfileRef.current[id] === undefined) return;
+      dropProfileDraft(id);
+      const msg = event.code;
+      setRefusedProfile((refused) => ({
+        ...refused,
+        [id]: t`Save failed: ${msg}`,
+      }));
+    };
     ircClient.on("NICK_ERROR", onNickError);
-    return () => ircClient.deleteHook("NICK_ERROR", onNickError);
+    ircClient.on("METADATA_FAIL", onMetadataFail);
+    return () => {
+      ircClient.deleteHook("NICK_ERROR", onNickError);
+      ircClient.deleteHook("METADATA_FAIL", onMetadataFail);
+    };
   }, []);
 
   const handleOperUp = () => {
@@ -368,18 +394,19 @@ const SettingsContent: React.FC<
                           setting.id,
                           profileDraft[setting.id],
                         ).error
-                      : undefined
+                      : refusedProfile[setting.id]
                   }
                 >
-                  {setting.id === "profile.avatar" && currentServer && (
-                    <AvatarUpload
-                      currentAvatarUrl={profileValue(setting.id)}
-                      onAvatarUrlChange={(url) =>
-                        setProfileField(setting.id, url)
-                      }
-                      serverId={currentServer.id}
-                    />
-                  )}
+                  {setting.id === "profile.avatar" &&
+                    currentServer?.filehost && (
+                      <AvatarUpload
+                        currentAvatarUrl={profileValue(setting.id)}
+                        onAvatarUrlChange={(url) =>
+                          setProfileField(setting.id, url)
+                        }
+                        serverId={currentServer.id}
+                      />
+                    )}
                 </SettingField>
               ) : (
                 <SettingField
