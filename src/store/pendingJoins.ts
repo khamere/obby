@@ -16,10 +16,6 @@ export function takePendingJoin(
   return pendingJoins.delete(joinKey(serverId, channelName));
 }
 
-export function isPendingJoin(serverId: string, channelName: string): boolean {
-  return pendingJoins.has(joinKey(serverId, channelName));
-}
-
 export function markKeyedJoin(serverId: string, channelName: string): void {
   keyedJoins.add(joinKey(serverId, channelName));
 }

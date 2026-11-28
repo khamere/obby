@@ -105,7 +105,6 @@ import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
 import { dropPacedRequest, sendNowIfQueued } from "./pacedRequests";
 import {
-  isPendingJoin,
   markKeyedJoin,
   markPendingJoin,
   setAutomaticJoin,
@@ -1203,7 +1202,7 @@ export interface AppState {
   ) => void;
   selectChannel: (
     channelId: string | null,
-    options?: { navigate?: boolean },
+    options?: { navigate?: boolean; hasSentJoin?: boolean },
   ) => void;
   selectPrivateChat: (
     privateChatId: string | null,
@@ -2870,13 +2869,13 @@ const useStore = create<AppState>((set, get) => ({
         // are commonly orphaned across restarts -- the cost of an
         // extra JOIN line is nothing compared to the 401 the user
         // sees today.
-        // A channel whose JOIN the server has not answered yet also has no members, so we send no second JOIN for it.
+        // A channel the caller has just sent JOIN for also has no members yet, so we send no second JOIN for it.
         if (
           channelName &&
           server &&
           !ch?.needsKey &&
           !leftReasonOf(server.id, channelName) &&
-          !isPendingJoin(server.id, channelName) &&
+          !options?.hasSentJoin &&
           !ircClient.joinsDuringReady
             .get(server.id)
             ?.has(channelName.toLowerCase())

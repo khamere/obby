@@ -1,4 +1,6 @@
+import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { useJoinAndSelectChannel } from "../../src/hooks/useJoinAndSelectChannel";
 import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
@@ -80,20 +82,23 @@ function seed({
 
 // Joins the way the channel list, the channel browser and quick actions do.
 function joinAndSelect(name: string) {
-  useStore.getState().joinChannel(SERVER, name);
-  const channel = channelNamed(name);
-  if (channel)
-    useStore.getState().selectChannel(channel.id, { navigate: true });
+  const { result, unmount } = renderHook(() => useJoinAndSelectChannel());
+  result.current(SERVER, name);
+  unmount();
+}
+
+function receive(line: string) {
+  (
+    ircClient as unknown as {
+      handleMessage: (data: string, serverId: string) => void;
+    }
+  ).handleMessage(`${line}\r\n`, SERVER);
 }
 
 // Hands the client the line that ends registration, as every new connection does.
 function welcome() {
   readyProcessedServers.delete(SERVER);
-  (
-    ircClient as unknown as {
-      handleMessage: (data: string, serverId: string) => void;
-    }
-  ).handleMessage(":irc.test 001 me :Welcome\r\n", SERVER);
+  receive(":irc.test 001 me :Welcome");
   (
     ircClient as unknown as { stopWebSocketPing: (serverId: string) => void }
   ).stopWebSocketPing(SERVER);
@@ -124,19 +129,23 @@ describe("joining a channel from the UI", () => {
     expect(sentJoins()).toEqual(["JOIN #new"]);
   });
 
-  test("selecting the channel again after the server refused it sends JOIN once more", () => {
-    seed({ savedChannels: ["#closed"] });
-    useStore.getState().joinChannel(SERVER, "#closed");
-    ircClient.triggerEvent("JOIN_REFUSED", {
-      serverId: SERVER,
-      channelName: "#closed",
-      isThrottled: false,
-      numeric: "473",
-    });
+  test("joining again after the server refused the channel sends one JOIN", () => {
+    seed();
+    joinAndSelect("#closed");
+    receive(":irc.test 473 me #closed :Cannot join channel (+i)");
     sendRaw.mockClear();
-    const channel = channelNamed("#closed");
-    if (channel) useStore.getState().selectChannel(channel.id);
+    joinAndSelect("#closed");
     expect(sentJoins()).toEqual(["JOIN #closed"]);
+  });
+
+  test("selecting the channel again after a reply that is no refusal sends JOIN", () => {
+    seed({ server: { bouncerNetid: "1" } });
+    joinAndSelect("#down");
+    receive(":bouncer.test 400 * JOIN :Disconnected from upstream network");
+    sendRaw.mockClear();
+    const channel = channelNamed("#down");
+    if (channel) useStore.getState().selectChannel(channel.id);
+    expect(sentJoins()).toEqual(["JOIN #down"]);
   });
 });
 
