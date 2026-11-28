@@ -291,6 +291,103 @@ fn write_bytes_to_content_uri(bytes: &[u8], uri_str: &str) -> Result<(), String>
     Ok(())
 }
 
+/// Whether the main window may go to `url`. The window only ever shows the app,
+/// so a link that slips past the chat's own handling must not replace it with
+/// another site. A frame's navigation reaches us the same way as the window's,
+/// so the sites the CSP lets us frame stay reachable.
+fn navigation_allowed(url: &tauri::Url, csp: &str, dev_url: Option<&tauri::Url>) -> bool {
+    if !matches!(url.scheme(), "http" | "https" | "file") {
+        return true;
+    }
+    if url.scheme() != "file" && url.host_str() == Some("tauri.localhost") {
+        return true;
+    }
+    if dev_url.is_some_and(|dev_url| dev_url.origin() == url.origin()) {
+        return true;
+    }
+    frame_sources(csp).any(|source| csp_source_matches(source, url))
+}
+
+fn frame_sources(csp: &str) -> impl Iterator<Item = &str> {
+    csp.split(';')
+        .find_map(|directive| {
+            let mut parts = directive.split_whitespace();
+            parts
+                .next()
+                .filter(|name| name.eq_ignore_ascii_case("frame-src"))
+                .map(|_| parts)
+        })
+        .into_iter()
+        .flatten()
+}
+
+/// Matches a CSP host or scheme source such as `https://*.example.com`,
+/// `http://localhost:*` or `https:`. Keywords like `'self'` match nothing here.
+fn csp_source_matches(source: &str, url: &tauri::Url) -> bool {
+    if source.starts_with('\'') {
+        return false;
+    }
+    if source == "*" {
+        return matches!(url.scheme(), "http" | "https");
+    }
+    if let Some(scheme) = source.strip_suffix(':') {
+        return url.scheme().eq_ignore_ascii_case(scheme);
+    }
+    let (scheme, rest) = match source.split_once("://") {
+        Some((scheme, rest)) => (Some(scheme), rest),
+        None => (None, source),
+    };
+    match scheme {
+        Some(scheme) if !url.scheme().eq_ignore_ascii_case(scheme) => return false,
+        None if !matches!(url.scheme(), "http" | "https") => return false,
+        _ => {}
+    }
+    let host_port = rest.split('/').next().unwrap_or_default();
+    let (host, port) = match host_port.rsplit_once(':') {
+        Some((host, port)) => (host, Some(port)),
+        None => (host_port, None),
+    };
+    let Some(url_host) = url.host_str() else {
+        return false;
+    };
+    let host_matches = match host.strip_prefix("*.") {
+        Some(suffix) => url_host
+            .to_ascii_lowercase()
+            .ends_with(&format!(".{}", suffix.to_ascii_lowercase())),
+        None => url_host.eq_ignore_ascii_case(host),
+    };
+    let port_matches = match port {
+        Some("*") => true,
+        Some(port) => port.parse::<u16>().ok() == url.port_or_known_default(),
+        None => url.port().is_none(),
+    };
+    host_matches && port_matches
+}
+
+fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("navigation-guard")
+        .on_navigation(|webview, url| {
+            if webview.label() != "main" {
+                return true;
+            }
+            let config = webview.config();
+            let csp = config
+                .app
+                .security
+                .csp
+                .as_ref()
+                .map(|csp| csp.to_string())
+                .unwrap_or_default();
+            let dev_url = config.build.dev_url.as_ref().filter(|_| tauri::is_dev());
+            let allowed = navigation_allowed(url, &csp, dev_url);
+            if !allowed {
+                log::warn!("refused to navigate the main window to {url}");
+            }
+            allowed
+        })
+        .build()
+}
+
 // use tauri_plugin_deep_link::DeepLinkExt;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -334,6 +431,7 @@ pub fn run() {
     }
 
     builder
+        .plugin(navigation_guard())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_os::init())
@@ -405,6 +503,68 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn configured_csp() -> String {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        config["app"]["security"]["csp"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    }
+
+    fn allowed(url: &str) -> bool {
+        navigation_allowed(&tauri::Url::parse(url).unwrap(), &configured_csp(), None)
+    }
+
+    #[test]
+    fn the_main_window_stays_on_the_app() {
+        assert!(allowed("tauri://localhost/index.html"));
+        assert!(allowed("http://tauri.localhost/"));
+        assert!(allowed("https://tauri.localhost/settings"));
+        assert!(allowed("about:blank"));
+        assert!(allowed("about:srcdoc"));
+        assert!(allowed("blob:tauri://localhost/0f1e"));
+        assert!(!allowed("https://attacker.example/phish"));
+        assert!(!allowed("HTTPS://ATTACKER.EXAMPLE/phish"));
+        assert!(!allowed("http://tauri.localhost.attacker.example/"));
+        assert!(!allowed("file:///etc/passwd"));
+    }
+
+    #[test]
+    fn frames_the_csp_allows_still_load() {
+        assert!(allowed("https://www.youtube-nocookie.com/embed/abc"));
+        assert!(allowed("https://w.soundcloud.com/player/?url=x"));
+        assert!(!allowed(
+            "https://www.youtube.com.attacker.example/embed/abc"
+        ));
+        assert!(!allowed("http://www.youtube-nocookie.com/embed/abc"));
+    }
+
+    #[test]
+    fn matches_csp_wildcards_and_ports() {
+        let csp = "default-src 'self'; frame-src 'self' https://*.vimeo.com http://localhost:* http://127.0.0.1 data:";
+        let check = |url: &str| navigation_allowed(&tauri::Url::parse(url).unwrap(), csp, None);
+        assert!(check("https://player.vimeo.com/video/1"));
+        assert!(!check("https://vimeo.com/1"));
+        assert!(check("http://localhost:41234/youtube-embed.html"));
+        assert!(check("http://127.0.0.1/page"));
+        assert!(!check("http://127.0.0.1:8080/page"));
+        assert!(!check("https://localhost:41234/"));
+        assert!(!navigation_allowed(
+            &tauri::Url::parse("https://player.vimeo.com/").unwrap(),
+            "default-src https:",
+            None
+        ));
+    }
+
+    #[test]
+    fn the_dev_server_counts_as_the_app_only_in_development() {
+        let dev_url = tauri::Url::parse("http://localhost:5173").unwrap();
+        let page = tauri::Url::parse("http://localhost:5173/index.html").unwrap();
+        assert!(navigation_allowed(&page, "", Some(&dev_url)));
+        assert!(!navigation_allowed(&page, "", None));
+    }
 
     #[test]
     fn opens_only_web_links() {
