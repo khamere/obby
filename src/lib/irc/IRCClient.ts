@@ -1230,6 +1230,7 @@ export class IRCClient implements IRCClientContext {
     this.serverConnectParams.delete(serverId);
     this.pendingMonitor.delete(serverId);
     this.tagmsgRefused.delete(serverId);
+    this.invalidMetadataKeys.delete(serverId);
     const server = this.servers.get(serverId);
     if (server) {
       server.isConnected = false;
@@ -1404,6 +1405,14 @@ export class IRCClient implements IRCClientContext {
 
   noteTagmsgRefused(serverId: string): void {
     this.tagmsgRefused.add(serverId);
+  }
+
+  // A key the server called invalid fails the same way on every request, so we stop asking for it.
+  private invalidMetadataKeys = new Map<string, Set<string>>();
+
+  noteInvalidMetadataKey(serverId: string, key: string): void {
+    const keys = this.invalidMetadataKeys.get(serverId) ?? new Set<string>();
+    this.invalidMetadataKeys.set(serverId, keys.add(key));
   }
 
   // A server can open the socket and still turn us away, so only its welcome restarts the retry delay.
@@ -2249,8 +2258,10 @@ export class IRCClient implements IRCClientContext {
 
   // Metadata commands
   metadataGet(serverId: string, target: string, keys: string[]): void {
-    const keysStr = keys.join(" ");
-    this.sendRaw(serverId, `METADATA ${target} GET ${keysStr}`);
+    const invalid = this.invalidMetadataKeys.get(serverId);
+    const wanted = keys.filter((key) => !invalid?.has(key));
+    if (wanted.length === 0) return;
+    this.sendRaw(serverId, `METADATA ${target} GET ${wanted.join(" ")}`);
   }
 
   metadataList(serverId: string, target: string): void {
