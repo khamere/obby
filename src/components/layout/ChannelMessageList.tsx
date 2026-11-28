@@ -866,6 +866,8 @@ export const ChannelMessageList = forwardRef<
       if (!line || isLineAtEnd) return;
       // The line sets the view now, so a row we kept in place for an earlier change lets go.
       droppedRowsAnchorRef.current = null;
+      // We measured the line with the rows that just landed above it, so the prepend correction skips them.
+      resetWindowTracking();
       container.scrollTop = Math.max(0, top - UNREAD_LINE_MARGIN_PX);
       resizeObserverPrevSHRef.current = container.scrollHeight;
       holdRow(line, { keepsOffset: true });

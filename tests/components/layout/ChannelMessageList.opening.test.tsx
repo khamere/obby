@@ -769,7 +769,16 @@ describe("ChannelMessageList opening a chat never read", () => {
     );
   const geometry: Array<[string, PropertyDescriptor]> = [
     ["clientHeight", { configurable: true, get: () => 600 }],
-    ["scrollHeight", { configurable: true, get: () => 3000 }],
+    [
+      "scrollHeight",
+      {
+        configurable: true,
+        // Each row adds its 20px to the list.
+        get(this: HTMLElement) {
+          return 1000 + 20 * this.querySelectorAll("[data-message-id]").length;
+        },
+      },
+    ],
     [
       "getBoundingClientRect",
       {
