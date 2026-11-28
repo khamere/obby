@@ -114,9 +114,9 @@ export function getServerSettingsSections(): PageSectionEntry[] {
 }
 
 export function getChannelSettingsAccess(server: Server, channel: Channel) {
-  const nick = ircClient.getCurrentUser(server.id)?.username;
+  const nick = ircClient.getCurrentUser(server.id)?.username.toLowerCase();
   const isOp = hasOpPermission(
-    channel.users.find((u) => u.username === nick)?.status,
+    channel.users.find((u) => u.username.toLowerCase() === nick)?.status,
   );
   return {
     canEditMetadata: isOp && serverSupportsMetadata(server.id),
