@@ -781,6 +781,13 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             },
             isActiveChannel,
           );
+        if (hasMention)
+          recordChannelMention(
+            store,
+            newMessage,
+            channel.name,
+            isActiveChannel,
+          );
 
         const soundState = store.getState();
         if (
@@ -897,31 +904,23 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         }
 
         // Incoming DM from another user
-        let privateChat = server.privateChats.find(
-          (chat) => chat.username.toLowerCase() === sender.toLowerCase(),
-        );
-        if (!privateChat) {
-          const newPrivateChat = {
-            id: generateDeterministicId(server.id, sender),
-            username: sender,
-            serverId: server.id,
-            unreadCount: 0,
-            isMentioned: false,
-            lastActivity: timestamp,
-            isPinned: false,
-            order: undefined,
-            isOnline: undefined,
-            isAway: false,
-          };
-          privateChat = newPrivateChat;
-          store.setState((state) => ({
-            servers: state.servers.map((s) =>
-              s.id === server.id
-                ? { ...s, privateChats: [...s.privateChats, newPrivateChat] }
-                : s,
-            ),
-          }));
-        }
+        const findChat = () =>
+          store
+            .getState()
+            .servers.find((s) => s.id === server.id)
+            ?.privateChats?.find(
+              (chat) => chat.username.toLowerCase() === sender.toLowerCase(),
+            );
+        if (!findChat()) store.getState().openPrivateChat(server.id, sender);
+        const privateChat = findChat();
+        if (!privateChat) return;
+        if (mtags?.batch === undefined)
+          markPrivateChatPeerOnline(store, server.id, sender);
+        const unprotectedUnderLock =
+          !replayed &&
+          expectsProtection(
+            store.getState().e2eeSessions[e2eeSessionKey(server.id, sender)],
+          );
 
         const privateChatKey = `${server.id}-${privateChat.id}`;
         const newMessage = {
@@ -942,7 +941,9 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             store.getState().messages[privateChatKey] || [],
           ),
           mentioned: [],
-          tags: mtags,
+          tags: unprotectedUnderLock
+            ? { ...(mtags ?? {}), [E2EE_UNPROTECTED_TAG]: "1" }
+            : mtags,
         };
 
         const idsToTrack =
@@ -969,19 +970,14 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         }
 
         addOrBuffer(newMessage);
-        if (!replayed) {
-          const state = store.getState();
-          const serverCurrentUser = ircClient.getCurrentUser(response.serverId);
-          if (
-            shouldPlayNotificationSound(
-              newMessage,
-              serverCurrentUser,
-              state.globalSettings,
-            )
-          ) {
-            playNotificationSound(state.globalSettings);
-          }
-        }
+        notePrivateMessageArrived(store, {
+          serverId: response.serverId,
+          privateChatId: privateChat.id,
+          sender,
+          message: newMessage,
+          body: message,
+          isHistorical: replayed,
+        });
       }
     }
   });
