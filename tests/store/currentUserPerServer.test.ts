@@ -65,3 +65,91 @@ describe("our own user modes", () => {
     expect(me?.isIrcOp).toBe(false);
   });
 });
+
+describe("events from a server other than the selected one", () => {
+  beforeEach(() => {
+    vi.spyOn(ircClient, "getNick").mockReturnValue("Me");
+    seed("srv-a");
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("keep our user when that server registers", () => {
+    vi.spyOn(ircClient, "getCurrentUser").mockImplementation((id) =>
+      id === "srv-b" ? { id: "me-b", username: "MeOnB", isOnline: true } : null,
+    );
+    ircClient.triggerEvent("ready", {
+      serverId: "srv-b",
+      serverName: "srv-b",
+      nickname: "MeOnB",
+    });
+
+    expect(useStore.getState().currentUser?.username).toBe("Me");
+  });
+
+  it("leave our modes, away state, real name and host alone", () => {
+    ircClient.triggerEvent("MODE", {
+      serverId: "srv-b",
+      sender: "Me",
+      target: "Me",
+      modestring: "+o",
+      modeargs: [],
+      mtags: undefined,
+    });
+    ircClient.triggerEvent("AWAY", {
+      serverId: "srv-b",
+      username: "Me",
+      awayMessage: "elsewhere",
+    });
+    ircClient.triggerEvent("SETNAME", {
+      serverId: "srv-b",
+      user: "Me",
+      realname: "Other name",
+    });
+    ircClient.triggerEvent("CHGHOST", {
+      serverId: "srv-b",
+      username: "Me",
+      newUser: "me",
+      newHost: "other.host",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.isIrcOp).toBeFalsy();
+    expect(me?.isAway).toBeFalsy();
+    expect(me?.realname).toBeUndefined();
+    expect(me?.hostname).toBeUndefined();
+  });
+
+  it("still update our user when they come from the selected server", () => {
+    ircClient.triggerEvent("MODE", {
+      serverId: "srv-a",
+      sender: "Me",
+      target: "Me",
+      modestring: "+o",
+      modeargs: [],
+      mtags: undefined,
+    });
+    ircClient.triggerEvent("AWAY", {
+      serverId: "srv-a",
+      username: "Me",
+      awayMessage: "brb",
+    });
+    ircClient.triggerEvent("SETNAME", {
+      serverId: "srv-a",
+      user: "Me",
+      realname: "New name",
+    });
+    ircClient.triggerEvent("CHGHOST", {
+      serverId: "srv-a",
+      username: "Me",
+      newUser: "me",
+      newHost: "new.host",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.isIrcOp).toBe(true);
+    expect(me?.isAway).toBe(true);
+    expect(me?.realname).toBe("New name");
+    expect(me?.hostname).toBe("new.host");
+  });
+});

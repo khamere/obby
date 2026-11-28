@@ -352,7 +352,11 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
 
         // Restore current user metadata
         let updatedCurrentUser = state.currentUser;
-        if (state.currentUser && serverMetadata[state.currentUser.username]) {
+        if (
+          state.ui.selectedServerId === serverId &&
+          state.currentUser &&
+          serverMetadata[state.currentUser.username]
+        ) {
           updatedCurrentUser = {
             ...state.currentUser,
             metadata: {
@@ -395,7 +399,12 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       const ircCurrentUser = ircClient.getCurrentUser(serverId);
       let updatedCurrentUser = state.currentUser;
 
-      if (ircCurrentUser) {
+      // The store holds one currentUser, the one for the selected server, so
+      // another server's registration leaves it alone.
+      if (
+        ircCurrentUser &&
+        (state.ui.selectedServerId === serverId || !state.currentUser)
+      ) {
         // Get saved metadata for this user on this server
         const savedMeta = storage.metadata.load();
         const serverMeta = savedMeta[serverId];

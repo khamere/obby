@@ -34,7 +34,9 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.isChannel(serverId, target)) {
       store.setState((state) => {
         const currentUser = state.currentUser;
+        const isSelectedServer = state.ui.selectedServerId === serverId;
         if (
+          isSelectedServer &&
           currentUser &&
           currentUser.username.toLowerCase() === target.toLowerCase()
         ) {
@@ -53,6 +55,7 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
 
         const ircCurrentUser = ircClient.getCurrentUser(serverId);
         if (
+          isSelectedServer &&
           !currentUser &&
           ircCurrentUser &&
           ircCurrentUser.username.toLowerCase() === target.toLowerCase()

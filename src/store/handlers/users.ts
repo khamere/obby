@@ -1272,9 +1272,11 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               )
             : state.servers;
         return {
-          currentUser: state.currentUser
-            ? { ...state.currentUser, realname }
-            : state.currentUser,
+          currentUser:
+            state.ui.selectedServerId === serverId &&
+            state.currentUser?.username === user
+              ? { ...state.currentUser, realname }
+              : state.currentUser,
           servers: updatedServers,
         };
       }
@@ -1419,7 +1421,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       });
 
       let updatedCurrentUser = state.currentUser;
-      if (state.currentUser?.username === username) {
+      if (
+        state.ui.selectedServerId === serverId &&
+        state.currentUser?.username === username
+      ) {
         const newIsAway = !!awayMessage;
         const newAwayMessage = awayMessage || undefined;
 
@@ -1503,6 +1508,7 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       let updatedCurrentUser = state.currentUser;
       if (
+        state.ui.selectedServerId === serverId &&
         state.currentUser?.username === username &&
         state.currentUser.hostname !== newHost
       ) {

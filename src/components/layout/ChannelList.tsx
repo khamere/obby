@@ -208,10 +208,7 @@ export const ChannelList: React.FC = () => {
     [selectedServer],
   );
 
-  // Check if current user is an IRC operator
-  // Check both the computed currentUser and the store's currentUser for IRC operator status
-  const storeCurrentUser = useStore((state) => state.currentUser);
-  const isIrcOp = currentUser?.isIrcOp || storeCurrentUser?.isIrcOp || false;
+  const isIrcOp = currentUser?.isIrcOp || false;
 
   // Get channel order from store
   const channelOrder = useStore((state) => state.channelOrder);
