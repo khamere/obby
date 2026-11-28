@@ -305,10 +305,18 @@ export function useDragReorder<T>({
       if (dragState.current.hasMoved) {
         // pointerup is followed by a click event — suppress it so releasing a drag
         // doesn't also select the channel. Capture phase runs before React handlers.
-        document.addEventListener("click", (ev) => ev.stopPropagation(), {
+        const swallowClick = (ev: MouseEvent) => ev.stopPropagation();
+        document.addEventListener("click", swallowClick, {
           capture: true,
           once: true,
         });
+        // A mouse release sends its click in the same task as pointerup and a touch
+        // drag sends none, so we drop the guard once this task ends.
+        setTimeout(() =>
+          document.removeEventListener("click", swallowClick, {
+            capture: true,
+          }),
+        );
       }
 
       if (
