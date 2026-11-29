@@ -17,7 +17,7 @@ import type {
 const MAX_EMOJIS = 10;
 const MAX_SLASH_COMMANDS = 10;
 const CYCLE_KEYS = ["Tab"];
-const SLASH_ACCEPT_KEYS = ["Tab", "Enter"];
+const LIST_ACCEPT_KEYS = ["Tab", "Enter"];
 const EMOJI_CLOSE_KEYS = ["Escape", " "];
 
 // Someone who writes through a bridge bot and so has no nick in the channel.
@@ -156,6 +156,25 @@ export function nickProvider(
         text.slice(0, range.start),
         text.slice(range.end),
       ),
+  };
+}
+
+// Touch keyboards have no Tab, so we open the nick list as soon as a name follows an @.
+export function typedMentionProvider(
+  nicks: CompletionProvider<NickCandidate>,
+): CompletionProvider<NickCandidate> {
+  return {
+    ...nicks,
+    manual: false,
+    quietFirstStep: false,
+    cycleKeys: undefined,
+    acceptKeys: LIST_ACCEPT_KEYS,
+    match: (text, caret) => {
+      const typed = /(?:^|\s)@([^\s@]+)$/.exec(text.slice(0, caret));
+      if (!typed) return null;
+      const query = typed[1];
+      return { query, start: caret - query.length, end: caret };
+    },
   };
 }
 
@@ -434,7 +453,7 @@ export function slashProvider(
 ): CompletionProvider<SlashSuggestion> {
   return {
     title: <Trans>Slash commands</Trans>,
-    acceptKeys: SLASH_ACCEPT_KEYS,
+    acceptKeys: LIST_ACCEPT_KEYS,
     match: (text, caret) => {
       const query = getActiveSlashQuery(text, caret);
       return query === null ? null : { query, start: 0, end: text.length };

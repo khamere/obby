@@ -125,6 +125,7 @@ import {
   slashProvider,
   slashSuggestions,
   typedBotCommand,
+  typedMentionProvider,
   useEmojiItems,
 } from "../chat/completionProviders";
 import { MessageItem } from "../message/MessageItem";
@@ -959,14 +960,25 @@ export const ChatArea: React.FC<{
       ),
     [serverChannels, selectedServerId],
   );
+  const touchMentionProvider = useMemo(
+    () => (isTouch ? typedMentionProvider(memberProvider) : null),
+    [isTouch, memberProvider],
+  );
   const completionProviders = useMemo(
     () => [
       slashCommandProvider,
       emojiProvider(emojiItems),
       channelNameProvider,
+      ...(touchMentionProvider ? [touchMentionProvider] : []),
       memberProvider,
     ],
-    [slashCommandProvider, emojiItems, channelNameProvider, memberProvider],
+    [
+      slashCommandProvider,
+      emojiItems,
+      channelNameProvider,
+      touchMentionProvider,
+      memberProvider,
+    ],
   );
   const completion = useCompletion<SlashSuggestion | EmojiItem | User | string>(
     {
@@ -2057,10 +2069,13 @@ export const ChatArea: React.FC<{
 
     if (!command.invocation) beginTypedBotCommand(newText, newCursorPosition);
 
-    if (
+    const isTypingSlash =
       !command.invocation &&
-      getActiveSlashQuery(newText, newCursorPosition) !== null
-    ) {
+      getActiveSlashQuery(newText, newCursorPosition) !== null;
+    const isTypingMention =
+      !command.invocation &&
+      !!touchMentionProvider?.match(newText, newCursorPosition);
+    if (isTypingSlash) {
       // The first slash in this channel asks the +B users we have no schema
       // for, so their commands join the list as soon as they answer.
       const wasCompletingSlash =
@@ -2069,6 +2084,8 @@ export const ChatArea: React.FC<{
       if (!wasCompletingSlash && selectedServerId && selectedChannel) {
         queryUncachedBotsInChannel(selectedServerId, selectedChannel.name);
       }
+    }
+    if (isTypingSlash || isTypingMention) {
       setCompletionInput({ text: newText, caret: newCursorPosition });
     } else if (completionInput !== NO_COMPLETION_INPUT) {
       setCompletionInput(NO_COMPLETION_INPUT);

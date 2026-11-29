@@ -205,3 +205,46 @@ describe("a member picked from the @ list", () => {
     expect(composer().value).toBe("hello bob world");
   });
 });
+
+describe("the member list on touch", () => {
+  beforeEach(() => {
+    vi.spyOn(
+      HTMLTextAreaElement.prototype,
+      "getBoundingClientRect",
+    ).mockReturnValue(new DOMRect(0, 500, 400, 52));
+  });
+
+  const type = (value: string) => {
+    const input = composer();
+    fireEvent.change(input, { target: { value } });
+    return input;
+  };
+  const listed = () =>
+    screen.queryAllByRole("option").map((o) => o.textContent);
+
+  it("opens once a character follows an @ and completes the tapped nick", () => {
+    setMedia({ narrow: true, touch: true });
+    renderChat();
+    type("hi @");
+    expect(listed()).toEqual([]);
+
+    type("hi @B");
+    expect(listed()).toEqual(["Bbob"]);
+    fireEvent.click(screen.getByRole("option"));
+    expect(composer().value).toBe("hi @bob ");
+    expect(listed()).toEqual([]);
+  });
+
+  it("stays closed for an @ inside a word", () => {
+    setMedia({ narrow: true, touch: true });
+    renderChat();
+    type("mail a@b");
+    expect(listed()).toEqual([]);
+  });
+
+  it("stays closed with a mouse, where Tab completes", () => {
+    renderChat();
+    type("hi @b");
+    expect(listed()).toEqual([]);
+  });
+});

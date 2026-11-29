@@ -15,6 +15,7 @@ import {
   slashProvider,
   slashSuggestions,
   typedBotCommand,
+  typedMentionProvider,
 } from "../../../src/components/chat/completionProviders";
 import type { CompletionProvider } from "../../../src/hooks/useCompletion";
 import type { Channel, Message, Server, User } from "../../../src/types";
@@ -89,6 +90,26 @@ describe("nickProvider", () => {
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
+  });
+});
+
+describe("typedMentionProvider", () => {
+  const mentions = typedMentionProvider(nickProvider(users));
+
+  it("opens without Tab once a character follows an @", () => {
+    expect(mentions.manual).toBe(false);
+    expect(mentions.match("hi @", 4)).toBeNull();
+    expect(mentions.match("hi @a", 5)).toEqual({
+      query: "a",
+      start: 4,
+      end: 5,
+    });
+    expect(complete(mentions, "@bo")).toBe("@bob ");
+  });
+
+  it("leaves a plain word and an @ inside a word to Tab", () => {
+    expect(mentions.match("hi al", 5)).toBeNull();
+    expect(mentions.match("mail a@b", 8)).toBeNull();
   });
 });
 
