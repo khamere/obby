@@ -202,4 +202,123 @@ describe("Nickname retry functionality", () => {
     // Clean up
     changeNickSpy.mockRestore();
   });
+
+  const stateFor = (isRegistered: boolean, id = "test-server") =>
+    ({
+      servers: [
+        {
+          id,
+          name: "Test Server",
+          host: "test.com",
+          port: 6667,
+          isConnected: true,
+          isRegistered,
+          channels: [],
+          privateChats: [],
+          users: [],
+        },
+      ],
+      ui: {
+        selectedServerId: id,
+        perServerSelections: {},
+        ...defaultUIExtensions,
+      },
+      addGlobalNotification: vi.fn(),
+      appendRawLogLine: vi.fn(),
+    }) as unknown as AppState;
+
+  const taken = (nick: string, serverId = "test-server") => ({
+    serverId,
+    code: "433",
+    error: "Nickname already in use",
+    nick,
+    message: "Nickname is already in use",
+  });
+
+  it("keeps the nick of a registered user and shows the refusal", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    const state = stateFor(true);
+    vi.spyOn(useStore, "getState").mockReturnValue(state);
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+
+    ircClient.triggerEvent("NICK_ERROR", taken("othernick"));
+
+    expect(changeNickSpy).not.toHaveBeenCalled();
+    expect(state.addGlobalNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "433", target: "othernick" }),
+    );
+    changeNickSpy.mockRestore();
+  });
+
+  it("stops retrying during registration after three tries", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    const state = stateFor(false, "three-tries");
+    vi.spyOn(useStore, "getState").mockReturnValue(state);
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+
+    for (const nick of ["testuser", "testuser_", "testuser__"]) {
+      ircClient.triggerEvent("NICK_ERROR", taken(nick, "three-tries"));
+      expect(changeNickSpy).toHaveBeenLastCalledWith("three-tries", `${nick}_`);
+    }
+    changeNickSpy.mockClear();
+
+    ircClient.triggerEvent("NICK_ERROR", taken("testuser___", "three-tries"));
+    expect(changeNickSpy).not.toHaveBeenCalled();
+    expect(state.addGlobalNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "433", target: "testuser___" }),
+    );
+    changeNickSpy.mockRestore();
+  });
+
+  it("stops retrying when the server cuts every retry back to the same nick", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    const state = stateFor(false, "nicklen-server");
+    vi.spyOn(useStore, "getState").mockReturnValue(state);
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+
+    for (let i = 0; i < 10; i++)
+      ircClient.triggerEvent(
+        "NICK_ERROR",
+        taken("sixteencharnick1", "nicklen-server"),
+      );
+
+    expect(changeNickSpy).toHaveBeenCalledTimes(3);
+    expect(changeNickSpy).toHaveBeenCalledWith(
+      "nicklen-server",
+      "sixteencharnick1_",
+    );
+    expect(state.addGlobalNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "433", target: "sixteencharnick1" }),
+    );
+    changeNickSpy.mockRestore();
+  });
+
+  it("retries again on a new connection", () => {
+    const changeNickSpy = vi.spyOn(ircClient, "changeNick");
+    vi.spyOn(useStore, "getState").mockReturnValue(
+      stateFor(false, "reconnect-server"),
+    );
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+    for (let i = 0; i < 4; i++)
+      ircClient.triggerEvent(
+        "NICK_ERROR",
+        taken("testuser", "reconnect-server"),
+      );
+    changeNickSpy.mockClear();
+    vi.restoreAllMocks();
+
+    ircClient.triggerEvent("connectionStateChange", {
+      serverId: "reconnect-server",
+      connectionState: "connected",
+    });
+    const changeNick = vi.spyOn(ircClient, "changeNick");
+    vi.spyOn(useStore, "getState").mockReturnValue(
+      stateFor(false, "reconnect-server"),
+    );
+    vi.spyOn(useStore, "setState").mockImplementation(() => {});
+    ircClient.triggerEvent("NICK_ERROR", taken("testuser", "reconnect-server"));
+
+    expect(changeNick).toHaveBeenCalledWith("reconnect-server", "testuser_");
+    changeNick.mockRestore();
+  });
 });

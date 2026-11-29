@@ -10,6 +10,10 @@ export const BACKUP_FORMAT = "obby-backup";
 export const BACKUP_VERSION = 1;
 export const PASSWORD_MIN_LENGTH = 8;
 const PBKDF2_ITERATIONS = 600_000;
+// A damaged or crafted file could name a cost that keeps the key derivation
+// busy for hours, so we accept only a range around the one we write.
+const MIN_ITERATIONS = 100_000;
+const MAX_ITERATIONS = 10_000_000;
 
 export type BackupError = "not-a-backup" | "wrong-password" | "unsupported";
 
@@ -119,7 +123,9 @@ function parseBackupFile(text: string): BackupFile {
   if (
     file.kdf?.name !== "PBKDF2" ||
     file.kdf.hash !== "SHA-256" ||
-    typeof file.kdf.iterations !== "number" ||
+    !Number.isInteger(file.kdf.iterations) ||
+    file.kdf.iterations < MIN_ITERATIONS ||
+    file.kdf.iterations > MAX_ITERATIONS ||
     typeof file.kdf.salt !== "string" ||
     file.cipher?.name !== "AES-GCM" ||
     typeof file.cipher.iv !== "string" ||
@@ -169,12 +175,28 @@ export async function decryptBackup(
   return candidate as BackupPayload;
 }
 
-// Everything on the device gives way to the backup, so a key the backup
-// lacks goes too and the app comes up exactly as it was saved.
-export function restoreStorage(entries: Record<string, string>): void {
+function writeAll(entries: Record<string, string>): void {
   localStorage.clear();
   for (const [key, value] of Object.entries(entries))
     localStorage.setItem(key, value);
+}
+
+// Everything on the device gives way to the backup, so a key the backup
+// lacks goes too and the app comes up exactly as it was saved. A backup the
+// browser cannot hold throws and leaves the device as it was.
+export function restoreStorage(entries: Record<string, string>): void {
+  const previous: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    const value = key === null ? null : localStorage.getItem(key);
+    if (key !== null && value !== null) previous[key] = value;
+  }
+  try {
+    writeAll(entries);
+  } catch (error) {
+    writeAll(previous);
+    throw error;
+  }
 }
 
 export function backupFileName(now: Date = new Date()): string {

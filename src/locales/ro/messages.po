@@ -1873,6 +1873,7 @@ msgstr "Copiat"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Copie eșuată, selectați pentru a încerca din nou"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Copie eșuată, atingeți pentru a încerca din nou"
@@ -5613,6 +5615,7 @@ msgstr "Salvează"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Salvează tot ce păstrează Obby în acest browser într-un fișier protejat cu parolă sau pune la loc un fișier salvat."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Salvare eșuată: {msg}"
@@ -6398,6 +6401,11 @@ msgstr "Oprește transmiterea"
 msgid "Stop video"
 msgstr "Oprește camera video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Spațiul de stocare este plin. Elimină fundalul chatului sau CSS-ul personalizat."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Parole salvate"
@@ -6667,6 +6675,10 @@ msgstr "Studio de teme"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Nu există suficient spațiu liber pentru actualizare."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Această copie de rezervă este prea mare pentru spațiul de stocare al acestui browser. Nu s-a schimbat nimic."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7078,7 @@ msgid "Use /{0}"
 msgstr "Folosește /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Folosește un nume fără spații sau virgule"
 

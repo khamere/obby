@@ -182,4 +182,29 @@ describe("ProfilePane", () => {
     await waitFor(() => expect(screen.queryByText("Open Link")).toBeNull());
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
+
+  // A web build over plain http from another host has no navigator.clipboard.
+  it.each([
+    ["the browser has no clipboard", undefined, false],
+    ["the browser copies", { writeText: async () => {} }, true],
+  ])("shows the copy tick only when %s", async (_case, clipboard, ticked) => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard });
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        sessionCount: 1,
+        sessions: [{ ordinal: 1, ip: "192.0.2.1", idle: 5 }],
+      },
+    });
+
+    const { container } = render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Copy" })[0]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector(".text-green-400") !== null).toBe(ticked);
+    vi.unstubAllGlobals();
+  });
 });

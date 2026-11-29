@@ -1873,6 +1873,7 @@ msgstr "Kopyalandı"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopya başarısız, yeniden denemek için seç"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopya başarısız, yeniden denemek için dokunun"
@@ -5613,6 +5615,7 @@ msgstr "Kaydet"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby'nin bu tarayıcıda tuttuğu her şeyi parola korumalı bir dosyaya kaydedin ya da kayıtlı bir dosyayı geri koyun."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Kaydetme başarısız: {msg}"
@@ -6398,6 +6401,11 @@ msgstr "Yayını durdur"
 msgid "Stop video"
 msgstr "Videoyu durdur"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Depolama alanı dolu. Sohbet arka planını veya özel CSS'i kaldırın."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Kayıtlı parolalar"
@@ -6667,6 +6675,10 @@ msgstr "Tema Stüdyosu"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Güncelleme için yeterli boş alan yok."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Bu yedek, bu tarayıcının depolama alanı için çok büyük. Hiçbir şey değiştirilmedi."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7078,7 @@ msgid "Use /{0}"
 msgstr "/{0} kullan"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Boşluk veya virgül içermeyen bir ad kullanın"
 
