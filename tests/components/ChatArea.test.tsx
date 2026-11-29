@@ -173,6 +173,32 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("hello bob ");
   });
 
+  it("completes a nick typed after an @", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "thanks @bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("thanks @bob ");
+  });
+
+  it("adds no second space when completing before more text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+
+    await userEvent.type(input, "bo world");
+    input.setSelectionRange(2, 2);
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("bob: world");
+  });
+
   it("should reset completion on other key presses", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 

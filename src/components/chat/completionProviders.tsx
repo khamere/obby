@@ -120,9 +120,9 @@ export function nickProvider(
     cycleKeys: CYCLE_KEYS,
     match: (text, caret) => {
       const word = text.slice(0, caret).split(/\s+/).pop() ?? "";
-      return word
-        ? { query: word, start: caret - word.length, end: caret }
-        : null;
+      // We complete past an @ or an opening mark that no nick can start with.
+      const query = word.replace(/^[@("'<]+/, "");
+      return query ? { query, start: caret - query.length, end: caret } : null;
     },
     getItems: (query) => {
       const needle = query.toLowerCase();
@@ -146,9 +146,12 @@ export function nickProvider(
         )}
       </>
     ),
-    // IRC convention: "nick: " addresses someone at the start of a line.
     accept: (user, range, text) =>
-      `${user.username}${text.slice(0, range.start).trim() ? " " : ": "}`,
+      addressNick(
+        user.username,
+        text.slice(0, range.start),
+        text.slice(range.end),
+      ),
   };
 }
 

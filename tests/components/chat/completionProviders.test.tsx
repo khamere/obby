@@ -63,6 +63,28 @@ describe("nickProvider", () => {
     ]);
   });
 
+  it("completes a nick typed after an @ or an opening bracket", () => {
+    expect(complete(nicks, "@ali")).toBe("@alice ");
+    expect(complete(nicks, "thanks @bo")).toBe("thanks @bob ");
+    expect(complete(nicks, "(ali")).toBe("(alice ");
+    expect(complete(nicks, '"ali')).toBe('"alice ');
+    expect(nicks.match("hi @", 4)).toBeNull();
+  });
+
+  it("keeps a bracket that can start a nick", () => {
+    const bracketed = nickProvider([
+      { id: "9", username: "[bot]", isOnline: true },
+      { id: "10", username: "{x}", isOnline: true },
+    ]);
+    expect(complete(bracketed, "[b")).toBe("[bot]: ");
+    expect(complete(bracketed, "{")).toBe("{x}: ");
+  });
+
+  it("adds no second space before the text after the caret", () => {
+    expect(complete(nicks, "ali world", 3)).toBe("alice: world");
+    expect(complete(nicks, "hi bo there", 5)).toBe("hi bob there");
+  });
+
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
