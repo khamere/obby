@@ -1529,6 +1529,10 @@ msgstr "Chattens bakgrundsbild"
 msgid "Chat font"
 msgstr "Chattypsnitt"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Chatthistoriken sparas inte längre: webbläsarens lagring är full"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chattar och nätverk"
@@ -6375,6 +6379,10 @@ msgstr "Sessioner"
 msgid "Set a topic…"
 msgstr "Ange ett ämne…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Ange ungefär hur mycket diskutrymme sparad historik får använda. De äldsta meddelandena raderas först när gränsen nås."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Ange frånvaro"
@@ -6391,10 +6399,6 @@ msgstr "Satt av:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Ange hur många sekunder flood-aktivitet ska räknas innan räknarna nollställs"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Ange hur mycket diskutrymme sparad historik får använda. De äldsta meddelandena raderas först när gränsen nås."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

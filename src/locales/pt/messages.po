@@ -1529,6 +1529,10 @@ msgstr "Imagem de fundo do chat"
 msgid "Chat font"
 msgstr "Fonte do chat"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "O histórico do chat não está mais sendo salvo: o armazenamento do navegador está cheio"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Conversas e redes"
@@ -6375,6 +6379,10 @@ msgstr "Sessões"
 msgid "Set a topic…"
 msgstr "Definir um tópico…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Defina aproximadamente quanto espaço em disco o histórico salvo pode usar. As mensagens mais antigas são apagadas primeiro quando o limite é atingido."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Definir como ausente"
@@ -6391,10 +6399,6 @@ msgstr "Definido por:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Defina quantos segundos contar a atividade de flood antes de os contadores serem zerados"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Defina quanto espaço em disco o histórico salvo pode usar. As mensagens mais antigas são apagadas primeiro quando o limite é atingido."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

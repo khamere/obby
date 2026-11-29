@@ -1529,6 +1529,10 @@ msgstr "Obrázek na pozadí chatu"
 msgid "Chat font"
 msgstr "Písmo chatu"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Historie chatu se už neukládá: úložiště prohlížeče je plné"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chaty a sítě"
@@ -6375,6 +6379,10 @@ msgstr "Relace"
 msgid "Set a topic…"
 msgstr "Nastavit téma…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Nastavte, zhruba kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Nastavit nepřítomnost"
@@ -6391,10 +6399,6 @@ msgstr "Nastaveno:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Nastavte, kolik sekund se počítá aktivita záplavy, než se počítadla resetují"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Nastavte, kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

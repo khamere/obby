@@ -1529,6 +1529,10 @@ msgstr "Фонове зображення чату"
 msgid "Chat font"
 msgstr "Шрифт чату"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Історія чату більше не зберігається: сховище браузера заповнене"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Чати й мережі"
@@ -6375,6 +6379,10 @@ msgstr "Сеанси"
 msgid "Set a topic…"
 msgstr "Встановити тему…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Задайте, скільки приблизно місця на диску може займати збережена історія. Після досягнення ліміту найстаріші повідомлення видаляються першими."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Встановити статус «відсутній»"
@@ -6391,10 +6399,6 @@ msgstr "Встановлено:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Вкажіть, скільки секунд рахувати активність флуду до скидання лічильників"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Задайте, скільки місця на диску може займати збережена історія. Після досягнення ліміту найстаріші повідомлення видаляються першими."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

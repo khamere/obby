@@ -1529,6 +1529,10 @@ msgstr "チャットの背景画像"
 msgid "Chat font"
 msgstr "チャットのフォント"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "チャット履歴は保存されなくなりました: ブラウザのストレージがいっぱいです"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "チャットとネットワーク"
@@ -6375,6 +6379,10 @@ msgstr "セッション"
 msgid "Set a topic…"
 msgstr "トピックを設定…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "保存した履歴が使用できるおおよそのディスク容量を設定してください。上限に達すると、古いメッセージから削除されます。"
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "離席に設定"
@@ -6391,10 +6399,6 @@ msgstr "設定者："
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "カウンターがリセットされるまでフラッド活動を数える秒数を設定してください"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "保存した履歴が使用できるディスク容量を設定してください。上限に達すると、古いメッセージから削除されます。"
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

@@ -1529,6 +1529,10 @@ msgstr "채팅 배경 이미지"
 msgid "Chat font"
 msgstr "채팅 글꼴"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "채팅 기록이 더 이상 저장되지 않습니다: 브라우저 저장 공간이 가득 찼습니다"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "채팅 및 네트워크"
@@ -6375,6 +6379,10 @@ msgstr "세션"
 msgid "Set a topic…"
 msgstr "주제 설정…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "저장된 기록이 사용할 수 있는 대략적인 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "자리 비움 설정"
@@ -6391,10 +6399,6 @@ msgstr "설정자:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "카운터가 초기화되기 전까지 도배 활동을 셀 시간(초)을 설정하세요"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "저장된 기록이 사용할 수 있는 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
