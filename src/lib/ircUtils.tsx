@@ -1001,6 +1001,8 @@ export function mircToHtml(
     const foreground =
       state.hexFg ??
       (state.fg < ircColors.length ? ircColors[state.fg] : undefined);
+    const named = (colour?: string) =>
+      colour === "inherit" ? undefined : colour;
     return {
       fontWeight: state.bold ? "bold" : undefined,
       textDecoration:
@@ -1009,12 +1011,12 @@ export function mircToHtml(
           .join(" ") || undefined,
       fontStyle: state.italic ? "italic" : undefined,
       fontFamily: state.monospace ? "monospace" : undefined,
-      // Reverse swaps the colours, and the theme supplies whichever one the text left unset.
+      // Reverse swaps the colours, and the theme supplies whichever one the text left unset or set to the default.
       backgroundColor: state.reverse
-        ? (foreground ?? "rgb(var(--obby-fg))")
+        ? (named(foreground) ?? "rgb(var(--obby-fg))")
         : background,
       color: state.reverse
-        ? (background ?? "rgb(var(--obby-bg-base))")
+        ? (named(background) ?? "rgb(var(--obby-bg-base))")
         : foreground,
     };
   }

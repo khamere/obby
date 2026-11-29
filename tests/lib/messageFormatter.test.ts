@@ -559,6 +559,20 @@ console.log('test');
       expect(themed?.style.backgroundColor).not.toBe("");
     });
 
+    it("reverses colour 99 as the theme's default colour", () => {
+      const { container } = render(
+        mircToHtml("\x0399,99\x16default\x0f \x16plain") as ReactElement,
+      );
+
+      const fromDefault = spanWithText(container, "default");
+      const themed = spanWithText(container, "plain");
+      expect(themed?.style.color).not.toBe("");
+      expect(fromDefault?.style.color).toBe(themed?.style.color);
+      expect(fromDefault?.style.backgroundColor).toBe(
+        themed?.style.backgroundColor,
+      );
+    });
+
     it("drops reverse from text rendered as markdown", () => {
       const { container } = render(
         renderMarkdown("**bold** \x16reversed") as ReactElement,
