@@ -3414,6 +3414,10 @@ msgstr "Не активен"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Если у {accountName} есть подтверждённая почта, код отправлен."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Если таблица стилей скрывает Obby, добавьте ?nocss к адресу, чтобы открыть его без своего CSS, а затем исправьте или удалите таблицу стилей здесь."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Список игнорирования"
@@ -6764,6 +6768,11 @@ msgstr "Остановить трансляцию"
 msgid "Stop video"
 msgstr "Отключить видео"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Хранилище заполнено. Удалите фон чата или свой CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Сохранённые пароли"
@@ -7038,6 +7047,10 @@ msgstr "Студия тем"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Недостаточно свободного места для обновления."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Эта резервная копия слишком велика для хранилища этого браузера. Ничего не изменено."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

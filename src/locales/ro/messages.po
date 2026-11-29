@@ -3414,6 +3414,10 @@ msgstr "Inactiv"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Dacă {accountName} are o adresă de e-mail verificată, a fost trimis un cod."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Dacă o foaie de stil ascunde Obby, adaugă ?nocss la adresă pentru a-l deschide fără CSS personalizat, apoi corectează sau elimină foaia de stil aici."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Listă de ignorați"
@@ -6764,6 +6768,11 @@ msgstr "Oprește transmiterea"
 msgid "Stop video"
 msgstr "Oprește camera video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Spațiul de stocare este plin. Elimină fundalul chatului sau CSS-ul personalizat."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Parole salvate"
@@ -7038,6 +7047,10 @@ msgstr "Studio de teme"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Nu există suficient spațiu liber pentru actualizare."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Această copie de rezervă este prea mare pentru spațiul de stocare al acestui browser. Nu s-a schimbat nimic."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

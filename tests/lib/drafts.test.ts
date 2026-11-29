@@ -40,7 +40,10 @@ const seed = (drafts: unknown) =>
     typeof drafts === "string" ? drafts : JSON.stringify(drafts),
   );
 const saveServers = (...ids: string[]) =>
-  store.setItem("savedServers", JSON.stringify(ids.map((id) => ({ id }))));
+  store.setItem(
+    "savedServers",
+    JSON.stringify(ids.map((id) => ({ id, host: "irc.example.com" }))),
+  );
 const draftWrites = () =>
   store.setItem.mock.calls.filter(([key]) => key === "drafts");
 const allowAll: DraftGate = () => true;

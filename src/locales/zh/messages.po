@@ -3414,6 +3414,10 @@ msgstr "闲置"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "如果 {accountName} 已有验证过的邮箱，验证码已发送。"
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "如果样式表让 Obby 无法显示，请在地址后加上 ?nocss，以不带自定义 CSS 的方式打开，然后在这里修正或移除样式表。"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "忽略列表"
@@ -6764,6 +6768,11 @@ msgstr "停止直播"
 msgid "Stop video"
 msgstr "关闭视频"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "存储空间已满。请删除聊天背景或自定义 CSS。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "已保存的密码"
@@ -7038,6 +7047,10 @@ msgstr "主题工作室"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空间不足，无法更新。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "此备份太大，此浏览器的存储空间放不下。未做任何更改。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
