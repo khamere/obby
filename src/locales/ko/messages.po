@@ -1482,6 +1482,8 @@ msgstr "채널-이름"
 msgid "Channel-scoped"
 msgstr "채널 전용"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "서버 전체"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "모든 채널에서 접근 가능한 서버 전체 봇"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "서버"

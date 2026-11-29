@@ -1482,6 +1482,8 @@ msgstr "имя-канала"
 msgid "Channel-scoped"
 msgstr "Для канала"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "По всему серверу"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Бот на уровне сервера, доступный из любого канала"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Серверы"

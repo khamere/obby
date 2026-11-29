@@ -1482,6 +1482,8 @@ msgstr "チャンネル名"
 msgid "Channel-scoped"
 msgstr "チャンネル限定"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "サーバー全体"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "サーバー全体のボット、すべてのチャンネルからアクセス可能"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "サーバー"

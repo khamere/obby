@@ -1482,6 +1482,8 @@ msgstr "kanalnamn"
 msgid "Channel-scoped"
 msgstr "Kanalspecifik"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "Hela servern"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Server-omfattande bot, åtkomlig från alla kanaler"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servrar"

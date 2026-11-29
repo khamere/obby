@@ -1482,6 +1482,8 @@ msgstr "nom-du-salon"
 msgid "Channel-scoped"
 msgstr "Limité au canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "À l'échelle du serveur"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot à l'échelle du serveur, accessible depuis n'importe quel canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Serveurs"

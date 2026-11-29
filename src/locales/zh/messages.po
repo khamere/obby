@@ -1482,6 +1482,8 @@ msgstr "频道名称"
 msgid "Channel-scoped"
 msgstr "频道范围"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "服务器范围"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "服务器范围的机器人，可从任何频道访问"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "服务器"

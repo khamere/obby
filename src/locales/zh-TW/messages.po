@@ -1482,6 +1482,8 @@ msgstr "頻道名稱"
 msgid "Channel-scoped"
 msgstr "頻道範圍"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "伺服器範圍"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "伺服器範圍的機器人，可從任何頻道存取"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "伺服器"

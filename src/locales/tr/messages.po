@@ -1482,6 +1482,8 @@ msgstr "kanal-adı"
 msgid "Channel-scoped"
 msgstr "Kanala özel"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "Sunucu genelinde"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Sunucuya geniş bot, herhangi bir kanaldan erişilebilir"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Sunucular"

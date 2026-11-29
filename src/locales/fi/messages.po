@@ -1482,6 +1482,8 @@ msgstr "kanavan-nimi"
 msgid "Channel-scoped"
 msgstr "Kanavakohtainen"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "Palvelimenlaajuinen"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Palvelinlaajuinen botti, saavutettavissa mistä tahansa kanavasta"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Palvelimet"

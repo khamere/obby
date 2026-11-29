@@ -1482,6 +1482,8 @@ msgstr "nume-canal"
 msgid "Channel-scoped"
 msgstr "Specific canalului"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6317,6 +6319,8 @@ msgstr "La nivel de server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot la nivel de server, accesibil din orice canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servere"
