@@ -1480,20 +1480,47 @@ export class IRCClient implements IRCClientContext {
   private static readonly OVERLONG_ANSWER_MS = 30_000;
 
   // The lines handed over in one go to one target are one send, so a refusal repeated for each of them can be told apart from a later send.
-  private sendRuns = new Map<string, number>();
-  private openSendRuns = new Set<string>();
+  private openSendRuns = new Map<string, number>();
   private lastSendRun = 0;
+  // A refusal answers a line that has left, so we keep the send of each line until it is written, then the send of the last line written to each target.
+  private sendRunsBySocket = new WeakMap<
+    ISocket,
+    { waiting: Map<string, number[]>; written: Map<string, number> }
+  >();
 
-  private noteSendRun(serverId: string, target: string): void {
+  private noteSendRun(
+    serverId: string,
+    socket: ISocket,
+    target: string,
+    line: string,
+  ): void {
     const key = `${serverId}\n${target.toLowerCase()}`;
-    if (this.openSendRuns.has(key)) return;
-    this.openSendRuns.add(key);
-    this.sendRuns.set(key, ++this.lastSendRun);
-    queueMicrotask(() => this.openSendRuns.delete(key));
+    let run = this.openSendRuns.get(key);
+    if (run === undefined) {
+      run = ++this.lastSendRun;
+      this.openSendRuns.set(key, run);
+      queueMicrotask(() => this.openSendRuns.delete(key));
+    }
+    const runs = this.sendRunsBySocket.get(socket) ?? {
+      waiting: new Map(),
+      written: new Map(),
+    };
+    this.sendRunsBySocket.set(socket, runs);
+    runs.waiting.set(line, [...(runs.waiting.get(line) ?? []), run]);
+  }
+
+  private noteRunWritten(socket: ISocket, target: string, line: string): void {
+    const runs = this.sendRunsBySocket.get(socket);
+    const queued = runs?.waiting.get(line);
+    const run = queued?.shift();
+    if (queued && !queued.length) runs?.waiting.delete(line);
+    if (run !== undefined) runs?.written.set(target.toLowerCase(), run);
   }
 
   sendRun(serverId: string, target: string): number | undefined {
-    return this.sendRuns.get(`${serverId}\n${target.toLowerCase()}`);
+    const socket = this.sockets.get(serverId);
+    if (!socket) return undefined;
+    return this.sendRunsBySocket.get(socket)?.written.get(target.toLowerCase());
   }
 
   takeRecentSend(serverId: string, target: string): boolean {
@@ -1547,7 +1574,8 @@ export class IRCClient implements IRCClientContext {
       return;
     }
     const privmsgTarget = /^(?:@\S+ )?PRIVMSG (\S+) /i.exec(command)?.[1];
-    if (privmsgTarget) this.noteSendRun(serverId, privmsgTarget);
+    if (privmsgTarget)
+      this.noteSendRun(serverId, socket, privmsgTarget, command);
     const kind = sendLaneKind(command);
     const waiting = this.sendLanes.get(socket)?.waiting;
     if (kind === "batch" && waiting?.length) {
@@ -1596,6 +1624,7 @@ export class IRCClient implements IRCClientContext {
       const byTarget = this.recentSends.get(serverId) ?? new Map();
       byTarget.set(privmsg[1].toLowerCase(), Date.now());
       this.recentSends.set(serverId, byTarget);
+      this.noteRunWritten(socket, privmsg[1], line);
     }
     socket.send(line);
     if (exceedsLineLimit(line)) {

@@ -196,6 +196,38 @@ describe("a refused send", () => {
       }
     });
 
+    it("is said once for a send whose last line leaves after a later send was given", async () => {
+      const sockets = (
+        ircClient as unknown as { sockets: Map<string, unknown> }
+      ).sockets;
+      sockets.set("s1", {
+        readyState: WebSocket.OPEN,
+        send: () => {},
+        close: () => {},
+      });
+      const refuseNow = () =>
+        ircClient.triggerEvent("SEND_REFUSED", {
+          serverId: "s1",
+          target: "#chan",
+          reason: "Cannot send to channel",
+        });
+      try {
+        for (const line of ["1", "2", "3", "4", "5", "6"])
+          ircClient.sendRaw("s1", `PRIVMSG #Chan :${line}`);
+        refuseNow();
+        await Promise.resolve();
+        ircClient.sendRaw("s1", "PRIVMSG #Chan :typed");
+        vi.advanceTimersByTime(2000);
+        refuseNow();
+        expect(lines().map((m) => m.type)).toEqual(["error"]);
+        vi.advanceTimersByTime(2000);
+        refuseNow();
+        expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
+      } finally {
+        sockets.delete("s1");
+      }
+    });
+
     it("is said again for a later send that the server refuses with the same words", () => {
       sendIs(1);
       refuse();
