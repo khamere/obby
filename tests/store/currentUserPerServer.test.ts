@@ -374,6 +374,31 @@ describe("our user after we switch to another server with the same nick", () => 
     expect(me?.metadata?.avatar).toBeUndefined();
   });
 
+  it("is rebuilt when the server it was built from registers again in the background", () => {
+    useStore.setState((state) => ({
+      currentUser: {
+        id: "me-a",
+        username: "Me",
+        isOnline: true,
+        modes: "o",
+        isIrcOp: true,
+        isAway: true,
+      },
+      ui: { ...state.ui, selectedServerId: "srv-b" },
+    }));
+    readyProcessedServers.delete("srv-a");
+    ircClient.triggerEvent("ready", {
+      serverId: "srv-a",
+      serverName: "srv-a",
+      nickname: "Me",
+    });
+
+    const me = useStore.getState().currentUser;
+    expect(me?.id).toBe("me-a");
+    expect(me?.isIrcOp).toBeUndefined();
+    expect(me?.isAway).toBeUndefined();
+  });
+
   it("is built from the first server to register while we have none", () => {
     useStore.setState((state) => ({
       currentUser: null,

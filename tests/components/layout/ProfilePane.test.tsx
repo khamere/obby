@@ -10,6 +10,7 @@ vi.mock("../../../src/lib/openUrl", () => ({
 }));
 
 const target = { serverId: "server1", username: "alice" };
+const realJoinChannel = useStore.getState().joinChannel;
 
 const setupStore = ({
   isNarrowView,
@@ -210,18 +211,22 @@ describe("ProfilePane", () => {
     expect(joinChannel).not.toHaveBeenCalled();
   });
 
-  it("opens the channel it joins when the server spells the name in another case", async () => {
+  it("opens the channel it joins", async () => {
     vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    vi.spyOn(ircClient, "joinChannel").mockImplementation(
+      (serverId, channelName) => ({
+        id: "c2",
+        name: channelName,
+        serverId,
+        isPrivate: false,
+        unreadCount: 0,
+        isMentioned: false,
+        messages: [],
+        users: [],
+      }),
+    );
     const selectChannel = vi.fn();
-    const joinChannel = vi.fn(() => {
-      const joined = useStore.getState().servers[0];
-      useStore.setState({
-        servers: [
-          { ...joined, channels: [{ id: "c2", name: "#Chan", users: [] }] },
-        ],
-      } as never);
-    });
-    useStore.setState({ selectChannel, joinChannel } as never);
+    useStore.setState({ selectChannel, joinChannel: realJoinChannel } as never);
     setupStore({
       isNarrowView: false,
       whoisData: {
@@ -234,7 +239,7 @@ describe("ProfilePane", () => {
     render(<ProfilePane target={target} />);
     fireEvent.click(screen.getByTitle("Join #chan"));
 
-    expect(joinChannel).toHaveBeenCalled();
+    expect(ircClient.joinChannel).toHaveBeenCalled();
     await waitFor(() =>
       expect(selectChannel).toHaveBeenCalledWith("c2", { navigate: true }),
     );

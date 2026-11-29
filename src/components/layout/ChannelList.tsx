@@ -211,7 +211,14 @@ export const ChannelList: React.FC = () => {
     [selectedServer],
   );
 
-  const isIrcOp = currentUser?.isIrcOp || false;
+  // Our channel entries keep the operator flag WHO gave at join, so the
+  // user modes the selected connection has received take precedence.
+  const connectionIsIrcOp = useStore(() =>
+    selectedServerId
+      ? ircClient.getCurrentUser(selectedServerId)?.isIrcOp
+      : undefined,
+  );
+  const isIrcOp = connectionIsIrcOp ?? currentUser?.isIrcOp ?? false;
 
   // Get channel order from store
   const channelOrder = useStore((state) => state.channelOrder);

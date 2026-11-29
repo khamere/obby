@@ -59,3 +59,23 @@ export function nextMemberRequestNumber(
   if (last === undefined) return 100 + Math.floor(random() * 900);
   return last >= 999 ? 100 : last + 1;
 }
+
+export function applyUserModeDelta(prev: string, delta: string): string {
+  const currentModes = new Set(
+    prev.replace(/[+-]/g, "").split("").filter(Boolean),
+  );
+  let adding = true;
+  for (const char of delta) {
+    if (char === "+") {
+      adding = true;
+      continue;
+    }
+    if (char === "-") {
+      adding = false;
+      continue;
+    }
+    if (adding) currentModes.add(char);
+    else currentModes.delete(char);
+  }
+  return [...currentModes].sort().join("");
+}

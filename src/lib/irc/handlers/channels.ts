@@ -4,7 +4,7 @@ import {
   parseNamesResponse,
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
-import { getNickFromNuh } from "../utils";
+import { applyUserModeDelta, getNickFromNuh } from "../utils";
 
 export function handleMode(
   ctx: IRCClientContext,
@@ -17,6 +17,19 @@ export function handleMode(
   const target = parv[0];
   const modestring = parv[1] || "";
   const modeargs = parv.slice(2);
+  // Each connection carries its own user modes, so we keep them on that connection's user.
+  const ourUser = ctx.currentUsers.get(serverId);
+  if (
+    ourUser &&
+    target.toLowerCase() === ctx.nicks.get(serverId)?.toLowerCase()
+  ) {
+    const modes = applyUserModeDelta(ourUser.modes || "", modestring);
+    ctx.currentUsers.set(serverId, {
+      ...ourUser,
+      modes,
+      isIrcOp: modes.includes("o"),
+    });
+  }
   ctx.triggerEvent("MODE", {
     serverId,
     mtags,
