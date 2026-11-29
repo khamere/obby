@@ -284,4 +284,46 @@ describe("ircUrlParser", () => {
       });
     });
   });
+  describe("edge cases", () => {
+    it("reads a bracketed IPv6 host and its port", () => {
+      const result = parseIrcUrl("irc://[2001:db8::1]:6697/#chan");
+      expect(result.host).toBe("[2001:db8::1]");
+      expect(result.port).toBe(6697);
+      expect(result.channels).toEqual(["#chan"]);
+    });
+
+    it("gives a bracketed IPv6 host the default port", () => {
+      const result = parseIrcUrl("ircs://[2001:db8::1]/");
+      expect(result.host).toBe("[2001:db8::1]");
+      expect(result.port).toBe(6697);
+    });
+
+    it("keeps a channel with a malformed escape instead of throwing", () => {
+      const result = parseIrcUrl("irc://irc.example.org/%E0%A4%A,ok%20chan");
+      expect(result.host).toBe("irc.example.org");
+      expect(result.channels).toEqual(["#%E0%A4%A", "#ok chan"]);
+    });
+
+    it("keeps every parameter after a second question mark", () => {
+      const result = parseIrcUrl(
+        "irc://irc.example.org/?nick=alice&password=a?b",
+      );
+      expect(result.nick).toBe("alice");
+      expect(result.password).toBe("a?b");
+    });
+
+    it("keeps every known channel prefix", () => {
+      const result = parseIrcUrl("irc://irc.example.org/^voice,$stream");
+      expect(result.channels).toEqual(["^voice", "$stream"]);
+    });
+
+    it("reads a scheme in any case", () => {
+      const result = parseIrcUrl("IRCS://irc.example.org/chan");
+      expect(result.scheme).toBe("ircs");
+      expect(result.host).toBe("irc.example.org");
+      expect(result.port).toBe(6697);
+      expect(result.channels).toEqual(["#chan"]);
+      expect(isValidIrcUrl("IRC://irc.example.org/")).toBe(true);
+    });
+  });
 });

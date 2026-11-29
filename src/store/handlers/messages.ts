@@ -20,6 +20,7 @@ import {
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
+import { splitStatusTarget } from "../../lib/ircUtils";
 import { isSilenced } from "../../lib/mutes";
 import { upstreamHostForServer } from "../../lib/networkHost";
 import {
@@ -226,7 +227,11 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
   ircClient.on("SEND_REFUSED", ({ serverId, target, reason, label }) => {
     const server = store.getState().servers.find((s) => s.id === serverId);
     if (!server) return;
-    const lower = target.toLowerCase();
+    const lower = splitStatusTarget(
+      target,
+      ircClient.statusmsg(serverId),
+      ircClient.chantypes(serverId),
+    ).target.toLowerCase();
     const bufferId =
       server.channels.find((c) => c.name.toLowerCase() === lower)?.id ??
       server.privateChats?.find((p) => p.username.toLowerCase() === lower)?.id;
@@ -456,6 +461,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
           ...bridgedFields,
         };
 
@@ -561,19 +567,16 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           const channelKey = `${newMessage.serverId}-${newMessage.channelId}`;
           const currentMessages = state.messages[channelKey] || [];
 
-          // Check for duplicate messages
-          const isDuplicate = currentMessages.some((existingMessage) => {
-            return (
-              existingMessage.id === newMessage.id ||
-              (existingMessage.content === newMessage.content &&
-                existingMessage.timestamp === newMessage.timestamp &&
-                existingMessage.userId === newMessage.userId)
-            );
-          });
-
-          if (isDuplicate) {
+          // We match by id only, so a pasted run of identical lines keeps
+          // every row on a server that sends no msgids.
+          if (
+            currentMessages.some(
+              (m) =>
+                m.id === newMessage.id ||
+                (!!m.msgid && m.msgid === newMessage.msgid),
+            )
+          )
             return state;
-          }
 
           const updatedMessages = [...currentMessages, newMessage].sort(
             compareMessageOrder,
@@ -741,6 +744,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
         };
 
         if (!replayed && mtags?.bot !== undefined) {
@@ -1442,9 +1446,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANNNOTICE", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+    const replayed = isHistoryEvent(store.getState(), response.serverId, mtags);
 
-    // Check for duplicate messages based on msgid
-    if (mtags?.msgid) {
+    // History is deduplicated at batch end so cached pages still count as nonempty.
+    if (!replayed && mtags?.msgid) {
       const currentState = store.getState();
       if (isAlreadyProcessed(currentState, response.serverId, mtags)) {
         console.log(
@@ -1477,6 +1482,48 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
     // Check if this is a JSON log notice
     const isJsonLog = mtags?.["unrealircd.org/json-log"];
+    // A member or bot speaks to everyone in the channel, while a server's own
+    // notice and its log entries belong with the other server text.
+    const channel =
+      isJsonLog || response.sender.includes(".")
+        ? undefined
+        : server.channels.find(
+            (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+          );
+    if (channel) {
+      const notice: Message = {
+        id: uuidv4(),
+        msgid: mtags?.msgid,
+        type: "notice",
+        content: message,
+        timestamp,
+        userId: response.sender,
+        channelId: channel.id,
+        serverId: server.id,
+        reactions: [],
+        replyMessage: null,
+        mentioned: [],
+        tags: mtags,
+        ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
+      };
+      if (replayed && mtags?.batch) {
+        bufferChathistoryMessage(server.id, mtags.batch, notice);
+        return;
+      }
+      if (mtags?.msgid)
+        store.setState((state) => ({
+          processedMessageIds: rememberMsgId(
+            state.processedMessageIds,
+            server.id,
+            mtags.msgid,
+          ),
+        }));
+      store.getState().addMessage(notice);
+      return;
+    }
+    // A history page names its own chat, and Server Notices is none.
+    if (replayed) return;
+
     let jsonLogData = null;
     if (isJsonLog) {
       try {

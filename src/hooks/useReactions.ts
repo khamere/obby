@@ -101,7 +101,12 @@ export function useReactions({
       if (!server) return { server: undefined, target: undefined };
 
       const channel = server.channels.find((c) => c.id === message.channelId);
-      if (channel) return { server, target: channel.name };
+      // A reaction to a line only some ranks received goes to those ranks.
+      if (channel)
+        return {
+          server,
+          target: `${message.statusPrefix ?? ""}${channel.name}`,
+        };
 
       const privateChat = server.privateChats?.find(
         (pc) => pc.id === message.channelId,

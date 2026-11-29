@@ -3,6 +3,12 @@ const HIDDEN_CHARS =
   // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
   /[\u0000-\u001f\u007f-\u009f\u{061c}\u{200e}\u{200f}\u{202a}-\u{202e}\u{2066}-\u{2069}]/gu;
 
+const HAS_HIDDEN_CHAR = new RegExp(HIDDEN_CHARS.source, "u");
+
+export function hasHiddenChars(text: string): boolean {
+  return HAS_HIDDEN_CHAR.test(text);
+}
+
 export function stripHiddenChars(text: string): string {
   return text.replace(HIDDEN_CHARS, "");
 }
