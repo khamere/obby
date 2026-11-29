@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
+import * as storage from "../../src/store/localStorage";
 import type { Channel } from "../../src/types";
 import { installLocalStorageBacking } from "../fixtures/localStorageBacking";
 
@@ -173,5 +174,53 @@ describe("joining a channel we are in under other letter case", () => {
     expect(
       useStore.getState().servers.find((s) => s.id === SERVER)?.channels,
     ).toHaveLength(1);
+  });
+});
+
+describe("pinned private chats", () => {
+  // The chat was pinned as "friend" and then took the server's spelling "Friend" from a nick change or a WHO reply.
+  function seedPinned() {
+    seed();
+    useStore.setState((state) => ({
+      servers: state.servers.map((s) =>
+        s.id === SERVER
+          ? {
+              ...s,
+              privateChats: [
+                {
+                  id: "pm-id",
+                  username: "Friend",
+                  serverId: SERVER,
+                  unreadCount: 0,
+                  isMentioned: false,
+                  isPinned: true,
+                  order: 1,
+                },
+              ],
+            }
+          : s,
+      ),
+    }));
+    storage.pinnedChats.save({ [SERVER]: [{ username: "friend", order: 1 }] });
+  }
+
+  test("unpinning drops the saved pin", () => {
+    seedPinned();
+    useStore.getState().unpinPrivateChat(SERVER, "pm-id");
+    expect(storage.pinnedChats.load()[SERVER]).toEqual([]);
+  });
+
+  test("closing the chat drops the saved pin", () => {
+    seedPinned();
+    useStore.getState().deletePrivateChat(SERVER, "pm-id");
+    expect(storage.pinnedChats.load()[SERVER]).toEqual([]);
+  });
+
+  test("reordering saves the new place", () => {
+    seedPinned();
+    useStore.getState().reorderPrivateChats(SERVER, ["pm-id"]);
+    expect(storage.pinnedChats.load()[SERVER]).toEqual([
+      { username: "friend", order: 0 },
+    ]);
   });
 });
