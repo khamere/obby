@@ -524,11 +524,15 @@ async function saveRows(store: StoreApi<AppState>, rows: NewHistoryRow[]) {
     writesSincePrune = 0;
     // The trim runs in the background, so the rows we just saved go on to
     // the chat without waiting for it.
-    pruneToLimit(
-      store.getState().globalSettings.historyLimitMb * BYTES_PER_MB,
-    ).catch((error: unknown) => console.warn("history trim failed", error));
+    trimToLimit(store);
   }
   return inserted;
+}
+
+function trimToLimit(store: StoreApi<AppState>) {
+  pruneToLimit(
+    store.getState().globalSettings.historyLimitMb * BYTES_PER_MB,
+  ).catch((error: unknown) => console.warn("history trim failed", error));
 }
 
 // A page fetched around a time can land apart from the rows we had, or inside
@@ -1364,9 +1368,18 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
       void persistHistoryAction(store, serverId, action);
   });
 
+  // A limit lowered in an earlier session, or while nothing is being saved,
+  // takes effect without waiting for new rows.
+  if (isEnabled(store)) trimToLimit(store);
   store.subscribe((state, previous) => {
     const update = moveArrivalsToPresent(store.getState());
     if (update) store.setState(update);
+    if (
+      state.globalSettings.historyLimitMb !==
+        previous.globalSettings.historyLimitMb &&
+      isEnabled(store)
+    )
+      trimToLimit(store);
     if (state.globalSettings.ignoreList !== previous.globalSettings.ignoreList)
       readBackTo.clear();
     else if (readBackTo.size > 0 && state.servers !== previous.servers)

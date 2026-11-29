@@ -899,6 +899,10 @@ export function pruneToLimit(limitBytes: number): Promise<void> {
   return running.done;
 }
 
+export function whenHistoryTrimmed(): Promise<void> {
+  return (trim?.done ?? Promise.resolve()).catch(() => undefined);
+}
+
 async function trimInSteps(running: Trim): Promise<void> {
   try {
     const startBytes = await usageBytes();

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 vi.mock("../../src/lib/history/historyDb", () => ({
   clearHistory: vi.fn(),
   usageBytes: vi.fn(),
+  pruneToLimit: vi.fn(() => Promise.resolve()),
+  isHistoryRefused: () => false,
 }));
 
 import { clearHistory } from "../../src/lib/history/historyDb";

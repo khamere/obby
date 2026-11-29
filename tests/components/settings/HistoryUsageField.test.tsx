@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SettingDefinition } from "../../../src/lib/settings/types";
 
@@ -105,5 +111,21 @@ describe("HistoryUsageField", () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByText("Clear all saved history?")).toBeNull();
+  });
+
+  it("shows the usage left after a new limit trims the history", async () => {
+    vi.mocked(usageBytes)
+      .mockResolvedValueOnce(5_000_000)
+      .mockResolvedValueOnce(2_000_000);
+    renderField();
+    await screen.findByText("5.0 MB used");
+
+    act(() =>
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, historyLimitMb: 100 },
+      })),
+    );
+
+    expect(await screen.findByText("2.0 MB used")).toBeTruthy();
   });
 });

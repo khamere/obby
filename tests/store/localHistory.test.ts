@@ -60,8 +60,8 @@ const inBatch = (batchId: string, target: string, lines: string[]) => [
   `:irc.test BATCH -${batchId}`,
 ];
 
-async function boot(caps: string[]) {
-  globalThis.indexedDB = new IDBFactory();
+async function boot(caps: string[], indexedDb: IDBFactory = new IDBFactory()) {
+  globalThis.indexedDB = indexedDb;
   vi.resetModules();
   const { default: useStore } = await import("../../src/store");
   const { default: ircClient } = await import("../../src/lib/ircClient");
@@ -1304,8 +1304,8 @@ describe("an older page asked for while the connection is down", () => {
 
 describe("a history database the browser refuses to open", () => {
   it("shows older messages from the server and saves nothing", async () => {
-    const w = await boot(FULL_CAPS);
-    globalThis.indexedDB = {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const w = await boot(FULL_CAPS, {
       open: () => {
         const request = {
           error: new DOMException("denied", "UnknownError"),
@@ -1313,8 +1313,7 @@ describe("a history database the browser refuses to open", () => {
         setTimeout(() => request.onerror?.(), 0);
         return request;
       },
-    } as unknown as IDBFactory;
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    } as unknown as IDBFactory);
     const rejections: unknown[] = [];
     const onRejection = (reason: unknown) => rejections.push(reason);
     process.on("unhandledRejection", onRejection);
@@ -1335,6 +1334,7 @@ describe("a history database the browser refuses to open", () => {
     ]);
     expect(await w.stored()).toEqual([]);
     process.off("unhandledRejection", onRejection);
+    warn.mockRestore();
     expect(rejections).toEqual([]);
   });
 });
@@ -1384,6 +1384,62 @@ describe("history storage that runs out of space", () => {
       "one",
       "two",
     ]);
+  });
+});
+
+describe("the history disk limit", () => {
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, at) =>
+      privmsg(`m${at}`, at + 1, `line ${at}`),
+    );
+
+  it("trims saved history as soon as the limit is lowered", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(...lines(20));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(20));
+    const used = await w.db.usageBytes();
+
+    w.useStore.getState().updateGlobalSettings({
+      historyLimitMb: used / 2 / 1_000_000,
+    });
+
+    await vi.waitFor(async () =>
+      expect(await w.db.usageBytes()).toBeLessThanOrEqual(used / 2),
+    );
+  });
+
+  it("trims history saved over a limit lowered in an earlier session when the app starts", async () => {
+    globalThis.indexedDB = new IDBFactory();
+    vi.resetModules();
+    const earlier = await import("../../src/lib/history/historyDb");
+    await earlier.appendRows(
+      Array.from({ length: 20 }, (_, at) => ({
+        server: SERVER,
+        target: "#chan",
+        time: BASE + at,
+        key: `k${at}`,
+        raw: privmsg(`m${at}`, at, `line ${at}`),
+      })),
+    );
+    const used = await earlier.usageBytes();
+    // The test setup stands in an empty localStorage, so we hand the store the saved setting.
+    vi.mocked(localStorage.getItem).mockImplementation((key) =>
+      key === "globalSettings"
+        ? JSON.stringify({ historyLimitMb: used / 2 / 1_000_000 })
+        : null,
+    );
+
+    try {
+      vi.resetModules();
+      await import("../../src/store");
+      const db = await import("../../src/lib/history/historyDb");
+
+      await vi.waitFor(async () =>
+        expect(await db.usageBytes()).toBeLessThanOrEqual(used / 2),
+      );
+    } finally {
+      vi.mocked(localStorage.getItem).mockReset();
+    }
   });
 });
 
