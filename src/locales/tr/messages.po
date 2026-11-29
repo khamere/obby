@@ -1504,6 +1504,10 @@ msgstr "Sohbet arka plan görseli"
 msgid "Chat font"
 msgstr "Sohbet yazı tipi"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Sohbet geçmişi artık kaydedilmiyor: tarayıcı depolama alanı dolu"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Sohbetler ve ağlar"

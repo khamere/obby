@@ -19,6 +19,7 @@ import {
   hasRowForEach,
   hasServerHistory,
   isHistoryRefused,
+  isQuotaError,
   type NewHistoryRow,
   newestEventRows,
   orderRowsAtPageEdge,
@@ -75,6 +76,7 @@ import type { AppState } from "../index";
 import * as storage from "../localStorage";
 
 export const BYTES_PER_MB = 1_000_000;
+export const HISTORY_FULL_COMMAND = "HISTORY_FULL";
 const PRUNE_EVERY_WRITES = 200;
 const MAX_AUTO_FILL_PAGES = 10;
 // Servers throttle CHATHISTORY (obbyircd allows about one command a second
@@ -503,7 +505,20 @@ function isEnabled(store: StoreApi<AppState>): boolean {
 }
 
 async function saveRows(store: StoreApi<AppState>, rows: NewHistoryRow[]) {
-  const inserted = await appendRows(rows);
+  let inserted: boolean[];
+  try {
+    inserted = await appendRows(rows);
+  } catch (error) {
+    if (!isQuotaError(error)) throw error;
+    store.getState().addGlobalNotification({
+      type: "warn",
+      command: HISTORY_FULL_COMMAND,
+      code: "",
+      message: HISTORY_FULL_COMMAND,
+      serverId: "",
+    });
+    return rows.map(() => false);
+  }
   writesSincePrune += rows.length;
   if (writesSincePrune >= PRUNE_EVERY_WRITES) {
     writesSincePrune = 0;

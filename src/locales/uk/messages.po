@@ -1504,6 +1504,10 @@ msgstr "Фонове зображення чату"
 msgid "Chat font"
 msgstr "Шрифт чату"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Історія чату більше не зберігається: сховище браузера заповнене"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Чати й мережі"

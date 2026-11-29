@@ -1504,6 +1504,10 @@ msgstr "Obrázek na pozadí chatu"
 msgid "Chat font"
 msgstr "Písmo chatu"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Historie chatu se už neukládá: úložiště prohlížeče je plné"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chaty a sítě"

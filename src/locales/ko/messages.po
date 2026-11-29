@@ -1504,6 +1504,10 @@ msgstr "채팅 배경 이미지"
 msgid "Chat font"
 msgstr "채팅 글꼴"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "채팅 기록이 더 이상 저장되지 않습니다: 브라우저 저장 공간이 가득 찼습니다"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "채팅 및 네트워크"

@@ -1504,6 +1504,10 @@ msgstr "Obraz tła czatu"
 msgid "Chat font"
 msgstr "Czcionka czatu"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Historia czatu nie jest już zapisywana: pamięć przeglądarki jest pełna"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Czaty i sieci"

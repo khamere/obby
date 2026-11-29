@@ -1339,6 +1339,54 @@ describe("a history database the browser refuses to open", () => {
   });
 });
 
+describe("history storage that runs out of space", () => {
+  it("tells the user once that saving stopped, and shows new lines and older pages from the server", async () => {
+    const w = await boot(FULL_CAPS);
+    const { HISTORY_FULL_COMMAND } = await import(
+      "../../src/store/handlers/history"
+    );
+    const add = vi
+      .spyOn(IDBObjectStore.prototype, "add")
+      .mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+    const rejections: unknown[] = [];
+    const onRejection = (reason: unknown) => rejections.push(reason);
+    process.on("unhandledRejection", onRejection);
+
+    try {
+      w.feed(privmsg("m1", 1, "one"));
+      await w.drain();
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+      process.off("unhandledRejection", onRejection);
+    }
+
+    expect(
+      w.useStore
+        .getState()
+        .globalNotifications.filter((n) => n.command === HISTORY_FULL_COMMAND),
+    ).toHaveLength(1);
+    expect(w.channelMessages().map((m) => m.content)).toEqual(["one", "two"]);
+    expect(rejections).toEqual([]);
+
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+  });
+});
+
 describe("local history without chathistory", () => {
   let w: World;
 

@@ -64,7 +64,6 @@ export interface HistoryGap {
 export type NewHistoryRow = Omit<HistoryRow, "id" | "bytes" | SearchColumn>;
 
 const PRUNE_TARGET = 0.9;
-const QUOTA_RETRY_TARGET = 0.8;
 // Every other read and write waits while one step deletes its rows, at one to
 // two milliseconds a row, so we keep a step near a quarter of a second.
 export const PRUNE_STEP_ROWS = 150;
@@ -85,6 +84,7 @@ let dbPromise: Promise<IDBDatabase> | undefined;
 let chain: Promise<unknown> = Promise.resolve();
 let trim: Trim | undefined;
 let isUnavailable = false;
+let isSavingStopped = false;
 
 function createV1(db: IDBDatabase) {
   const rows = db.createObjectStore(ROWS, {
@@ -184,9 +184,10 @@ function openDb(): Promise<IDBDatabase> {
 
 // A browser that refuses the database (site data blocked, a private window)
 // refuses it for the whole session, so we run without saved history then.
-// A blocked upgrade opens later.
+// A blocked upgrade opens later. Storage too full to save in counts the same,
+// since a page we cannot save never shows from disk.
 export function isHistoryRefused(): boolean {
-  return isUnavailable;
+  return isUnavailable || isSavingStopped;
 }
 
 function openOrGiveUp(): Promise<IDBDatabase | undefined> {
@@ -425,18 +426,29 @@ function pruneDb(
 const conversationOf = ({ server, target }: HistoryRow | HistoryGap) =>
   `${server}\n${target}`;
 
+export const isQuotaError = (error: unknown) =>
+  error instanceof DOMException && error.name === "QuotaExceededError";
+
+// The space a full quota lacks can belong to other data on the device, so we
+// free about as many old rows as we write, try once more, and stop saving for
+// the session when the browser still refuses. The caller learns of the stop
+// from the quota error, and every later call saves nothing.
 export function appendRows(rows: NewHistoryRow[]): Promise<boolean[]> {
   return enqueue(
     rows.map(() => false),
     async (db) => {
+      if (isSavingStopped) return rows.map(() => false);
       try {
         return await insertRows(db, rows);
       } catch (error) {
-        const quotaExceeded =
-          error instanceof DOMException && error.name === "QuotaExceededError";
-        if (!quotaExceeded) throw error;
-        await pruneDb(db, (await usageDb(db)) * QUOTA_RETRY_TARGET);
-        return insertRows(db, rows);
+        if (!isQuotaError(error)) throw error;
+        try {
+          await pruneDb(db, 0, Math.max(rows.length, PRUNE_STEP_ROWS));
+          return await insertRows(db, rows);
+        } catch {
+          isSavingStopped = true;
+          throw error;
+        }
       }
     },
   );
@@ -1179,6 +1191,7 @@ export function clearHistory(): Promise<void> {
       await Promise.all([
         awaitRequest(tx.objectStore(META).put({ name: "bytes", value: 0 })),
       ]);
+      isSavingStopped = false;
     }),
   );
 }

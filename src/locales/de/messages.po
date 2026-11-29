@@ -1504,6 +1504,10 @@ msgstr "Chat-Hintergrundbild"
 msgid "Chat font"
 msgstr "Chat-Schriftart"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Der Chatverlauf wird nicht mehr gespeichert: Der Browserspeicher ist voll"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chats und Netzwerke"

@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   HistoryRow,
   NewHistoryRow,
@@ -73,6 +73,8 @@ function refuseDatabase() {
 }
 
 describe("a database the browser refuses to open", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("answers every call as if nothing were saved", async () => {
     refuseDatabase();
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -81,6 +83,68 @@ describe("a database the browser refuses to open", () => {
     expect(await db.newestEventRows("s1", "#a", 10)).toEqual([]);
     expect(await db.gapsFor("s1", "#a")).toEqual([]);
     expect(await db.usageBytes()).toBe(0);
+  });
+});
+
+describe("a write the browser refuses for lack of space", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const fill = (count: number) =>
+    db.appendRows(
+      Array.from({ length: count }, (_, at) =>
+        row({ key: `old${at}`, time: at }),
+      ),
+    );
+  const savedRows = async () => (await db.usageBytes()) / ROW_BYTES;
+  const refuseOnce = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  const refuseAlways = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+  it("frees one step of the oldest rows and saves the new one", async () => {
+    await fill(1000);
+    refuseOnce();
+
+    expect(await db.appendRows([row({ key: "new", time: 5000 })])).toEqual([
+      true,
+    ]);
+
+    expect(await savedRows()).toBe(1000 - db.PRUNE_STEP_ROWS + 1);
+    expect(await db.newestEventRows("s1", "#a", 1)).toEqual([
+      expect.objectContaining({ key: "new" }),
+    ]);
+  });
+
+  it("stops saving once the second try fails too, and deletes nothing more", async () => {
+    await fill(1000);
+    refuseAlways();
+
+    await expect(
+      db.appendRows([row({ key: "n1", time: 5000 })]),
+    ).rejects.toThrow(expect.objectContaining({ name: "QuotaExceededError" }));
+    expect(await db.appendRows([row({ key: "n2", time: 5001 })])).toEqual([
+      false,
+    ]);
+    expect(await db.appendRows([row({ key: "n3", time: 5002 })])).toEqual([
+      false,
+    ]);
+
+    expect(await savedRows()).toBe(1000 - db.PRUNE_STEP_ROWS);
+  });
+
+  it("saves again after the history is cleared", async () => {
+    await fill(10);
+    const spy = refuseAlways();
+    await expect(db.appendRows([row({ key: "n1" })])).rejects.toThrow();
+    spy.mockRestore();
+
+    await db.clearHistory();
+
+    expect(await db.appendRows([row({ key: "n2" })])).toEqual([true]);
   });
 });
 

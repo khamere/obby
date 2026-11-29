@@ -1504,6 +1504,10 @@ msgstr "Keskustelun taustakuva"
 msgid "Chat font"
 msgstr "Keskustelun fontti"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Keskusteluhistoriaa ei enää tallenneta: selaimen tallennustila on täynnä"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Keskustelut ja verkot"
