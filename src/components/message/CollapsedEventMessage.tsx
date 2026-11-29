@@ -10,6 +10,7 @@ import {
 } from "../../lib/eventGrouping";
 import ircClient from "../../lib/ircClient";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
+import { formatMessageTime } from "../../lib/messageTime";
 import { nickColor } from "../../lib/nickColor";
 import useStore from "../../store";
 import type { User } from "../../types";
@@ -31,7 +32,7 @@ export const CollapsedEventMessage: React.FC<CollapsedEventMessageProps> = ({
   users,
   onUsernameContextMenu,
 }) => {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const [failedAvatars, setFailedAvatars] = useState<Set<string>>(new Set());
   const serverId = eventGroup.messages[0]?.serverId || "";
   const channelId = eventGroup.messages[0]?.channelId || "";
@@ -45,12 +46,6 @@ export const CollapsedEventMessage: React.FC<CollapsedEventMessageProps> = ({
   );
 
   if (eventGroup.type !== "eventGroup") return null;
-
-  const formatTime = (date: Date) =>
-    new Intl.DateTimeFormat(i18n.locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
 
   const tooltip = getEventGroupTooltip(eventGroup);
 
@@ -122,7 +117,7 @@ export const CollapsedEventMessage: React.FC<CollapsedEventMessageProps> = ({
                 {us.summary}
               </span>
               <span className="text-xs text-discord-text-muted flex-shrink-0">
-                {formatTime(us.timestamp)}
+                {formatMessageTime(us.timestamp)}
               </span>
             </div>
           );
@@ -162,7 +157,7 @@ export const CollapsedEventMessage: React.FC<CollapsedEventMessageProps> = ({
         </span>
       </div>
       <div className="opacity-70 text-xs text-discord-text-muted ml-2">
-        {formatTime(eventGroup.timestamp)}
+        {formatMessageTime(eventGroup.timestamp)}
       </div>
     </div>
   );
@@ -182,12 +177,8 @@ export const EventFloodRow: React.FC<EventFloodRowProps> = ({
   isExpanded,
   onToggle,
 }) => {
-  const { i18n } = useLingui();
   const isTouchInput = useIsTouchInput();
-  const time = new Intl.DateTimeFormat(i18n.locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(group.timestamp);
+  const time = formatMessageTime(group.timestamp);
   const Chevron = isExpanded ? FaChevronDown : FaChevronRight;
   return (
     <button

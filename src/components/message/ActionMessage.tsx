@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import type React from "react";
 import type { ReactNode } from "react";
 import ircClient from "../../lib/ircClient";
+import { formatMessageDate, formatMessageTime } from "../../lib/messageTime";
 import type { MessageType, User } from "../../types";
 import { BotInvocationChip } from "./BotInvocationChip";
 import { MessageAvatar } from "./MessageAvatar";
@@ -42,20 +43,6 @@ export const ActionMessage: React.FC<ActionMessageProps> = ({
   onDirectReaction,
 }) => {
   const currentUser = ircClient.getCurrentUser(message.serverId);
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
-  };
-
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    }).format(date);
-  };
 
   const displayName = messageUser?.metadata?.["display-name"]?.value;
   const username = message.userId;
@@ -74,7 +61,9 @@ export const ActionMessage: React.FC<ActionMessageProps> = ({
       {showDate && (
         <div className="flex items-center text-xs text-discord-text-muted mb-2">
           <div className="flex-grow border-t border-discord-dark-400" />
-          <div className="px-2">{formatDate(new Date(message.timestamp))}</div>
+          <div className="px-2">
+            {formatMessageDate(new Date(message.timestamp))}
+          </div>
           <div className="flex-grow border-t border-discord-dark-400" />
         </div>
       )}
@@ -101,7 +90,7 @@ export const ActionMessage: React.FC<ActionMessageProps> = ({
         <div className="flex-1 text-discord-text-strong">
           <div className="flex items-center">
             <span className="ml-2 text-xs text-discord-text-muted">
-              {formatTime(new Date(message.timestamp))}
+              {formatMessageTime(new Date(message.timestamp))}
             </span>
           </div>
           {isBot && (
