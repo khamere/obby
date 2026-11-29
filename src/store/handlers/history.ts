@@ -19,6 +19,7 @@ import {
   hasRowForEach,
   hasServerHistory,
   isHistoryRefused,
+  isHistorySavingStopped,
   isQuotaError,
   type NewHistoryRow,
   newestEventRows,
@@ -689,6 +690,13 @@ async function saveHistoryPage(
     return;
   }
   const inserted = rows.length ? await saveRows(store, rows) : [];
+  // A page we could not save leaves the gaps on disk as they were, and a page fetched for the disk is asked for again to be shown.
+  if (isHistorySavingStopped()) {
+    if (request && request.kind !== "latest")
+      request.fill?.onSettled?.(false, page);
+    await refreshHasMore(store, serverId, target, page.size > 0);
+    return;
+  }
   if (page.oldest !== undefined && inserted.some((wasNew) => wasNew)) {
     const { oldest, newest = oldest, msgids } = page;
     const anchor =
@@ -1858,7 +1866,7 @@ function diskFirstFill(
     onSettled: (isSaved, page) => {
       void (async () => {
         // A page that arrives once saving has stopped never shows from disk, so we ask for it again to be shown.
-        if (page && isHistoryRefused()) {
+        if (page && isHistorySavingStopped()) {
           if (!(await loadOlderMessages(store, serverId, target, oldestTime)))
             setLoading(serverId, target, false);
           return;
@@ -1940,7 +1948,8 @@ export async function loadOlderMessages(
           target,
           plan.before,
           ircClient.isChannel(serverId, target) &&
-            !historyWithoutMsgids.has(serverId)
+            !historyWithoutMsgids.has(serverId) &&
+            !isHistorySavingStopped()
             ? diskFirstFill(store, serverId, target, before, plan.gap)
             : plan.gap && { gap: plan.gap },
           true,

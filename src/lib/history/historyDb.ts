@@ -191,10 +191,14 @@ function openDb(): Promise<IDBDatabase> {
 
 // A browser that refuses the database (site data blocked, a private window)
 // refuses it for the whole session, so we run without saved history then.
-// A blocked upgrade opens later. Storage too full to save in counts the same,
-// since a page we cannot save never shows from disk.
+// A blocked upgrade opens later.
 export function isHistoryRefused(): boolean {
-  return isUnavailable || isSavingStopped;
+  return isUnavailable;
+}
+
+// Storage too full to save in still lets us read what we saved.
+export function isHistorySavingStopped(): boolean {
+  return isSavingStopped;
 }
 
 function openOrGiveUp(): Promise<IDBDatabase | undefined> {

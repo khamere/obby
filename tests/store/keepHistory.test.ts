@@ -5,6 +5,7 @@ vi.mock("../../src/lib/history/historyDb", () => ({
   usageBytes: vi.fn(),
   pruneToLimit: vi.fn(() => Promise.resolve()),
   isHistoryRefused: () => false,
+  isHistorySavingStopped: () => false,
 }));
 
 import { clearHistory } from "../../src/lib/history/historyDb";

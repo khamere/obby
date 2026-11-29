@@ -909,6 +909,41 @@ describe("local history with a chathistory server", () => {
       );
     });
 
+    it("keeps the gap when saving stops before its reply is saved", async () => {
+      // Saving stops after freeing a step of the oldest rows, so we give it rows of another chat to free.
+      await w.db.appendRows(
+        Array.from({ length: w.db.PRUNE_STEP_ROWS }, (_, at) => ({
+          server: SERVER,
+          target: "#old",
+          time: BASE - 1000_000 + at,
+          key: `old${at}`,
+          raw: privmsg(`old${at}`, -1000 + at, "old", "alice", "#old"),
+        })),
+      );
+      const [start, ...rest] = inBatch("h2", "#chan", [
+        privmsg("m2", 2, "two"),
+        ...page(9, 500, "g"),
+      ]);
+      w.feed(start, rest[0]);
+      const add = vi
+        .spyOn(IDBObjectStore.prototype, "add")
+        .mockImplementation(() => {
+          throw new DOMException("full", "QuotaExceededError");
+        });
+      try {
+        w.feed(privmsg("n50", 1100, "live"));
+        await w.drain();
+      } finally {
+        add.mockRestore();
+      }
+      w.feed(...rest.slice(1));
+      await w.drain();
+
+      expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([
+        expect.objectContaining({ to: GAP_TO, lost: false }),
+      ]);
+    });
+
     it("shrinks the gap when a full reply does not reach stored rows", async () => {
       w.feed(...inBatch("h2", "#chan", page(50, 500, "g")));
 
@@ -1434,6 +1469,10 @@ describe("history storage that runs out of space", () => {
     }
     w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
     await w.drain();
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
 
     expect(w.channelMessages().map((m) => m.content)).toEqual([
       "old line 0",
@@ -1442,6 +1481,93 @@ describe("history storage that runs out of space", () => {
       "two",
     ]);
     expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+  it("shows an older page that saving stopped partway through", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    const [start, ...rest] = inBatch("b1", "#chan", page(2, -10, "old"));
+    w.feed(start, rest[0]);
+
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.feed(...rest.slice(1));
+    await w.drain();
+
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+
+  it("keeps a page asked for the disk out of the chat once saving stopped", async () => {
+    const w = await boot(FULL_CAPS);
+    const { saveMessagesAround } = await import(
+      "../../src/store/handlers/history"
+    );
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m1", 1, "one"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+
+    const isSaved = saveMessagesAround(
+      w.useStore,
+      SERVER,
+      "#chan",
+      BASE - 5000,
+    );
+    await vi.waitFor(() =>
+      expect(w.chathistoryRequests()).toEqual([
+        expect.stringMatching(/^CHATHISTORY AROUND #chan /),
+      ]),
+    );
+    w.feed(...inBatch("a1", "#chan", page(2, -6, "old")));
+
+    expect(await isSaved).toBe(false);
+    expect(w.channelMessages().map((m) => m.content)).toEqual(["one"]);
+  });
+
+  it("still reads the history saved before saving stopped", async () => {
+    const w = await boot(["message-tags"]);
+    const line = (second: number) =>
+      `@time=${at(second)} :alice!u@h PRIVMSG #chan :line ${second}`;
+    // Saving stops after freeing a step of the oldest rows, so we keep two rows past that step.
+    const saved = w.db.PRUNE_STEP_ROWS + 2;
+    w.feed(...Array.from({ length: saved }, (_, at) => line(at + 1)));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(saved));
+    const add = failingWrites();
+    try {
+      w.feed(line(saved + 1));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.restart();
+
+    expect(await w.loadOlder()).toBe(true);
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      `line ${saved - 1}`,
+      `line ${saved}`,
+    ]);
+    w.feed(line(saved + 2));
+    await w.drain();
+    expect(await w.stored()).toHaveLength(2);
   });
 });
 
