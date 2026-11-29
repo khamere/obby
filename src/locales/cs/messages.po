@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "Název účtu"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Název účtu"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Heslo účtu"
 
@@ -681,6 +683,7 @@ msgstr "Přidat pravidlo"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Přidejte pravidla, která určují, jakou aktivitu sledovat a co dělat při překročení limitu."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Přidat server"
@@ -1552,6 +1555,7 @@ msgstr "Zvolte delší heslo"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Vyberte předdefinovaný profil ochrany proti záplavě pro běžné použití."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Zvolte bezpečné heslo"
@@ -2647,6 +2651,7 @@ msgstr "Upravit server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "E-mail"
 
@@ -6277,6 +6282,7 @@ msgstr "Operátoři serveru v síti by potenciálně mohli číst vaše zprávy"
 msgid "Server password"
 msgstr "Heslo serveru"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Heslo serveru"

@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "帳號名稱"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "帳戶名稱"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "帳號密碼"
 
@@ -681,6 +683,7 @@ msgstr "新增規則"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "新增規則，設定要監控的活動，以及超過閾值時的處理方式。"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "添加服务器"
@@ -1552,6 +1555,7 @@ msgstr "請選擇更長的密碼"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "為常見情境選擇預設的防洗版設定檔。"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "选择一个安全密码"
@@ -2647,6 +2651,7 @@ msgstr "编辑服务器"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "電子郵件"
 
@@ -6277,6 +6282,7 @@ msgstr "网络上的服务器管理员可能读取您的消息"
 msgid "Server password"
 msgstr "伺服器密碼"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "服务器密码"

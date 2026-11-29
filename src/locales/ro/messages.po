@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "Numele contului"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Nume cont"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Parola contului"
 
@@ -681,6 +683,7 @@ msgstr "Adaugă regulă"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Adăugați reguli care stabilesc ce activitate să urmăriți și ce să faceți când se depășește un prag."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Adaugă server"
@@ -1552,6 +1555,7 @@ msgstr "Alege o parolă mai lungă"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Alegeți un profil predefinit de protecție împotriva inundării pentru cazurile obișnuite."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Alege o parolă sigură"
@@ -2647,6 +2651,7 @@ msgstr "Editează server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -6277,6 +6282,7 @@ msgstr "Operatorii de server din rețea pot citi mesajele tale"
 msgid "Server password"
 msgstr "Parola serverului"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Parolă server"

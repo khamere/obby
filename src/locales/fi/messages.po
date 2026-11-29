@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "Tilin nimi"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Tilin nimi"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Tilin salasana"
 
@@ -681,6 +683,7 @@ msgstr "Lisää sääntö"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Lisää säännöt, jotka määrittävät seurattavan toiminnan ja toimenpiteen rajan ylittyessä."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Lisää palvelin"
@@ -1552,6 +1555,7 @@ msgstr "Valitse pidempi salasana"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Valitse valmis tulvasuojaprofiili yleisiin käyttötarkoituksiin."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Valitse turvallinen salasana"
@@ -2647,6 +2651,7 @@ msgstr "Muokkaa palvelinta"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Sähköposti"
 
@@ -6277,6 +6282,7 @@ msgstr "Verkon palvelinoperaattorit voisivat mahdollisesti lukea viestisi"
 msgid "Server password"
 msgstr "Palvelimen salasana"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Palvelimen salasana"

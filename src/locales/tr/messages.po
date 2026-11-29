@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "Hesap adı"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Hesap Adı"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Hesap parolası"
 
@@ -681,6 +683,7 @@ msgstr "Kural Ekle"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "İzlenecek etkinliği ve eşik aşıldığında yapılacakları belirleyen kurallar ekleyin."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Sunucu Ekle"
@@ -1552,6 +1555,7 @@ msgstr "Daha uzun bir şifre seç"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Yaygın kullanım durumları için hazır bir flood koruma profili seçin."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Güvenli bir şifre seçin"
@@ -2647,6 +2651,7 @@ msgstr "Sunucuyu Düzenle"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "E-posta"
 
@@ -6277,6 +6282,7 @@ msgstr "Ağdaki sunucu operatörleri mesajlarınızı okuyabilir"
 msgid "Server password"
 msgstr "Sunucu parolası"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Sunucu Şifresi"

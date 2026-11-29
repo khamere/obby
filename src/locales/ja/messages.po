@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "アカウント名"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "アカウント名"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "アカウントのパスワード"
 
@@ -681,6 +683,7 @@ msgstr "ルールを追加"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "監視するアクティビティと、しきい値を超えた場合の動作を定義するルールを追加してください。"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "サーバーを追加"
@@ -1552,6 +1555,7 @@ msgstr "もっと長いパスワードを選んでください"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "よくある用途向けの定義済みフラッド保護プロファイルを選択してください。"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "安全なパスワードを選択してください"
@@ -2647,6 +2651,7 @@ msgstr "サーバーを編集"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "メール"
 
@@ -6277,6 +6282,7 @@ msgstr "ネットワーク上のサーバーオペレーターがメッセージ
 msgid "Server password"
 msgstr "サーバーパスワード"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "サーバーパスワード"

@@ -532,12 +532,14 @@ msgid "Account name"
 msgstr "Account name"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Account Name"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Account password"
 
@@ -680,6 +682,7 @@ msgstr "Add Rule"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Add Server"
@@ -1551,6 +1554,7 @@ msgstr "Choose a longer password"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Choose a predefined flood protection profile for common use cases."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Choose a secure password"
@@ -2646,6 +2650,7 @@ msgstr "Edit Server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -6276,6 +6281,7 @@ msgstr "Server operators on the network could potentially read your messages"
 msgid "Server password"
 msgstr "Server password"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Server Password"

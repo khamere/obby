@@ -363,46 +363,51 @@ export const ServerList: React.FC<{
         {expanded ? "Servers  ‹" : "☰"}
       </button>
       {/* Home button */}
-      <div
+      <button
+        type="button"
         className={`
           mb-2 w-12 h-12 rounded-lg flex items-center justify-center
           transition-all duration-200 group relative
           ${selectedServerId === null ? "bg-discord-primary " : "bg-discord-dark-400 hover:bg-discord-primary"}
         `}
         onClick={() => selectServer(null, { clearSelection: true })}
+        aria-label={t`Home`}
+        aria-pressed={selectedServerId === null}
       >
-        <div
+        <span
           className={`
           absolute left-0 w-1 bg-discord-text-strong rounded-r-full transition-all duration-200
           ${selectedServerId === null ? "h-10" : "h-0 group-hover:h-5"}
         `}
         />
-        <div className="text-discord-text-strong text-xl">
+        <span className="text-discord-text-strong text-xl">
           <img
             src="./images/obby.png"
-            alt={t`Home`}
+            alt=""
             className="w-full h-full rounded-lg"
           />
-        </div>
-        <div className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
+        </span>
+        <span className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
           {t`Home`}
-        </div>
-      </div>
+        </span>
+      </button>
 
       <div className="w-8 h-0.5 bg-discord-dark-100 rounded-full my-2" />
 
       {/* Add Server Button */}
       <div className="relative mb-2">
-        <div
+        <button
+          type="button"
           className="w-12 h-12 bg-discord-dark-100 hover:bg-discord-primary/80 rounded-lg flex items-center justify-center transition-all duration-200 cursor-pointer group hover:rounded-xl"
           onClick={() => toggleAddServerModal(true)}
+          aria-label={t`Add Server`}
           data-testid="server-list-add-button"
         >
           <FaPlus className="group-hover:text-discord-text-strong text-2xl font-extrabold transition-colors duration-200" />
-          <div className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
+          <span className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
             {t`Add Server`}
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
 
       {/* Server list */}

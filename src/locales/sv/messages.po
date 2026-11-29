@@ -533,12 +533,14 @@ msgid "Account name"
 msgstr "Kontonamn"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Kontonamn"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Kontolösenord"
 
@@ -681,6 +683,7 @@ msgstr "Lägg till regel"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Lägg till regler som anger vilken aktivitet som ska övervakas och vad som ska göras när en gräns överskrids."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Lägg till server"
@@ -1552,6 +1555,7 @@ msgstr "Välj ett längre lösenord"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Välj en fördefinierad flood-skyddsprofil för vanliga användningsfall."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Välj ett säkert lösenord"
@@ -2647,6 +2651,7 @@ msgstr "Redigera server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "E-post"
 
@@ -6277,6 +6282,7 @@ msgstr "Serveroperatörer på nätverket kan potentiellt läsa dina meddelanden"
 msgid "Server password"
 msgstr "Serverlösenord"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Serverlösenord"
