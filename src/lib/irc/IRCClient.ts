@@ -1489,6 +1489,8 @@ export class IRCClient implements IRCClientContext {
   }
 
   sendRaw(serverId: string, command: string): void {
+    // A bouncer closes the connection on a line with no command, so we never send one.
+    if (!command.trim()) return;
     if (/[\r\n\0]/.test(command)) {
       console.warn(`Dropped a line with CR, LF or NUL for ${serverId}`);
       this.triggerEvent("rawLine", {

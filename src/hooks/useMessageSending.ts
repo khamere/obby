@@ -488,6 +488,7 @@ export function useMessageSending({
         });
 
       const command = cleanedText.substring(1).trim();
+      if (!command) return;
       const [commandName, ...args] = command.split(" ");
       // IRC commands are case-insensitive, so /JOIN and /Me get the same
       // client handling as /join and /me. Unknown commands reach the server

@@ -744,6 +744,20 @@ describe("/topic", () => {
   });
 });
 
+describe("a slash with no command name", () => {
+  beforeEach(() => {
+    useStore.setState({ servers: [server] });
+    vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+  });
+
+  it.each(["/", "/ ", "/   "])("sends nothing for %j", (text) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+});
+
 describe("/rehash", () => {
   it("reaches the server", () => {
     useStore.setState({ servers: [server] });

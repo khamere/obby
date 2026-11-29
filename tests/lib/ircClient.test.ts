@@ -647,6 +647,8 @@ describe("IRCClient", () => {
       ["a carriage return", "PRIVMSG #a :one\rPRIVMSG #b :two"],
       ["a NUL", "PRIVMSG #a :one\u0000PRIVMSG #b :two"],
       ["a trailing line end", "PRIVMSG #a :one\r\n"],
+      ["no text", ""],
+      ["only spaces", "   "],
     ])("sends nothing when a command holds %s", (_, command) => {
       const lines: string[] = [];
       client.on("rawLine", ({ direction, line }) => {
