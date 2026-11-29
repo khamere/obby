@@ -874,6 +874,8 @@ describe("text a command passes on", () => {
     ["/part bye for now", "PART #lobby :bye for now"],
     ["/part #other", "PART #other"],
     ["/part", "PART #lobby"],
+    ["/part #other see\nyou", "PART #other :see you"],
+    ["/part see\r\nyou", "PART #lobby :see you"],
   ])("sends %j with the reason", (text, line) => {
     const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
     runCommand(text);

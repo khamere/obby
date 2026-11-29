@@ -541,7 +541,10 @@ export function useMessageSending({
         const [first = ""] = rest.split(/\s/, 1);
         const named = ircClient.isChannel(selectedServerId, first);
         const partTarget = named ? first : selectedChannel?.name;
-        const reason = named ? rest.slice(first.length).trimStart() : rest;
+        // The client drops a line with a line break, so a reason typed over two lines goes out as one.
+        const reason = (
+          named ? rest.slice(first.length).trimStart() : rest
+        ).replace(/[\r\n]+/g, " ");
         if (!partTarget) return refuseUsage(context, "part");
         useStore
           .getState()
