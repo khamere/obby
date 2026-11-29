@@ -3,10 +3,28 @@ import ircClient from "../../lib/ircClient";
 import { isCurrentUserOf } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
+import type { SavedMetadata } from "../types";
 
 // The server names a channel or nick in its own letter case, which can differ from the one we joined or opened it with.
 const isSameName = (a: string, b: string) =>
   a.toLowerCase() === b.toLowerCase();
+
+// We can hold a nick's saved metadata under more than one spelling, so a removed key has to leave all of them.
+function forgetSavedKey(
+  saved: SavedMetadata,
+  serverId: string,
+  target: string,
+  key: string,
+): boolean {
+  let removed = false;
+  for (const [name, entry] of Object.entries(saved[serverId] ?? {})) {
+    if (name.toLowerCase() === target.toLowerCase() && key in entry) {
+      delete entry[key];
+      removed = true;
+    }
+  }
+  return removed;
+}
 
 export function registerMetadataHandlers(store: StoreApi<AppState>): void {
   ircClient.on("METADATA", ({ serverId, target, key, visibility, value }) => {
@@ -96,7 +114,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
       if (value) {
         savedMetadata[serverId][resolvedTarget][key] = { value, visibility };
       } else {
-        delete savedMetadata[serverId][resolvedTarget][key];
+        forgetSavedKey(savedMetadata, serverId, resolvedTarget, key);
       }
       storage.metadata.save(savedMetadata);
 
@@ -319,8 +337,9 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
             storage.metadata.save(savedMetadata);
             hasChanges = true;
           }
-        } else if (savedMetadata[serverId]?.[resolvedTarget]?.[key]) {
-          delete savedMetadata[serverId][resolvedTarget][key];
+        } else if (
+          forgetSavedKey(savedMetadata, serverId, resolvedTarget, key)
+        ) {
           storage.metadata.save(savedMetadata);
         }
 
@@ -407,8 +426,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
         : target.split("!")[0]; // Extract nickname from mask
 
     const savedMetadata = storage.metadata.load();
-    if (savedMetadata[serverId]?.[resolvedTarget]?.[key]) {
-      delete savedMetadata[serverId][resolvedTarget][key];
+    if (forgetSavedKey(savedMetadata, serverId, resolvedTarget, key)) {
       storage.metadata.save(savedMetadata);
     }
 

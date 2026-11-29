@@ -129,6 +129,24 @@ describe("metadata", () => {
     expect(channel()?.metadata?.avatar).toBeUndefined();
     expect(channel()?.users[0].metadata?.avatar).toBeUndefined();
   });
+
+  // The value was saved while the member was "friend", and the removal names the member "Friend" after a nick change.
+  test.each([
+    ["an unset reply", ":irc.test 766 me Friend avatar :Key is not set"],
+    ["a pushed removal", ":irc.test METADATA Friend avatar *"],
+  ])(
+    "a value removed under another spelling stays removed after a rejoin (%s)",
+    (_, removal) => {
+      seed();
+      storage.metadata.save({});
+      receive(":irc.test METADATA friend avatar * :https://img.test/f.png");
+      receive(removal);
+      receive(`:Friend!u@h JOIN ${SERVER_NAME}`);
+      const member = channel()?.users.find((u) => u.username === "Friend");
+      expect(member).toBeDefined();
+      expect(member?.metadata?.avatar).toBeUndefined();
+    },
+  );
 });
 
 const KEY = `${SERVER}-chan-id`;
