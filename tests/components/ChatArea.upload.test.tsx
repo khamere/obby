@@ -452,6 +452,25 @@ describe("a file pasted or dropped with no file host", () => {
     expect(screen.queryByTestId("attachment-tray")).toBeNull();
   });
 
+  it("says where to add a host when several files are dropped at once", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const drop = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", {
+      value: {
+        files: [
+          new File(["x"], "a.png", { type: "image/png" }),
+          new File(["y"], "b.png", { type: "image/png" }),
+        ],
+        types: ["Files"],
+      },
+    });
+    act(() => {
+      window.dispatchEvent(drop);
+    });
+
+    expect(screen.getAllByText(noHostNotice)).toHaveLength(1);
+  });
+
   it("does not offer to attach a dragged file", () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
     const enter = new Event("dragenter", { bubbles: true, cancelable: true });

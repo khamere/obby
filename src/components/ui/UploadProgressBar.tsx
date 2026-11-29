@@ -131,6 +131,13 @@ export const UploadProgressBar: React.FC<Props> = ({ jobs, onCancel }) => {
   const hasPlainUpload = jobs.some((job) => job.encrypted === false);
   const summaryStatus: UploadJob["status"] =
     activeCount > 0 ? "uploading" : failedCount > 0 ? "failed" : "done";
+  // Files that all failed for one reason share it on the collapsed line, so
+  // the reader learns what to do without opening every row.
+  const sharedError =
+    failedCount === jobs.length &&
+    jobs.every((job) => job.error && job.error === jobs[0].error)
+      ? jobs[0].error
+      : undefined;
 
   return (
     <div className="shrink-0 border-b border-discord-dark-400 bg-discord-dark-300 animate-in slide-in-from-top-2 duration-200">
@@ -205,6 +212,9 @@ export const UploadProgressBar: React.FC<Props> = ({ jobs, onCancel }) => {
             <p className="text-xs text-discord-red">{single.error}</p>
           )}
         </div>
+      )}
+      {!single && !isExpanded && sharedError && (
+        <p className="px-3 pb-2 text-xs text-discord-red">{sharedError}</p>
       )}
       {!single && isExpanded && (
         <div className="max-h-40 overflow-y-auto border-t border-discord-text-strong/5">
