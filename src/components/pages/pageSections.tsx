@@ -120,7 +120,7 @@ export function getSettingsSections(): Array<
   ];
 }
 
-// Old links and saved state may still name the retired Preferences section.
+// So ids from stored or linked page state always land on a section that exists.
 export function normalizeSettingsSection(
   section: string | undefined,
 ): SettingsSection {

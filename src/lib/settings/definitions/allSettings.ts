@@ -338,7 +338,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.language",
     key: "language",
-    category: "preferences",
+    category: "general",
     title: msg`Language`,
     type: "custom",
     defaultValue: null,
@@ -348,8 +348,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.customTheme",
     key: "customTheme",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Your own theme`,
     description: msg`Edit every colour, or import a theme file. Pick "Custom" in the theme list to use it; export to share it.`,
     type: "custom",
@@ -361,8 +360,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.themeLink",
     key: "themeLink",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Theme from a link`,
     description: msg`A theme .json file by URL, fetched when Obby starts (no cookies or referrer). Pick "From link" in the theme list to use it.`,
     type: "custom",
@@ -375,8 +373,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.nickPalette",
     key: "nickPalette",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Nickname colours`,
     description: msg`The palette used when Colored Nicknames is on`,
     type: "select",
@@ -392,8 +389,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.chatBackground",
     key: "chatBackground",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Chat background image`,
     description: msg`Shown behind messages, kept in this browser`,
     type: "custom",
@@ -405,8 +401,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.chatBackgroundOpacity",
     key: "chatBackgroundOpacity",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Background opacity`,
     type: "range",
     defaultValue: 30,
@@ -426,8 +421,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.theme",
     key: "theme",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Theme`,
     description: msg`Colours for the whole app. Your custom CSS still applies on top.`,
     type: "custom",
@@ -451,8 +445,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.accentColor",
     key: "accentColor",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Accent colour`,
     description: msg`Used for buttons, selection and your own highlights`,
     type: "custom",
@@ -464,8 +457,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.fontFamily",
     key: "fontFamily",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Font`,
     description: msg`The font used for the whole app`,
     type: "select",
@@ -477,8 +469,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.fontFamilyCustom",
     key: "fontFamilyCustom",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Custom font name`,
     description: msg`A font installed on this device, e.g. JetBrains Mono. Used when Font is set to Custom.`,
     type: "text",
@@ -493,8 +484,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.chatFontFamily",
     key: "chatFontFamily",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Chat font`,
     description: msg`The font used for messages, if different from the app font`,
     type: "select",
@@ -506,8 +496,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.chatFontFamilyCustom",
     key: "chatFontFamilyCustom",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Custom chat font name`,
     description: msg`A font installed on this device. Used when Chat font is set to Custom.`,
     type: "text",
@@ -525,8 +514,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.fontSize",
     key: "fontSize",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Font size`,
     description: msg`Base text size; everything scales with it`,
     type: "range",
@@ -541,8 +529,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.lineSpacing",
     key: "lineSpacing",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Line spacing`,
     description: msg`Space between lines of text`,
     type: "select",
@@ -558,8 +545,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.messageDensity",
     key: "messageDensity",
-    category: "preferences",
-    subcategory: "Appearance",
+    category: "appearance",
     title: msg`Message density`,
     description: msg`Cosy shows avatars and spacing between messages; Compact packs them like a classic IRC client`,
     type: "select",
@@ -581,8 +567,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.sendTyping",
     key: "sendTypingNotifications",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "input",
     title: msg`Send Typing Notifications`,
     description: msg`Let others know when you are typing`,
     type: "toggle",
@@ -593,8 +578,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.markdown",
     key: "enableMarkdownRendering",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "chat",
     title: msg`Enable Markdown`,
     description: msg`Render markdown formatting in messages`,
     type: "toggle",
@@ -605,8 +589,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.coloredNicknames",
     key: "coloredNicknames",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "chat",
     title: msg`Colored Nicknames`,
     description: msg`Give each nickname its own color, the same everywhere it appears`,
     type: "toggle",
@@ -617,8 +600,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.formatTopics",
     key: "formatTopics",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "chat",
     title: msg`Format Channel Topics`,
     description: msg`Show colours and formatting in channel topics. When off, topics are shown as plain text`,
     type: "toggle",
@@ -629,8 +611,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showMotd",
     key: "showMotd",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "chat",
     title: msg`Show the message of the day`,
     description: msg`Post each server's message of the day to Server Notices and its welcome page`,
     type: "toggle",
@@ -641,8 +622,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showServerReplies",
     key: "showServerReplies",
-    category: "preferences",
-    subcategory: "Chat",
+    category: "chat",
     title: msg`Show server replies`,
     description: msg`Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for`,
     type: "toggle",
@@ -660,7 +640,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showEvents",
     key: "showEvents",
-    category: "preferences",
+    category: "chat",
     subcategory: "Events",
     title: msg`Show All Events`,
     description: msg`Display all server events in chat`,
@@ -672,7 +652,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showNickChanges",
     key: "showNickChanges",
-    category: "preferences",
+    category: "chat",
     subcategory: "Events",
     title: msg`Show Nick Changes`,
     description: msg`Display when users change their nickname`,
@@ -690,7 +670,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showJoinsParts",
     key: "showJoinsParts",
-    category: "preferences",
+    category: "chat",
     subcategory: "Events",
     title: msg`Show Joins/Parts`,
     description: msg`Display when users join or leave channels`,
@@ -708,7 +688,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showQuits",
     key: "showQuits",
-    category: "preferences",
+    category: "chat",
     subcategory: "Events",
     title: msg`Show Quits`,
     description: msg`Display when users disconnect from server`,
@@ -726,7 +706,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.showKicks",
     key: "showKicks",
-    category: "preferences",
+    category: "chat",
     subcategory: "Events",
     title: msg`Show Kicks`,
     description: msg`Display when users are kicked from channels`,
@@ -744,8 +724,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.multilineInput",
     key: "enableMultilineInput",
-    category: "preferences",
-    subcategory: "Input",
+    category: "input",
     title: msg`Enable Multiline Input`,
     description: msg`Allow entering multiple lines of text`,
     type: "toggle",
@@ -756,8 +735,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.multilineShiftEnter",
     key: "multilineOnShiftEnter",
-    category: "preferences",
-    subcategory: "Input",
+    category: "input",
     title: msg`Multiline on Shift+Enter`,
     description: msg`Use Shift+Enter for new lines (Enter sends)`,
     type: "toggle",
@@ -774,8 +752,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.autoFallback",
     key: "autoFallbackToSingleLine",
-    category: "preferences",
-    subcategory: "Input",
+    category: "input",
     title: msg`Auto Fallback to Single Line`,
     description: msg`On servers without multiline support, join the lines of a message with spaces instead of sending one message per line`,
     type: "toggle",
@@ -786,8 +763,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.nameInReplies",
     key: "nameInReplies",
-    category: "preferences",
-    subcategory: "Input",
+    category: "input",
     title: msg`Start a reply with the person's name`,
     description: msg`A reply to a bridged user, or to a message with no ID to link to, is sent as "name: your text", so readers who see no reply link know who you answer.`,
     type: "toggle",
@@ -805,8 +781,8 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.ignoreList",
     key: "ignoreList",
-    category: "preferences",
-    subcategory: "Privacy",
+    category: "privacy",
+    subcategory: "Ignore list",
     title: msg`Ignore List`,
     description: msg`Users and patterns to ignore`,
     type: "custom",
@@ -818,7 +794,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.customCss",
     key: "customCss",
-    category: "preferences",
+    category: "appearance",
     subcategory: "Custom CSS",
     title: msg`Custom CSS`,
     description: msg`A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed.`,
@@ -832,8 +808,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.bridgedUsers",
     key: "bridgedUsers",
-    category: "preferences",
-    subcategory: "Bridged users",
+    category: "bridges",
     title: msg`Show bridged users as themselves`,
     description: msg`Lines a tracker's shoutbox bot relays into IRC are shown as the person who wrote them, marked "via" the bot.`,
     type: "toggle",
@@ -844,8 +819,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.bridgeRules",
     key: "bridgeRules",
-    category: "preferences",
-    subcategory: "Bridged users",
+    category: "bridges",
     title: msg`Bridge rules`,
     description: msg`Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser.`,
     type: "custom",
@@ -858,7 +832,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.userFilehost",
     key: "userFilehost",
-    category: "preferences",
+    category: "media",
     subcategory: "File uploads",
     title: msg`Your own file host`,
     description: msg`Upload pasted and dropped images to your own Zipline instead of the network's file host. Kept in this browser.`,
@@ -883,7 +857,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.stripImageMetadata",
     key: "stripImageMetadata",
-    category: "preferences",
+    category: "media",
     subcategory: "File uploads",
     title: msg`Remove metadata from images`,
     description: msg`Before an image is uploaded, remove EXIF, GPS, camera, comment and screenshot details from PNG, JPEG and WebP files. The picture itself is not changed.`,
@@ -904,7 +878,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.keepHistory",
     key: "keepHistory",
-    category: "preferences",
+    category: "data",
     subcategory: "History",
     title: msg`Keep chat history on this device`,
     description: msg`Save messages on this device so you can scroll back further than the server's history. Turning this off stops saving new messages and keeps the ones already saved. Encrypted private messages are never saved.`,
@@ -923,7 +897,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.historyLimitMb",
     key: "historyLimitMb",
-    category: "preferences",
+    category: "data",
     subcategory: "History",
     title: msg`History disk limit`,
     description: msg`Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached.`,
@@ -949,7 +923,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.historyUsage",
     key: "historyUsage",
-    category: "preferences",
+    category: "data",
     subcategory: "History",
     title: msg`Saved history`,
     type: "custom",
@@ -961,7 +935,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.checkForReleases",
     key: "checkForReleases",
-    category: "preferences",
+    category: "general",
     subcategory: "Updates",
     title: msg`Check for new releases`,
     description: msg`Once a day, ask the project's release page whether a newer build exists and show it above your name. Nothing is downloaded until you tap Update.`,
@@ -973,7 +947,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.checkNow",
     key: "checkNow",
-    category: "preferences",
+    category: "general",
     subcategory: "Updates",
     title: msg`Check for an update now`,
     type: "custom",
@@ -991,7 +965,7 @@ const preferenceSettings: SettingDefinition[] = [
   {
     id: "preferences.backup",
     key: "backup",
-    category: "preferences",
+    category: "data",
     subcategory: "Backup",
     title: msg`Backup and restore`,
     description: msg`Save everything Obby keeps in this browser to a password-protected file, or put a saved file back.`,

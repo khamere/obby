@@ -134,7 +134,6 @@ export type SettingCategory =
   | "bridges"
   | "data"
   | "notifications"
-  | "preferences"
   | "privacy"
   | "media"
   | "calls"
