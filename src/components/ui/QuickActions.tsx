@@ -8,6 +8,7 @@ import { useSuggestionKeys } from "../../hooks/useSuggestionKeys";
 import { keepInputFocus } from "../../lib/focus";
 import { fuzzyMatch } from "../../lib/fuzzySearch";
 import ircClient from "../../lib/ircClient";
+import { useMutes } from "../../lib/mutes";
 import { isMac } from "../../lib/platformUtils";
 import {
   clearRecentSearches,
@@ -136,6 +137,8 @@ const QuickActions: React.FC = () => {
     i18n,
   ]);
 
+  const mutes = useMutes();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the unread rows read the mutes, so we build them again when a mute changes
   const results: QuickActionResult[] = useMemo(() => {
     if (query.length === 0)
       return [
@@ -165,6 +168,7 @@ const QuickActions: React.FC = () => {
     recentResults,
     currentServerId,
     currentSelection,
+    mutes,
   ]);
   const groups = useMemo(() => groupsOf(results), [results]);
 

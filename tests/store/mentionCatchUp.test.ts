@@ -752,6 +752,42 @@ describe("mention catch-up by server search", () => {
     ]);
   });
 
+  it("files a bridged line converted when the bot's rule relays BBCode", async () => {
+    const bridgeRules = await import("../../src/lib/bridgeRules");
+    const { bbcodeToIrc } = await import("../../src/lib/bbcode");
+    bridgeRules.resetBridgeRulesForTests();
+    bridgeRules.saveOwnBridgeRules(
+      JSON.stringify({
+        version: 1,
+        rules: [
+          {
+            host: "irc.example",
+            bot: "relay",
+            formats: ["[{nick}] {text}"],
+            bbcode: true,
+          },
+        ],
+      }),
+    );
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, bridgedUsers: true },
+    }));
+    try {
+      feed(
+        `:server MARKREAD #two timestamp=${READ_AT}`,
+        ...answer(
+          "s",
+          `msgid=a;time=${at(5)} :relay!u@h PRIVMSG #two :[mara] [color=red]me[/color] ping`,
+        ),
+      );
+      expect(log().map((m) => [m.sender, m.content])).toEqual([
+        ["mara", bbcodeToIrc("[color=red]me[/color] ping")],
+      ]);
+    } finally {
+      bridgeRules.resetBridgeRulesForTests();
+    }
+  });
+
   it("leaves out a bridged person whose ignore entry was saved with invisible characters", async () => {
     const bridgeRules = await import("../../src/lib/bridgeRules");
     vi.spyOn(bridgeRules, "applyBridgeRules").mockImplementation(
