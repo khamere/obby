@@ -416,7 +416,7 @@ describe("ImagePreview — Tenor lookup is tied to the link's own host", () => {
 });
 
 describe("FilehostImageBanner — uploader metadata", () => {
-  const FILE_URL = "https://files.example.com/u/abc.jpg";
+  let fileCounter = 0;
 
   async function renderFilehostImage(comment: string) {
     const exifr = (await import("exifr")).default;
@@ -431,7 +431,10 @@ describe("FilehostImageBanner — uploader metadata", () => {
     } as ReturnType<typeof ircClient.getCurrentUser>);
     const view = render(
       <MediaPreview
-        entry={{ url: FILE_URL, type: "image" }}
+        entry={{
+          url: `https://files.example.com/u/meta${++fileCounter}.jpg`,
+          type: "image",
+        }}
         isFilehostImage
         serverId="srv"
       />,
@@ -521,5 +524,75 @@ describe("SoundCloudEmbed — widget events reach only their own tile", () => {
 
     widgetEvent(iframe.contentWindow, "pause");
     expect(mockState.pauseActiveMedia).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ImagePreview — file host metadata is read once per image", () => {
+  let fileCounter = 0;
+  const nextUrl = () => `https://files.example.com/u/once${++fileCounter}.jpg`;
+
+  function stubFetch(impl?: (input: unknown, init?: RequestInit) => unknown) {
+    const fetchMock = vi.fn(
+      impl ?? (async () => ({ ok: true, blob: async () => new Blob(["x"]) })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  const renderImage = (url: string) =>
+    render(
+      <MediaPreview
+        entry={{ url, type: "image" }}
+        isFilehostImage
+        serverId="srv"
+      />,
+    );
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockReset();
+  });
+
+  test("showing the image again reuses what its metadata said", async () => {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValue({
+      Comment: JSON.stringify({ author: "bob:bob" }),
+    });
+    const fetchMock = stubFetch();
+    const url = nextUrl();
+
+    const first = renderImage(url);
+    await waitFor(() => expect(exifr.parse).toHaveBeenCalled());
+    first.unmount();
+
+    const second = renderImage(url);
+    const img = second.container.querySelector("img");
+    if (!img) throw new Error("no image");
+    fireEvent.load(img);
+    expect(await second.findByText("bob")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("leaving before the download ends cancels it", async () => {
+    const fetchMock = stubFetch(() => new Promise(() => {}));
+    const view = renderImage(nextUrl());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const init = fetchMock.mock.calls[0][1] as RequestInit | undefined;
+    expect(init?.signal?.aborted).toBe(false);
+    view.unmount();
+    expect(init?.signal?.aborted).toBe(true);
+  });
+
+  test("a download that failed is tried again next time", async () => {
+    const fetchMock = stubFetch(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const url = nextUrl();
+    const first = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    first.unmount();
+    renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 });

@@ -92,8 +92,83 @@ function extractJpegComment(uint8Array: Uint8Array): string | null {
   return null;
 }
 
+type FilehostExif = {
+  author?: string;
+  jwt_expiry?: string;
+  server_expiry?: string;
+};
+
+// Reading the uploader takes a second download of the whole image, so we keep
+// each image's answer for when its message is shown again.
+const filehostExifCache = new Map<string, FilehostExif | null>();
+const FILEHOST_EXIF_CACHE_SIZE = 500;
+
+function rememberFilehostExif(url: string, exif: FilehostExif | null): void {
+  if (filehostExifCache.size >= FILEHOST_EXIF_CACHE_SIZE) {
+    const oldest = filehostExifCache.keys().next().value;
+    if (oldest !== undefined) filehostExifCache.delete(oldest);
+  }
+  filehostExifCache.set(url, exif);
+}
+
+/** The uploader metadata of a file host image: null when the file carries
+ *  none we can read, undefined when the download did not complete. */
+async function readFilehostExif(
+  url: string,
+  signal: AbortSignal,
+): Promise<FilehostExif | null | undefined> {
+  let blob: Blob;
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) return undefined;
+    blob = await response.blob();
+  } catch {
+    return undefined;
+  }
+
+  try {
+    const exif = await exifr.parse(blob);
+
+    let commentData = null;
+    if (exif?.Comment) {
+      commentData = exif.Comment;
+    } else if (exif?.UserComment) {
+      commentData = exif.UserComment;
+    } else if (exif?.ImageDescription) {
+      commentData = exif.ImageDescription;
+    } else if (exif?.iptc?.Caption) {
+      commentData = exif.iptc.Caption;
+    } else if (exif?.xmp?.description) {
+      commentData = exif.xmp.description;
+    }
+
+    if (!commentData) {
+      try {
+        const arrayBuffer = await blob.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
+        commentData = extractJpegComment(uint8Array);
+      } catch (error) {
+        console.warn("Failed to manually parse JPEG comment:", error);
+      }
+    }
+
+    if (!commentData) return null;
+    const parsedData = JSON.parse(commentData);
+    // The comment is whatever the uploader's file carried, so we read the
+    // author only when it is text.
+    return {
+      author:
+        typeof parsedData.author === "string" ? parsedData.author : undefined,
+      jwt_expiry: parsedData.jwt_expiry,
+      server_expiry: parsedData.server_expiry,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const FilehostImageBanner: React.FC<{
-  exifData: { author?: string; jwt_expiry?: string; server_expiry?: string };
+  exifData: FilehostExif;
   serverId?: string;
   onOpenProfile?: (username: string) => void;
 }> = ({ exifData, serverId, onOpenProfile }) => {
@@ -173,14 +248,10 @@ const ImagePreview: React.FC<{
   const [imageLoaded, setImageLoaded] = useState(false);
   const openMedia = useStore((state) => state.openMedia);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
-  const [exifData, setExifData] = useState<{
-    author?: string;
-    jwt_expiry?: string;
-    server_expiry?: string;
-  } | null>(null);
-  const [exifError, setExifError] = useState(false);
+  const [exifData, setExifData] = useState<FilehostExif | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const resolveTenorUrl = async (sharingUrl: string) => {
       try {
         const gifId = tenorGifId(sharingUrl);
@@ -223,64 +294,20 @@ const ImagePreview: React.FC<{
       }
 
       if (isFilehostImage) {
-        try {
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          const blob = await response.blob();
-
-          const exif = await exifr.parse(blob);
-
-          let commentData = null;
-          if (exif?.Comment) {
-            commentData = exif.Comment;
-          } else if (exif?.UserComment) {
-            commentData = exif.UserComment;
-          } else if (exif?.ImageDescription) {
-            commentData = exif.ImageDescription;
-          } else if (exif?.iptc?.Caption) {
-            commentData = exif.iptc.Caption;
-          } else if (exif?.xmp?.description) {
-            commentData = exif.xmp.description;
-          }
-
-          if (!commentData) {
-            try {
-              const arrayBuffer = await blob.arrayBuffer();
-              const uint8Array = new Uint8Array(arrayBuffer);
-              commentData = extractJpegComment(uint8Array);
-            } catch (error) {
-              console.warn("Failed to manually parse JPEG comment:", error);
-            }
-          }
-
-          if (commentData) {
-            try {
-              const parsedData = JSON.parse(commentData);
-              // The comment is whatever the uploader's file carried, so we
-              // read the author only when it is text.
-              setExifData({
-                author:
-                  typeof parsedData.author === "string"
-                    ? parsedData.author
-                    : undefined,
-                jwt_expiry: parsedData.jwt_expiry,
-                server_expiry: parsedData.server_expiry,
-              });
-            } catch {
-              setExifError(true);
-            }
-          } else {
-            setExifError(true);
-          }
-        } catch {
-          setExifError(true);
+        const cached = filehostExifCache.get(url);
+        if (cached !== undefined) {
+          setExifData(cached);
+          return;
         }
+        const exif = await readFilehostExif(url, controller.signal);
+        if (exif === undefined || controller.signal.aborted) return;
+        rememberFilehostExif(url, exif);
+        setExifData(exif);
       }
     };
 
     processUrl();
+    return () => controller.abort();
   }, [url, isFilehostImage]);
 
   const displayUrl = resolvedUrl || url;
