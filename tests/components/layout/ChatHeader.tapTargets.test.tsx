@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatHeader } from "../../../src/components/layout/ChatHeader";
 import useStore from "../../../src/store";
@@ -87,6 +88,9 @@ const PM_BUTTONS = [
   "Media",
   "More actions",
 ];
+const PHONE_ONLY_IN_MENU = ["Expand member list", "Media"];
+const onPhone = (names: string[]) =>
+  names.filter((name) => !PHONE_ONLY_IN_MENU.includes(name));
 
 describe("chat header tap targets", () => {
   beforeEach(() => {
@@ -125,13 +129,29 @@ describe("chat header tap targets", () => {
   ] as const)("makes every %s header button 44px on touch", (chat, names) => {
     isTouch = true;
     renderHeader(chat);
-    for (const name of names) {
+    for (const name of onPhone([...names])) {
       expect(screen.getByRole("button", { name }), name).toHaveClass(
         "w-11",
         "h-11",
       );
     }
   });
+
+  it.each(["channel", "pm"] as const)(
+    "moves Media and the member list toggle of a %s header into the overflow menu on a phone",
+    async (chat) => {
+      isTouch = true;
+      const user = userEvent.setup();
+      renderHeader(chat);
+      for (const name of PHONE_ONLY_IN_MENU) {
+        expect(screen.queryByRole("button", { name }), name).toBeNull();
+      }
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      expect(
+        await screen.findByRole("menuitem", { name: "Media" }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it.each([
     ["channel", CHANNEL_BUTTONS],

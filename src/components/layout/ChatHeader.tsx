@@ -153,6 +153,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         ?.length ?? 0,
   );
   const nativeMobile = isTauriMobile();
+  // We keep the member list a swipe away and Media in the overflow menu on a phone, so the 44px buttons leave room for the chat name.
+  const compactHeader = nativeMobile || (isNarrowView && isTouch);
   // We keep the address that failed to load, so another chat's avatar still loads.
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [isOverflowMenuOpen, setIsOverflowMenuOpen] = useState(false);
@@ -417,7 +419,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           openMediaExplorer(selectedServerId, chatId);
         }
       },
-      show: hasMedia && nativeMobile,
+      show: hasMedia && compactHeader,
     },
     {
       label: t`Edit Channel`,
@@ -607,8 +609,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 {isQuiet ? <FaBellSlash /> : <FaBell />}
               </button>
 
-              {/* Users — hidden on iOS/Android native since member list is a swipe-right gesture */}
-              {!nativeMobile && (
+              {/* Users — hidden on phones since member list is a swipe-right gesture */}
+              {!compactHeader && (
                 <button
                   type="button"
                   className={`${iconButton} hover:text-discord-text-normal`}
@@ -664,8 +666,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <FaRobot />
                 </button>
               )}
-              {/* Media explorer — in overflow menu on native mobile, inline button elsewhere */}
-              {hasMedia && !nativeMobile && (
+              {/* Media explorer — in overflow menu on phones, inline button elsewhere */}
+              {hasMedia && !compactHeader && (
                 <button
                   type="button"
                   className={`${iconButton} hover:text-discord-text-normal`}
@@ -846,7 +848,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 {isQuiet ? <FaBellSlash /> : <FaBell />}
               </button>
 
-              {hasMedia && !nativeMobile && (
+              {hasMedia && !compactHeader && (
                 <button
                   type="button"
                   className={`${iconButton} hover:text-discord-text-normal`}
