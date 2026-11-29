@@ -56,7 +56,7 @@ export const SwipeBackScreen: React.FC<{
 
   const handleTouchStart = (e: React.TouchEvent) => {
     e.stopPropagation();
-    if (isSliding || document.documentElement.dataset.keyboardVisible) return;
+    if (isSliding || document.documentElement.dataset.keyboardOpen) return;
     const touch = e.touches[0];
     dragRef.current = {
       startX: touch.clientX,

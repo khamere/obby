@@ -52,10 +52,6 @@ export function useSwipeNavigation({
   });
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (document.documentElement.dataset.keyboardVisible) {
-      return;
-    }
-
     const touch = e.touches[0];
     touchState.current = {
       startX: touch.clientX,
@@ -65,7 +61,10 @@ export function useSwipeNavigation({
       isDragging: false,
       isHorizontal: null,
       target: e.target as HTMLElement,
-      ignored: isGestureClaimed(e.target),
+      // A focused field alone leaves swiping on; only a keyboard that covers the screen stops it.
+      ignored:
+        !!document.documentElement.dataset.keyboardOpen ||
+        isGestureClaimed(e.target),
     };
   }, []);
 

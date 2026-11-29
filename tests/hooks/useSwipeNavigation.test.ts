@@ -129,6 +129,85 @@ describe("useSwipeNavigation", () => {
     document.body.innerHTML = "";
   });
 
+  describe("With a text field focused", () => {
+    afterEach(() => {
+      delete document.documentElement.dataset.keyboardVisible;
+      delete document.documentElement.dataset.keyboardOpen;
+    });
+
+    const swipeLeft = (result: {
+      current: ReturnType<typeof useSwipeNavigation>;
+    }) => {
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 100, 105));
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 100, 105));
+      });
+    };
+
+    it("still swipes when no keyboard covers the screen", () => {
+      document.documentElement.dataset.keyboardVisible = "true";
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+
+      swipeLeft(result);
+
+      expect(onPageChange).toHaveBeenCalledWith(2);
+    });
+
+    // A tap on a chat row raises the keyboard after its touch start was recorded.
+    it("measures a drag made under the keyboard from its own start", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 150, 163),
+        );
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 150, 163));
+      });
+      document.documentElement.dataset.keyboardVisible = "true";
+      document.documentElement.dataset.keyboardOpen = "true";
+
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 330, 170),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 330, 260));
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 330, 260));
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+
+    it("leaves a swipe alone while the keyboard is open", () => {
+      document.documentElement.dataset.keyboardVisible = "true";
+      document.documentElement.dataset.keyboardOpen = "true";
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+
+      swipeLeft(result);
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("Direction locking", () => {
     it("should detect horizontal swipe when horizontal movement is greater", () => {
       const { result } = renderHook(() =>
