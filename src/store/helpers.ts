@@ -190,6 +190,17 @@ export const MAX_MESSAGES_PER_CHANNEL = 1500;
 export const messageTime = (message: Message) =>
   new Date(message.timestamp).getTime();
 
+// Two lines the server gave different ids are two lines, however alike they are, so we match by sender, text and time only when one of them has no id.
+export function isSameLine(a: Message, b: Message): boolean {
+  if (a.id === b.id) return true;
+  if (a.msgid && b.msgid) return a.msgid === b.msgid;
+  return (
+    a.content === b.content &&
+    a.userId === b.userId &&
+    messageTime(a) === messageTime(b)
+  );
+}
+
 // A line waiting for its echo has no server time yet, so we keep it below
 // every line the server stamped, in the order we sent it.
 export function compareMessageOrder(a: Message, b: Message): number {

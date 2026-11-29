@@ -34,6 +34,7 @@ import {
   generateDeterministicId,
   getViewedSelection,
   isHistoryEvent,
+  isSameLine,
   redactedMessage,
   resolveReplyMessage,
   serverSupportsMetadata,
@@ -539,19 +540,8 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           const channelKey = `${newMessage.serverId}-${newMessage.channelId}`;
           const currentMessages = state.messages[channelKey] || [];
 
-          // Check for duplicate messages
-          const isDuplicate = currentMessages.some((existingMessage) => {
-            return (
-              existingMessage.id === newMessage.id ||
-              (existingMessage.content === newMessage.content &&
-                existingMessage.timestamp === newMessage.timestamp &&
-                existingMessage.userId === newMessage.userId)
-            );
-          });
-
-          if (isDuplicate) {
+          if (currentMessages.some((m) => isSameLine(m, newMessage)))
             return state;
-          }
 
           const updatedMessages = [...currentMessages, newMessage].sort(
             compareMessageOrder,

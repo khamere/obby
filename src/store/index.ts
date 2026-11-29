@@ -91,6 +91,7 @@ import {
   dialsSavedAddress,
   ensureUrlFormat,
   isAppInFront,
+  isSameLine,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
   serverSupportsMetadata as serverSupportsMetadataIn,
@@ -2491,18 +2492,7 @@ const useStore = create<AppState>((set, get) => ({
       const channelKey = `${message.serverId}-${message.channelId}`;
       const currentMessages = state.messages[channelKey] || [];
 
-      // Check for duplicate messages (same id, or same content/timestamp/user)
-      const isDuplicate = currentMessages.some((existingMessage) => {
-        return (
-          existingMessage.id === message.id ||
-          (existingMessage.content === message.content &&
-            new Date(existingMessage.timestamp).getTime() ===
-              new Date(message.timestamp).getTime() &&
-            existingMessage.userId === message.userId)
-        );
-      });
-
-      if (isDuplicate) {
+      if (currentMessages.some((existing) => isSameLine(existing, message))) {
         return state; // Don't add duplicate message
       }
 
