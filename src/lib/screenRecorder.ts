@@ -78,21 +78,24 @@ export function cancelRegionRecording(): Promise<void> {
   return invoke("cancel_region_recording");
 }
 
-export function decodeRecording(base64: string): Uint8Array<ArrayBuffer> {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
+/** A byte response arrives as an ArrayBuffer, or as an array of numbers where
+ *  the webview answers through its message channel. */
+export function recordingBytes(
+  data: ArrayBuffer | number[],
+): Uint8Array<ArrayBuffer> {
+  return data instanceof ArrayBuffer
+    ? new Uint8Array(data)
+    : Uint8Array.from(data);
 }
 
 /** Stops the recorder and hands back the finished recording as a file ready to
  *  send. The bytes come over once and the copy on disk goes with them. */
 export async function finishRegionRecording(): Promise<File> {
   const path = await invoke<string>("stop_region_recording");
-  const encoded = await invoke<string>("take_recording");
+  const data = await invoke<ArrayBuffer | number[]>("take_recording");
   const name = path.split(/[\\/]/).pop() ?? "screen-recording.mp4";
   // A recording is remuxed to MP4 where the system records something else, so
   // this is only QuickTime on a machine with nothing that could convert it.
   const type = name.endsWith(".mov") ? "video/quicktime" : "video/mp4";
-  return new File([decodeRecording(encoded)], name, { type });
+  return new File([recordingBytes(data)], name, { type });
 }

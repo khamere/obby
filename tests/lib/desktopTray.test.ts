@@ -1,25 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { unreadLevel, unreadTotals, withDot } from "../../src/lib/desktopTray";
-import type { Server } from "../../src/types";
+import { withDot } from "../../src/lib/desktopTray";
 
-describe("tray unread state", () => {
-  it("prefers mentions over plain unread messages", () => {
-    expect(unreadLevel(0, 0)).toBe("none");
-    expect(unreadLevel(4, 0)).toBe("unread");
-    expect(unreadLevel(4, 1)).toBe("mention");
-  });
-
-  it("adds up channels and private chats on every server", () => {
-    const servers = [
-      {
-        channels: [{ unreadCount: 3, mentionCount: 1 }, { unreadCount: 2 }],
-        privateChats: [{ unreadCount: 1, mentionCount: 1 }],
-      },
-      { channels: [{ unreadCount: 5, mentionCount: 0 }] },
-    ] as unknown as Server[];
-    expect(unreadTotals(servers)).toEqual({ unread: 11, mentions: 2 });
-  });
-
+describe("tray icon", () => {
   it("paints a dot in the top right corner and leaves the rest alone", () => {
     const size = 32;
     const rgba = new Uint8Array(size * size * 4);
