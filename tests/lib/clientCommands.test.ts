@@ -80,6 +80,7 @@ describe("clientCommandUsage", () => {
     ["close", "/close"],
     ["raw", "/raw <line>"],
     ["quote", "/quote <line>"],
+    ["part", "/part [channel] [reason]"],
   ])("writes %s as %s", (name, usage) => {
     expect(clientCommandUsage(name)).toBe(usage);
   });

@@ -958,6 +958,15 @@ describe("a command or a paste with nothing to send", () => {
     },
   );
 
+  it.each(["/part", "/part see you"])(
+    "keeps %j typed outside a channel and shows how to type it",
+    (text) => {
+      expect(send(text, inChat)).toBe("withheld");
+      expect(sent()).toEqual([]);
+      expect(rows("p1")).toEqual(["FAIL USAGE"]);
+    },
+  );
+
   it("sends no blank line of a paste on a server without batches", () => {
     withJoining(false);
     send("one\n\n   \ntwo");

@@ -542,11 +542,10 @@ export function useMessageSending({
         const named = ircClient.isChannel(selectedServerId, first);
         const partTarget = named ? first : selectedChannel?.name;
         const reason = named ? rest.slice(first.length).trimStart() : rest;
-        if (partTarget) {
-          useStore
-            .getState()
-            .leaveChannel(selectedServerId, partTarget, reason || undefined);
-        }
+        if (!partTarget) return refuseUsage(context, "part");
+        useStore
+          .getState()
+          .leaveChannel(selectedServerId, partTarget, reason || undefined);
       } else if (lowerName === "msg") {
         const [target, ...messageParts] = args;
         const message = messageParts.join(" ");

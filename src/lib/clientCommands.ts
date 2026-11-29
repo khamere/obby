@@ -105,6 +105,7 @@ export function getClientCommands(inChannel = true): ClientCommand[] {
           required: false,
           description: t`Channel to leave (defaults to current)`,
         },
+        { name: "reason", type: "string", required: false },
       ],
     },
     {
