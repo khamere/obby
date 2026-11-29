@@ -996,11 +996,10 @@ export function mircToHtml(
   function buildStyle(): React.CSSProperties {
     return {
       fontWeight: state.bold ? "bold" : undefined,
-      textDecoration: state.underline
-        ? "underline"
-        : state.strikethrough
-          ? "line-through"
-          : undefined,
+      textDecoration:
+        [state.underline && "underline", state.strikethrough && "line-through"]
+          .filter(Boolean)
+          .join(" ") || undefined,
       fontStyle: state.italic ? "italic" : undefined,
       fontFamily: state.monospace ? "monospace" : undefined,
       backgroundColor:

@@ -531,6 +531,19 @@ console.log('test');
       expect(plain?.style.backgroundColor).toBe("");
     });
 
+    it("shows underline and strikethrough together", () => {
+      const { container } = render(
+        mircToHtml("\x1f\x1eboth\x1f struck") as ReactElement,
+      );
+
+      expect(spanWithText(container, "both")?.style.textDecoration).toBe(
+        "underline line-through",
+      );
+      expect(spanWithText(container, " struck")?.style.textDecoration).toBe(
+        "line-through",
+      );
+    });
+
     it("renders links and channels as plain text when not interactive", () => {
       const { container } = render(
         mircToHtml(
