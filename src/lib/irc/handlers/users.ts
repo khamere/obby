@@ -109,6 +109,16 @@ export function handleJoin(
 ): void {
   const username = getNickFromNuh(source);
   const channelName = parv[0][0] === ":" ? parv[0].substring(1) : parv[0];
+  // Our own join shows the user and host the server relays our lines with, and a replayed one may show an older host.
+  const userHost = /^[^!@]+!([^@]+)@(.+)$/.exec(source);
+  if (
+    userHost &&
+    !mtags?.batch &&
+    username.toLowerCase() === ctx.nicks.get(serverId)?.toLowerCase()
+  ) {
+    ctx.myIdents.set(serverId, userHost[1]);
+    ctx.myHosts.set(serverId, userHost[2]);
+  }
 
   let account: string | undefined;
   let realname: string | undefined;

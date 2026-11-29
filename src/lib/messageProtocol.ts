@@ -119,12 +119,22 @@ const cutsLink = (units: readonly string[], cut: number): boolean => {
   return LINK_START.test(units.slice(wordStart, cut).join(""));
 };
 
-/** The number of message bytes one PRIVMSG to `target` can carry. */
-export const maxMessageBytes = (target: string): number =>
-  512 - calculateProtocolOverhead(target);
+/** The parts of our own nick!user@host that we know. */
+export interface OwnPrefix {
+  nick?: string;
+  user?: string;
+  host?: string;
+}
 
-export const exceedsLineLimit = (message: string, target: string): boolean =>
-  byteLength(message) > maxMessageBytes(target);
+/** The number of message bytes one PRIVMSG to `target` can carry. */
+export const maxMessageBytes = (target: string, own?: OwnPrefix): number =>
+  512 - calculateProtocolOverhead(target, own);
+
+export const exceedsLineLimit = (
+  message: string,
+  target: string,
+  own?: OwnPrefix,
+): boolean => byteLength(message) > maxMessageBytes(target, own);
 
 /** Cuts one line into parts of at most `maxBytes`, given the line and whether its parts are joined again. */
 export type LineSplitter = (
@@ -217,27 +227,37 @@ export const splitLongMessage = (
   message: string,
   target = "#channel",
   preserveBoundarySpace = false,
+  own?: OwnPrefix,
 ): string[] =>
-  splitToBytes(message, maxMessageBytes(target), preserveBoundarySpace);
+  splitToBytes(message, maxMessageBytes(target, own), preserveBoundarySpace);
 
 const ctcpAction = (text: string): string => `\u0001ACTION ${text}\u0001`;
 
 /** Splits an action into the complete CTCP ACTION messages one PRIVMSG to `target` can carry each. */
-export const splitAction = (action: string, target: string): string[] =>
+export const splitAction = (
+  action: string,
+  target: string,
+  own?: OwnPrefix,
+): string[] =>
   splitToBytes(
     action,
-    maxMessageBytes(target) - byteLength(ctcpAction("")),
+    maxMessageBytes(target, own) - byteLength(ctcpAction("")),
   ).map(ctcpAction);
 
 /**
  * Calculate protocol overhead for a given target
  * @param target - The channel or username
+ * @param own - The parts of our own prefix we know
  * @returns The number of bytes used by protocol overhead
  */
-export const calculateProtocolOverhead = (target: string): number => {
-  const maxNickLength = 20;
-  const maxUserLength = 20;
-  const maxHostLength = 63;
+export const calculateProtocolOverhead = (
+  target: string,
+  own: OwnPrefix = {},
+): number => {
+  // The server relays our line with our prefix in front, so a part of ours longer than most takes room from the text.
+  const maxNickLength = Math.max(20, byteLength(own.nick ?? ""));
+  const maxUserLength = Math.max(20, byteLength(own.user ?? ""));
+  const maxHostLength = Math.max(63, byteLength(own.host ?? ""));
 
   return (
     1 + // ':'

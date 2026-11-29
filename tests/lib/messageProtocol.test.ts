@@ -172,6 +172,24 @@ describe("splitLongMessage", () => {
       calculateProtocolOverhead("#chan") + bytes("#канал") - bytes("#chan"),
     );
   });
+
+  test("reserves room for each part of our own prefix that is longer than most", () => {
+    const usual = calculateProtocolOverhead("#chan");
+
+    expect(
+      calculateProtocolOverhead("#chan", { nick: "me", user: "~u", host: "h" }),
+    ).toBe(usual);
+    expect(
+      calculateProtocolOverhead("#chan", {
+        nick: "n".repeat(30),
+        user: "~u",
+        host: "h".repeat(70),
+      }),
+    ).toBe(usual + 10 + 7);
+    expect(calculateProtocolOverhead("#chan", { nick: "ник".repeat(10) })).toBe(
+      usual + 40,
+    );
+  });
 });
 
 describe("byteLength", () => {

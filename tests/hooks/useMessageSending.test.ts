@@ -1317,6 +1317,70 @@ describe("a command whose text is longer in bytes than one message carries", () 
   });
 });
 
+describe("a long message from a nick longer than most", () => {
+  const nick = "n".repeat(50);
+  const prefix = `:${nick}!~ident@${"h".repeat(63)} `;
+  const relayed = (line: string) =>
+    new TextEncoder().encode(`${prefix}${line.replace(/^@\S+ /, "")}\r\n`)
+      .length;
+  const own = ircClient as unknown as {
+    nicks: Map<string, string>;
+    myIdents: Map<string, string>;
+    myHosts: Map<string, string>;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+    vi.spyOn(ircClient, "hasCapability").mockReturnValue(false);
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    own.nicks.set("s1", nick);
+    own.myIdents.set("s1", "~ident");
+    own.myHosts.set("s1", "h".repeat(63));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    own.nicks.delete("s1");
+    own.myIdents.delete("s1");
+    own.myHosts.delete("s1");
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["a message", "word ".repeat(200).trim()],
+    ["an action", `/me ${"word ".repeat(200).trim()}`],
+    ["a /msg", `/msg bob ${"word ".repeat(200).trim()}`],
+    ["a rainbow", `/rainbow ${"word ".repeat(60).trim()}`],
+  ])("sends %s in parts the server relays whole", (_, text) => {
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    runCommand(text, me);
+
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) expect(relayed(line)).toBeLessThanOrEqual(512);
+  });
+
+  it("sends each part of a long action as a whole action", () => {
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    runCommand(`/me ${"word ".repeat(200).trim()}`, me);
+
+    const soh = "\u0001";
+    for (const line of lines) {
+      expect(line.startsWith(`PRIVMSG #lobby :${soh}ACTION `)).toBe(true);
+      expect(line.endsWith(soh)).toBe(true);
+      expect(line.slice(0, -1).split(soh)).toHaveLength(2);
+    }
+  });
+});
+
 describe("a long message with a colour and a style", () => {
   // A line to #lobby carries 377 bytes and a line to bob 380.
   const toLobby = 377;

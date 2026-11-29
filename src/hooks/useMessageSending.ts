@@ -606,7 +606,11 @@ export function useMessageSending({
           .split(/[\r\n]+/)
           .filter(Boolean)
           .flatMap((line) =>
-            splitAction(line, whisperContext?.targetUser ?? target),
+            splitAction(
+              line,
+              whisperContext?.targetUser ?? target,
+              ircClient.ownPrefix(selectedServerId),
+            ),
           )
           .join("\n");
         if (whisperContext) {
@@ -736,7 +740,11 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
           const chunks = rainbow
-            ? splitRainbowMessage(formattedLine, whisperContext.targetUser)
+            ? splitRainbowMessage(
+                formattedLine,
+                whisperContext.targetUser,
+                ircClient.ownPrefix(selectedServerId),
+              )
             : [formattedLine];
           for (const chunk of chunks) {
             ircClient.sendWhisper(
@@ -780,10 +788,12 @@ export function useMessageSending({
    */
   const sendMultilineFallback = useCallback(
     (pastedLines: string[], target: string, rainbow = false) => {
-      const split: typeof splitLongMessage = rainbow
-        ? splitRainbowMessage
-        : splitLongMessage;
       if (!selectedServerId) return;
+      const own = ircClient.ownPrefix(selectedServerId);
+      const split = (line: string) =>
+        rainbow
+          ? splitRainbowMessage(line, target, own)
+          : splitLongMessage(line, target, false, own);
       // A server refuses a message with no text, so a blank line of a paste goes nowhere.
       const lines = pastedLines.filter((line) => line.trim());
 
@@ -796,7 +806,11 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
           const chunks = rainbow
-            ? splitRainbowMessage(formattedLine, whisperContext.targetUser)
+            ? splitRainbowMessage(
+                formattedLine,
+                whisperContext.targetUser,
+                ircClient.ownPrefix(selectedServerId),
+              )
             : [formattedLine];
           for (const chunk of chunks) {
             ircClient.sendWhisper(
@@ -819,7 +833,7 @@ export function useMessageSending({
           formatting: selectedFormatting,
         });
 
-        const splitLines = split(formattedText, target);
+        const splitLines = split(formattedText);
         splitLines.forEach((line: string) => {
           ircClient.sendRaw(
             selectedServerId,
@@ -833,7 +847,7 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
 
-          const splitLines = split(formattedLine, target);
+          const splitLines = split(formattedLine);
           splitLines.forEach((splitLine: string) => {
             ircClient.sendRaw(
               selectedServerId,
@@ -858,10 +872,12 @@ export function useMessageSending({
    */
   const sendRegularMessage = useCallback(
     (cleanedText: string, target: string, rainbow = false) => {
-      const split: typeof splitLongMessage = rainbow
-        ? splitRainbowMessage
-        : splitLongMessage;
       if (!selectedServerId) return;
+      const own = ircClient.ownPrefix(selectedServerId);
+      const split = (line: string) =>
+        rainbow
+          ? splitRainbowMessage(line, target, own)
+          : splitLongMessage(line, target, false, own);
 
       const formattedText = formatMessageForIrc(cleanedText, {
         color: selectedColor || "inherit",
@@ -913,6 +929,7 @@ export function useMessageSending({
         ? splitRainbowMessage(
             formattedText,
             whisperContext?.targetUser ?? target,
+            own,
           )
         : [formattedText];
       for (const outgoingLine of outgoingLines) {
@@ -921,7 +938,7 @@ export function useMessageSending({
           whisperContext,
           outgoingLine,
           (formattedLine) => {
-            const splitLines = split(formattedLine, target);
+            const splitLines = split(formattedLine);
             splitLines.forEach((line: string) => {
               ircClient.sendRaw(
                 selectedServerId,
@@ -1016,7 +1033,12 @@ export function useMessageSending({
       const hasMultipleLines = lines.length > 1;
 
       const isSingleLongLine =
-        lines.length === 1 && exceedsLineLimit(cleanedText, target);
+        lines.length === 1 &&
+        exceedsLineLimit(
+          cleanedText,
+          target,
+          ircClient.ownPrefix(selectedServerId),
+        );
 
       // Determine sending strategy
       if (supportsMultiline && (hasMultipleLines || isSingleLongLine)) {

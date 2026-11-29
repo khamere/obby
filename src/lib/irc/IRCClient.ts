@@ -31,6 +31,7 @@ import {
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
+  type OwnPrefix,
   splitToBytes,
 } from "../messageProtocol";
 import { createSocket, type ISocket } from "../socket";
@@ -2101,7 +2102,7 @@ export class IRCClient implements IRCClientContext {
     split: LineSplitter = splitToBytes,
   ): void {
     const limits = this.multilineLimits(serverId);
-    const lineBytes = maxMessageBytes(target);
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
     let batchable: string[][] = [];
     const sendBatches = () => {
       for (const batch of chunkForMultiline(batchable, limits))
@@ -2128,7 +2129,8 @@ export class IRCClient implements IRCClientContext {
     tags: string,
     split: LineSplitter,
   ): void {
-    for (const part of split(line, maxMessageBytes(target), false))
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
+    for (const part of split(line, lineBytes, false))
       if (part) this.sendRaw(serverId, `${tags}PRIVMSG ${target} :${part}`);
   }
 
@@ -2681,6 +2683,14 @@ export class IRCClient implements IRCClientContext {
 
   getMyHost(serverId: string): string | undefined {
     return this.myHosts.get(serverId);
+  }
+
+  ownPrefix(serverId: string): OwnPrefix {
+    return {
+      nick: this.nicks.get(serverId),
+      user: this.myIdents.get(serverId),
+      host: this.myHosts.get(serverId),
+    };
   }
 
   userOnConnect(serverId: string) {

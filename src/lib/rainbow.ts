@@ -1,6 +1,6 @@
 /// <reference lib="es2022.intl" />
 import { stripIrcFormatting } from "./messageFormatter";
-import { maxMessageBytes } from "./messageProtocol";
+import { maxMessageBytes, type OwnPrefix } from "./messageProtocol";
 
 const colors = ["04", "07", "08", "09", "11", "12", "06"];
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -50,8 +50,9 @@ export function rainbowText(
 export function splitRainbowMessage(
   text: string,
   target = "#channel",
+  own?: OwnPrefix,
 ): string[] {
-  return splitRainbowToBytes(text, maxMessageBytes(target));
+  return splitRainbowToBytes(text, maxMessageBytes(target, own));
 }
 
 /** The same split for a part of at most `limit` bytes; the parts always join back into the text. */
