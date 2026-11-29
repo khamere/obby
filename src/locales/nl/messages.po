@@ -4872,7 +4872,12 @@ msgstr "Normaal — Standaardbeveiliging"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Niet gesloten. Maak dit gesprek eerst los"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Nog niet bevestigd"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Niet verbonden"

@@ -939,7 +939,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
             ? " border-l-2 border-discord-dark-500"
             : ""
       }${
-        message.status === "pending"
+        message.status === "pending" || message.status === "unconfirmed"
           ? " opacity-60"
           : message.status === "failed"
             ? " opacity-60 line-through text-discord-red"
@@ -1093,7 +1093,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
               )}
             </EnhancedLinkWrapper>
 
-            {(message.status === "pending" || message.status === "failed") && (
+            {message.status && (
               <span className="inline-flex" style={{ textDecoration: "none" }}>
                 <MessageStatusIndicator
                   status={message.status}

@@ -113,6 +113,26 @@ export function handleUnknownError(
     });
 }
 
+/** ERR_INPUTTOOLONG (417): "<client> :Input line too long" */
+export function handleInputTooLong(
+  ctx: IRCClientContext,
+  serverId: string,
+  source: string,
+  parv: string[],
+  mtags: Record<string, string> | undefined,
+): void {
+  const reason = parv.slice(1).join(" ");
+  if (!mtags?.batch)
+    ctx.triggerEvent("SERVER_REPLY", {
+      serverId,
+      source,
+      numeric: "417",
+      text: reason,
+    });
+  const label = ctx.takeOverlongLine(serverId)?.label;
+  if (label) ctx.triggerEvent("SEND_FAILED", { serverId, label, reason });
+}
+
 const SEARCH_BATCH = "soju.im/search";
 
 // The label sits on the search batch itself or on the batch that wraps it.

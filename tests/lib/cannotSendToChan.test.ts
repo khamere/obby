@@ -88,4 +88,24 @@ describe("recent sends", () => {
       "send-srv",
     );
   });
+
+  it("counts the lines given in one go as one send, and a later one as the next", async () => {
+    const sockets = (ircClient as unknown as { sockets: Map<string, unknown> })
+      .sockets;
+    sockets.set("run-srv", {
+      readyState: WebSocket.OPEN,
+      send: () => {},
+      close: () => {},
+    });
+    ircClient.sendRaw("run-srv", "PRIVMSG #Chan :one");
+    const first = ircClient.sendRun("run-srv", "#chan");
+    ircClient.sendRaw("run-srv", "PRIVMSG #chan :two");
+    expect(first).toBeDefined();
+    expect(ircClient.sendRun("run-srv", "#chan")).toBe(first);
+    await Promise.resolve();
+    ircClient.sendRaw("run-srv", "PRIVMSG #chan :three");
+    expect(ircClient.sendRun("run-srv", "#chan")).not.toBe(first);
+    expect(ircClient.sendRun("run-srv", "#other")).toBeUndefined();
+    sockets.delete("run-srv");
+  });
 });

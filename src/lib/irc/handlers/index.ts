@@ -56,6 +56,7 @@ import { handleInvitelink } from "./invitelink";
 import {
   handleBatch,
   handleCannotSendToChan,
+  handleInputTooLong,
   handleNotice,
   handlePrivmsg,
   handleRedact,
@@ -288,6 +289,8 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
     handleUnknownError(ctx, serverId, source, parv, mtags),
   "404": (ctx, serverId, source, parv, mtags) =>
     handleCannotSendToChan(ctx, serverId, source, parv, mtags),
+  "417": (ctx, serverId, source, parv, mtags) =>
+    handleInputTooLong(ctx, serverId, source, parv, mtags),
   PART: (ctx, serverId, source, parv, mtags) =>
     handlePart(ctx, serverId, source, parv, mtags),
   KICK: (ctx, serverId, source, parv, mtags) =>

@@ -4872,7 +4872,12 @@ msgstr "普通 – 標準保護"
 msgid "Not closed. Unpin this conversation first"
 msgstr "未關閉。請先取消釘選此對話"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "尚未確認"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "未連線"

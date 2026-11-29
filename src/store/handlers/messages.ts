@@ -34,11 +34,13 @@ import {
   compareMessageOrder,
   generateDeterministicId,
   getViewedSelection,
+  hasLabel,
   isHistoryEvent,
   redactedMessage,
   resolveReplyMessage,
   serverSupportsMetadata,
   updateMessageByMsgid,
+  waitingRowFor,
   withoutReaction,
   withReaction,
 } from "../helpers";
@@ -200,7 +202,24 @@ function hasPendingRow(state: AppState, key: string, label: string): boolean {
   return [
     ...(state.messages[key] ?? []),
     ...(state.historyWindows[key]?.present ?? []),
-  ].some((m) => m.pendingLabel === label);
+  ].some((m) => hasLabel(m, label));
+}
+
+// Our line can come back without its label after the connection changed, so we settle the oldest of our rows that waits for that text.
+function waitingLabelFor(
+  state: AppState,
+  key: string,
+  text: string,
+  time: Date | string | number,
+): string | undefined {
+  return waitingRowFor(
+    [
+      ...(state.messages[key] ?? []),
+      ...(state.historyWindows[key]?.present ?? []),
+    ],
+    text,
+    new Date(time).getTime(),
+  )?.pendingLabel;
 }
 
 function notDeliveredRow(
@@ -223,6 +242,7 @@ function notDeliveredRow(
 }
 
 export function registerMessageHandlers(store: StoreApi<AppState>): void {
+  const refusedRuns = new Map<string, number>();
   // A refused send: the pending line it belongs to turns failed with the
   // server's reason under it; without a pending line (no labeled-response)
   // the reason is posted into the chat on its own, as long as we did just
@@ -259,17 +279,21 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.takeRecentSend(serverId, target)) return;
     const content = t`Not delivered: ${reason}`;
     // A server refuses every line of a long send with the same words, and one
-    // row says it while more lines wait for that chat. A later send gets a row
-    // of its own. Pending lines sort below every row, so we look above them.
-    const last = [...(actions.messages[`${serverId}-${bufferId}`] ?? [])]
+    // row says it for that send. A later send gets a row of its own. Pending
+    // lines sort below every row, so we look above them.
+    const key = `${serverId}-${bufferId}`;
+    const run = ircClient.sendRun(serverId, target);
+    const last = [...(actions.messages[key] ?? [])]
       .reverse()
       .find((m) => m.status !== "pending");
     if (
-      ircClient.hasWaitingLines(serverId, target) &&
+      run !== undefined &&
+      refusedRuns.get(key) === run &&
       last?.type === "error" &&
       last.content === content
     )
       return;
+    if (run !== undefined) refusedRuns.set(key, run);
     actions.addMessage(notDeliveredRow(serverId, bufferId, content));
   });
 
@@ -473,11 +497,17 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         // sent, the server MUST repeat the same label tag back.  Find
         // the local pending placeholder by label and update it in
         // place with the server's authoritative msgid + content.
-        if (mtags?.label && isOwnMessage) {
+        const pendingLabel =
+          mtags?.label ??
+          (isOwnMessage &&
+          !isHistoryEvent(currentState, response.serverId, mtags)
+            ? waitingLabelFor(currentState, channelKey, message, timestamp)
+            : undefined);
+        if (pendingLabel && isOwnMessage) {
           const matched = store
             .getState()
-            .confirmPendingMessage(server.id, channel.id, mtags.label, {
-              msgid: mtags.msgid,
+            .confirmPendingMessage(server.id, channel.id, pendingLabel, {
+              msgid: mtags?.msgid,
               content: message,
               userId: response.sender,
               timestamp,
@@ -485,12 +515,13 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             });
           if (matched) {
             // Track the msgid so subsequent duplicate-echo guards work.
-            if (mtags.msgid) {
+            const msgid = mtags?.msgid;
+            if (msgid) {
               store.setState((state) => ({
                 processedMessageIds: rememberMsgId(
                   state.processedMessageIds,
                   server.id,
-                  mtags.msgid as string,
+                  msgid,
                 ),
               }));
             }
@@ -1271,23 +1302,34 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         if (privateChat) {
           // labeled-response: replace the pending placeholder we
           // inserted on send instead of appending a new entry.
-          if (mtags?.label) {
+          const pendingLabel =
+            mtags?.label ??
+            (replayed
+              ? undefined
+              : waitingLabelFor(
+                  store.getState(),
+                  `${server.id}-${privateChat.id}`,
+                  message,
+                  timestamp,
+                ));
+          if (pendingLabel) {
             const matched = store
               .getState()
-              .confirmPendingMessage(server.id, privateChat.id, mtags.label, {
-                msgid: mtags.msgid,
+              .confirmPendingMessage(server.id, privateChat.id, pendingLabel, {
+                msgid: mtags?.msgid,
                 content: message,
                 userId: sender,
                 timestamp,
                 tags: mtags,
               });
             if (matched) {
-              if (mtags.msgid) {
+              const msgid = mtags?.msgid;
+              if (msgid) {
                 store.setState((state) => ({
                   processedMessageIds: rememberMsgId(
                     state.processedMessageIds,
                     server.id,
-                    mtags.msgid as string,
+                    msgid,
                   ),
                 }));
               }

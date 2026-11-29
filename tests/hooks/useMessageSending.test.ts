@@ -14,6 +14,11 @@ import type {
   User,
 } from "../../src/types";
 
+// A line goes out only over an open connection.
+beforeEach(() => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+});
+
 const bot = (username: string) => ({
   id: username,
   username,
@@ -151,13 +156,15 @@ describe("our own line on a server that echoes it", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows it as pending and marks it failed when no echo arrives", () => {
+  it("shows it as pending and marks it not confirmed when no echo arrives", () => {
     withCaps("labeled-response", "echo-message", "batch");
     runCommand("hello", me);
     expect(ownLines()).toMatchObject([{ content: "hello", status: "pending" }]);
 
     vi.advanceTimersByTime(30_000);
-    expect(ownLines()).toMatchObject([{ content: "hello", status: "failed" }]);
+    expect(ownLines()).toMatchObject([
+      { content: "hello", status: "unconfirmed" },
+    ]);
   });
 
   it("keeps it pending while it waits behind other lines", () => {
@@ -173,7 +180,9 @@ describe("our own line on a server that echoes it", () => {
     vi.advanceTimersByTime(30_000);
     expect(ownLines()).toMatchObject([{ content: "hello", status: "pending" }]);
     vi.advanceTimersByTime(30_000);
-    expect(ownLines()).toMatchObject([{ content: "hello", status: "failed" }]);
+    expect(ownLines()).toMatchObject([
+      { content: "hello", status: "unconfirmed" },
+    ]);
   });
 
   it("asks whether lines wait only once its own line is handed over", () => {
@@ -188,6 +197,55 @@ describe("our own line on a server that echoes it", () => {
     });
     runCommand("hello", me);
     expect(calls).toEqual(["sendRaw", "hasWaitingLines"]);
+  });
+
+  it("shows each part of a long line as a pending row with a label of its own", () => {
+    withCaps("labeled-response", "echo-message", "batch");
+    const sent: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      sent.push(line);
+    });
+    // 200 Cyrillic letters are 400 bytes, and a line to #lobby carries 377.
+    runCommand("д".repeat(200), me);
+
+    const rows = ownLines();
+    expect(rows).toHaveLength(2);
+    expect(rows.map((m) => m.status)).toEqual(["pending", "pending"]);
+    expect(new Set(rows.map((m) => m.pendingLabel)).size).toBe(2);
+    expect(sent).toEqual(
+      rows.map((m) => `@label=${m.pendingLabel} PRIVMSG #lobby :${m.content}`),
+    );
+    expect(rows.map((m) => m.content).join("")).toBe("д".repeat(200));
+  });
+
+  it("retries a failed line as a reply, with its formatting", () => {
+    withCaps("labeled-response", "echo-message", "batch");
+    const sent: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      sent.push(line);
+    });
+    const { result } = renderHook(() =>
+      useMessageSending({
+        selectedServerId: "s1",
+        ...inLobby,
+        currentUser: me,
+        selectedColor: null,
+        selectedFormatting: ["bold"],
+        localReplyTo: { id: "r", msgid: "r1", userId: "bob" } as Message,
+      }),
+    );
+    result.current.sendMessage("hello");
+    vi.advanceTimersByTime(30_000);
+    const [row] = ownLines();
+    expect(row.status).toBe("unconfirmed");
+
+    useStore.getState().resendFailedMessage(row.id);
+
+    const withoutLabel = (line: string) => line.replace(/label=[^ ;]+/, "");
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toContain("\x02");
+    expect(sent[0]).toContain("+draft/reply=r1");
+    expect(withoutLabel(sent[1])).toBe(withoutLabel(sent[0]));
   });
 
   it("waits for the echo before it shows the line", () => {
@@ -428,6 +486,7 @@ describe("a reply to a msgid with a line break", () => {
   beforeEach(() => {
     useStore.setState({ servers: [server], messages: {} });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   it.each(["hello", "/me waves"])("sends %s as one escaped line", (text) => {
@@ -467,6 +526,7 @@ describe("a command with a line break", () => {
     vi.useFakeTimers();
     useStore.setState({ servers: [server], messages: {} });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -561,6 +621,7 @@ describe("/msg typed in another buffer", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -794,6 +855,7 @@ describe("the /nick command", () => {
   beforeEach(() => {
     useStore.setState({ servers: [server] });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   it("asks for the nick through the store so a confirmed change is saved", () => {
@@ -1313,6 +1375,7 @@ describe("a command whose text is longer in bytes than one message carries", () 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
     useStore.setState({
       servers: [{ ...server, privateChats: [friend] }],
       messages: {},

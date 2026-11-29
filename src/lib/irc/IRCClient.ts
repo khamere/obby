@@ -747,6 +747,18 @@ function splitCapToken(token: string): { cap: string; value?: string } {
     : { cap: token.slice(0, eq), value: token.slice(eq + 1) };
 }
 
+const LINE_TAGS = /^(@\S+) /;
+
+// The 512-byte limit counts the line after its tags, with its CR LF.
+function exceedsLineLimit(line: string): boolean {
+  return byteLength(line.replace(LINE_TAGS, "")) + 2 > 512;
+}
+
+function lineLabel(line: string): string | undefined {
+  const tags = LINE_TAGS.exec(line)?.[1];
+  return tags ? parseMessageTags(tags).label : undefined;
+}
+
 /** A connect that we closed on purpose before its socket opened. */
 export class ConnectionClosedError extends Error {
   constructor(address: string) {
@@ -767,6 +779,10 @@ interface SendLane {
 export class IRCClient implements IRCClientContext {
   private sockets: Map<string, ISocket> = new Map();
   private sendLanes = new WeakMap<ISocket, SendLane>();
+  private overlongLines = new WeakMap<
+    ISocket,
+    { label?: string; at: number }[]
+  >();
   private memberRequestNumbers = new WeakMap<ISocket, number>();
   servers: Map<string, Server> = new Map();
   nicks: Map<string, string> = new Map();
@@ -1473,6 +1489,51 @@ export class IRCClient implements IRCClientContext {
   // reaction to the same channel.
   private recentSends = new Map<string, Map<string, number>>();
   private static readonly RECENT_SEND_MS = 10_000;
+  private static readonly OVERLONG_ANSWER_MS = 30_000;
+
+  // The lines handed over in one go to one target are one send, so a refusal repeated for each of them can be told apart from a later send.
+  private openSendRuns = new Map<string, number>();
+  private lastSendRun = 0;
+  // A refusal answers a line that has left, so we keep the send of each line until it is written, then the send of the last line written to each target.
+  private sendRunsBySocket = new WeakMap<
+    ISocket,
+    { waiting: Map<string, number[]>; written: Map<string, number> }
+  >();
+
+  private noteSendRun(
+    serverId: string,
+    socket: ISocket,
+    target: string,
+    line: string,
+  ): void {
+    const key = `${serverId}\n${target.toLowerCase()}`;
+    let run = this.openSendRuns.get(key);
+    if (run === undefined) {
+      run = ++this.lastSendRun;
+      this.openSendRuns.set(key, run);
+      queueMicrotask(() => this.openSendRuns.delete(key));
+    }
+    const runs = this.sendRunsBySocket.get(socket) ?? {
+      waiting: new Map(),
+      written: new Map(),
+    };
+    this.sendRunsBySocket.set(socket, runs);
+    runs.waiting.set(line, [...(runs.waiting.get(line) ?? []), run]);
+  }
+
+  private noteRunWritten(socket: ISocket, target: string, line: string): void {
+    const runs = this.sendRunsBySocket.get(socket);
+    const queued = runs?.waiting.get(line);
+    const run = queued?.shift();
+    if (queued && !queued.length) runs?.waiting.delete(line);
+    if (run !== undefined) runs?.written.set(target.toLowerCase(), run);
+  }
+
+  sendRun(serverId: string, target: string): number | undefined {
+    const socket = this.sockets.get(serverId);
+    if (!socket) return undefined;
+    return this.sendRunsBySocket.get(socket)?.written.get(target.toLowerCase());
+  }
 
   takeRecentSend(serverId: string, target: string): boolean {
     const byTarget = this.recentSends.get(serverId);
@@ -1522,8 +1583,13 @@ export class IRCClient implements IRCClientContext {
         direction: "info",
         line: `** dropped TX (socket not open): ${command}`,
       });
+      if (/^(?:@\S+ )?PRIVMSG /i.test(command))
+        this.triggerEvent("linesNotSent", { serverId, lines: [command] });
       return;
     }
+    const privmsgTarget = /^(?:@\S+ )?PRIVMSG (\S+) /i.exec(command)?.[1];
+    if (privmsgTarget)
+      this.noteSendRun(serverId, socket, privmsgTarget, command);
     const kind = sendLaneKind(command);
     const waiting = this.sendLanes.get(socket)?.waiting;
     if (kind === "batch" && waiting?.length) {
@@ -1572,14 +1638,33 @@ export class IRCClient implements IRCClientContext {
       const byTarget = this.recentSends.get(serverId) ?? new Map();
       byTarget.set(privmsg[1].toLowerCase(), Date.now());
       this.recentSends.set(serverId, byTarget);
+      this.noteRunWritten(socket, privmsg[1], line);
     }
     socket.send(line);
+    if (exceedsLineLimit(line)) {
+      const sent = this.overlongLines.get(socket) ?? [];
+      sent.push({ label: lineLabel(line), at: Date.now() });
+      this.overlongLines.set(socket, sent);
+    }
     this.triggerEvent("rawLine", {
       serverId,
       direction: "tx",
       line,
       ...(afterWaiting && { afterWaiting }),
     });
+  }
+
+  // A server refuses a line over the limit with 417, which names neither the line nor its label, so we pair each 417 with the over-long lines in the order they left.
+  takeOverlongLine(serverId: string): { label?: string } | undefined {
+    const socket = this.sockets.get(serverId);
+    const sent = socket && this.overlongLines.get(socket);
+    const now = Date.now();
+    while (sent?.length) {
+      const oldest = sent.shift();
+      if (oldest && now - oldest.at <= IRCClient.OVERLONG_ANSWER_MS)
+        return oldest;
+    }
+    return undefined;
   }
 
   // A listener or a socket that throws on one line still leaves the timer armed for the lines behind it.

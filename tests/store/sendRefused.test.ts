@@ -176,35 +176,93 @@ describe("a refused send", () => {
       vi.useRealTimers();
     });
 
+    const sendIs = (run: number) =>
+      vi.spyOn(ircClient, "sendRun").mockReturnValue(run);
+
     it("is said once while the rest of the send waits", () => {
       vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       refuse();
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error"]);
     });
 
+    it("is said once when every line of the send has left before the refusals come", () => {
+      const sockets = (
+        ircClient as unknown as { sockets: Map<string, unknown> }
+      ).sockets;
+      sockets.set("s1", {
+        readyState: WebSocket.OPEN,
+        send: () => {},
+        close: () => {},
+      });
+      try {
+        for (const line of ["one", "two", "three"])
+          ircClient.sendRaw("s1", `PRIVMSG #Chan :${line}`);
+        refuse();
+        refuse();
+        refuse();
+        expect(lines().map((m) => m.type)).toEqual(["error"]);
+      } finally {
+        sockets.delete("s1");
+      }
+    });
+
+    it("is said once for a send whose last line leaves after a later send was given", async () => {
+      const sockets = (
+        ircClient as unknown as { sockets: Map<string, unknown> }
+      ).sockets;
+      sockets.set("s1", {
+        readyState: WebSocket.OPEN,
+        send: () => {},
+        close: () => {},
+      });
+      const refuseNow = () =>
+        ircClient.triggerEvent("SEND_REFUSED", {
+          serverId: "s1",
+          target: "#chan",
+          reason: "Cannot send to channel",
+        });
+      try {
+        for (const line of ["1", "2", "3", "4", "5", "6"])
+          ircClient.sendRaw("s1", `PRIVMSG #Chan :${line}`);
+        refuseNow();
+        await Promise.resolve();
+        ircClient.sendRaw("s1", "PRIVMSG #Chan :typed");
+        vi.advanceTimersByTime(2000);
+        refuseNow();
+        expect(lines().map((m) => m.type)).toEqual(["error"]);
+        vi.advanceTimersByTime(2000);
+        refuseNow();
+        expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
+      } finally {
+        sockets.delete("s1");
+      }
+    });
+
     it("is said again for a later send that the server refuses with the same words", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       refuse();
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(false);
       vi.advanceTimersByTime(3_600_000);
+      sendIs(2);
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
     });
 
-    it("is said again for a later send while only lines for other chats wait", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockImplementation(
-        (_serverId, receiver) => receiver !== "#chan",
-      );
+    it("is said again for a later send while lines of the first still wait", () => {
+      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
+      sendIs(2);
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
     });
 
     it("is said once while a typed line waits below it", () => {
       vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       useStore.getState().addMessage(pending("typed", "l1"));
       refuse();
@@ -215,13 +273,41 @@ describe("a refused send", () => {
     });
 
     it("is said again after another line came in between", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       vi.advanceTimersByTime(2000);
       useStore.getState().addMessage(said("someone else spoke"));
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error", "message", "error"]);
     });
+  });
+
+  it("fails the line the server refuses as too long, which the refusal does not name", () => {
+    const sockets = (ircClient as unknown as { sockets: Map<string, unknown> })
+      .sockets;
+    sockets.set("s1", {
+      readyState: WebSocket.OPEN,
+      send: () => {},
+      close: () => {},
+    });
+    try {
+      useStore.getState().addMessage(pending("short", "l1"));
+      useStore.getState().addMessage(pending("long", "l2"));
+      ircClient.sendRaw("s1", "@label=l1 PRIVMSG #Chan :short");
+      ircClient.sendRaw("s1", `@label=l2 PRIVMSG #Chan :${"x".repeat(600)}`);
+      (
+        ircClient as unknown as {
+          handleMessage(data: string, serverId: string): void;
+        }
+      ).handleMessage(":irc.test 417 me :Input line too long", "s1");
+      expect(lines().map((m) => [m.content, m.status, m.failReason])).toEqual([
+        ["short", "pending", undefined],
+        ["long", "failed", "Input line too long"],
+      ]);
+    } finally {
+      sockets.delete("s1");
+      ircClient.takeRecentSend("s1", "#chan");
+    }
   });
 
   it("ignores a refusal of something that was not a message, such as a typing notice", () => {

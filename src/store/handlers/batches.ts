@@ -12,6 +12,7 @@ import {
   mergeHistoryPage,
   redactedMessage,
   whoisWithNickGone,
+  withOwnCopiesSettled,
   withoutReaction,
   withReaction,
 } from "../helpers";
@@ -402,7 +403,11 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
           const pending =
             chathistoryBuffers.get(historyBufferKey(serverId, batchId)) ?? [];
           chathistoryBuffers.delete(historyBufferKey(serverId, batchId));
-          const existing = state.messages[key] || [];
+          const { rows: existing, settled } = withOwnCopiesSettled(
+            state.messages[key] || [],
+            pending,
+            ircClient.getNick(serverId),
+          );
 
           // Dedup buffered messages against what's already in the store (event messages
           // like JOIN/PART arrive immediately and will already be in existing).
@@ -429,7 +434,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
           historyEditBuffers.delete(historyBufferKey(serverId, batchId));
           const finalMessages = resolveHistoryPage(merged, edits);
 
-          const newMsgIds = newMessages
+          const newMsgIds = [...newMessages, ...settled]
             .filter((m) => m.msgid)
             .map((m) => m.msgid as string);
           historyMentions = unreadMentionsIn(
@@ -480,7 +485,11 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
           const edits =
             historyEditBuffers.get(historyBufferKey(serverId, batchId)) ?? [];
           historyEditBuffers.delete(historyBufferKey(serverId, batchId));
-          const existing = state.messages[key] || [];
+          const { rows: existing, settled } = withOwnCopiesSettled(
+            state.messages[key] || [],
+            pending,
+            ircClient.getNick(serverId),
+          );
 
           const place = historyPagePlace(serverId, channelName, batchId);
           const { merged: withPage, added: newMessages } = mergeHistoryPage(
@@ -502,7 +511,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
 
           const finalMessages = resolveHistoryPage(merged, edits);
 
-          const newMsgIds = newMessages
+          const newMsgIds = [...newMessages, ...settled]
             .filter((m) => m.msgid)
             .map((m) => m.msgid as string);
 

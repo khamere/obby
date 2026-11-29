@@ -222,6 +222,49 @@ export function compareMessageOrder(a: Message, b: Message): number {
   return messageTime(a) - messageTime(b);
 }
 
+export const hasLabel = (msg: Message, label: string): boolean =>
+  msg.pendingLabel === label || !!msg.retriedLabels?.includes(label);
+
+// We allow for a device clock this far ahead of the server's when we match a line we sent to the server's copy of it.
+const OWN_COPY_CLOCK_SLACK_MS = 60_000;
+
+// A line we sent can come back without its label, after a reconnect or in a
+// history page, so we match it by its text to the oldest of our rows that still
+// waits for an answer, never to one the server refused or to one sent after it.
+export function waitingRowFor(
+  rows: readonly Message[],
+  text: string,
+  time: number,
+): Message | undefined {
+  return rows.find(
+    (m) =>
+      (m.status === "pending" || m.status === "unconfirmed") &&
+      m.content === text &&
+      time >= messageTime(m) - OWN_COPY_CLOCK_SLACK_MS,
+  );
+}
+
+// A history page can hold a line we sent whose echo never reached us, so the
+// server's copy takes the place of the row that waits for it.
+export function withOwnCopiesSettled(
+  rows: Message[],
+  page: readonly Message[],
+  ownNick: string | undefined,
+): { rows: Message[]; settled: Message[] } {
+  const settled: Message[] = [];
+  if (!ownNick) return { rows, settled };
+  let next = rows;
+  for (const line of page) {
+    if (line.userId.toLowerCase() !== ownNick.toLowerCase()) continue;
+    if (line.msgid && next.some((m) => m.msgid === line.msgid)) continue;
+    const row = waitingRowFor(next, line.content, messageTime(line));
+    if (!row) continue;
+    next = next.map((m) => (m === row ? line : m));
+    settled.push(line);
+  }
+  return { rows: next, settled };
+}
+
 // Where a history page lies against the lines we hold, as its request tells:
 // right before the line the request named, or behind every line we hold.
 export type HistoryPagePlace = { before: string } | "newest";

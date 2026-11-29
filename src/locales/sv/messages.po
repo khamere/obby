@@ -4872,7 +4872,12 @@ msgstr "Normal – standardskydd"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Stängdes inte. Lossa konversationen först"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Inte bekräftat än"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Inte ansluten"

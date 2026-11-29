@@ -10,6 +10,11 @@ import useStore from "../../src/store";
 import { routeOutgoingPM } from "../../src/store/handlers/e2eeOutbound";
 import type { Channel, Message, PrivateChat, Server } from "../../src/types";
 
+// A line goes out only over an open connection.
+beforeEach(() => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+});
+
 vi.mock("../../src/store/handlers/e2eeOutbound", () => ({
   routeOutgoingPM: vi.fn(() => "none"),
 }));

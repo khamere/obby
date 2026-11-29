@@ -4872,7 +4872,12 @@ msgstr "Normální - standardní ochrana"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Nezavřeno. Nejprve tuto konverzaci odepněte"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Zatím nepotvrzeno"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Nepřipojeno"

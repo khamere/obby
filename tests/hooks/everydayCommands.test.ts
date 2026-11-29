@@ -493,3 +493,34 @@ describe("commands the client already had", () => {
     expect(rows()).toEqual([]);
   });
 });
+
+describe("a line typed while the connection is down", () => {
+  beforeEach(() => isSocketOpen.mockReturnValue(false));
+
+  it.each([
+    ["a message", "hello"],
+    ["a message of several lines", "one\ntwo"],
+    ["an action", "/me waves"],
+    ["a private message", "/msg bob hi"],
+    ["a server command", "/foo bar"],
+  ])("keeps %s in the composer and says why", (_, text) => {
+    expectRefused(text, "NOT_CONNECTED");
+    expect(rows()[0].text).toBe("Not connected");
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message to a private chat and says why there", () => {
+    expectRefused("hello", "NOT_CONNECTED", withPeer(bob));
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+
+  it("still leaves a channel on /part", () => {
+    expect(run("/part")).toBeUndefined();
+    expect(actions.leaveChannel).toHaveBeenCalledWith("s1", "#lounge");
+  });
+
+  it("still runs a command of the app", () => {
+    expect(run("/clear")).toBeUndefined();
+    expect(actions.clearChatView).toHaveBeenCalledWith("s1", "c1");
+  });
+});

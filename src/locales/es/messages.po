@@ -4872,7 +4872,12 @@ msgstr "Normal – Protección estándar"
 msgid "Not closed. Unpin this conversation first"
 msgstr "No se cerró. Desfija primero esta conversación"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Aún sin confirmar"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Sin conexión"
