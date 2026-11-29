@@ -1,0 +1,257 @@
+import "fake-indexeddb/auto";
+import { IDBFactory } from "fake-indexeddb";
+import { describe, expect, it, vi } from "vitest";
+import type { AppState } from "../../src/store";
+import type { Message } from "../../src/types";
+
+vi.mock("../../src/lib/notificationSounds", () => ({
+  playNotificationSound: vi.fn(),
+  shouldPlayNotificationSound: vi.fn(() => false),
+}));
+
+const SERVER = "srv";
+const KEY = `${SERVER}-chan-1`;
+const PM_KEY = `${SERVER}-pm-bob`;
+const BASE = Date.parse("2026-01-01T12:00:00.000Z");
+const WRITE_TIMEOUT_MS = 60_000;
+const CAPS = ["draft/chathistory", "message-tags", "draft/event-playback"];
+const PAGE = 50;
+
+// The time the server gives each line, which a test can change after boot.
+let timeOf = (index: number) => BASE + index * 1000;
+const iso = (index: number) => new Date(timeOf(index)).toISOString();
+const ids = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => `m${from + index}`);
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => from + index);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type World = {
+  // The line numbers the server keeps, oldest first.
+  has: number[];
+  // The line numbers that are joins rather than messages.
+  joins: Set<number>;
+  // The code the server refuses a subcommand with, if it does.
+  refuses?: (subcommand: string) => string | undefined;
+};
+
+async function boot({
+  refs,
+  keepHistory = true,
+}: {
+  refs?: string;
+  keepHistory?: boolean;
+} = {}) {
+  timeOf = (index) => BASE + index * 1000;
+  globalThis.indexedDB = new IDBFactory();
+  vi.resetModules();
+  const { default: useStore } = await import("../../src/store");
+  const { default: ircClient } = await import("../../src/lib/ircClient");
+  const db = await import("../../src/lib/history/historyDb");
+  const history = await import("../../src/store/handlers/history");
+  const sent: string[] = [];
+  const world: World = { has: [], joins: new Set() };
+  let batchCounter = 0;
+  const client = ircClient as unknown as {
+    sockets: Map<string, unknown>;
+    handleMessage(data: string, serverId: string): void;
+  };
+  const feed = (...lines: string[]) =>
+    client.handleMessage(`${lines.join("\r\n")}\r\n`, SERVER);
+  const line = (index: number, target = "#chan") => {
+    const tags = `@msgid=m${index};time=${iso(index)}`;
+    if (target !== "#chan")
+      return `${tags} :${target}!u@h PRIVMSG tester :line ${index}`;
+    return world.joins.has(index)
+      ? `${tags} :user${index}!u@h JOIN #chan`
+      : `${tags} :alice!u@h PRIVMSG #chan :line ${index}`;
+  };
+  const page = (indexes: number[], target = "#chan") => {
+    const id = `b${++batchCounter}`;
+    return [
+      `:irc.test BATCH +${id} chathistory ${target}`,
+      ...indexes.map((index) =>
+        line(index, target).replace("@", `@batch=${id};`),
+      ),
+      `:irc.test BATCH -${id}`,
+    ];
+  };
+  // The server pages the way ergo and soju do: a time bound leaves out every
+  // line at that millisecond and a msgid bound leaves out that one line.
+  const pick = (
+    subcommand: string,
+    refs: [string, string][],
+    limit: number,
+  ): number[] => {
+    const all = world.has;
+    const [[kind, value] = ["", ""], second] = refs;
+    if (subcommand === "LATEST") return all.slice(-limit);
+    if (kind === "msgid") {
+      const at = all.indexOf(Number(value.slice(1)));
+      if (at < 0) return [];
+      return subcommand === "BEFORE"
+        ? all.slice(Math.max(0, at - limit), at)
+        : all.slice(at + 1, at + 1 + limit);
+    }
+    const at = Date.parse(value);
+    if (subcommand === "BEFORE")
+      return all.filter((i) => timeOf(i) < at).slice(-limit);
+    if (subcommand === "AFTER")
+      return all.filter((i) => timeOf(i) > at).slice(0, limit);
+    if (subcommand === "BETWEEN" && second) {
+      const to = Date.parse(second[1]);
+      const inside = all.filter(
+        (i) => timeOf(i) > Math.min(at, to) && timeOf(i) < Math.max(at, to),
+      );
+      return at < to ? inside.slice(0, limit) : inside.slice(-limit);
+    }
+    return all
+      .filter((i) => Math.abs(timeOf(i) - at) <= (limit / 2) * 1000)
+      .slice(0, limit);
+  };
+  const serve = (raw: string) => {
+    const request =
+      /^CHATHISTORY (LATEST|BEFORE|AFTER|AROUND|BETWEEN) (\S+) ((?:\S+ )+)(\d+)$/.exec(
+        raw.trim(),
+      );
+    if (!request) return;
+    const [, subcommand, target, references, asked] = request;
+    const code = world.refuses?.(subcommand);
+    if (code) {
+      setTimeout(
+        () =>
+          feed(
+            `:irc.test FAIL CHATHISTORY ${code} ${subcommand} ${target} :Messages could not be retrieved`,
+          ),
+        0,
+      );
+      return;
+    }
+    const parsed = references
+      .trim()
+      .split(" ")
+      .filter((ref) => ref !== "*")
+      .map((ref) => ref.split("=") as [string, string]);
+    const picked = pick(subcommand, parsed, Number(asked));
+    setTimeout(() => feed(...page(picked, target)), 0);
+  };
+  client.sockets.set(SERVER, {
+    readyState: WebSocket.OPEN,
+    send: (raw: string) => {
+      sent.push(raw.trim());
+      serve(raw);
+    },
+    close: () => {},
+  });
+  const server = {
+    id: SERVER,
+    name: "TestNet",
+    host: "irc.test",
+    port: 6667,
+    isConnected: true,
+    capabilities: CAPS,
+    privateChats: [
+      {
+        id: "pm-bob",
+        username: "bob",
+        serverId: SERVER,
+        unreadCount: 0,
+        isMentioned: false,
+      },
+    ],
+    channels: [
+      {
+        id: "chan-1",
+        name: "#chan",
+        isPrivate: false,
+        serverId: SERVER,
+        unreadCount: 0,
+        isMentioned: false,
+        readMarker: new Date(BASE).toISOString(),
+        messages: [],
+        users: [],
+      },
+    ],
+  };
+  ircClient.servers.set(SERVER, { ...server, channels: [] } as never);
+  ircClient.nicks.set(SERVER, "tester");
+  useStore.setState(
+    (state) =>
+      ({
+        servers: [server],
+        globalSettings: { ...state.globalSettings, keepHistory },
+      }) as unknown as AppState,
+  );
+  feed(
+    `:irc.test 005 tester CHATHISTORY=${PAGE}${refs ? ` MSGREFTYPES=${refs}` : ""} :are supported by this server`,
+  );
+
+  const shown = (key = KEY) =>
+    (useStore.getState().messages[key] ?? []).flatMap((m) =>
+      m.msgid ? [m.msgid] : [],
+    );
+  const chat = (key = KEY) => {
+    const [current] = useStore.getState().servers;
+    return key === KEY ? current.channels[0] : current.privateChats?.[0];
+  };
+  const requests = (subcommand: string) =>
+    sent.filter((raw) => raw.startsWith(`CHATHISTORY ${subcommand} `));
+  const saved = async () =>
+    (await db.newestEventRows(SERVER, "#chan", 5000)).map((row) => row.msgid);
+
+  return {
+    useStore,
+    ircClient,
+    db,
+    history,
+    sent,
+    world,
+    feed,
+    line,
+    page,
+    shown,
+    chat,
+    requests,
+    saved,
+  };
+}
+
+const said = (index: number, chatId = "chan-1"): Message =>
+  ({
+    id: `live-${index}`,
+    msgid: `m${index}`,
+    type: "message",
+    content: `line ${index}`,
+    userId: "alice",
+    channelId: chatId,
+    serverId: SERVER,
+    timestamp: new Date(timeOf(index)),
+    reactions: [],
+    replyMessage: null,
+    mentioned: [],
+  }) as Message;
+
+describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
+  describe("a newest page at the message cap", () => {
+    it.each([
+      ["#chan", KEY, "chan-1"],
+      ["bob", PM_KEY, "pm-bob"],
+    ])(
+      "keeps the newest end of %s when the page holds a line older than every line we hold",
+      async (target, key, chatId) => {
+        const w = await boot({ refs: "msgid,timestamp" });
+        const held = range(1000, 2499).map((index) => said(index, chatId));
+        w.useStore.setState({ messages: { [key]: held } });
+        // The server keeps one old line we never had and one line newer than ours.
+        w.world.has = [5, 2500];
+
+        w.ircClient.requestChathistoryLatest(SERVER, target);
+        await vi.waitFor(() => expect(w.shown(key)).toContain("m2500"));
+
+        expect(w.shown(key)).toHaveLength(1500);
+        expect(w.shown(key).at(-1)).toBe("m2500");
+        expect(w.useStore.getState().historyWindows[key]).toBeUndefined();
+      },
+    );
+  });
+});
