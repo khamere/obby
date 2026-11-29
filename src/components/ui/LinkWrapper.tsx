@@ -41,7 +41,10 @@ export const EnhancedLinkWrapper: React.FC<EnhancedLinkWrapperProps> = ({
           }
           break;
         }
-        if (element.classList.contains("external-link-security")) {
+        if (
+          element.classList.contains("external-link-security") ||
+          (element.matches("a[href]") && element.closest(".markdown-content"))
+        ) {
           e.preventDefault();
           e.stopPropagation();
           const url = element.getAttribute("href");

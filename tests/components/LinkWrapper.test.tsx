@@ -27,3 +27,25 @@ describe("EnhancedLinkWrapper", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
+
+// Rendered Markdown is HTML from a message, so any anchor in it goes through
+// the warning even when it lacks the class the renderer gives web links.
+describe("EnhancedLinkWrapper with rendered Markdown", () => {
+  it("opens the warning for an unclassed link instead of navigating", () => {
+    render(
+      <EnhancedLinkWrapper>
+        <div
+          className="markdown-content"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed test markup
+          dangerouslySetInnerHTML={{
+            __html: '<p><a href="HTTPS://evil.example/x">notes</a></p>',
+          }}
+        />
+      </EnhancedLinkWrapper>,
+    );
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    fireEvent(screen.getByText("notes"), click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
