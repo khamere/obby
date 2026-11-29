@@ -7547,6 +7547,10 @@ msgstr "請至少使用 {PASSWORD_MIN_LENGTH} 個字元。"
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "使用 OAuth2 登入（SASL IRCV3BEARER）"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "只能使用字母、數字、空格、句點、連字號和底線。在此之前會顯示預設字型。"
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "使用照片"

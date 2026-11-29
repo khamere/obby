@@ -44,6 +44,7 @@ import {
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isWhisper } from "../../lib/messageGrouping";
 import { actionText } from "../../lib/messageProtocol";
+import { formatMessageTime } from "../../lib/messageTime";
 import { nickColor, useNickColor } from "../../lib/nickColor";
 import {
   buildNickMatcher,
@@ -458,14 +459,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
     isSystem,
     message.bridgedVia,
   );
-  const copyTime = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(message.timestamp)),
-    [message.timestamp],
-  );
+  const copyTime = formatMessageTime(new Date(message.timestamp));
 
   // draft/custom-emoji: gather pack URLs for this message's channel +
   // network in priority order so a channel pack can shadow a network

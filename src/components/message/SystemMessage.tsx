@@ -6,6 +6,7 @@ import {
   LOCAL_HISTORY_TAG,
 } from "../../lib/history/historyLines";
 import { processMarkdownInText } from "../../lib/ircUtils";
+import { formatMessageTime } from "../../lib/messageTime";
 import { REDACTED_BY_TAG } from "../../store/helpers";
 import type { MessageType } from "../../types";
 import { EnhancedLinkWrapper } from "../ui/LinkWrapper";
@@ -20,12 +21,6 @@ export const SystemMessage: React.FC<SystemMessageProps> = ({
   onIrcLinkClick,
 }) => {
   const { i18n } = useLingui();
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat(i18n.locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
-  };
 
   const htmlContent = processMarkdownInText(
     message.content,
@@ -73,7 +68,7 @@ export const SystemMessage: React.FC<SystemMessageProps> = ({
           </span>
         )}
         <div className="text-xs opacity-70 shrink-0 whitespace-nowrap">
-          {formatTime(new Date(message.timestamp))}
+          {formatMessageTime(new Date(message.timestamp), i18n.locale)}
         </div>
       </div>
     </div>

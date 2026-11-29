@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { FaHdd } from "react-icons/fa";
 import { getColorStyle } from "../../lib/ircUtils";
+import { formatMessageTime } from "../../lib/messageTime";
 import { HoverTooltip } from "../ui/HoverTooltip";
 import OperatorKey from "../ui/OperatorKey";
 import { E2EEUnprotectedBadge } from "./E2EEUnprotectedBadge";
@@ -54,13 +55,6 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
   const via = bridgedVia;
   const isSystem = userId === "system";
 
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
-  };
-
   return (
     <div className="flex items-center select-none">
       <span
@@ -87,7 +81,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
         )}
       </span>
       <span className={`ml-2 text-xs text-${theme}-text-muted`}>
-        {formatTime(timestamp)}
+        {formatMessageTime(timestamp)}
       </span>
       {isNotice && (
         <span className={`ml-2 text-xs text-${theme}-text-muted`}>

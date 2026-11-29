@@ -7547,6 +7547,10 @@ msgstr "Käytä vähintään {PASSWORD_MIN_LENGTH} merkkiä."
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Kirjaudu OAuth2:lla (SASL IRCV3BEARER)"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Käytä vain kirjaimia, numeroita, välilyöntejä, pisteitä, yhdysmerkkejä ja alaviivoja. Siihen asti näytetään oletusfontti."
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Käytä kuvaa"

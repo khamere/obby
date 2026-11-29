@@ -3,6 +3,7 @@ import type React from "react";
 import { FaChevronDown, FaChevronRight } from "react-icons/fa";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { type EventGroup, getEventRunSummary } from "../../lib/eventGrouping";
+import { formatMessageTime } from "../../lib/messageTime";
 
 interface EventRunRowProps {
   group: EventGroup;
@@ -21,10 +22,7 @@ export const EventRunRow: React.FC<EventRunRowProps> = ({
 }) => {
   const { i18n } = useLingui();
   const isTouchInput = useIsTouchInput();
-  const time = new Intl.DateTimeFormat(i18n.locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(group.timestamp);
+  const time = formatMessageTime(group.timestamp, i18n.locale);
   const Chevron = isExpanded ? FaChevronDown : FaChevronRight;
   const summary = getEventRunSummary(group.runParts ?? []);
   return (
