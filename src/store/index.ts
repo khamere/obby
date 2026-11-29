@@ -92,6 +92,7 @@ import {
   ensureUrlFormat,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
+  newPrivateChatId,
   normalizeHost,
   serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
@@ -139,14 +140,6 @@ import type {
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 
 export const NETWORK_DELETE_WAIT_MS = 15_000;
-
-/**
- * Generate a deterministic UUID for a channel or private chat
- * based on the server ID and channel/chat name
- */
-function generateDeterministicId(serverId: string, name: string): string {
-  return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
-}
 
 const MSG_DEDUP_CAP = 10000;
 const MSG_DEDUP_EVICT_BATCH = 1000;
@@ -3211,7 +3204,7 @@ const useStore = create<AppState>((set, get) => ({
 
       // Create new private chat
       const newPrivateChat: PrivateChat = {
-        id: generateDeterministicId(serverId, username),
+        id: newPrivateChatId(serverId, username, server.privateChats),
         username,
         serverId,
         unreadCount: 0,

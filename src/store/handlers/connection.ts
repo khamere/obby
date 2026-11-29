@@ -12,6 +12,7 @@ import {
   getServerSelection,
   isCurrentUserOf,
   newestMessageTime,
+  newPrivateChatId,
   serverSupportsMetadata,
   setServerSelection,
 } from "../helpers";
@@ -715,7 +716,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
               );
               if (existingIndex === -1) {
                 // Chat doesn't exist, add it
-                mergedPrivateChats.push(restoredChat);
+                mergedPrivateChats.push({
+                  ...restoredChat,
+                  id: newPrivateChatId(
+                    serverId,
+                    restoredChat.username,
+                    mergedPrivateChats,
+                  ),
+                });
               } else {
                 // Chat exists, ensure it's marked as pinned with correct order
                 mergedPrivateChats[existingIndex] = {
