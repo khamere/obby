@@ -25,7 +25,7 @@ You can build the frontend by setting the following environment variables before
 
 ```sh
 # Required server URL
-VITE_DEFAULT_IRC_SERVER=ws://localhost:8097
+VITE_DEFAULT_IRC_SERVER=wss://localhost:8097
 # Required server name
 VITE_DEFAULT_IRC_SERVER_NAME="Local"
 # Optional default channels to join
@@ -123,7 +123,7 @@ You can pass build arguments to customize the IRC server settings. The image for
 
 ```sh
 docker build \
-  --build-arg VITE_DEFAULT_IRC_SERVER=ws://your-server:port \
+  --build-arg VITE_DEFAULT_IRC_SERVER=wss://your-server:port \
   --build-arg VITE_DEFAULT_IRC_SERVER_NAME="Your Server" \
   --build-arg VITE_DEFAULT_IRC_CHANNELS="#general,#random" \
   --build-arg VITE_HIDE_SERVER_LIST=false \

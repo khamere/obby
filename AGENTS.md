@@ -1,7 +1,7 @@
 # Obby — Agent Reference
 
 React + TypeScript + TailwindCSS + DaisyUI + Zustand + Tauri (desktop/mobile).
-WebSocket-only IRC client. Tauri wraps the web app with native bindings for TCP sockets
+IRC client over WebSocket in the browser. Tauri wraps the web app with native bindings for TCP sockets
 (WebSocket-compatible wrapper), file viewing (Swift plugin on iOS/macOS via `src-tauri/plugins/`),
 and share-sheet. The web build also runs standalone via Docker/Nginx.
 
@@ -66,8 +66,10 @@ Desktop auto-update (macOS/Windows/Linux) is done with the **Tauri updater plugi
 - `tauri-plugin-updater` + `tauri-plugin-process` in [src-tauri/Cargo.toml](src-tauri/Cargo.toml),
   registered inside the `#[cfg(desktop)]` block of [src-tauri/src/lib.rs](src-tauri/src/lib.rs)
   (same place as `single-instance`) so mobile builds never link them.
-- `bundle.createUpdaterArtifacts: true` and `plugins.updater` (`endpoints` → CrabNebula CDN URL,
-  `pubkey`) in [src-tauri/tauri.conf.json](src-tauri/tauri.conf.json). Endpoint template:
+- `plugins.updater` (`endpoints` → CrabNebula CDN URL, `pubkey`) in
+  [src-tauri/tauri.conf.json](src-tauri/tauri.conf.json), and `bundle.createUpdaterArtifacts: true` in
+  [src-tauri/tauri.updater.conf.json](src-tauri/tauri.updater.conf.json), which the CrabNebula release
+  build passes with `--config`. Endpoint template:
   `https://cdn.crabnebula.app/update/<org>/<app>/{{target}}-{{arch}}/{{current_version}}`.
 - `updater:default` + `process:allow-restart` in
   [src-tauri/capabilities/desktop.json](src-tauri/capabilities/desktop.json)
@@ -167,8 +169,7 @@ export function registerXxxHandlers(store: StoreApi<AppState>) {
 `src/store/handlers/*.ts` and call the new register function from `handlers/index.ts`.
 
 **Important:** `store.setState()` callbacks must **return** `Partial<AppState>`. The store
-uses Immer (`immer` package is a dependency), but the Immer middleware is not currently wired
-into `create()` — direct mutation of `state` inside `setState` will silently not work.
+has no Immer middleware, so direct mutation of `state` inside `setState` will silently not work.
 
 ### What real servers do
 
@@ -203,11 +204,11 @@ tests/
   store/        # Store action/handler tests
   components/   # Component integration tests
   protocol/     # IRC mode/protocol tests
-  setup.ts      # Global mocks (WebSocket, window, matchMedia, RAF)
+  setup.ts      # Global mocks (matchMedia, observers, localStorage, media elements)
 ```
 
 Run: `npm run test`. Add tests for any business logic, hooks, and media/URL handling.
-`requestAnimationFrame` is mocked as `setTimeout(cb, 0)` in `tests/setup.ts` —
+`requestAnimationFrame` is jsdom's own timer-based one —
 always cancel nested RAFs in effect cleanup to avoid post-unmount setState errors.
 
 Test a decision with fixed inputs. When it depends on randomness, extract it into a pure function
@@ -493,11 +494,10 @@ Write the complete translated file back.
 ### Adding a new locale
 
 1. Add the code to `locales` array in `lingui.config.ts`.
-2. Add it to `SUPPORTED` in `src/main.tsx`.
-3. Add an `<option>` in the Language `<select>` in `src/components/ui/UserSettings.tsx`.
-4. Run `npm run i18n:extract` → creates the new `.po` file.
-5. Translate it (see above).
-6. Run `npm run i18n:compile`.
+2. Add the code and the language's own name to `LOCALES` in `src/components/pages/SettingsPage.tsx`.
+3. Run `npm run i18n:extract` → creates the new `.po` file.
+4. Translate it (see above).
+5. Run `npm run i18n:compile`.
 
 ### CI checks
 

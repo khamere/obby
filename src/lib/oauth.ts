@@ -10,8 +10,8 @@
 //  3. caller stores the result on its ServerConfig.oauth and reconnects
 //
 // The redirect URI must be registered with the IdP. If the caller doesn't
-// override it we use `<origin>/oauth/callback`, which the SPA serves via
-// the OAuthCallback component.
+// override it we use `<origin>/oauth/callback`, which is the static page
+// public/oauth/callback/index.html.
 
 import type { ServerOAuthConfig } from "../types";
 
