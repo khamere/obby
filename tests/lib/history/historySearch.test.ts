@@ -416,6 +416,30 @@ describe("keeping the index in sync", () => {
     ).toEqual([]);
     expect(await termCount()).toBe(5);
   });
+
+  it("keeps the rows when the server it was parked from takes it back", async () => {
+    await seed();
+    await db.parkServerHistory("s1", "irc.test:6667");
+    expect(await db.adoptParkedHistory("irc.test:6667", "s1")).toBe(true);
+    expect(
+      await ids({ text: "alpha", scope: { kind: "network", serverId: "s1" } }),
+    ).toEqual(["m2", "m1"]);
+    expect(await termCount()).toBe(5);
+    expect(await db.adoptParkedHistory("irc.test:6667", "s1")).toBe(false);
+  });
+
+  it("keeps the rows with a server that comes back under the parked id at another address", async () => {
+    await seed();
+    await db.parkServerHistory("s1", "irc.test:6667");
+    expect(await db.adoptParkedHistory("other.test:6667", "s1")).toBe(true);
+    expect(await db.adoptParkedHistory("irc.test:6667", "s9")).toBe(false);
+    expect(
+      await ids({ text: "alpha", scope: { kind: "network", serverId: "s1" } }),
+    ).toEqual(["m2", "m1"]);
+    expect(
+      await ids({ text: "alpha", scope: { kind: "network", serverId: "s9" } }),
+    ).toEqual([]);
+  });
 });
 
 describe("upgrading from version 1", () => {

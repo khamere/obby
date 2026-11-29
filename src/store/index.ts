@@ -1797,6 +1797,8 @@ const useStore = create<AppState>((set, get) => ({
       const updatedServers = savedServers.filter((s) => s.id !== server.id);
 
       updatedServers.push({
+        // We keep every saved field this connection does not set, such as the accent colour.
+        ...savedServer,
         id: server.id,
         name: server.name,
         host: urlHost, // Always save as full URL
@@ -1807,14 +1809,8 @@ const useStore = create<AppState>((set, get) => ({
         channels: channelsToJoin,
         saslAccountName,
         saslPassword,
-        // Preserve existing oper credentials and warning preferences
-        operUsername: savedServer?.operUsername,
-        operPassword: savedServer?.operPassword,
-        operOnConnect: savedServer?.operOnConnect,
-        skipLocalhostWarning: savedServer?.skipLocalhostWarning,
-        skipLinkSecurityWarning: savedServer?.skipLinkSecurityWarning,
-        leftChannels: savedServer?.leftChannels,
-        skipNickPrompt: savedServer?.skipNickPrompt,
+        // Connecting a server turns it on.
+        enabled: undefined,
         // Preserve existing addedAt timestamp or set current time for new servers
         addedAt: savedServer?.addedAt || Date.now(),
         oauth: mergedOauth ?? savedServer?.oauth,
@@ -1892,6 +1888,17 @@ const useStore = create<AppState>((set, get) => ({
     } catch (error) {
       if (error instanceof ConnectionClosedError) {
         set({ isConnecting: false });
+        throw error;
+      }
+      // A server that never connected has no saved login to retry with, so
+      // we take its entry back and the form keeps what was typed.
+      if (newServerId && !existingSavedServer) {
+        get().deleteServer(newServerId);
+        set({
+          isConnecting: false,
+          connectionError:
+            error instanceof Error ? error.message : "Unknown error",
+        });
         throw error;
       }
       // Even if connection fails, add the server to the store as disconnected
@@ -3611,7 +3618,6 @@ const useStore = create<AppState>((set, get) => ({
         console.error(`No saved configuration found for server ${serverId}`, {
           host: server.host,
           port: server.port,
-          savedServers,
         });
         throw new Error(`No saved configuration found for server ${serverId}`);
       }

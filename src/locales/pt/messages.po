@@ -3415,8 +3415,8 @@ msgid "is now known as **{newNick}**"
 msgstr "agora é conhecido como **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "O histórico de conversas salvo permanece neste dispositivo. Uma rede adicionada novamente só o recupera se o bouncer der a ela o mesmo ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "O histórico de conversas salvo permanece neste dispositivo. Uma rede adicionada novamente com o mesmo servidor, apelido e nome de usuário desta o recupera."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
