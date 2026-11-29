@@ -160,3 +160,18 @@ describe("members kicked", () => {
     expect(typingNames()).toEqual([]);
   });
 });
+
+describe("joining a channel we are in under other letter case", () => {
+  test("keeps one channel and one order entry", () => {
+    seed();
+    useStore.getState().joinChannel(SERVER, "#CHAN");
+    const held = (
+      clientServers().get(SERVER) as { channels: Channel[] }
+    ).channels.map((c) => c.name);
+    expect(held).toEqual([TYPED]);
+    expect(useStore.getState().channelOrder[SERVER]).toEqual([TYPED]);
+    expect(
+      useStore.getState().servers.find((s) => s.id === SERVER)?.channels,
+    ).toHaveLength(1);
+  });
+});

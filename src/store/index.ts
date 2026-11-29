@@ -2092,7 +2092,7 @@ const useStore = create<AppState>((set, get) => ({
 
         // Update channelOrder state to include the new channel
         const currentOrder = state.channelOrder[serverId] || [];
-        if (!currentOrder.includes(channel.name)) {
+        if (!currentOrder.some(isSameChannel)) {
           const newChannelOrder = {
             ...state.channelOrder,
             [serverId]: [...currentOrder, channel.name],
