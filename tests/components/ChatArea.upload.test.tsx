@@ -540,4 +540,21 @@ describe("a file sent to the network's token file host", () => {
     await waitFor(() => expect(uploadFile).toHaveBeenCalled());
     expect(vi.mocked(uploadFile).mock.calls[0][1].info).toEqual(policy);
   });
+
+  it("uploads with the policy it re-checked a refused file against", async () => {
+    vi.mocked(fetchUploadInfo).mockImplementation(async (_, options) =>
+      options?.refresh ? null : { ...policy, allowed_extensions: [".png"] },
+    );
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [new File(["hello"], "note.txt", { type: "text/plain" })],
+      },
+    });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    await waitFor(() => expect(uploadFile).toHaveBeenCalled());
+    expect(vi.mocked(uploadFile).mock.calls[0][1].info).toBeNull();
+  });
 });

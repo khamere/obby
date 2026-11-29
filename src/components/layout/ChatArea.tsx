@@ -1592,15 +1592,14 @@ export const ChatArea: React.FC<{
           // encrypted attachment is the ciphertext under its own extension.
           // Checking the original would clear a jpeg the host never sees and
           // then fail on the upload it does.
-          let validationError = validateFileAgainstInfo(upload, info);
+          let fileInfo = info;
+          let validationError = validateFileAgainstInfo(upload, fileInfo);
           if (validationError && filehostUrl) {
             // The policy is a server setting that can change while this tab is
             // open, so a refusal is re-checked against a fresh copy before it
             // stops an upload the host would now take.
-            const current = await fetchUploadInfo(filehostUrl, {
-              refresh: true,
-            });
-            validationError = validateFileAgainstInfo(upload, current);
+            fileInfo = await fetchUploadInfo(filehostUrl, { refresh: true });
+            validationError = validateFileAgainstInfo(upload, fileInfo);
           }
           if (validationError) {
             uploadAbortsRef.current.delete(job.id);
@@ -1629,7 +1628,7 @@ export const ChatArea: React.FC<{
                   // biome-ignore lint/style/noNonNullAssertion: filehostUrl is set when neither userHost nor tokenlessEndpoint is (guarded above)
                   filehostUrl: filehostUrl!,
                   bearerToken: tokens[jobIdx],
-                  info,
+                  info: fileInfo,
                   signal: ac.signal,
                   onProgress,
                 });
