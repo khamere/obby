@@ -25,4 +25,15 @@ describe("index.html", () => {
       expect(icon.getAttribute("type")).toBe(typeForExtension[extension]);
     }
   });
+
+  // The page icon is also the server rail logo, so every cold start downloads it.
+  it("points the page icon at a small image", () => {
+    for (const icon of page.querySelectorAll('link[rel~="icon"]')) {
+      const file = readFileSync(`public${icon.getAttribute("href")}`);
+      expect(file.length).toBeLessThan(20_000);
+      if (file.subarray(1, 4).toString() === "PNG") {
+        expect(file.readUInt32BE(16)).toBeLessThanOrEqual(192);
+      }
+    }
+  });
 });
