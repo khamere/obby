@@ -4944,6 +4944,10 @@ msgstr "Войти могут только вошедшие в аккаунт (�
 msgid "Only members with this rank or higher see this message"
 msgstr "Это сообщение видят только участники с этим рангом или выше"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Поиск выполнен только по сообщениям, сохранённым на этом устройстве."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Поддерживаются только защищённые WebSocket-соединения"

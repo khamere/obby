@@ -4944,6 +4944,10 @@ msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
 msgid "Only members with this rank or higher see this message"
 msgstr "Tuto zprávu vidí jen členové s touto hodností nebo vyšší"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Prohledány byly jen zprávy uložené v tomto zařízení."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Jsou podporovány pouze zabezpečené websocket připojení"

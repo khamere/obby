@@ -4944,6 +4944,10 @@ msgstr "Nur angemeldete (registrierte) Nutzer dürfen beitreten."
 msgid "Only members with this rank or higher see this message"
 msgstr "Nur Mitglieder mit diesem Rang oder höher sehen diese Nachricht"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Durchsucht wurden nur Nachrichten, die auf diesem Gerät gespeichert sind."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Nur sichere Websockets werden unterstützt"

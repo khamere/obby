@@ -4944,6 +4944,10 @@ msgstr "只有已登录（已注册）的用户才能加入。"
 msgid "Only members with this rank or higher see this message"
 msgstr "只有此等级或更高等级的成员能看到这条消息"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "仅搜索了保存在此设备上的消息。"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "仅支持安全的 WebSocket 连接"

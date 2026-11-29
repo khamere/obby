@@ -4944,6 +4944,10 @@ msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
 msgid "Only members with this rank or higher see this message"
 msgstr "Vain tämän tai korkeamman arvon jäsenet näkevät tämän viestin"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Haku kattoi vain tälle laitteelle tallennetut viestit."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Vain suojatut WebSocket-yhteydet ovat tuettuja"

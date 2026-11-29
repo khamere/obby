@@ -4944,6 +4944,10 @@ msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 msgid "Only members with this rank or higher see this message"
 msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Au fost căutate doar mesajele salvate pe acest dispozitiv."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"
