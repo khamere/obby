@@ -305,6 +305,162 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
     });
   });
 
+  describe("a page edge inside a millisecond on a server that pages by time only", () => {
+    // Lines from `from` to `to` share one millisecond, every other line has a second of its own.
+    const burst = (from: number, to: number) => (index: number) =>
+      BASE + (index >= from && index <= to ? from : index) * 1000;
+
+    it("brings the lines of the oldest millisecond the newest page cut in two", async () => {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 299);
+      timeOf = burst(220, 299);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(250, 299)));
+
+      await w.history.loadOlderMessages(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(250),
+      );
+
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(170, 299)));
+      expect(await w.saved()).toEqual(ids(170, 299));
+    });
+
+    it("saves the start of a millisecond ahead of its lines we held", async () => {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 299);
+      timeOf = burst(200, 299);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(250, 299)));
+
+      await w.history.loadOlderMessages(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(250),
+      );
+
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 299)));
+      await vi.waitFor(async () =>
+        expect(await w.saved()).toEqual(ids(150, 299)),
+      );
+    });
+
+    it("brings the lines of the edge millisecond while filling a gap after a reconnect", async () => {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 99);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(50, 99)));
+
+      w.world.has = range(0, 299);
+      timeOf = burst(220, 299);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(50, 299)));
+      expect(await w.saved()).toEqual(ids(50, 299));
+    });
+
+    it("brings the newer lines of the millisecond a forward fill starts from", async () => {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 60);
+      timeOf = burst(40, 99);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(11, 60)));
+      // The chat is closed while lines 61 to 199 arrive, and the newest page leaves a gap after line 60.
+      w.useStore.setState({ messages: {} });
+      w.world.has = range(0, 199);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 199)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
+      );
+
+      await w.history.showSavedMessagesAround(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(30),
+      );
+      expect(w.shown().at(-1)).toBe("m60");
+      await w.history.loadNewerMessages(w.useStore, SERVER, "#chan");
+
+      await vi.waitFor(() => expect(w.shown()).toContain("m100"));
+      expect(w.shown()).toEqual(expect.arrayContaining(ids(61, 99)));
+    });
+
+    it("brings a millisecond a forward fill starts from when one page from either end cannot hold it", async () => {
+      const w = await boot({ refs: "timestamp" });
+      timeOf = burst(40, 119);
+      w.world.has = range(0, 49);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 49)));
+      w.useStore.setState({ messages: {} });
+      w.world.has = range(0, 199);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 199)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
+      );
+      await w.history.showSavedMessagesAround(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(20),
+      );
+
+      await w.history.loadNewerMessages(w.useStore, SERVER, "#chan");
+
+      await vi.waitFor(async () =>
+        expect(await w.saved()).toEqual(ids(0, 199)),
+      );
+    });
+
+    it("brings the lines a forward fill leaves inside the millisecond of the gap's newer edge", async () => {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 60);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(11, 60)));
+      w.useStore.setState({ messages: {} });
+      w.world.has = range(0, 199);
+      timeOf = burst(100, 199);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 199)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
+      );
+      await w.history.showSavedMessagesAround(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(30),
+      );
+
+      await w.history.loadNewerMessages(w.useStore, SERVER, "#chan");
+
+      await vi.waitFor(async () =>
+        expect(await w.saved()).toEqual(ids(11, 199)),
+      );
+    });
+
+    it("brings the lines a reconnect fill leaves inside the millisecond of the gap's older edge", async () => {
+      const w = await boot({ refs: "timestamp" });
+      timeOf = burst(50, 99);
+      w.world.has = range(0, 59);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(10, 59)));
+
+      w.world.has = range(0, 229);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(10, 229)));
+      await vi.waitFor(async () =>
+        expect(await w.saved()).toEqual(ids(10, 229)),
+      );
+    });
+  });
+
   describe("a newest page at the message cap", () => {
     it.each([
       ["#chan", KEY, "chan-1"],

@@ -87,6 +87,7 @@ type GapFill = {
   gap?: HistoryGap;
   pagesLeft?: number;
   isDiskOnly?: boolean;
+  isEdgeMillisecond?: boolean;
   onSettled?: (isSaved: boolean, page?: HistoryPage) => void;
 };
 
@@ -187,6 +188,15 @@ function requestPageBefore(
 ): boolean {
   if (fill?.gap && isGapBeingFilled(serverId, target, fill.gap.id))
     return false;
+  const isCut =
+    !fill?.isEdgeMillisecond && cutsMillisecond(serverId, target, before);
+  const edgeFill = (): GapFill => ({
+    isDiskOnly: fill?.isDiskOnly,
+    isEdgeMillisecond: true,
+  });
+  // The lines missing at the edge are the oldest of its millisecond, so the start of it lands before the page is read and its end, which only a long burst reaches, after.
+  if (isCut)
+    requestPageAfter(serverId, target, "AFTER", before - 1, edgeFill());
   nextGapFill = fill;
   nextMsgidTime = msgid === undefined ? undefined : before;
   nextBefore = before;
@@ -199,6 +209,8 @@ function requestPageBefore(
   nextGapFill = undefined;
   nextMsgidTime = undefined;
   nextBefore = undefined;
+  if (isCut && isSent)
+    requestPageBefore(serverId, target, before + 1, edgeFill(), false);
   return isSent;
 }
 
@@ -222,6 +234,85 @@ function requestPageAfter(
   nextGapFill = undefined;
   nextMsgidTime = undefined;
   return isSent;
+}
+
+// A page asked from a time leaves out every line of that millisecond, and on a
+// server that pages by time only a page edge can cut a burst of lines sharing
+// one millisecond in two, so we ask for that millisecond from its start and
+// from its end as well and drop the lines we hold there by msgid.
+function pagesByTimeWithMsgids(serverId: string): boolean {
+  return (
+    !ircClient.canPageByMsgid(serverId) && !historyWithoutMsgids.has(serverId)
+  );
+}
+
+function cutsMillisecond(serverId: string, target: string, time: number) {
+  return (
+    pagesByTimeWithMsgids(serverId) && shownLinesAt(serverId, target, time) > 1
+  );
+}
+
+function requestMillisecond(
+  serverId: string,
+  target: string,
+  time: number,
+  fill: () => GapFill,
+): boolean {
+  const fromStart = requestPageAfter(
+    serverId,
+    target,
+    "AFTER",
+    time - 1,
+    fill(),
+  );
+  return (
+    requestPageBefore(serverId, target, time + 1, fill(), false) && fromStart
+  );
+}
+
+async function heldLinesAt(serverId: string, target: string, time: number) {
+  const rows = await eventRowsAfter(serverId, target.toLowerCase(), time, 2);
+  return rows.filter((row) => row.time === time).length;
+}
+
+// A fill that stops inside the millisecond of its gap's far edge, short of the lines we hold there, can leave lines of that millisecond between the two, so we fetch it whole before the fill settles.
+function fetchMillisecond(
+  serverId: string,
+  target: string,
+  time: number,
+  isDiskOnly: boolean | undefined,
+): Promise<void> {
+  return new Promise((resolve) => {
+    let pagesLeft = 2;
+    const done = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, SEARCH_FILL_TIMEOUT_MS);
+    const settle = () => {
+      pagesLeft -= 1;
+      if (pagesLeft === 0) done();
+    };
+    if (
+      !requestMillisecond(serverId, target, time, () => ({
+        isDiskOnly,
+        isEdgeMillisecond: true,
+        onSettled: settle,
+      }))
+    )
+      done();
+  });
+}
+
+function shownLinesAt(serverId: string, target: string, time: number): number {
+  const conversation =
+    registeredStore && findConversation(registeredStore, serverId, target);
+  if (!registeredStore || !conversation) return 0;
+  const { messages, historyWindows } = registeredStore.getState();
+  return [
+    ...(messages[conversation.key] ?? []),
+    ...(historyWindows[conversation.key]?.present ?? []),
+  ].filter((message) => message.msgid && messageTime(message) === time).length;
 }
 
 // A server answers a msgid it no longer holds with an empty page, the same
@@ -698,9 +789,16 @@ async function saveHistoryPage(
         .map((row) => row.time)
         .filter((time) => time > oldest && time < newest),
     );
-    // A page inside one millisecond has no second edge to tell its side, so we place it by the line it was asked from: asked from an earlier time the page starts that millisecond, and asked from a later time it ends it.
+    // A page inside one millisecond has no second edge to tell its side, so we place it by the line it was asked from: asked from an earlier time the page starts that millisecond, and asked from a later time it ends it. A page of an edge millisecond was asked from the millisecond before or after it.
     const askedFrom =
-      request?.kind === "latest" ? undefined : request?.msgidTime;
+      request?.kind === "latest"
+        ? undefined
+        : (request?.msgidTime ??
+          (request?.fill?.isEdgeMillisecond
+            ? request.kind === "after"
+              ? oldest - 1
+              : request.before
+            : undefined));
     const heldInOneMs =
       request?.kind === "after" && askedFrom !== undefined && askedFrom < oldest
         ? "behind"
@@ -756,6 +854,11 @@ async function saveHistoryPage(
       page.newest,
       page.msgids,
     );
+  // The page asked beside an edge millisecond settles the gaps and the offer of older history.
+  if (request && request.kind !== "latest" && request.fill?.isEdgeMillisecond) {
+    request.fill.onSettled?.(true, page);
+    return;
+  }
   if (request?.kind === "before" && request.before !== undefined)
     await settleGapsBelow(key, target, request.before, page, request.fill?.gap);
   if (request?.kind === "latest") {
@@ -795,8 +898,15 @@ async function saveHistoryPage(
         inserted,
         canResumeFromEdge: canPageByMsgid && !!page.newestMsgid,
       });
-    if (filled && decision?.kind === "close") await deleteGap(filled.id);
-    else if (filled && decision?.kind === "shrink") {
+    if (filled && decision?.kind === "close") {
+      await deleteGap(filled.id);
+      if (
+        page.newest === filled.to &&
+        inserted[inserted.length - 1] &&
+        pagesByTimeWithMsgids(serverId)
+      )
+        await fetchMillisecond(serverId, target, filled.to, true);
+    } else if (filled && decision?.kind === "shrink") {
       const gap = {
         ...filled,
         from: decision.from,
@@ -821,6 +931,17 @@ async function saveHistoryPage(
       });
     if (filled && decision?.kind === "close") {
       await deleteGap(filled.id);
+      if (
+        page.oldest === filled.from &&
+        inserted.every((wasNew) => wasNew) &&
+        pagesByTimeWithMsgids(serverId)
+      )
+        await fetchMillisecond(
+          serverId,
+          target,
+          filled.from,
+          request.fill.isDiskOnly,
+        );
     } else if (filled && decision?.kind === "shrink") {
       const gap = {
         ...filled,
@@ -1563,13 +1684,18 @@ function fetchForwardToDisk(
     // A disconnect dropped this fetch, or an earlier request for the gap is still queued, and a second copy of a page would be read as its answer.
     if (forwardFetches.get(key) !== fetch) return false;
     if (isGapBeingFilled(serverId, target, current.id)) return false;
-    const page = fetchPageToDisk(
-      serverId,
-      target,
-      "AFTER",
-      Math.max(time, current.from),
-      current,
-    );
+    const from = Math.max(time, current.from);
+    // A window shows part of the rows we saved, so we count the saved ones in the millisecond the page starts from.
+    if (
+      pagesByTimeWithMsgids(serverId) &&
+      (await heldLinesAt(serverId, target, from)) > 1 &&
+      forwardFetches.get(key) === fetch
+    )
+      requestMillisecond(serverId, target, from, () => ({
+        isDiskOnly: true,
+        isEdgeMillisecond: true,
+      }));
+    const page = fetchPageToDisk(serverId, target, "AFTER", from, current);
     markSent();
     return page;
   })().finally(() => {
