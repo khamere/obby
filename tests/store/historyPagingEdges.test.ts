@@ -461,6 +461,62 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
     });
   });
 
+  describe("a refused forward fill", () => {
+    // The chat opens a window on line 30 with a gap from line 60 to the newest page.
+    async function windowBeforeGap(code: string) {
+      const w = await boot({ refs: "timestamp" });
+      w.world.has = range(0, 60);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(11, 60)));
+      w.useStore.setState({ messages: {} });
+      w.world.has = range(0, 199);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 199)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
+      );
+      await w.history.showSavedMessagesAround(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(30),
+      );
+      w.world.refuses = (subcommand) =>
+        subcommand === "AFTER" ? code : undefined;
+      return w;
+    }
+
+    it.each(["INVALID_PARAMS", "MESSAGE_ERROR"])(
+      "tells the list the page did not come and keeps the gap after %s",
+      async (code) => {
+        const w = await windowBeforeGap(code);
+        const onMissed = vi.fn();
+
+        await w.history.loadNewerMessages(
+          w.useStore,
+          SERVER,
+          "#chan",
+          onMissed,
+        );
+
+        expect(onMissed).toHaveBeenCalledTimes(1);
+        expect(w.requests("AFTER")).toHaveLength(1);
+        expect(await w.db.gapsFor(SERVER, "#chan")).toMatchObject([
+          { lost: false },
+        ]);
+        w.world.refuses = undefined;
+        await w.history.loadNewerMessages(
+          w.useStore,
+          SERVER,
+          "#chan",
+          onMissed,
+        );
+        expect(onMissed).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => expect(w.shown()).toContain("m61"));
+      },
+    );
+  });
+
   describe("a newest page at the message cap", () => {
     it.each([
       ["#chan", KEY, "chan-1"],

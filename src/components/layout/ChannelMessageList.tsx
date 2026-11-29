@@ -291,6 +291,11 @@ export const ChannelMessageList = forwardRef<
     if (windowPresent) windowPresentRef.current = windowPresent;
     const shownFirstIdRef = useRef<string | null>(null);
     const isLoadingNewerRef = useRef(false);
+    // The newest message id when a newer page we asked the server for did not come.
+    const missedNewerPageRef = useRef<{
+      newestId: string | null;
+      at: number;
+    } | null>(null);
 
     useEffect(() => {
       if (historyTarget) showSavedHistory(useStore, serverId, historyTarget);
@@ -1298,12 +1303,25 @@ export const ChannelMessageList = forwardRef<
       setIsFetchingMore(false);
     }, [channelMessages]);
 
-    const loadNewer = () => {
+    const loadNewer = (isReaderScrolling = false) => {
       if (!isDetached || !isActive || !historyTarget) return;
       if (isLoadingNewerRef.current) return;
+      const newestId =
+        useStore.getState().messages[channelKey]?.at(-1)?.id ?? null;
+      // We ask for a newer page that did not come again only when the reader scrolls, so a server that keeps refusing gets no requests on our own account.
+      const missed = missedNewerPageRef.current;
+      if (
+        missed?.newestId === newestId &&
+        (!isReaderScrolling ||
+          Date.now() - missed.at < REFUSED_PAGE_RETRY_WAIT_MS)
+      )
+        return;
+      missedNewerPageRef.current = null;
       isLoadingNewerRef.current = true;
       setIsLoadingNewer(true);
-      loadNewerMessages(useStore, serverId, historyTarget).finally(() => {
+      loadNewerMessages(useStore, serverId, historyTarget, () => {
+        missedNewerPageRef.current = { newestId, at: Date.now() };
+      }).finally(() => {
         isLoadingNewerRef.current = false;
         setIsLoadingNewer(false);
       });
@@ -1325,7 +1343,8 @@ export const ChannelMessageList = forwardRef<
       const container = messagesContainerRef.current;
       if (!container || container.clientHeight === 0) return;
       // Rows added below never move the held row, so we load newer ones while holding.
-      if (isScrolledToBottom(container, LOAD_AHEAD_PX)) loadNewer();
+      if (isScrolledToBottom(container, LOAD_AHEAD_PX))
+        loadNewer(isReaderScrolling);
       if (isHoldingRef.current) {
         // Rows landing above leave the held row in place, so we fill the placeholders in view.
         if (isTopSkeletonInView(container)) loadOlder(isReaderScrolling);

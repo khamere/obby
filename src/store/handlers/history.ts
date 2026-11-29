@@ -2136,11 +2136,14 @@ export async function showSavedMessagesAround(
   return "loaded";
 }
 
-// A short page means the window has reached the newest saved row.
+// A short page means the window has reached the newest saved row. A page we
+// ask the server for can fail to come, refused or cut off, and `onMissed`
+// tells the list so, which asks for it again only when the reader scrolls on.
 export async function loadNewerMessages(
   store: StoreApi<AppState>,
   serverId: string,
   target: string,
+  onMissed?: () => void,
 ): Promise<void> {
   const conversation = findConversation(store, serverId, target);
   const window =
@@ -2176,18 +2179,17 @@ export async function loadNewerMessages(
     return current?.until === window.until && current.jumpId === window.jumpId;
   };
   if (rows.length === 0 && hole) {
-    if (
-      serverSupportsChathistory(store.getState(), serverId) &&
-      (await fetchForwardToDisk(
-        store,
-        serverId,
-        target,
-        Math.max(window.until, hole.from),
-        hole,
-      ).isSaved) &&
-      isSameWindow()
-    )
-      await loadNewerMessages(store, serverId, target);
+    if (!serverSupportsChathistory(store.getState(), serverId)) return;
+    const isSaved = await fetchForwardToDisk(
+      store,
+      serverId,
+      target,
+      Math.max(window.until, hole.from),
+      hole,
+    ).isSaved;
+    if (!isSaved) onMissed?.();
+    else if (isSameWindow())
+      await loadNewerMessages(store, serverId, target, onMissed);
     return;
   }
   const newest = rows[rows.length - 1];
