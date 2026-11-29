@@ -1,6 +1,7 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUnreadTitle } from "../../src/hooks/useUnreadTitle";
+import { muteChat, resetMutesForTests, unmuteChat } from "../../src/lib/mutes";
 import useStore from "../../src/store";
 import type { Server } from "../../src/types";
 
@@ -174,6 +175,48 @@ describe("useUnreadTitle", () => {
     expect(document.title).toBe("(4) Obby");
     expect(setAppBadge).toHaveBeenLastCalledWith(4);
     expect(setAttribute).not.toHaveBeenCalled();
+  });
+
+  describe("a muted chat", () => {
+    const hash = { kind: "channel", name: "#a" } as const;
+    beforeEach(() => resetMutesForTests());
+    afterEach(() => {
+      resetMutesForTests();
+      vi.useRealTimers();
+    });
+
+    it("counts in neither the title nor the icon", () => {
+      muteChat("s1", hash, null);
+      const setAttribute = vi.spyOn(link, "setAttribute");
+      mount(plainUnread);
+      expect(document.title).toBe("Obby");
+      expect(setAttribute).not.toHaveBeenCalled();
+    });
+
+    it("counts again as soon as it is unmuted", () => {
+      muteChat("s1", hash, null);
+      mount(plainUnread);
+      act(() => unmuteChat("s1", hash));
+      expect(document.title).toBe("• Obby");
+    });
+
+    it("counts again when a timed mute runs out", () => {
+      vi.useFakeTimers();
+      muteChat("s1", hash, Date.now() + 60_000);
+      mount(plainUnread);
+      expect(document.title).toBe("Obby");
+      act(() => {
+        vi.advanceTimersByTime(60_001);
+      });
+      expect(document.title).toBe("• Obby");
+    });
+
+    it("gives a mention no count and no badge", () => {
+      muteChat("s2", { kind: "channel", name: "#z" }, null);
+      mount([secondServer]);
+      expect(document.title).toBe("Obby");
+      expect(setAppBadge).not.toHaveBeenCalled();
+    });
   });
 
   it("adds up every server", () => {

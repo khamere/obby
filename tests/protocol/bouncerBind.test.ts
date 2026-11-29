@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { IRCClient } from "../../src/lib/irc/IRCClient";
 
 // We don't need a real WS for this test — sendCapEnd / setPendingBouncerBind
@@ -49,6 +49,38 @@ describe("IRCClient sendCapEnd / pending BIND", () => {
       "CAP END",
       "BOUNCER BIND 43",
       "CAP END",
+    ]);
+  });
+});
+
+describe("network list updates on a bound connection", () => {
+  let client: IRCClient;
+  let sent: string[];
+  const offered =
+    "batch soju.im/bouncer-networks soju.im/bouncer-networks-notify";
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    client = new IRCClient();
+    sent = [];
+    // biome-ignore lint/suspicious/noExplicitAny: stub the raw send for assertion
+    (client as any).sendRaw = (_id: string, line: string) => sent.push(line);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("a connection bound to a network leaves the notify capability to the control connection", () => {
+    client.setPendingBouncerBind("child", "42");
+    client.onCapLs("child", offered, true);
+    expect(sent).toEqual(["CAP REQ :batch soju.im/bouncer-networks"]);
+  });
+
+  test("the control connection asks for the notify capability", () => {
+    client.onCapLs("control", offered, true);
+    expect(sent).toEqual([
+      "CAP REQ :batch soju.im/bouncer-networks soju.im/bouncer-networks-notify",
     ]);
   });
 });

@@ -154,13 +154,11 @@ export interface FolderSummary {
   hasUnread: boolean;
 }
 
-export function summarizeFolders<
-  T extends {
-    unreadCount: number;
-    isMentioned?: boolean;
-    mentionCount?: number;
-  },
->(entries: ChannelListEntry<T>[]): Map<string, FolderSummary> {
+/** `shown`: what a channel shows as unread, so a folder agrees with its rows. */
+export function summarizeFolders<T>(
+  entries: ChannelListEntry<T>[],
+  shown: (channel: T) => { unread: number; mentions: number },
+): Map<string, FolderSummary> {
   const summaries = new Map<string, FolderSummary>();
   let current: FolderSummary | null = null;
   for (const entry of entries) {
@@ -170,10 +168,10 @@ export function summarizeFolders<
       continue;
     }
     if (!current) continue;
-    const { channel } = entry;
+    const { unread, mentions } = shown(entry.channel);
     current.channelCount += 1;
-    if (channel.isMentioned) current.mentionCount += channel.mentionCount ?? 0;
-    if (channel.unreadCount > 0) current.hasUnread = true;
+    current.mentionCount += mentions;
+    if (unread > 0) current.hasUnread = true;
   }
   return summaries;
 }

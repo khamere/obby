@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
 import { forgetAutoAway, forgetExpectedBack } from "../../lib/autoAway";
 import { isLiveChannel } from "../../lib/channelFolders";
+import { maskCredentials } from "../../lib/irc/maskCredentials";
 import ircClient from "../../lib/ircClient";
 import { cannotBeChannelName } from "../../lib/ircUtils";
 import type { PrivateChat, Server } from "../../types";
@@ -133,7 +134,9 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
   );
 
   ircClient.on("rawLine", ({ serverId, direction, line }) => {
-    store.getState().appendRawLogLine({ serverId, direction, line });
+    store
+      .getState()
+      .appendRawLogLine({ serverId, direction, line: maskCredentials(line) });
   });
 
   ircClient.on("ISUPPORT", ({ serverId, key, value }) => {
