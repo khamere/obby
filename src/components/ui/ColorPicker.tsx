@@ -63,8 +63,9 @@ const ColorPicker: React.FC<{
       className={`grid grid-cols-8 ${isNarrowView ? "gap-3 mb-6" : "gap-2 mb-4"}`}
     >
       {ircColors.map((color, index) => {
-        const isSelected = selectedColor === color;
-        // There are duplicate colors due to things like 98 being the same as white (00)
+        // We mark only the first swatch of a repeated colour, since the formatter sends that code (98 repeats white, 00).
+        const isSelected =
+          ircColors.indexOf(selectedColor ?? "inherit") === index;
         const keyToken = `${color}-${index}`;
         return (
           <button

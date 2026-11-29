@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ColorPicker from "../../../src/components/ui/ColorPicker";
 import type { FormattingType } from "../../../src/lib/messageFormatter";
@@ -59,5 +59,19 @@ describe("ColorPicker", () => {
     expect(onSelect).toHaveBeenCalledWith("#009300", ["bold"]);
     fireEvent.click(screen.getByRole("button", { name: "Italic" }));
     expect(toggleFormatting).toHaveBeenCalledWith("italic");
+  });
+
+  it("marks exactly one swatch as chosen, the default one before any pick", () => {
+    const pressedSwatches = () =>
+      screen
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.getAttribute("aria-label"));
+
+    renderPicker(null);
+    expect(pressedSwatches()).toEqual(["Default colour"]);
+    cleanup();
+
+    renderPicker("#FFFFFF");
+    expect(pressedSwatches()).toEqual(["White"]);
   });
 });
