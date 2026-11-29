@@ -68,9 +68,10 @@ function isAlreadyProcessed(
   );
 }
 
-// A mention in the open channel of a visible window has been seen as it
-// arrived; anywhere else it waits in the jump bar. One from a muted channel
-// is kept for the inbox's muted list and never waits anywhere.
+// A mention in the open channel of a visible window, read at its newest
+// lines, has been seen as it arrived; anywhere else it waits in the jump bar.
+// One from a muted channel is kept for the inbox's muted list and never waits
+// anywhere.
 function recordChannelMention(
   store: StoreApi<AppState>,
   message: Message,
@@ -78,6 +79,10 @@ function recordChannelMention(
   isActiveChannel: boolean,
 ): void {
   const isMuted = isSilenced(message.serverId, message.channelId, true);
+  const isInView =
+    isActiveChannel &&
+    !store.getState().ui.isChatAwayFromPresent &&
+    document.visibilityState === "visible";
   store.getState().recordMention({
     messageId: message.id,
     msgid: message.msgid,
@@ -87,8 +92,7 @@ function recordChannelMention(
     sender: message.userId,
     content: message.content,
     timestamp: new Date(message.timestamp).toISOString(),
-    seen:
-      isMuted || (isActiveChannel && document.visibilityState === "visible"),
+    seen: isMuted || isInView,
   });
 }
 

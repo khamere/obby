@@ -951,7 +951,7 @@ const preferenceSettings: SettingDefinition[] = [
     category: "data",
     subcategory: "History",
     title: msg`History disk limit`,
-    description: msg`Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached.`,
+    description: msg`Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached.`,
     type: "select",
     defaultValue: 500,
     options: [
