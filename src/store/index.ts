@@ -2756,9 +2756,18 @@ const useStore = create<AppState>((set, get) => ({
         const channelExists =
           selectedChannelId &&
           server.channels.some((c) => c.id === selectedChannelId);
-        const privateChatExists =
-          selectedPrivateChatId &&
-          server.privateChats?.some((pc) => pc.id === selectedPrivateChatId);
+        // A chat keeps the id it got under its peer's first nick, so we find the saved chat by the nick we saved with it.
+        const savedNick =
+          serverSelection.selectedPrivateChatUsername?.toLowerCase();
+        const savedPrivateChat = selectedPrivateChatId
+          ? server.privateChats?.find((pc) =>
+              savedNick
+                ? pc.username.toLowerCase() === savedNick
+                : pc.id === selectedPrivateChatId,
+            )
+          : undefined;
+        if (savedPrivateChat) selectedPrivateChatId = savedPrivateChat.id;
+        const privateChatExists = !!savedPrivateChat;
 
         if (!channelExists && !privateChatExists) {
           selectedChannelId = server.channels[0]?.id || null;

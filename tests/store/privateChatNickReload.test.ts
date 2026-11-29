@@ -144,4 +144,34 @@ describe("a private chat whose peer changed nick", () => {
     expect(chats.map((pc) => pc.username)).toEqual(["erin"]);
     expect(chats.find((pc) => pc.id === selectedId)?.username).toBe("erin");
   });
+
+  test("a network loaded in the background selects the pinned chat under the new nick when the user switches to it", () => {
+    feed(":dave!u@host.example NICK erin");
+
+    // A fresh page with another network in front.
+    seed([]);
+    useStore.setState((state) => ({
+      ui: {
+        ...state.ui,
+        selectedServerId: "other-srv",
+        perServerSelections: storage.uiSelections.load().perServerSelections,
+      },
+    }));
+    ircClient.triggerEvent("ready", {
+      serverId,
+      serverName: host,
+      nickname: "me",
+    });
+    // Someone else takes the old nick and writes to us.
+    feed(":dave!u@other.example PRIVMSG me :hi");
+    useStore.getState().selectServer(serverId);
+
+    const state = useStore.getState();
+    const selectedId =
+      state.ui.perServerSelections[serverId]?.selectedPrivateChatId;
+    expect(
+      state.servers[0].privateChats?.find((pc) => pc.id === selectedId)
+        ?.username,
+    ).toBe("erin");
+  });
 });
