@@ -22,6 +22,7 @@ async fn open_external_url(_app: tauri::AppHandle, url: String) -> Result<(), St
     use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{NSString, NSURL};
 
+    check_web_url(&url)?;
     let ns_url = NSURL::URLWithString(&NSString::from_str(&url)).ok_or("invalid url")?;
     if NSWorkspace::sharedWorkspace().openURL(&ns_url) {
         Ok(())
@@ -35,16 +36,50 @@ async fn open_external_url(_app: tauri::AppHandle, url: String) -> Result<(), St
 async fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
 
+    check_web_url(&url)?;
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|e| e.to_string())
 }
 
+/// Chat links can name anything, so the system is only ever asked to open a web page.
+fn check_web_url(url: &str) -> Result<(), String> {
+    match tauri::Url::parse(url) {
+        Ok(parsed) if matches!(parsed.scheme(), "http" | "https") => Ok(()),
+        _ => Err("only http and https links can be opened".into()),
+    }
+}
+
+/// The largest file we save from a link, so a server that never stops sending cannot fill memory.
+const DOWNLOAD_MAX_BYTES: usize = 512 * 1024 * 1024;
+const DOWNLOAD_CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+const DOWNLOAD_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+fn append_capped(buffer: &mut Vec<u8>, chunk: &[u8], cap: usize) -> Result<(), String> {
+    if buffer.len() + chunk.len() > cap {
+        return Err(format!(
+            "the file is larger than {} MB",
+            cap / (1024 * 1024)
+        ));
+    }
+    buffer.extend_from_slice(chunk);
+    Ok(())
+}
+
 #[tauri::command]
 async fn download_image(app: tauri::AppHandle, url: String) -> Result<String, String> {
-    let response = reqwest::get(&url).await.map_err(|e| e.to_string())?;
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-    save_bytes(app, extract_filename(&url), bytes.to_vec()).await?;
+    check_web_url(&url)?;
+    let client = reqwest::Client::builder()
+        .connect_timeout(DOWNLOAD_CONNECT_TIMEOUT)
+        .read_timeout(DOWNLOAD_READ_TIMEOUT)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut response = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        append_capped(&mut bytes, &chunk, DOWNLOAD_MAX_BYTES)?;
+    }
+    save_bytes(app, safe_file_name(&extract_filename(&url), "image"), bytes).await?;
     Ok(String::new())
 }
 
@@ -68,9 +103,19 @@ async fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> R
         .and_then(|value| value.to_str().ok())
         .and_then(|value| base64::engine::general_purpose::STANDARD.decode(value).ok())
         .and_then(|name| String::from_utf8(name).ok())
+        .unwrap_or_default();
+    save_bytes(app, safe_file_name(&filename, "file"), bytes).await
+}
+
+/// Keeps only the last part of a name the webview suggests, since iOS writes the
+/// file under that name into a directory of ours before sharing it.
+fn safe_file_name(name: &str, fallback: &str) -> String {
+    std::path::Path::new(name)
+        .file_name()
+        .and_then(|name| name.to_str())
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "file".into());
-    save_bytes(app, filename, bytes).await
+        .unwrap_or(fallback)
+        .to_string()
 }
 
 fn extract_filename(url: &str) -> String {
@@ -246,6 +291,103 @@ fn write_bytes_to_content_uri(bytes: &[u8], uri_str: &str) -> Result<(), String>
     Ok(())
 }
 
+/// Whether the main window may go to `url`. The window only ever shows the app,
+/// so a link that slips past the chat's own handling must not replace it with
+/// another site. A frame's navigation reaches us the same way as the window's,
+/// so the sites the CSP lets us frame stay reachable.
+fn navigation_allowed(url: &tauri::Url, csp: &str, dev_url: Option<&tauri::Url>) -> bool {
+    if !matches!(url.scheme(), "http" | "https" | "file") {
+        return true;
+    }
+    if url.scheme() != "file" && url.host_str() == Some("tauri.localhost") {
+        return true;
+    }
+    if dev_url.is_some_and(|dev_url| dev_url.origin() == url.origin()) {
+        return true;
+    }
+    frame_sources(csp).any(|source| csp_source_matches(source, url))
+}
+
+fn frame_sources(csp: &str) -> impl Iterator<Item = &str> {
+    csp.split(';')
+        .find_map(|directive| {
+            let mut parts = directive.split_whitespace();
+            parts
+                .next()
+                .filter(|name| name.eq_ignore_ascii_case("frame-src"))
+                .map(|_| parts)
+        })
+        .into_iter()
+        .flatten()
+}
+
+/// Matches a CSP host or scheme source such as `https://*.example.com`,
+/// `http://localhost:*` or `https:`. Keywords like `'self'` match nothing here.
+fn csp_source_matches(source: &str, url: &tauri::Url) -> bool {
+    if source.starts_with('\'') {
+        return false;
+    }
+    if source == "*" {
+        return matches!(url.scheme(), "http" | "https");
+    }
+    if let Some(scheme) = source.strip_suffix(':') {
+        return url.scheme().eq_ignore_ascii_case(scheme);
+    }
+    let (scheme, rest) = match source.split_once("://") {
+        Some((scheme, rest)) => (Some(scheme), rest),
+        None => (None, source),
+    };
+    match scheme {
+        Some(scheme) if !url.scheme().eq_ignore_ascii_case(scheme) => return false,
+        None if !matches!(url.scheme(), "http" | "https") => return false,
+        _ => {}
+    }
+    let host_port = rest.split('/').next().unwrap_or_default();
+    let (host, port) = match host_port.rsplit_once(':') {
+        Some((host, port)) => (host, Some(port)),
+        None => (host_port, None),
+    };
+    let Some(url_host) = url.host_str() else {
+        return false;
+    };
+    let host_matches = match host.strip_prefix("*.") {
+        Some(suffix) => url_host
+            .to_ascii_lowercase()
+            .ends_with(&format!(".{}", suffix.to_ascii_lowercase())),
+        None => url_host.eq_ignore_ascii_case(host),
+    };
+    let port_matches = match port {
+        Some("*") => true,
+        Some(port) => port.parse::<u16>().ok() == url.port_or_known_default(),
+        None => url.port().is_none(),
+    };
+    host_matches && port_matches
+}
+
+fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("navigation-guard")
+        .on_navigation(|webview, url| {
+            if webview.label() != "main" {
+                return true;
+            }
+            let config = webview.config();
+            let csp = config
+                .app
+                .security
+                .csp
+                .as_ref()
+                .map(|csp| csp.to_string())
+                .unwrap_or_default();
+            let dev_url = config.build.dev_url.as_ref().filter(|_| tauri::is_dev());
+            let allowed = navigation_allowed(url, &csp, dev_url);
+            if !allowed {
+                log::warn!("refused to navigate the main window to {url}");
+            }
+            allowed
+        })
+        .build()
+}
+
 // use tauri_plugin_deep_link::DeepLinkExt;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -289,6 +431,7 @@ pub fn run() {
     }
 
     builder
+        .plugin(navigation_guard())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_os::init())
@@ -345,14 +488,115 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|_app, _event| {
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                screen_record::shut_down(&app.state::<screen_record::RecorderState>());
+            }
             // Clicking the dock icon brings back a window the tray hid.
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Reopen { .. } = _event {
-                if let Some(window) = _app.get_webview_window("main") {
+            if let tauri::RunEvent::Reopen { .. } = event {
+                if let Some(window) = app.get_webview_window("main") {
                     let _ = window.show();
                     let _ = window.set_focus();
                 }
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn configured_csp() -> String {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        config["app"]["security"]["csp"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    }
+
+    fn allowed(url: &str) -> bool {
+        navigation_allowed(&tauri::Url::parse(url).unwrap(), &configured_csp(), None)
+    }
+
+    #[test]
+    fn the_main_window_stays_on_the_app() {
+        assert!(allowed("tauri://localhost/index.html"));
+        assert!(allowed("http://tauri.localhost/"));
+        assert!(allowed("https://tauri.localhost/settings"));
+        assert!(allowed("about:blank"));
+        assert!(allowed("about:srcdoc"));
+        assert!(allowed("blob:tauri://localhost/0f1e"));
+        assert!(!allowed("https://attacker.example/phish"));
+        assert!(!allowed("HTTPS://ATTACKER.EXAMPLE/phish"));
+        assert!(!allowed("http://tauri.localhost.attacker.example/"));
+        assert!(!allowed("file:///etc/passwd"));
+    }
+
+    #[test]
+    fn frames_the_csp_allows_still_load() {
+        assert!(allowed("https://www.youtube-nocookie.com/embed/abc"));
+        assert!(allowed("https://w.soundcloud.com/player/?url=x"));
+        assert!(!allowed(
+            "https://www.youtube.com.attacker.example/embed/abc"
+        ));
+        assert!(!allowed("http://www.youtube-nocookie.com/embed/abc"));
+    }
+
+    #[test]
+    fn matches_csp_wildcards_and_ports() {
+        let csp = "default-src 'self'; frame-src 'self' https://*.vimeo.com http://localhost:* http://127.0.0.1 data:";
+        let check = |url: &str| navigation_allowed(&tauri::Url::parse(url).unwrap(), csp, None);
+        assert!(check("https://player.vimeo.com/video/1"));
+        assert!(!check("https://vimeo.com/1"));
+        assert!(check("http://localhost:41234/youtube-embed.html"));
+        assert!(check("http://127.0.0.1/page"));
+        assert!(!check("http://127.0.0.1:8080/page"));
+        assert!(!check("https://localhost:41234/"));
+        assert!(!navigation_allowed(
+            &tauri::Url::parse("https://player.vimeo.com/").unwrap(),
+            "default-src https:",
+            None
+        ));
+    }
+
+    #[test]
+    fn the_dev_server_counts_as_the_app_only_in_development() {
+        let dev_url = tauri::Url::parse("http://localhost:5173").unwrap();
+        let page = tauri::Url::parse("http://localhost:5173/index.html").unwrap();
+        assert!(navigation_allowed(&page, "", Some(&dev_url)));
+        assert!(!navigation_allowed(&page, "", None));
+    }
+
+    #[test]
+    fn opens_only_web_links() {
+        assert!(check_web_url("https://example.com/page").is_ok());
+        assert!(check_web_url("HTTP://EXAMPLE.COM/").is_ok());
+        assert!(check_web_url("file:///etc/passwd").is_err());
+        assert!(check_web_url("javascript:alert(1)").is_err());
+        assert!(check_web_url("smb://host/share").is_err());
+        assert!(check_web_url("not a url").is_err());
+    }
+
+    #[test]
+    fn a_download_stops_at_the_size_cap() {
+        let mut buffer = Vec::new();
+        assert!(append_capped(&mut buffer, &[0; 6], 10).is_ok());
+        assert!(append_capped(&mut buffer, &[0; 4], 10).is_ok());
+        assert!(append_capped(&mut buffer, &[0; 1], 10).is_err());
+        assert_eq!(buffer.len(), 10);
+    }
+
+    #[test]
+    fn a_suggested_file_name_cannot_leave_the_directory() {
+        assert_eq!(safe_file_name("photo.jpg", "file"), "photo.jpg");
+        assert_eq!(
+            safe_file_name("../../Library/Preferences/app.plist", "file"),
+            "app.plist"
+        );
+        assert_eq!(safe_file_name("/etc/hosts", "file"), "hosts");
+        assert_eq!(safe_file_name("..", "file"), "file");
+        assert_eq!(safe_file_name("", "image"), "image");
+    }
 }

@@ -84,6 +84,7 @@ const ServerTile: React.FC<{ server: DiscoverServer }> = ({ server }) => {
       <img
         src={iconUrl}
         alt=""
+        referrerPolicy="no-referrer"
         loading="lazy"
         onError={() => setHasIconFailed(true)}
         className="w-11 h-11 shrink-0 rounded-xl object-cover bg-discord-dark-300"
@@ -112,9 +113,13 @@ const DiscoverGrid = () => {
   const [servers, setServers] = useState<DiscoverServer[]>([]);
 
   useEffect(() => {
+    // A deployment that hides the server list never shows it, so we never ask for it.
+    if (__HIDE_SERVER_LIST__) return;
     const fetchServers = async () => {
       try {
-        const response = await fetch(`${SERVER_LIST_BASE}servers.json`);
+        const response = await fetch(`${SERVER_LIST_BASE}servers.json`, {
+          referrerPolicy: "no-referrer",
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch servers");
         }
