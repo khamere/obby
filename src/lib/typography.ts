@@ -56,12 +56,16 @@ const LINE_HEIGHTS: Record<LineSpacing, string> = {
 // value into a different CSS declaration, so it is ignored.
 const SAFE_FAMILY = /^[\p{L}\p{N} _.-]{1,64}$/u;
 
+export function isSafeFontFamily(custom: string): boolean {
+  return SAFE_FAMILY.test(custom.trim());
+}
+
 export function resolveFontFamily(preset: FontPreset, custom: string): string {
   if (preset !== "custom") {
     return FONT_STACKS[preset] ?? FONT_STACKS["roboto-mono"];
   }
   const name = custom.trim();
-  if (!SAFE_FAMILY.test(name)) return FONT_STACKS["roboto-mono"];
+  if (!isSafeFontFamily(name)) return FONT_STACKS["roboto-mono"];
   const generic = /mono|code|consol|courier/i.test(name)
     ? "monospace"
     : "sans-serif";

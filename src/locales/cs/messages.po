@@ -7488,6 +7488,10 @@ msgstr "Použijte alespoň {PASSWORD_MIN_LENGTH} znaků."
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Přihlásit se přes OAuth2 (SASL IRCV3BEARER)"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Použijte jen písmena, číslice, mezery, tečky, spojovníky a podtržítka. Do té doby se zobrazuje výchozí písmo."
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Použít fotku"
