@@ -22,8 +22,8 @@ export function registerModeHandler(
           : undefined;
         const historic = batch?.type === "chathistory";
         const timestamp = mtags?.time ? new Date(mtags.time) : new Date();
-        const isOwn =
-          ircClient.getNick(serverId)?.toLowerCase() === sender.toLowerCase();
+        const ownNick = ircClient.getNick(serverId)?.toLowerCase();
+        const isOwn = ownNick === sender.toLowerCase();
         handleChannelMode(
           serverId,
           server,
@@ -34,6 +34,7 @@ export function registerModeHandler(
           timestamp,
           historic,
           isOwn,
+          ownNick,
           useStore,
         );
       }
@@ -51,6 +52,7 @@ function handleChannelMode(
   timestamp: Date,
   historic: boolean,
   isOwn: boolean,
+  ownNick: string | undefined,
   useStore: typeof AppState,
 ) {
   const channel = server.channels.find((c: Channel) => c.name === channelName);
@@ -82,8 +84,10 @@ function handleChannelMode(
     channel,
     sender,
     changes,
+    statusModes,
     timestamp,
     isOwn,
+    ownNick,
     useStore,
   );
 }
@@ -526,8 +530,10 @@ function sendModeNotification(
   channel: Channel,
   sender: string,
   changes: ModeChange[],
+  statusModes: string,
   timestamp: Date,
   isOwn: boolean,
+  ownNick: string | undefined,
   useStore: typeof AppState,
 ) {
   // Group changes by action and reconstruct compact mode strings
@@ -564,6 +570,15 @@ function sendModeNotification(
       ? t`You set mode: ${modeParts.join(" ")}`
       : t`sets mode: ${modeParts.join(" ")}`,
     ...(isOwn && { isOwnEvent: true }),
+    ...(changes.some(
+      (change) =>
+        statusModes.includes(change.mode) &&
+        change.arg?.toLowerCase() === ownNick,
+    ) && { involvesUs: true }),
+    modeChanges: changes.map((change) => ({
+      ...change,
+      isStatus: statusModes.includes(change.mode),
+    })),
     timestamp,
     userId: sender,
     channelId: channel.id,

@@ -99,6 +99,7 @@ export interface GlobalSettings {
   showQuits: boolean;
   showKicks: boolean;
   showModeChanges: boolean;
+  collapseEvents: boolean;
   customMentions: string[];
   ignoreList: string[];
   keepHistory: boolean;

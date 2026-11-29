@@ -972,11 +972,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             (c) => c.name.toLowerCase() === channelName.toLowerCase(),
           );
           if (channel) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
+            appendMessage(store, serverId, channel.id, {
+              ...makeEventMessage(
                 "kick",
                 kickContent(
                   channelName,
@@ -991,7 +988,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 historical,
                 isOwnNick(serverId, target),
               ),
-            );
+              actor: username,
+              ...(isOwnNick(serverId, username) && { involvesUs: true }),
+            });
           }
         }
       }

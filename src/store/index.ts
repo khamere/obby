@@ -1635,6 +1635,7 @@ const useStore = create<AppState>((set, get) => ({
     showQuits: true,
     showKicks: true,
     showModeChanges: true,
+    collapseEvents: true,
     // Custom mentions
     customMentions: [],
     // Ignore list

@@ -741,6 +741,24 @@ const preferenceSettings: SettingDefinition[] = [
     ],
   },
   {
+    id: "preferences.collapseEvents",
+    key: "collapseEvents",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Collapse Status Rows`,
+    description: msg`Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["collapse", "fold", "group", "join", "quit", "netsplit"],
+    priority: 9,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
     id: "preferences.multilineInput",
     key: "enableMultilineInput",
     category: "input",

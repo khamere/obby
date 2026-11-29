@@ -114,10 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} в эфире · {1} смотрят"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Загрузка # файла} few {Загрузка # файлов} many {Загрузка # файлов} other {Загрузка # файлов}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 раз} few {{c} раза} many {{c} раз} other {{c} раза}}"
-
 #. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #: src/components/ui/MentionJumpBar.tsx
@@ -125,16 +121,28 @@ msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# зашёл} few {# зашли} many {# зашли} other {# зашли}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, =1 {{names} сменил ник} other {{names} сменили ники}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# вышел} few {# вышли} many {# вышли} other {# вышли}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, =1 {{names} присоединился} other {{names} присоединились}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# отключился} few {# отключились} many {# отключились} other {# отключились}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, =1 {{names} ушёл} other {{names} ушли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, =1 {{names} вышел} other {{names} вышли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, =1 {{names} был кикнут} other {{names} были кикнуты}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} установил # режим} few {{setter} установил # режима} many {{setter} установил # режимов} other {{setter} установил # режима}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -179,10 +187,6 @@ msgstr "{inviter} пригласил {target} присоединиться к {c
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} пригласил вас присоединиться к {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {присоединился} few {присоединился {joinCount} раза} many {присоединился {joinCount} раз} other {присоединился {joinCount} раза}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -245,8 +249,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Новый отпечаток {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {переподключился} few {переподключился {reconnectCount} раза} many {переподключился {reconnectCount} раз} other {переподключился {reconnectCount} раза}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# другой} few {# других} many {# других} other {# других}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -284,6 +288,18 @@ msgstr "{serverName}, отключён"
 #: src/components/layout/ProfilePane.tsx
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "Подключено сессий: {sessionCount}. Войдите в этот аккаунт или попросите IRC-оператора показать подробности."
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} дал {mode}: {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} установил {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} снял {mode}: {names}"
 
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
@@ -1765,6 +1781,10 @@ msgstr "Свернуть список участников"
 #: src/components/layout/ServerList.tsx
 msgid "Collapse server names"
 msgstr "Свернуть названия серверов"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Сворачивать строки статуса"
 
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -3665,10 +3685,6 @@ msgstr "Присоединился"
 msgid "joined {channelName}"
 msgstr "присоединился к {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "подключился и отключился"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "Присоединился к каналу"
@@ -3780,10 +3796,6 @@ msgstr "Оставьте поле канала пустым для общего 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "Leave on disconnect"
 msgstr "Выходить при отключении"
-
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "вышел"
 
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
@@ -5390,8 +5402,6 @@ msgstr "Провайдер не вернул токен доступа (bearer).
 msgid "Questions about privacy? Contact us:"
 msgstr "Вопросы о конфиденциальности? Свяжитесь с нами:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6482,8 +6492,8 @@ msgstr "Показывать исключения"
 msgid "show less"
 msgstr "показать меньше"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Свернуть"
@@ -6496,8 +6506,8 @@ msgstr "Показывать смену режимов"
 msgid "show more"
 msgstr "показать больше"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Показать ещё"
 
@@ -6553,6 +6563,10 @@ msgstr "Показать запрос на установку ещё раз"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Показать сообщение дня"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Показывать три и более подряд входов, уходов, выходов, смен ника, киков и смен режимов одной раскрываемой строкой"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7888,10 +7902,6 @@ msgstr "Жёлтый"
 #: src/components/search/messageSearchProviders.tsx
 msgid "Yesterday"
 msgstr "Вчера"
-
-#: src/components/message/CollapsedEventMessage.tsx
-msgid "You"
-msgstr "ты"
 
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"

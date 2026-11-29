@@ -136,6 +136,22 @@ describe("SettingsPage", () => {
     });
   });
 
+  it("offers Collapse Status Rows under Events and saves it when switched off", () => {
+    state.current = {
+      ...makeState(),
+      globalSettings: { showEvents: true, collapseEvents: true },
+    };
+    render(<SettingsPage page={{ kind: "settings", section: "chat" }} />);
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Collapse Status Rows" }),
+    );
+
+    expect(state.current.updateGlobalSettings).toHaveBeenCalledWith({
+      collapseEvents: false,
+    });
+  });
+
   it("shows the allowed sites under the media level and saves an added site", () => {
     state.current.globalSettings = {
       mediaVisibilityLevel: 1,

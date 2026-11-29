@@ -1,169 +1,93 @@
+import { i18n } from "@lingui/core";
 import { plural, t } from "@lingui/core/macro";
-import { messageTime } from "../store/helpers";
 import type { Message } from "../types";
 
-// A flood is a chain of joins, parts and quits, each at most FLOOD_MAX_GAP_MS
-// after the one before, with at least FLOOD_MIN_EVENTS rows from at least
-// FLOOD_MIN_USERS nicks.
-export const FLOOD_MIN_EVENTS = 10;
-export const FLOOD_MIN_USERS = 5;
-export const FLOOD_MAX_GAP_MS = 5000;
+// A run of at least this many status rows with nothing else between them
+// shows as one line.
+export const MIN_RUN_ROWS = 3;
 
-export type FloodCount = { type: "join" | "part" | "quit"; users: number };
+const STATUS_TYPES: ReadonlySet<string> = new Set([
+  "join",
+  "part",
+  "quit",
+  "nick",
+  "kick",
+  "mode",
+]);
 
-export interface FloodOptions {
+// What one run did, in the order each part first happened. Nicks are listed
+// once each, in the spelling of their first row.
+export type RunPart =
+  | { kind: "join" | "part" | "quit" | "nick" | "kick"; nicks: string[] }
+  | {
+      kind: "give" | "take";
+      setter: string;
+      mode: string;
+      nicks: string[];
+    }
+  | { kind: "set"; setter: string; changes: string[] };
+
+export interface RunOptions {
   // The stored rows above the displayed ones, oldest first.
   earlier: Message[];
   // Lower-cased nicks whose rows never fold: our own and our private-chat partners.
   keptNicks: ReadonlySet<string>;
 }
 
-export interface UserEventSummary {
-  username: string;
-  summary: string;
-  timestamp: Date;
-  // Ordered sequence of event types for this user in the group, e.g. ["quit","join","quit","join"]
-  eventSequence: string[];
-}
-
 export interface EventGroup {
-  type: "message" | "eventGroup" | "eventFlood";
+  type: "message" | "eventRun";
+  // A run: the displayed rows of it, which its line expands to.
   messages: Message[];
-  eventType?: string;
-  usernames?: string[];
-  userSummaries?: UserEventSummary[];
-  // A flood: the id of its first event, hidden ones included, and the
-  // number of nicks per kind. Its messages are the displayed events only.
-  floodId?: string;
-  floodCounts?: FloodCount[];
+  // A run: the id of its first row, rows above the window included.
+  runId?: string;
+  runParts?: RunPart[];
   timestamp: Date;
-}
-
-const COLLAPSIBLE_EVENT_TYPES = ["join", "part", "quit"];
-
-function computeUserSummary(types: string[]): string {
-  // Final departure always wins so the summary is never misleading about current presence.
-  const last = types[types.length - 1];
-  if (last === "quit")
-    return types.length === 2 && types[0] === "join"
-      ? t`joined and quit`
-      : t`quit`;
-  if (last === "part") return t`left`;
-
-  // Last event is join — check for quit→join reconnect cycles.
-  let reconnectCount = 0;
-  for (let i = 0; i < types.length - 1; i++) {
-    if (types[i] === "quit" && types[i + 1] === "join") reconnectCount++;
-  }
-  if (reconnectCount > 0)
-    return plural(reconnectCount, {
-      one: "reconnected",
-      other: `reconnected ${reconnectCount} times`,
-    });
-
-  const joinCount = types.filter((type) => type === "join").length;
-  if (joinCount > 0)
-    return plural(joinCount, {
-      one: "joined",
-      other: `joined ${joinCount} times`,
-    });
-
-  return t`quit`;
 }
 
 /**
- * Groups consecutive same-user events (join, part, quit) into collapsed rows.
- *
- * A run accumulates only while the same user produces back-to-back collapsible
- * events. Any chat message or a different user's event flushes the current run.
- * Single-event runs are emitted as individual messages (no collapse).
- *
- * A same-user run folds only when it was replayed from history. A flood of
- * many users (see FLOOD_MIN_EVENTS) folds live and replayed rows alike, so the
- * same events look the same live and after a reload.
+ * Turns every run of MIN_RUN_ROWS or more status rows (joins, parts, quits,
+ * nick changes, kicks and mode changes) with nothing else between them into
+ * one group. Without options every row stays single.
  */
 export function groupConsecutiveEvents(
   messages: Message[],
-  floods?: FloodOptions,
+  runs?: RunOptions,
 ): EventGroup[] {
-  const floodAt = floods && findFloods(messages, floods);
+  const runAt = runs ? findRuns(messages, runs) : undefined;
   const result: EventGroup[] = [];
-  let currentUserId: string | null = null;
-  let currentRun: Message[] = [];
-
-  const flushRun = () => {
-    if (currentRun.length === 0) return;
-    // Only aggregate runs where every event came from chathistory replay.
-    // Live events always render as individual rows.
-    const canAggregate = currentRun.every((m) => m.fromHistory === true);
-    if (currentRun.length === 1 || !canAggregate) {
-      for (const msg of currentRun) {
-        result.push({
-          type: "message",
-          messages: [msg],
-          timestamp: new Date(msg.timestamp),
-        });
-      }
-    } else {
-      const username = currentRun[0].userId;
-      const types = currentRun.map((m) => m.type);
-      const lastTimestamp = new Date(
-        currentRun[currentRun.length - 1].timestamp,
-      );
-      result.push({
-        type: "eventGroup",
-        messages: currentRun,
-        userSummaries: [
-          {
-            username,
-            summary: computeUserSummary(types),
-            timestamp: lastTimestamp,
-            eventSequence: types,
-          },
-        ],
-        usernames: [username],
-        timestamp: lastTimestamp,
-      });
-    }
-    currentUserId = null;
-    currentRun = [];
-  };
-
   for (let i = 0; i < messages.length; i++) {
-    const msg = messages[i];
-    const flood = floodAt?.get(i);
-    if (flood) {
-      flushRun();
-      result.push(flood.group);
-      i = flood.end - 1;
-    } else if (!COLLAPSIBLE_EVENT_TYPES.includes(msg.type)) {
-      flushRun();
+    const run = runAt?.get(i);
+    if (run) {
+      result.push(run.group);
+      i = run.end - 1;
+    } else {
       result.push({
         type: "message",
-        messages: [msg],
-        timestamp: new Date(msg.timestamp),
+        messages: [messages[i]],
+        timestamp: new Date(messages[i].timestamp),
       });
-    } else if (msg.userId === currentUserId) {
-      currentRun.push(msg);
-    } else {
-      flushRun();
-      currentUserId = msg.userId;
-      currentRun = [msg];
     }
   }
-
-  flushRun();
   return result;
 }
 
-const isLinked = (prev: Message, row: Message) =>
-  messageTime(row) - messageTime(prev) <= FLOOD_MAX_GAP_MS;
+const lower = (nick: string) => nick.toLowerCase();
 
-// The floods among the displayed rows, by the index of their first displayed
-// row. A flood that starts above the displayed rows is counted from its start.
-function findFloods(
+function isKeptRow(row: Message, keptNicks: ReadonlySet<string>): boolean {
+  if (row.isOwnEvent || row.involvesUs) return true;
+  if (keptNicks.has(lower(row.userId))) return true;
+  if (row.actor && keptNicks.has(lower(row.actor))) return true;
+  return !!row.modeChanges?.some(
+    (change) =>
+      change.isStatus && !!change.arg && keptNicks.has(lower(change.arg)),
+  );
+}
+
+// The runs among the displayed rows, by the index of their first displayed
+// row. A run that starts above the displayed rows is counted from its start.
+function findRuns(
   messages: Message[],
-  { earlier, keptNicks }: FloodOptions,
+  { earlier, keptNicks }: RunOptions,
 ): Map<number, { end: number; group: EventGroup }> {
   const seq = [...earlier, ...messages];
   const offset = earlier.length;
@@ -172,9 +96,10 @@ function findFloods(
     const row = seq[j];
     const prev = seq[j - 1];
     return (
-      COLLAPSIBLE_EVENT_TYPES.includes(row.type) &&
+      STATUS_TYPES.has(row.type) &&
       !!row.userId &&
-      !keptNicks.has(row.userId.toLowerCase()) &&
+      (row.type !== "mode" || !!row.modeChanges) &&
+      !isKeptRow(row, keptNicks) &&
       prev !== undefined &&
       new Date(prev.timestamp).toDateString() ===
         new Date(row.timestamp).toDateString()
@@ -183,12 +108,7 @@ function findFloods(
 
   let start = offset;
   if (messages.length > 0 && isFoldable(offset)) {
-    while (
-      start > 0 &&
-      isFoldable(start - 1) &&
-      isLinked(seq[start - 1], seq[start])
-    )
-      start--;
+    while (start > 0 && isFoldable(start - 1)) start--;
   }
 
   const found = new Map<number, { end: number; group: EventGroup }>();
@@ -199,33 +119,17 @@ function findFloods(
       continue;
     }
     let end = j + 1;
-    while (
-      end < seq.length &&
-      isFoldable(end) &&
-      isLinked(seq[end - 1], seq[end])
-    )
-      end++;
-    const chain = seq.slice(j, end);
-    const nicksByType = new Map<FloodCount["type"], Set<string>>();
-    for (const row of chain) {
-      const type = row.type as FloodCount["type"];
-      const nicks = nicksByType.get(type) ?? new Set<string>();
-      nicks.add(row.userId.toLowerCase());
-      nicksByType.set(type, nicks);
-    }
-    const users = new Set(chain.map((row) => row.userId.toLowerCase()));
-    if (chain.length >= FLOOD_MIN_EVENTS && users.size >= FLOOD_MIN_USERS) {
+    while (end < seq.length && isFoldable(end)) end++;
+    if (end - j >= MIN_RUN_ROWS) {
+      const chain = seq.slice(j, end);
       const first = Math.max(j, offset);
       found.set(first - offset, {
         end: end - offset,
         group: {
-          type: "eventFlood",
+          type: "eventRun",
           messages: seq.slice(first, end),
-          floodId: chain[0].id,
-          floodCounts: [...nicksByType].map(([type, nicks]) => ({
-            type,
-            users: nicks.size,
-          })),
+          runId: chain[0].id,
+          runParts: summarizeRun(chain),
           timestamp: new Date(chain[chain.length - 1].timestamp),
         },
       });
@@ -235,93 +139,109 @@ function findFloods(
   return found;
 }
 
-/**
- * The summary of a flood: one count per kind, such as "142 quit · 138 joined".
- */
-export function getEventFloodSummary(counts: FloodCount[]): string {
-  return counts
-    .map((entry) => {
-      const count = entry.users;
-      if (entry.type === "quit")
-        return plural(count, { one: "# quit", other: "# quit" });
-      if (entry.type === "join")
-        return plural(count, { one: "# joined", other: "# joined" });
-      return plural(count, { one: "# left", other: "# left" });
-    })
-    .join(" · ");
-}
-
-/**
- * Returns a compact single-line summary for an event group.
- * Used as fallback text (e.g., in accessibility contexts).
- */
-export function getEventGroupSummary(
-  eventGroup: EventGroup,
-  currentUsername?: string,
-): string {
-  if (eventGroup.type !== "eventGroup") return "";
-
-  if (eventGroup.userSummaries) {
-    return eventGroup.userSummaries
-      .map((us) => {
-        const name = us.username === currentUsername ? "You" : us.username;
-        return `${name} ${us.summary}`;
-      })
-      .join(" · ");
-  }
-
-  // Legacy fallback
-  const { usernames, eventType } = eventGroup;
-  if (!usernames || !eventType) return "";
-  const unique = Array.from(new Set(usernames));
-  const displayNames = unique.map((u) => (u === currentUsername ? "You" : u));
-  const action =
-    eventType === "join" ? "joined" : eventType === "part" ? "left" : "quit";
-  if (displayNames.length === 1) {
-    const count = usernames.filter((u) => u === unique[0]).length;
-    return count > 1
-      ? `${displayNames[0]} ${action} ${count} times`
-      : `${displayNames[0]} ${action}`;
-  }
-  if (displayNames.length === 2)
-    return `${displayNames[0]} and ${displayNames[1]} ${action}`;
-  if (displayNames.length === 3)
-    return `${displayNames[0]}, ${displayNames[1]} and ${displayNames[2]} ${action}`;
-  return `${displayNames[0]}, ${displayNames[1]} and ${displayNames.length - 2} others ${action}`;
-}
-
-/**
- * Returns tooltip text showing the detailed event sequence per user.
- */
-export function getEventGroupTooltip(eventGroup: EventGroup): string {
-  if (eventGroup.type !== "eventGroup") return "";
-
-  if (eventGroup.userSummaries) {
-    return eventGroup.userSummaries
-      .map((us) => {
-        const seq = us.eventSequence;
-        const formatted =
-          seq.length > 4
-            ? `${seq.slice(0, 2).join(" → ")} → ... → ${seq.slice(-2).join(" → ")}`
-            : seq.join(" → ");
-        return `${us.username}: ${formatted}`;
-      })
-      .join("\n");
-  }
-
-  // Legacy fallback
-  const { usernames } = eventGroup;
-  if (!usernames) return "";
-  const counts = usernames.reduce(
-    (acc, u) => {
-      acc[u] = (acc[u] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-  return Object.entries(counts)
-    .map(
-      ([u, c]) => `${u}: ${plural(c, { one: "1 time", other: `${c} times` })}`,
+export function summarizeRun(rows: Message[]): RunPart[] {
+  const parts = new Map<string, RunPart>();
+  const addNick = (key: string, make: () => RunPart, nick: string) => {
+    const part = parts.get(key) ?? make();
+    parts.set(key, part);
+    if (
+      "nicks" in part &&
+      !part.nicks.some((known) => lower(known) === lower(nick))
     )
-    .join("\n");
+      part.nicks.push(nick);
+  };
+  for (const row of rows) {
+    if (row.type !== "mode") {
+      const kind = row.type as "join" | "part" | "quit" | "nick" | "kick";
+      addNick(kind, () => ({ kind, nicks: [] }), row.userId);
+      continue;
+    }
+    const setter = row.userId;
+    for (const change of row.modeChanges ?? []) {
+      if (change.isStatus && change.arg) {
+        const kind = change.action === "+" ? "give" : "take";
+        addNick(
+          `${kind}\0${lower(setter)}\0${change.mode}`,
+          () => ({ kind, setter, mode: change.mode, nicks: [] }),
+          change.arg,
+        );
+        continue;
+      }
+      const key = `set\0${lower(setter)}`;
+      const part = parts.get(key) ?? { kind: "set", setter, changes: [] };
+      parts.set(key, part);
+      const text = `${change.action}${change.mode}${change.arg ? ` ${change.arg}` : ""}`;
+      if (part.kind === "set" && !part.changes.includes(text))
+        part.changes.push(text);
+    }
+  }
+  return [...parts.values()];
+}
+
+// Up to three nicks by name; past that two names and a count of the rest.
+function nameList(nicks: string[]): string {
+  const shown = nicks.length <= 3 ? nicks : nicks.slice(0, 2);
+  const rest = nicks.length - shown.length;
+  const items =
+    rest > 0
+      ? [...shown, plural(rest, { one: "# other", other: "# others" })]
+      : shown;
+  return new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(
+    items,
+  );
+}
+
+function describePart(part: RunPart): string {
+  if (part.kind === "set") {
+    const { setter } = part;
+    const count = part.changes.length;
+    if (count > 3)
+      return plural(count, {
+        one: `${setter} set # mode`,
+        other: `${setter} set # modes`,
+      });
+    const modes = part.changes.join(", ");
+    return t`${setter} set ${modes}`;
+  }
+  const names = nameList(part.nicks);
+  const count = part.nicks.length;
+  switch (part.kind) {
+    case "join":
+      return plural(count, {
+        one: `${names} joined`,
+        other: `${names} joined`,
+      });
+    case "part":
+      return plural(count, { one: `${names} left`, other: `${names} left` });
+    case "quit":
+      return plural(count, { one: `${names} quit`, other: `${names} quit` });
+    case "nick":
+      return plural(count, {
+        one: `${names} changed nick`,
+        other: `${names} changed nicks`,
+      });
+    case "kick":
+      return plural(count, {
+        one: `${names} was kicked`,
+        other: `${names} were kicked`,
+      });
+    case "give": {
+      const { setter } = part;
+      const mode = `+${part.mode}`;
+      return t`${setter} gave ${mode} to ${names}`;
+    }
+    case "take": {
+      const { setter } = part;
+      const mode = `+${part.mode}`;
+      return t`${setter} took ${mode} from ${names}`;
+    }
+  }
+}
+
+/**
+ * The one line for a run, such as
+ * "alice, bob and 4 others joined · carol quit · ChanServ gave +v to dan, eve and 2 others".
+ */
+export function getEventRunSummary(parts: RunPart[]): string {
+  return parts.map(describePart).join(" · ");
 }

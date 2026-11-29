@@ -213,3 +213,21 @@ describe("a kick of our nick", () => {
     expect(notes()).toEqual([]);
   });
 });
+
+describe("lines that name us", () => {
+  test("a mode change on our nick is marked as ours to keep", () => {
+    handle(`@time=${TIME} :ChanServ!s@services MODE #help +o me`);
+    expect(lines("mode")[0].involvesUs).toBe(true);
+  });
+
+  test("a mode change on someone else is not", () => {
+    handle(`@time=${TIME} :ChanServ!s@services MODE #help +o op`);
+    expect(lines("mode")[0].involvesUs).toBeUndefined();
+  });
+
+  test("a kick we made is marked as ours to keep", () => {
+    handle(`@time=${TIME} :me!~u@host KICK #help op :bye`);
+    expect(lines("kick")[0].involvesUs).toBe(true);
+    expect(lines("kick")[0].actor).toBe("me");
+  });
+});
