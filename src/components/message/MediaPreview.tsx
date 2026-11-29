@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import exifr from "exifr";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type * as React from "react";
 import { lazy, memo, Suspense, useEffect, useRef, useState } from "react";
@@ -229,6 +228,8 @@ const ImagePreview: React.FC<{
           }
           const blob = await response.blob();
 
+          // We load the EXIF parser only for filehost images, so it stays out of the startup bundle.
+          const { default: exifr } = await import("exifr");
           const exif = await exifr.parse(blob);
 
           let commentData = null;
