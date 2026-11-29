@@ -22,10 +22,14 @@ const inRuns = (index: number) => BASE + Math.floor(index / RUN) * 1000;
 // The time the server gives each line, which a test can change after boot.
 let timeOf = inRuns;
 const iso = (index: number) => new Date(timeOf(index)).toISOString();
+// The line numbers that are reactions to m1, which a test can set after boot.
+let reactions = new Set<number>();
 const line = (index: number, target: string) =>
-  target === "#chan"
-    ? `@msgid=m${index};time=${iso(index)} :alice!u@h PRIVMSG #chan :line ${index}`
-    : `@msgid=m${index};time=${iso(index)} :${target}!u@h PRIVMSG tester :line ${index}`;
+  reactions.has(index)
+    ? `@msgid=m${index};time=${iso(index)};+draft/react=x;+draft/reply=m1 :bob!u@h TAGMSG ${target}`
+    : target === "#chan"
+      ? `@msgid=m${index};time=${iso(index)} :alice!u@h PRIVMSG #chan :line ${index}`
+      : `@msgid=m${index};time=${iso(index)} :${target}!u@h PRIVMSG tester :line ${index}`;
 const ids = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => `m${from + index}`);
 const range = (from: number, to: number) =>
@@ -43,6 +47,7 @@ type World = {
 
 async function boot(refs?: string, { keepHistory = true } = {}) {
   timeOf = inRuns;
+  reactions = new Set();
   globalThis.indexedDB = new IDBFactory();
   vi.resetModules();
   const { default: useStore } = await import("../../src/store");
@@ -823,6 +828,48 @@ describe("history pages that end inside a millisecond", {
       const order = ["m0", "m1", "m9", "m2", "m3"];
       expect(w.shown()).toEqual(order);
       expect(await w.saved()).toEqual(order);
+    });
+
+    it("saves a line a newest page leaves out where the chat shows it when a reaction the page repeats is a millisecond later", async () => {
+      const w = await boot("msgid,timestamp");
+      reactions = new Set([50]);
+      timeOf = (index) => BASE + (index === 50 || index === 3 ? 1500 : 1000);
+      // The server keeps no m9, m0 and m3 never reached us live, and m50 is a reaction to m1.
+      w.feed(line(1, "#chan"), line(9, "#chan"), line(50, "#chan"));
+      await vi.waitFor(async () => expect(await w.saved()).toHaveLength(2), {
+        timeout: WRITE_TIMEOUT_MS,
+      });
+      w.world.has = [0, 1, 50, 3];
+
+      await w.loadLatest();
+
+      expect(w.shown()).toEqual(["m9", "m0", "m1", "m3"]);
+      expect(await w.saved()).toEqual(w.shown());
+    });
+
+    it("saves a line a newest page leaves out where the chat shows it when a reaction the page repeats is a millisecond earlier", async () => {
+      const w = await boot("msgid,timestamp");
+      reactions = new Set([50]);
+      timeOf = (index) => BASE + (index === 0 || index === 50 ? 1000 : 1500);
+      // The server keeps no m9, m0 and m3 never reached us live, and m50 is a reaction to m1.
+      w.feed(line(50, "#chan"), line(9, "#chan"), line(2, "#chan"));
+      await vi.waitFor(async () => expect(await w.saved()).toHaveLength(2), {
+        timeout: WRITE_TIMEOUT_MS,
+      });
+      w.world.has = [0, 50, 2, 3];
+
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toContain("m3"), {
+        timeout: WRITE_TIMEOUT_MS,
+      });
+      await vi.waitFor(async () => expect(await w.saved()).toHaveLength(4), {
+        timeout: WRITE_TIMEOUT_MS,
+      });
+      await sleep(300);
+      await w.db.whenHistoryIdle();
+
+      expect(w.shown()).toEqual(["m0", "m2", "m3", "m9"]);
+      expect(await w.saved()).toEqual(w.shown());
     });
 
     it("pages a gap by time on a server without msgid references", async () => {
