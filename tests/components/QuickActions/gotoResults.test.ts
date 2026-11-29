@@ -40,8 +40,8 @@ describe("buildGotoResults", () => {
 
   it.each([
     ["backup", "data", "preferences.backup"],
-    ["custom css", "appearance", undefined],
-    ["bridge", "bridges", undefined],
+    ["custom css", "appearance", "preferences.customCss"],
+    ["bridge", "bridges", "preferences.bridgedUsers"],
   ])("opens a searched %s setting in its own section", (query, section, id) => {
     const results = buildGotoResults({
       query,
@@ -52,11 +52,11 @@ describe("buildGotoResults", () => {
       translate: (d) => d.message ?? d.id,
     }).filter((r) => r.type === "setting");
     const match = results.find(
-      (r) =>
-        (r.data as SettingSearchResult).setting.category === section &&
-        (!id || (r.data as SettingSearchResult).setting.id === id),
+      (r) => (r.data as SettingSearchResult).setting.category === section,
     );
-    expect(match).toBeTruthy();
+    expect((match?.data as SettingSearchResult | undefined)?.setting.id).toBe(
+      id,
+    );
     expect(match?.description).toBe(
       `Settings › ${settingsSectionTitle(section)}`,
     );
