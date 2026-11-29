@@ -65,4 +65,21 @@ describe("ResizableSidebar", () => {
     act(() => reopen.current());
     expect(screen.getByTestId("resizable-sidebar").style.width).toBe("264px");
   });
+
+  it("keeps the saved width when a drag shuts the sidebar and moves back before release", () => {
+    const onWidthChange = vi.fn();
+    const reopen = { current: () => {} };
+    render(
+      <ChannelListSidebar onWidthChange={onWidthChange} reopen={reopen} />,
+    );
+    fireEvent.mouseDown(screen.getByTestId("resize-handle"), { clientX: 264 });
+    fireEvent.mouseMove(document, { clientX: 75 });
+    fireEvent.mouseMove(document, { clientX: 110 });
+    fireEvent.mouseUp(document, { clientX: 110 });
+    expect(screen.getByTestId("resizable-sidebar").style.display).toBe("none");
+    expect(onWidthChange).not.toHaveBeenCalled();
+
+    act(() => reopen.current());
+    expect(screen.getByTestId("resizable-sidebar").style.width).toBe("264px");
+  });
 });
