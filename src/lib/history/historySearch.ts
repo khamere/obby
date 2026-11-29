@@ -177,9 +177,11 @@ async function candidateOf(
 ): Promise<SearchCandidate> {
   const fields =
     isIndexing || row.text === undefined ? searchFieldsOf(row.raw) : undefined;
-  const repliesToOwn = fields?.replyTo
-    ? await isOwnMessage(rows, row.server, row.target, fields.replyTo)
-    : row.replyToOwn === 1;
+  // We keep a saved flag, since our message may be pruned after the reply.
+  const repliesToOwn =
+    row.replyToOwn === 1 ||
+    (!!fields?.replyTo &&
+      (await isOwnMessage(rows, row.server, row.target, fields.replyTo)));
   return {
     serverId: row.server,
     target: row.target,

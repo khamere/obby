@@ -595,6 +595,15 @@ describe("upgrading from version 3", () => {
       text: "今天天气很好 啊",
       bytes: 100,
     };
+    // A reply to our message, saved after the message itself was pruned.
+    const replyToPruned = {
+      ...message({ id: "r1", time: 3, text: "sure", nick: "bob", reply: "x" }),
+      nick: "bob",
+      text: "sure",
+      replyTo: "x",
+      replyToOwn: 1,
+      bytes: 100,
+    };
     return new Promise((resolve, reject) => {
       const open = indexedDB.open("obby-history", 3);
       open.onupgradeneeded = () => {
@@ -629,6 +638,7 @@ describe("upgrading from version 3", () => {
         );
         tx.objectStore("rows").add({ ...bare, id: 1 });
         tx.objectStore("rows").add({ ...zh, id: 2 });
+        tx.objectStore("rows").add({ ...replyToPruned, id: 3 });
         tx.objectStore("terms").put({
           term: "今天天气很好",
           time: 2,
@@ -665,12 +675,15 @@ describe("upgrading from version 3", () => {
     await seedV3();
     await load();
 
-    const [whileIndexing, cjkWhileIndexing] = await Promise.all([
-      ids({ text: "thanks" }),
-      ids({ text: "天气" }),
-    ]);
+    const [whileIndexing, cjkWhileIndexing, aboutMeWhileIndexing] =
+      await Promise.all([
+        ids({ text: "thanks" }),
+        ids({ text: "天气" }),
+        ids({ aboutMe: true }),
+      ]);
     expect(whileIndexing).toEqual(["w1"]);
     expect(cjkWhileIndexing).toEqual(["z1"]);
+    expect(aboutMeWhileIndexing).toEqual(["r1"]);
 
     await vi.waitFor(async () => expect(await isBackfilling()).toBe(false), {
       timeout: 5_000,
@@ -678,6 +691,7 @@ describe("upgrading from version 3", () => {
     });
     expect(await ids({ text: "thanks" })).toEqual(["w1"]);
     expect(await ids({ text: "天气" })).toEqual(["z1"]);
+    expect(await ids({ aboutMe: true })).toEqual(["r1"]);
     expect(await hasTerm("今天天气很好")).toBe(false);
     expect(await hasTerm("天气")).toBe(true);
   });
