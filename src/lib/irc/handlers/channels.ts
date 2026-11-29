@@ -209,15 +209,18 @@ export function handleJoinRefused(
   mtags: Record<string, string> | undefined,
   numeric: string,
 ): void {
+  const label = replyLabel(ctx, serverId, mtags);
   if (isLiveReply(ctx, serverId, mtags))
     ctx.triggerEvent("SERVER_REPLY", {
       serverId,
       source,
       numeric,
       text: parv.slice(1).join(" "),
-      label: replyLabel(ctx, serverId, mtags),
+      label,
     });
-  if (numeric === "403" && !isHeldChannel(ctx, serverId, parv[1])) return;
+  // We send JOIN without a label, so a labelled 403 answers another command.
+  if (numeric === "403" && (label || !isHeldChannel(ctx, serverId, parv[1])))
+    return;
   ctx.triggerEvent("JOIN_REFUSED", {
     serverId,
     channelName: parv[1],

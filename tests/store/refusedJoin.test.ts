@@ -214,6 +214,15 @@ describe("a join the server refuses", () => {
       expect(toasts()).toEqual([]);
       expect(serverNotices()).toEqual(["bob No such channel"]);
     });
+
+    it("keeps a pending join when a labelled command's 403 names its channel", () => {
+      useStore.getState().joinChannel(SERVER, "#gone");
+      receive("@label=typed-1 :irc.test 403 me #gone :No such channel");
+
+      expect(channelNames()).toEqual(["#gone"]);
+      expect(toasts()).toEqual([]);
+      expect(serverNotices()).toEqual(["#gone No such channel"]);
+    });
   });
 
   describe("a channel that needs a key", () => {
