@@ -4719,6 +4719,7 @@ msgstr "Non chiusa. Sblocca prima questa conversazione"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Non connesso"
 

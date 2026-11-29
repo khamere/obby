@@ -166,6 +166,31 @@ describe("pending messages", () => {
     vi.useRealTimers();
   });
 
+  it("fails a retried message at once while the connection is down", () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    useStore.setState({
+      servers: [
+        {
+          id: "s1",
+          channels: [{ id: "c1", name: "#lobby" }],
+          privateChats: [],
+        } as unknown as Server,
+      ],
+    });
+    useStore
+      .getState()
+      .addMessage({ ...message("f1", 1000), status: "failed" });
+
+    useStore.getState().resendFailedMessage("f1");
+
+    expect(useStore.getState().messages["s1-c1"]).toMatchObject([
+      { id: "f1", status: "failed" },
+    ]);
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
   it("keeps a retried message pending while lines still wait to leave", () => {
     vi.useFakeTimers();
     vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});

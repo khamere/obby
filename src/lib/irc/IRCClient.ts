@@ -1508,6 +1508,8 @@ export class IRCClient implements IRCClientContext {
         direction: "info",
         line: `** dropped TX (socket not open): ${command}`,
       });
+      if (/^(?:@\S+ )?PRIVMSG /i.test(command))
+        this.triggerEvent("linesNotSent", { serverId, lines: [command] });
       return;
     }
     const kind = sendLaneKind(command);

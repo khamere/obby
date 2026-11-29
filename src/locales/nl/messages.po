@@ -4719,6 +4719,7 @@ msgstr "Niet gesloten. Maak dit gesprek eerst los"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Niet verbonden"
 

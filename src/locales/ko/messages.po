@@ -4719,6 +4719,7 @@ msgstr "닫히지 않았습니다. 먼저 이 대화의 고정을 해제하세�
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "연결되지 않음"
 

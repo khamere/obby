@@ -14,6 +14,11 @@ import type {
   User,
 } from "../../src/types";
 
+// A line goes out only over an open connection.
+beforeEach(() => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+});
+
 const bot = (username: string) => ({
   id: username,
   username,
@@ -315,6 +320,7 @@ describe("a reply to a msgid with a line break", () => {
   beforeEach(() => {
     useStore.setState({ servers: [server], messages: {} });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   it.each(["hello", "/me waves"])("sends %s as one escaped line", (text) => {
@@ -354,6 +360,7 @@ describe("a command with a line break", () => {
     vi.useFakeTimers();
     useStore.setState({ servers: [server], messages: {} });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -448,6 +455,7 @@ describe("/msg typed in another buffer", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -681,6 +689,7 @@ describe("the /nick command", () => {
   beforeEach(() => {
     useStore.setState({ servers: [server] });
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
   });
 
   it("asks for the nick through the store so a confirmed change is saved", () => {
@@ -962,6 +971,7 @@ describe("a command whose text is longer in bytes than one message carries", () 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
     useStore.setState({
       servers: [{ ...server, privateChats: [friend] }],
       messages: {},

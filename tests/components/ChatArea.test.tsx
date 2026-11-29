@@ -16,6 +16,7 @@ import { defaultUIExtensions } from "../fixtures/uiState";
 vi.mock("../../src/lib/ircClient", () => ({
   default: {
     sendRaw: vi.fn(),
+    isSocketOpen: vi.fn(() => true),
     isChannel: (_serverId: string, name?: string) =>
       !!name && "#&+!^$".includes(name[0]),
     sendTyping: vi.fn(),

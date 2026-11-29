@@ -4719,6 +4719,7 @@ msgstr "Non fermé. Désépinglez d'abord cette conversation"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Non connecté"
 

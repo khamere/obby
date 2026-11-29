@@ -4719,6 +4719,7 @@ msgstr "閉じられませんでした。先にこの会話の固定を解除し
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "未接続"
 

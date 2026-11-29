@@ -4719,6 +4719,7 @@ msgstr "Nicht geschlossen. Löse diese Unterhaltung zuerst"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Nicht verbunden"
 

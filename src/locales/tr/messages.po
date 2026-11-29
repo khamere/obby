@@ -4719,6 +4719,7 @@ msgstr "Kapatılmadı. Önce bu konuşmanın sabitlemesini kaldırın"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Bağlı değil"
 

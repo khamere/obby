@@ -308,6 +308,29 @@ function runAppCommand(
   }
 }
 
+// A line typed while the connection is down would be lost, so the composer keeps it and the chat says why.
+function refuseNotConnected(
+  serverId: string,
+  chatId: string,
+  chatTarget: string | undefined,
+  command: string,
+): "withheld" {
+  // A chat showing older history keeps new rows aside, so we return to the present first.
+  if (chatTarget) showPresent(useStore, serverId, chatTarget);
+  showCommandReply(
+    useStore,
+    {
+      serverId,
+      type: "fail",
+      command,
+      code: "NOT_CONNECTED",
+      message: t`Not connected`,
+    },
+    chatId,
+  );
+  return "withheld";
+}
+
 // Where a command may be invoked. Prefer the spec `contexts`; fall back to the
 // legacy obby.world/bot-info `visibility`/`scopes` pair so a private command is
 // NEVER routed publicly just because the directory hasn't sent `contexts` yet.
@@ -514,6 +537,13 @@ export function useMessageSending({
         if (partTarget) {
           useStore.getState().leaveChannel(selectedServerId, partTarget);
         }
+      } else if (chatId && !ircClient.isSocketOpen(selectedServerId)) {
+        return refuseNotConnected(
+          selectedServerId,
+          chatId,
+          selectedChannel?.name ?? selectedPrivateChat?.username,
+          lowerName.toUpperCase(),
+        );
       } else if (lowerName === "msg") {
         const [target, ...messageParts] = args;
         const message = messageParts.join(" ");
@@ -928,6 +958,13 @@ export function useMessageSending({
       const target =
         selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
       if (!target) return;
+      if (!ircClient.isSocketOpen(selectedServerId))
+        return refuseNotConnected(
+          selectedServerId,
+          selectedChannelId ?? selectedPrivateChatId ?? "",
+          target,
+          "PRIVMSG",
+        );
 
       if (
         useStore.getState().servers.find((s) => s.id === selectedServerId)

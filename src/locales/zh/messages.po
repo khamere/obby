@@ -4719,6 +4719,7 @@ msgstr "未关闭。请先取消置顶此对话"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "未连接"
 

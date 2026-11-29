@@ -4719,6 +4719,7 @@ msgstr "Nezavřeno. Nejprve tuto konverzaci odepněte"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Nepřipojeno"
 

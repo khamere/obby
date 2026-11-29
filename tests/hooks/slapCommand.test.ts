@@ -5,6 +5,11 @@ import { getClientCommands, slapAction } from "../../src/lib/clientCommands";
 import ircClient from "../../src/lib/ircClient";
 import type { Channel, User } from "../../src/types";
 
+// A line goes out only over an open connection.
+beforeEach(() => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+});
+
 describe("slapAction", () => {
   it("is the classic trout slap", () => {
     expect(slapAction(["bob"])).toBe(

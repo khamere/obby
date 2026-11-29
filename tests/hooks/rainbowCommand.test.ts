@@ -20,6 +20,11 @@ import type {
   User,
 } from "../../src/types";
 
+// A line goes out only over an open connection.
+beforeEach(() => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+});
+
 vi.mock("../../src/store/handlers/e2eeOutbound", () => ({
   routeOutgoingPM: vi.fn(),
 }));

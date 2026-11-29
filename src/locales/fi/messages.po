@@ -4719,6 +4719,7 @@ msgstr "Ei suljettu. Irrota tämä keskustelu ensin"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Ei yhteyttä"
 

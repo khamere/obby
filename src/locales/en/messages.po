@@ -4718,6 +4718,7 @@ msgstr "Not closed. Unpin this conversation first"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
+#: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "Not connected"
 
