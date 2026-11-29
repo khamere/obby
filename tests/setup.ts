@@ -84,3 +84,11 @@ Object.defineProperty(HTMLMediaElement.prototype, "play", {
   writable: true,
   value: vi.fn(() => Promise.resolve()),
 });
+// jsdom has no media playback, and its pause and load only log an error.
+for (const method of ["pause", "load"] as const) {
+  Object.defineProperty(HTMLMediaElement.prototype, method, {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
+}

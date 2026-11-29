@@ -2,6 +2,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "../../../src/components/layout/AppLayout";
+import { NARROW_VIEW_QUERY } from "../../../src/hooks/useMediaQuery";
 import useStore from "../../../src/store";
 import type { Channel, Server, User } from "../../../src/types";
 import { defaultUIExtensions } from "../../fixtures/uiState";
@@ -13,7 +14,7 @@ vi.mock("@tauri-apps/plugin-os", () => ({
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
-    matches: query === "(max-width: 768px)",
+    matches: query === NARROW_VIEW_QUERY,
     media: query,
     onchange: null,
     addListener: vi.fn(),
@@ -145,7 +146,7 @@ describe("AppLayout Swipe Navigation", () => {
       Object.defineProperty(window, "matchMedia", {
         writable: true,
         value: vi.fn().mockImplementation((query) => ({
-          matches: query === "(max-width: 768px)",
+          matches: query === NARROW_VIEW_QUERY,
           media: query,
           onchange: null,
           addListener: vi.fn(),
@@ -325,7 +326,7 @@ describe("AppLayout Swipe Navigation", () => {
       Object.defineProperty(window, "matchMedia", {
         writable: true,
         value: vi.fn().mockImplementation((query) => ({
-          matches: query !== "(max-width: 768px)",
+          matches: query !== NARROW_VIEW_QUERY,
           media: query,
           onchange: null,
           addListener: vi.fn(),
@@ -359,7 +360,7 @@ describe("AppLayout Swipe Navigation", () => {
       Object.defineProperty(window, "matchMedia", {
         writable: true,
         value: vi.fn().mockImplementation((query) => ({
-          matches: query === "(max-width: 768px)",
+          matches: query === NARROW_VIEW_QUERY,
           media: query,
           onchange: null,
           addListener: vi.fn(),

@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
+import { NARROW_VIEW_QUERY } from "../hooks/useMediaQuery";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
 import { BOT_TOOLS_TAG, encodeBotToolsValue } from "../lib/botTools";
 import { encodeBouncerAttrs } from "../lib/bouncerAttrs";
@@ -128,8 +129,6 @@ import type {
   SidePane,
   UISelections,
 } from "./types";
-
-const NARROW_VIEW_QUERY = "(max-width: 768px)";
 
 // Namespace UUID for generating deterministic channel/chat IDs
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
@@ -1214,7 +1213,7 @@ export interface AppState {
   ) => void;
   selectChannel: (
     channelId: string | null,
-    options?: { navigate?: boolean },
+    options?: { navigate?: boolean; hasSentJoin?: boolean },
   ) => void;
   selectPrivateChat: (
     privateChatId: string | null,
@@ -2884,11 +2883,16 @@ const useStore = create<AppState>((set, get) => ({
         // are commonly orphaned across restarts -- the cost of an
         // extra JOIN line is nothing compared to the 401 the user
         // sees today.
+        // A channel the caller has just sent JOIN for also has no members yet, so we send no second JOIN for it.
         if (
           channelName &&
           server &&
           !ch?.needsKey &&
-          !leftReasonOf(server.id, channelName)
+          !leftReasonOf(server.id, channelName) &&
+          !options?.hasSentJoin &&
+          !ircClient.joinsDuringReady
+            .get(server.id)
+            ?.has(channelName.toLowerCase())
         ) {
           const isVoiceOrStream =
             channelName.startsWith("^") || channelName.startsWith("$");
@@ -2901,6 +2905,10 @@ const useStore = create<AppState>((set, get) => ({
             ircClient.isCapNegotiationComplete(server.id)
           ) {
             ircClient.sendRaw(server.id, `JOIN ${channelName}`);
+            // The client rejoins held channels after registering, so we record this JOIN for it to skip.
+            ircClient.joinsDuringReady
+              .get(server.id)
+              ?.add(channelName.toLowerCase());
           }
         }
 
