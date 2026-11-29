@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} streamen · {1} schauen zu"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {1 Datei wird hochgeladen} other {# Dateien werden hochgeladen}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} gibt es auf diesem Server nicht"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} ist voll. Versuche später erneut beizutreten"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} ist nur auf Einladung. Bitte einen Kanal-Operator, dich einzuladen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} ist kein gültiger Kanalname"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} nimmt nur sichere Verbindungen an. Verbinde dich mit TLS, um beizutreten"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, one {{names} hat den Nick geändert} other {{names} haben ihre Nicks geändert}}"
@@ -189,6 +209,10 @@ msgstr "{inviter} hat {target} eingeladen, {channel} beizutreten"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} hat dich eingeladen, {channel} beizutreten"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} hat dich in {channel} eingeladen. Öffne die Server-Hinweise, um beizutreten"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "Dein Standort konnte nicht rechtzeitig gefunden werden. Versuche es erne
 msgid "Could not get your location."
 msgstr "Standort konnte nicht ermittelt werden."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "{channelName} konnte nicht beigetreten werden"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIFs konnten nicht geladen werden. Suche erneut, um es noch einmal zu versuchen."
@@ -3755,6 +3783,10 @@ msgstr "ist {channelName} beigetreten"
 msgid "Joined the channel"
 msgstr "Dem Kanal beigetreten"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Zu schnell beigetreten. Warte kurz und tritt {channelName} dann erneut bei"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Zur Nachricht springen"
@@ -4034,6 +4066,10 @@ msgstr "Anmelden"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Erneut anmelden"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Melde dich bei einem registrierten Konto an, um {channelName} beizutreten"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "Nicht gesendet. Schreibe den Befehl in eine Zeile"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Nicht gesendet. Verbinde dich neu oder nutze einen Chat, in dem der Bot diesen Befehl anbietet"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Nicht gesendet. Gib /whisper in einem Kanal ein"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Nicht angemeldet"
@@ -5002,6 +5042,10 @@ msgstr "Nur Clients mit TLS/SSL-Verbindung dürfen beitreten."
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Nur mit ausgewählten Servern verbinden"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Nur IRC-Operatoren können {channelName} beitreten"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "Du bist dabei, einen externen Link zu öffnen:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Du bist ein IRC Operator"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Du bist aus {channelName} gebannt"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Du bist in zu vielen Kanälen, um {channelName} beizutreten. Verlasse zuerst einen"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

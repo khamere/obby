@@ -1,6 +1,7 @@
 import type { WhoisSession } from "../../../types";
 import { prefixSymbols } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
+import { isLiveReply, replyLabel } from "./messages";
 
 /** Reserved key under which we stash the synthesized "single-session"
  * record on a parent obby.world/whois batch.  A real per-session
@@ -162,12 +163,13 @@ export function handleNoSuchNick(
 ): void {
   const nick = parv[1];
   if (nick) ctx.triggerEvent("NO_SUCH_NICK", { serverId, nick });
-  if (mtags?.batch) return;
+  if (!isLiveReply(ctx, serverId, mtags)) return;
   ctx.triggerEvent("SERVER_REPLY", {
     serverId,
     source,
     numeric: "401",
     text: parv.slice(1).join(" "),
+    label: replyLabel(ctx, serverId, mtags),
   });
 }
 

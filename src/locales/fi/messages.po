@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} striimaa · {1} katsoo"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Ladataan 1 tiedostoa} other {Ladataan # tiedostoa}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "Kanavaa {channelName} ei ole tällä palvelimella"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} on täynnä. Yritä liittyä myöhemmin uudelleen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} on vain kutsutuille. Pyydä kanavan operaattoria kutsumaan sinut"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} ei ole kelvollinen kanavan nimi"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} hyväksyy vain suojatut yhteydet. Yhdistä TLS:llä liittyäksesi"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, one {{names} vaihtoi nimimerkkiä} other {{names} vaihtoivat nimimerkkiä}}"
@@ -189,6 +209,10 @@ msgstr "{inviter} kutsui {target} liittymään kanavalle {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} kutsui sinut liittymään kanavalle {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} kutsui sinut kanavalle {channel}. Avaa Palvelintiedotteet liittyäksesi"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "Sijaintiasi ei löytynyt ajoissa. Yritä uudelleen paikassa, josta on pa
 msgid "Could not get your location."
 msgstr "Sijaintiasi ei saatu selville."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Kanavalle {channelName} ei voitu liittyä"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF-kuvien lataus epäonnistui. Hae uudelleen yrittääksesi."
@@ -3755,6 +3783,10 @@ msgstr "liittyi kanavalle {channelName}"
 msgid "Joined the channel"
 msgstr "Liittyi kanavalle"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Liityt liian nopeasti. Odota hetki ja liity sitten uudelleen kanavalle {channelName}"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Siirry viestiin"
@@ -4034,6 +4066,10 @@ msgstr "Kirjaudu sisään"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Kirjaudu uudelleen"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Kirjaudu rekisteröidylle tilille liittyäksesi kanavalle {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "Ei lähetetty. Kirjoita komento yhdelle riville"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Ei lähetetty. Yhdistä uudelleen tai käytä keskustelua, jossa botti tarjoaa tämän komennon"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Ei lähetetty. Kirjoita /whisper kanavalla"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Ei kirjautunut"
@@ -5002,6 +5042,10 @@ msgstr "Vain TLS/SSL-yhteydellä yhdistetyt asiakkaat voivat liittyä."
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Yhdistä vain valitsemiisi palvelimiin"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Vain IRC-operaattorit voivat liittyä kanavalle {channelName}"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "Olet avaamassa ulkoista linkkiä:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Olet IRC-operaattori"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Sinulla on porttikielto kanavalle {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Olet liian monella kanavalla liittyäksesi kanavalle {channelName}. Poistu ensin jostakin"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

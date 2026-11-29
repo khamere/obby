@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} yayında · {1} izliyor"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {1 dosya yükleniyor} other {# dosya yükleniyor}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} bu sunucuda yok"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} dolu. Daha sonra yeniden katılmayı deneyin"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} yalnızca davetle. Bir kanal operatöründen sizi davet etmesini isteyin"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} geçerli bir kanal adı değil"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} yalnızca güvenli bağlantıları kabul eder. Katılmak için TLS ile bağlanın"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, one {{names} takma adını değiştirdi} other {{names} takma adlarını değiştirdi}}"
@@ -189,6 +209,10 @@ msgstr "{inviter}, {target} kişisini {channel} kanalına davet etti"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter}, sizi {channel} kanalına davet etti"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} sizi {channel} kanalına davet etti. Katılmak için Sunucu Bildirimleri'ni açın"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "Konumunuz zamanında bulunamadı. Gökyüzünün daha açık göründü�
 msgid "Could not get your location."
 msgstr "Konumun alınamadı."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "{channelName} kanalına katılınamadı"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF'ler yüklenemedi. Yeniden denemek için tekrar arayın."
@@ -3755,6 +3783,10 @@ msgstr "{channelName} kanalına katıldı"
 msgid "Joined the channel"
 msgstr "Kanala katıldı"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Çok hızlı katılıyorsunuz. Biraz bekleyin, sonra {channelName} kanalına yeniden katılın"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Mesaja git"
@@ -4034,6 +4066,10 @@ msgstr "Giriş yap"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Tekrar giriş yap"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "{channelName} kanalına katılmak için kayıtlı bir hesaba giriş yapın"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "Gönderilmedi. Komutu tek satıra yazın"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Gönderilmedi. Yeniden bağlanın veya botun bu komutu sunduğu bir sohbeti kullanın"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Gönderilmedi. /whisper komutunu bir kanalda yazın"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Oturum açılmadı"
@@ -5002,6 +5042,10 @@ msgstr "Yalnızca TLS/SSL ile bağlanan istemciler katılabilir."
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Yalnızca seçtiğiniz sunuculara bağlanın"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "{channelName} kanalına yalnızca IRC operatörleri katılabilir"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "Harici bir bağlantı açmak üzeresiniz:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "IRC Operatörüsünüz"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "{channelName} kanalından yasaklandınız"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "{channelName} kanalına katılmak için çok fazla kanaldasınız. Önce birinden ayrılın"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

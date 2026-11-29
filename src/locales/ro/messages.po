@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} transmit · {1} urmăresc"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Se încarcă 1 fișier} other {Se încarcă # fișiere}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} nu există pe acest server"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} este plin. Încearcă să intri din nou mai târziu"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} este doar pe bază de invitație. Cere unui operator al canalului să te invite"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} nu este un nume de canal valid"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} acceptă doar conexiuni securizate. Conectează-te prin TLS ca să intri"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, =1 {{names} și-a schimbat porecla} other {{names} și-au schimbat poreclele}}"
@@ -189,6 +209,10 @@ msgstr "{inviter} l-a invitat pe {target} să se alăture la {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} te-a invitat să te alături la {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} te-a invitat în {channel}. Deschide Notificări server ca să intri"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "Nu ți-am putut găsi locația la timp. Încearcă din nou într-un loc 
 msgid "Could not get your location."
 msgstr "Nu s-a putut obține locația."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Nu s-a putut intra în {channelName}"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Nu s-au putut încărca GIF-urile. Caută din nou pentru a reîncerca."
@@ -3755,6 +3783,10 @@ msgstr "s-a alăturat la {channelName}"
 msgid "Joined the channel"
 msgstr "S-a alăturat canalului"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Intri prea repede. Așteaptă puțin, apoi intră din nou în {channelName}"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Sari la mesaj"
@@ -4034,6 +4066,10 @@ msgstr "Autentifică-te"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Conectează-te din nou"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Autentifică-te într-un cont înregistrat ca să intri în {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "Nu s-a trimis. Scrie comanda pe o singură linie"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Netrimis. Reconectează-te sau folosește un chat în care botul oferă această comandă"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Nu s-a trimis. Scrie /whisper într-un canal"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Neautentificat"
@@ -5002,6 +5042,10 @@ msgstr "Pot intra doar clienții conectați prin TLS/SSL."
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Conectați-vă doar la serverele pe care le alegeți"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Doar operatorii IRC pot intra în {channelName}"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "Ești pe cale să deschizi un link extern:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Ești un Operator IRC"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Ești interzis pe {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Ești în prea multe canale ca să intri în {channelName}. Ieși mai întâi din unul"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

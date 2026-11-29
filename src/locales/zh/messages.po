@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} 人正在直播 · {1} 人观看中"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, other {正在上传 # 个文件}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "此服务器上不存在 {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} 已满。请稍后再尝试加入"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} 仅限受邀者加入。请频道管理员邀请你"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} 不是有效的频道名称"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} 仅接受安全连接。请使用 TLS 连接后加入"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, other {{names} 更改了昵称}}"
@@ -189,6 +209,10 @@ msgstr "{inviter} 邀请了 {target} 加入 {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} 邀请您加入 {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} 邀请你加入 {channel}。打开服务器通知即可加入"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "未能及时找到你的位置。请到天空视野更开阔的地方重
 msgid "Could not get your location."
 msgstr "无法获取您的位置。"
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "无法加入 {channelName}"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "无法加载 GIF。请重新搜索。"
@@ -3755,6 +3783,10 @@ msgstr "加入了 {channelName}"
 msgid "Joined the channel"
 msgstr "已加入频道"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "加入过于频繁。请稍等片刻，然后再次加入 {channelName}"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "跳转到消息"
@@ -4034,6 +4066,10 @@ msgstr "登录"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "重新登录"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "请登录已注册的账号以加入 {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "未发送。请将命令写在一行内"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "未发送。请重新连接，或在机器人提供此命令的聊天中使用"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "未发送。请在频道中输入 /whisper"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未登录"
@@ -5002,6 +5042,10 @@ msgstr "只有通过 TLS/SSL 连接的客户端才能加入。"
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "仅连接您选择的服务器"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "只有 IRC 管理员可以加入 {channelName}"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "您即将打开一个外部链接："
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "您是 IRC Operator"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "你已被 {channelName} 封禁"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "你加入的频道太多，无法加入 {channelName}。请先离开一个频道"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

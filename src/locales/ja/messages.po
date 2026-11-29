@@ -114,6 +114,26 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} 人が配信中 · {1} 人が視聴中"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {1 件のファイルをアップロード中} other {# 件のファイルをアップロード中}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} はこのサーバーに存在しません"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} は満員です。しばらくしてから参加し直してください"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} は招待制です。チャンネルのオペレーターに招待を頼んでください"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} は有効なチャンネル名ではありません"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} は安全な接続のみ受け付けます。参加するには TLS で接続してください"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, other {{names}がニックネームを変更しました}}"
@@ -189,6 +209,10 @@ msgstr "{inviter} が {target} を {channel} に招待しました"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} があなたを {channel} に招待しました"
+
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} があなたを {channel} に招待しました。参加するにはサーバー通知を開いてください"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -2150,6 +2174,10 @@ msgstr "位置情報を時間内に取得できませんでした。空が開け
 msgid "Could not get your location."
 msgstr "位置情報を取得できませんでした。"
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "{channelName} に参加できませんでした"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF を読み込めませんでした。もう一度検索してください。"
@@ -3755,6 +3783,10 @@ msgstr "{channelName} に参加しました"
 msgid "Joined the channel"
 msgstr "チャンネルに参加しました"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "参加が速すぎます。少し待ってから {channelName} にもう一度参加してください"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "メッセージへ移動"
@@ -4034,6 +4066,10 @@ msgstr "ログイン"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "再度ログイン"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "{channelName} に参加するには登録済みアカウントにログインしてください"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4872,6 +4908,10 @@ msgstr "送信されませんでした。コマンドは1行で入力してく�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "送信されませんでした。再接続するか、ボットがこのコマンドを提供しているチャットで使ってください"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "送信されませんでした。/whisper はチャンネルで入力してください"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未サインイン"
@@ -5002,6 +5042,10 @@ msgstr "TLS/SSL で接続したクライアントのみ参加できます。"
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "自分で選んだサーバーにのみ接続します"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "{channelName} に参加できるのは IRC オペレーターだけです"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -8058,6 +8102,14 @@ msgstr "外部リンクを開こうとしています："
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "あなたはIRC Operatorです"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "{channelName} から BAN されています"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "参加しているチャンネルが多すぎるため {channelName} に参加できません。先にどれかから退出してください"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
