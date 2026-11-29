@@ -2,14 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  FaCheck,
-  FaEdit,
-  FaPlus,
-  FaSpinner,
-  FaTimes,
-  FaTrash,
-} from "react-icons/fa";
+import { FaCheck, FaEdit, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import ircClient from "../../lib/ircClient";
 import {
   hasOpPermission,
@@ -119,6 +112,18 @@ const MODE_SEND_ORDER = [
 ];
 
 const isListSection = (id: string): id is ListSection => id in LIST_TYPE;
+
+const listModes = (channel: Channel): ChannelMode[] => [
+  ...(channel.bans ?? []).map((ban) => ({ type: "b" as const, ...ban })),
+  ...(channel.exceptions ?? []).map((exception) => ({
+    type: "e" as const,
+    ...exception,
+  })),
+  ...(channel.invites ?? []).map((invite) => ({
+    type: "I" as const,
+    ...invite,
+  })),
+];
 
 function flagEdit(
   letter: string,
@@ -252,7 +257,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
   );
   const channelName = channel?.name ?? page.channelName;
 
-  const [modes, setModes] = useState<ChannelMode[]>([]);
   const [loading, setLoading] = useState(false);
   const originalModesRef = useRef<ParsedModes>({});
   const modeFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -276,11 +280,11 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     setSectionId(page.section ?? "general");
   }, [page.section]);
 
-  const [newMask, setNewMask] = useState("");
+  const [newMasks, setNewMasks] = useState<
+    Partial<Record<ListSection, string>>
+  >({});
   const [editingMask, setEditingMask] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
-  const [removingMasks, setRemovingMasks] = useState(new Set<string>());
 
   // We keep only the user's edits here, keyed by field or mode letter, and show the server's value for everything else.
   const [draft, setDraft] = useState<Record<string, string | boolean>>({});
@@ -336,10 +340,15 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     (u) => u.username.toLowerCase() === currentUser?.username.toLowerCase(),
   );
   const userHasOpPermission = hasOpPermission(currentUserInChannel?.status);
-  const { canEditMetadata, canEditAdvanced } =
+  const access =
     server && channel
       ? getChannelSettingsAccess(server, channel)
-      : { canEditMetadata: false, canEditAdvanced: false };
+      : {
+          isOp: false,
+          canRename: false,
+          canEditMetadata: false,
+          canEditAdvanced: false,
+        };
 
   const clearLists = useCallback(() => {
     useStore.setState((state) => {
@@ -359,30 +368,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     });
   }, [serverId, channelName]);
 
-  const parseChannelModes = useCallback((currentChannel: Channel) => {
-    const parsedModes: ChannelMode[] = [
-      ...(currentChannel.bans ?? []).map((ban) => ({
-        type: "b" as const,
-        mask: ban.mask,
-        setter: ban.setter,
-        timestamp: ban.timestamp,
-      })),
-      ...(currentChannel.exceptions ?? []).map((exception) => ({
-        type: "e" as const,
-        mask: exception.mask,
-        setter: exception.setter,
-        timestamp: exception.timestamp,
-      })),
-      ...(currentChannel.invites ?? []).map((invite) => ({
-        type: "I" as const,
-        mask: invite.mask,
-        setter: invite.setter,
-        timestamp: invite.timestamp,
-      })),
-    ];
-    setModes(parsedModes);
-  }, []);
-
   const loadCurrentChannelModes = useCallback(() => {
     const currentServer = useStore
       .getState()
@@ -398,28 +383,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     );
   }, [serverId, channelName]);
 
-  const refreshLists = useCallback(() => {
-    clearLists();
-    void Promise.all([
-      ircClient.sendRaw(serverId, `MODE ${channelName} +b`),
-      ircClient.sendRaw(serverId, `MODE ${channelName} +e`),
-      ircClient.sendRaw(serverId, `MODE ${channelName} +I`),
-    ]).catch((error) => {
-      console.error("Failed to refresh channel mode lists:", error);
-    });
-  }, [serverId, channelName, clearLists]);
-
-  const syncFromChannel = useCallback(() => {
-    const updatedChannel = useStore
-      .getState()
-      .servers.find((s) => s.id === serverId)
-      ?.channels.find((c) => c.name === channelName);
-    if (updatedChannel) {
-      parseChannelModes(updatedChannel);
-      loadCurrentChannelModes();
-    }
-  }, [serverId, channelName, parseChannelModes, loadCurrentChannelModes]);
-
   const fetchChannelModes = useCallback(async () => {
     setLoading(true);
     try {
@@ -430,55 +393,26 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
       await ircClient.sendRaw(serverId, `MODE ${channelName} +I`);
 
       addTimeout(() => {
-        syncFromChannel();
+        loadCurrentChannelModes();
         setLoading(false);
       }, 1000);
     } catch (error) {
       console.error("Failed to fetch channel modes:", error);
       setLoading(false);
     }
-  }, [serverId, channelName, clearLists, syncFromChannel, addTimeout]);
+  }, [serverId, channelName, clearLists, loadCurrentChannelModes, addTimeout]);
 
-  const addMode = async (type: ChannelMode["type"], mask: string) => {
-    setIsAdding(true);
-    try {
-      await ircClient.sendRaw(serverId, `MODE ${channelName} +${type} ${mask}`);
-      setNewMask("");
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(() => {
-          syncFromChannel();
-          setIsAdding(false);
-        }, 1000);
-      }, 500);
-    } catch (error) {
-      console.error(`Failed to add ${type} mode:`, error);
-      setIsAdding(false);
-    }
+  // The server echoes every list change as a MODE line, which updates the channel's lists we show.
+  const addMode = (listSection: ListSection, mask: string) => {
+    ircClient.sendRaw(
+      serverId,
+      `MODE ${channelName} +${LIST_TYPE[listSection]} ${mask}`,
+    );
+    setNewMasks((prev) => ({ ...prev, [listSection]: "" }));
   };
 
-  const removeMode = async (type: ChannelMode["type"], mask: string) => {
-    setRemovingMasks((prev) => new Set(prev).add(mask));
-    const stopRemoving = () =>
-      setRemovingMasks((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(mask);
-        return newSet;
-      });
-    try {
-      await ircClient.sendRaw(serverId, `MODE ${channelName} -${type} ${mask}`);
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(() => {
-          syncFromChannel();
-          stopRemoving();
-        }, 1000);
-      }, 500);
-    } catch (error) {
-      console.error(`Failed to remove ${type} mode:`, error);
-      stopRemoving();
-    }
-  };
+  const removeMode = (type: ChannelMode["type"], mask: string) =>
+    ircClient.sendRaw(serverId, `MODE ${channelName} -${type} ${mask}`);
 
   const cancelEditing = () => {
     setEditingMask(null);
@@ -505,10 +439,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
         `MODE ${channelName} +${type} ${newMask}`,
       );
       cancelEditing();
-      addTimeout(() => {
-        refreshLists();
-        addTimeout(syncFromChannel, 1000);
-      }, 500);
     } catch (error) {
       console.error(`Failed to edit ${type} mode:`, error);
     }
@@ -605,10 +535,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Using channelName instead of channel to avoid infinite loop from object reference changes
   useEffect(() => {
-    if (channel) {
-      setModes([]);
-      fetchChannelModes();
-    }
+    if (channel) fetchChannelModes();
   }, [channelName, fetchChannelModes]);
 
   // A server update settles what we sent, so we drop those edits and show the server's value again.
@@ -636,10 +563,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
     );
   }
 
-  const sections = getChannelSettingsSections({
-    canEditMetadata,
-    canEditAdvanced,
-  });
+  const sections = getChannelSettingsSections(access);
   const activeId = sections.some((s) => s.id === sectionId)
     ? sectionId
     : "bans";
@@ -678,129 +602,137 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
             className="field-input w-full"
           />
         </SettingRow>
-        <SettingRow
-          id="channel.avatar"
-          title={t`Avatar`}
-          description={
-            server?.filehost
-              ? t`Upload an image or enter a URL. Use ${sizeToken} in the URL for dynamic sizing.`
-              : t`Enter a URL. Use ${sizeToken} in the URL for dynamic sizing. Example: https://example.com/avatar/${sizeToken}/channel.jpg`
-          }
-        >
-          {server?.filehost ? (
-            <AvatarUpload
-              currentAvatarUrl={text("avatar")}
-              onAvatarUrlChange={(url) => {
-                edit("avatar", url);
-                void commitText("avatar", url);
-              }}
-              serverId={serverId}
-              channelName={channelName}
+        {access.canEditMetadata && (
+          <>
+            <SettingRow
+              id="channel.avatar"
+              title={t`Avatar`}
+              description={
+                server?.filehost
+                  ? t`Upload an image or enter a URL. Use ${sizeToken} in the URL for dynamic sizing.`
+                  : t`Enter a URL. Use ${sizeToken} in the URL for dynamic sizing. Example: https://example.com/avatar/${sizeToken}/channel.jpg`
+              }
+            >
+              {server?.filehost ? (
+                <AvatarUpload
+                  currentAvatarUrl={text("avatar")}
+                  onAvatarUrlChange={(url) => {
+                    edit("avatar", url);
+                    void commitText("avatar", url);
+                  }}
+                  serverId={serverId}
+                  channelName={channelName}
+                />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <input
+                    type="text"
+                    value={text("avatar")}
+                    onChange={(e) => edit("avatar", e.target.value)}
+                    onBlur={() => void commitText("avatar")}
+                    placeholder={t`https://example.com/avatar/${sizeToken}/channel.jpg`}
+                    className="field-input w-full"
+                  />
+                  {canShowAvatarUrl(
+                    text("avatar"),
+                    serverFilehosts(server),
+                    mediaLevelToSettings(mediaLevel),
+                  ) && (
+                    <img
+                      src={text("avatar").replace("{size}", "64")}
+                      alt={t`Channel avatar preview`}
+                      className="w-16 h-16 rounded-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
+                </div>
+              )}
+            </SettingRow>
+            <SettingRow
+              id="channel.display-name"
+              title={t`Display name`}
+              description={t`Enter a name with any spaces, emoji, or symbols. IRC commands still use the real name (${channelName}).`}
+              field={
+                <input
+                  type="text"
+                  value={text("display-name")}
+                  onChange={(e) => edit("display-name", e.target.value)}
+                  onBlur={() => void commitText("display-name")}
+                  placeholder={t`General Support Channel`}
+                  className="field-input w-full"
+                />
+              }
             />
-          ) : (
-            <div className="flex flex-col gap-3">
+            <SettingRow
+              id="channel.draft/emoji"
+              title={t`Custom emoji pack`}
+              description={t`Enter the URL of an IRCv3 custom-emoji pack JSON document. Its shortcodes override the network pack in this channel. Leave blank for the network default.`}
+              field={
+                <input
+                  type="url"
+                  value={text("draft/emoji")}
+                  onChange={(e) => edit("draft/emoji", e.target.value)}
+                  onBlur={() => void commitText("draft/emoji")}
+                  placeholder="https://example.com/emoji/channel/general.json"
+                  className="field-input w-full"
+                />
+              }
+            />
+          </>
+        )}
+      </SettingGroup>
+      {access.canRename && (
+        <SettingGroup>
+          <SettingRow
+            id="channel.name"
+            title={t`Channel name`}
+            description={t`Rename this channel. Everyone sees the new name.`}
+          >
+            {/* We rename once focus leaves both fields, so the reason goes with it. */}
+            <div
+              className="flex flex-col gap-2"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  commitRename();
+              }}
+            >
               <input
                 type="text"
-                value={text("avatar")}
-                onChange={(e) => edit("avatar", e.target.value)}
-                onBlur={() => void commitText("avatar")}
-                placeholder={t`https://example.com/avatar/${sizeToken}/channel.jpg`}
+                value={text("name")}
+                onChange={(e) => edit("name", e.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={t`#new-channel-name`}
                 className="field-input w-full"
               />
-              {canShowAvatarUrl(
-                text("avatar"),
-                serverFilehosts(server),
-                mediaLevelToSettings(mediaLevel),
-              ) && (
-                <img
-                  src={text("avatar").replace("{size}", "64")}
-                  alt={t`Channel avatar preview`}
-                  className="w-16 h-16 rounded-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-              )}
+              <input
+                type="text"
+                value={renameReason}
+                onChange={(e) => setRenameReason(e.target.value)}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={t`Reason (optional)`}
+                className="field-input w-full"
+              />
             </div>
-          )}
-        </SettingRow>
-        <SettingRow
-          id="channel.display-name"
-          title={t`Display name`}
-          description={t`Enter a name with any spaces, emoji, or symbols. IRC commands still use the real name (${channelName}).`}
-          field={
-            <input
-              type="text"
-              value={text("display-name")}
-              onChange={(e) => edit("display-name", e.target.value)}
-              onBlur={() => void commitText("display-name")}
-              placeholder={t`General Support Channel`}
-              className="field-input w-full"
-            />
-          }
-        />
-        <SettingRow
-          id="channel.draft/emoji"
-          title={t`Custom emoji pack`}
-          description={t`Enter the URL of an IRCv3 custom-emoji pack JSON document. Its shortcodes override the network pack in this channel. Leave blank for the network default.`}
-          field={
-            <input
-              type="url"
-              value={text("draft/emoji")}
-              onChange={(e) => edit("draft/emoji", e.target.value)}
-              onBlur={() => void commitText("draft/emoji")}
-              placeholder="https://example.com/emoji/channel/general.json"
-              className="field-input w-full"
-            />
-          }
-        />
-      </SettingGroup>
-      <SettingGroup>
-        <SettingRow
-          id="channel.name"
-          title={t`Channel name`}
-          description={t`Rename this channel. Everyone sees the new name.`}
-        >
-          {/* We rename once focus leaves both fields, so the reason goes with it. */}
-          <div
-            className="flex flex-col gap-2"
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-                commitRename();
-            }}
-          >
-            <input
-              type="text"
-              value={text("name")}
-              onChange={(e) => edit("name", e.target.value)}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder={t`#new-channel-name`}
-              className="field-input w-full"
-            />
-            <input
-              type="text"
-              value={renameReason}
-              onChange={(e) => setRenameReason(e.target.value)}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              placeholder={t`Reason (optional)`}
-              className="field-input w-full"
-            />
-          </div>
-        </SettingRow>
-      </SettingGroup>
-      <p className="text-xs text-discord-text-muted px-1">
-        <Trans>
-          Note: Channel metadata requires operator (@) or higher permissions to
-          modify. Changes will be visible to all users who support the METADATA
-          specification.
-        </Trans>
-      </p>
+          </SettingRow>
+        </SettingGroup>
+      )}
+      {access.canEditMetadata && (
+        <p className="text-xs text-discord-text-muted px-1">
+          <Trans>
+            Note: Channel metadata requires operator (@) or higher permissions
+            to modify. Changes will be visible to all users who support the
+            METADATA specification.
+          </Trans>
+        </p>
+      )}
     </>
   );
 
@@ -1247,8 +1179,10 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           : t`No invitations yet, ask a channel operator to add one`,
       },
     }[listSection];
-    const masks = modes.filter((mode) => mode.type === type);
-    const canAdd = !!newMask.trim() && !isAdding;
+    const masks = listModes(channel).filter((mode) => mode.type === type);
+    const newMask = newMasks[listSection] ?? "";
+    const canAdd = !!newMask.trim();
+    const submit = () => canAdd && addMode(listSection, newMask.trim());
 
     return (
       <>
@@ -1263,23 +1197,28 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
               <input
                 type="text"
                 value={newMask}
-                onChange={(e) => setNewMask(e.target.value)}
+                onChange={(e) =>
+                  setNewMasks((prev) => ({
+                    ...prev,
+                    [listSection]: e.target.value,
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
+                }}
+                aria-label={copy.placeholder}
                 placeholder={copy.placeholder}
                 className="field-input flex-1 min-w-0"
               />
               <button
                 type="button"
-                onClick={() => canAdd && addMode(type, newMask.trim())}
+                onClick={submit}
                 disabled={!canAdd}
                 aria-label={copy.add}
                 title={copy.add}
                 className="button-primary w-9 h-9 shrink-0 rounded-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isAdding ? (
-                  <FaSpinner className="animate-spin" size={14} />
-                ) : (
-                  <FaPlus size={14} />
-                )}
+                <FaPlus size={14} />
               </button>
             </div>
           )}
@@ -1292,7 +1231,6 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
           ) : (
             masks.map((mode) => {
               const editing = editingMask === mode.mask;
-              const removing = removingMasks.has(mode.mask);
               return (
                 <div
                   key={`${mode.type}-${mode.mask}`}
@@ -1369,16 +1307,11 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
                           <button
                             type="button"
                             onClick={() => removeMode(type, mode.mask)}
-                            disabled={removing}
                             className="icon-button w-10 h-10 rounded-lg"
                             aria-label={t`Remove`}
                             title={t`Remove`}
                           >
-                            {removing ? (
-                              <FaSpinner className="animate-spin" size={13} />
-                            ) : (
-                              <FaTrash size={13} />
-                            )}
+                            <FaTrash size={13} />
                           </button>
                         </>
                       )}

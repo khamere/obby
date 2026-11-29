@@ -18,7 +18,7 @@ vi.mock("../../../src/store", () => {
 });
 
 // Get reference to the mocked function
-import useStore from "../../../src/store";
+import useStore, { serverSupportsMetadata } from "../../../src/store";
 
 const mockStore = vi.mocked(useStore);
 const mockSetState = vi.mocked(useStore.setState);
@@ -51,6 +51,7 @@ describe("ChannelSettingsPage", () => {
         name: "Test Server",
         host: "irc.example.com",
         port: 6667,
+        capabilities: ["draft/channel-rename"],
         channels: [
           {
             name: "#testchannel",
@@ -150,6 +151,7 @@ describe("ChannelSettingsPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(serverSupportsMetadata).mockReturnValue(true);
     const mockState = createMockState();
     applyMockState(mockState);
     mockSetState.mockImplementation((updater) => {
@@ -275,6 +277,151 @@ describe("ChannelSettingsPage", () => {
       "server1",
       "MODE #testchannel +b newuser!*@*",
     );
+  });
+
+  test("offers an operator the mode switches on a server without METADATA", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "settings" });
+
+    const nav = screen.getByRole("navigation");
+    expect(nav).toHaveTextContent("General");
+    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent(
+      "Settings",
+    );
+    expect(
+      screen.getByRole("switch", { name: "Invite-only (+i)" }),
+    ).toBeInTheDocument();
+  });
+
+  test("shows the topic but no metadata fields on a server without METADATA", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "general" });
+
+    expect(
+      screen.getByPlaceholderText("Welcome to the channel!"),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("#testchannel")).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText(
+        "https://example.com/avatar/{size}/channel.jpg",
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("General Support Channel"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("leaves out the channel name on a server without channel-rename", () => {
+    vi.mocked(serverSupportsMetadata).mockReturnValue(false);
+    const state = createMockState({ status: "@" });
+    state.servers[0].capabilities = [];
+    applyMockState(state);
+    renderPage({ section: "general" });
+
+    expect(
+      screen.getByPlaceholderText("Welcome to the channel!"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Channel name")).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("#new-channel-name"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("keeps a mask typed under one list out of the others", () => {
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "exceptions" });
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "Add exception mask (e.g., nick!*@*, *!*@host.com)",
+      }),
+      { target: { value: "friend!*@*" } },
+    );
+    const nav = screen.getByRole("navigation");
+    fireEvent.click(
+      Array.from(nav.querySelectorAll("button")).find((btn) =>
+        btn.textContent?.includes("Bans"),
+      ) as HTMLButtonElement,
+    );
+
+    expect(
+      screen.getByRole("textbox", {
+        name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+      }),
+    ).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Add ban" })).toBeDisabled();
+  });
+
+  test("adds a mask on Enter and asks the server for no lists again", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+
+    const input = screen.getByRole("textbox", {
+      name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+    });
+    fireEvent.change(input, { target: { value: "newuser!*@*" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(vi.mocked(ircClient.sendRaw).mock.calls).toEqual([
+      ["server1", "MODE #testchannel +b newuser!*@*"],
+    ]);
+    expect(input).toHaveValue("");
+    vi.useRealTimers();
+  });
+
+  test("leaves the mask alone when Enter confirms an input method candidate", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+
+    const input = screen.getByRole("textbox", {
+      name: "Add ban mask (e.g., nick!*@*, *!*@host.com)",
+    });
+    fireEvent.change(input, { target: { value: "newuser!*@*" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(ircClient.sendRaw).not.toHaveBeenCalled();
+    expect(input).toHaveValue("newuser!*@*");
+    vi.useRealTimers();
+  });
+
+  test("shows a ban the server echoed without asking for the list", async () => {
+    vi.useFakeTimers();
+    applyMockState(createMockState({ status: "@" }));
+    const view = renderPage({ section: "bans" });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+    const echoed = createMockState({ status: "@" });
+    echoed.servers[0].channels[0].bans = [
+      { mask: "spammer!*@*", setter: "tester", timestamp: 1 },
+    ];
+    applyMockState(echoed);
+    view.rerender(
+      <ChannelSettingsPage page={{ ...basePage, section: "bans" }} />,
+    );
+
+    expect(screen.getByText("spammer!*@*")).toBeInTheDocument();
+    expect(ircClient.sendRaw).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 
   test("goes back to chat from the back button", () => {

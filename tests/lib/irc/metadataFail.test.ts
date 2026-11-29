@@ -4,7 +4,10 @@ import type { IRCClientContext } from "../../../src/lib/irc/IRCClientContext";
 
 function failMetadata(params: string[], description: string) {
   const triggerEvent = vi.fn();
-  const ctx = { triggerEvent } as unknown as IRCClientContext;
+  const ctx = {
+    triggerEvent,
+    noteInvalidMetadataKey: vi.fn(),
+  } as unknown as IRCClientContext;
   IRC_DISPATCH.FAIL(
     ctx,
     "srv",

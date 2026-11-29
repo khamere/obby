@@ -490,6 +490,69 @@ describe("MODE Protocol Handler", () => {
       expect(updatedUser?.status).toBe("~");
     });
 
+    test("gives a member a rank named only in the server's PREFIX", () => {
+      registerModeHandler(mockIRCClient as unknown as IRCClient, useStore);
+      const modeHandler = mockIRCClient.on.mock.calls.find(
+        (call) => call[0] === "MODE",
+      )?.[1];
+      const server = serverWithUser();
+      server.prefix = "(Yqaohv)!~&@%+";
+      server.chanmodes = "Ibe,k,fl,CEMRUimnstu";
+      server.channels[0].modes = "+nt";
+      server.channels[0].users.push({
+        id: "user2",
+        username: "user2",
+        status: "",
+        isOnline: true,
+      });
+      useStore.setState({ servers: [server] });
+
+      modeHandler({
+        serverId: "test-server",
+        sender: "irc.example.com",
+        target: "#testchannel",
+        modestring: "+Yv",
+        modeargs: ["user1", "user2"],
+      });
+
+      const channel = useStore.getState().servers[0].channels[0];
+      expect(channel.users.map((u) => [u.username, u.status])).toEqual([
+        ["user1", "!"],
+        ["user2", "+"],
+      ]);
+      expect(channel.modes).toBe("+nt");
+      expect(
+        useStore.getState().messages["test-server-test-channel"][0].content,
+      ).toBe("sets mode: +Yv user1 user2");
+    });
+
+    test("drops a list entry the server removed under a differently cased mask", () => {
+      registerModeHandler(mockIRCClient as unknown as IRCClient, useStore);
+      const modeHandler = mockIRCClient.on.mock.calls.find(
+        (call) => call[0] === "MODE",
+      )?.[1];
+      const server = serverWithUser();
+      server.chanmodes = "beI,k,l,imnst";
+      const entry = (mask: string) => ({ mask, setter: "op", timestamp: 1 });
+      server.channels[0].bans = [entry("Alice!*@*"), entry("bob!*@*")];
+      server.channels[0].exceptions = [entry("Carol!*@*")];
+      server.channels[0].invites = [entry("Dave!*@*")];
+      useStore.setState({ servers: [server] });
+
+      modeHandler({
+        serverId: "test-server",
+        sender: "op!op@host",
+        target: "#testchannel",
+        modestring: "-beI",
+        modeargs: ["alice!*@*", "carol!*@*", "DAVE!*@*"],
+      });
+
+      const channel = useStore.getState().servers[0].channels[0];
+      expect(channel.bans?.map((b) => b.mask)).toEqual(["bob!*@*"]);
+      expect(channel.exceptions).toEqual([]);
+      expect(channel.invites).toEqual([]);
+    });
+
     test("should handle multiple prefixes on same user", () => {
       registerModeHandler(mockIRCClient as unknown as IRCClient, useStore);
 

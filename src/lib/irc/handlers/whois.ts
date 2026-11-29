@@ -1,4 +1,5 @@
 import type { WhoisSession } from "../../../types";
+import { prefixSymbols } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 
 /** Reserved key under which we stash the synthesized "single-session"
@@ -455,9 +456,12 @@ export function handleWhoxReply(
   let opLevel = "";
   if (flags.length > 1) {
     const statusPart = flags.substring(1);
+    const ranks = prefixSymbols(
+      ctx.isupportValues.get(serverId)?.get("PREFIX"),
+    );
     opLevel = statusPart
       .split("")
-      .filter((char) => ["@", "+", "~", "%", "&"].includes(char))
+      .filter((char) => ranks.includes(char))
       .join("");
   }
 

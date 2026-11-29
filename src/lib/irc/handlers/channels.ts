@@ -2,6 +2,7 @@ import {
   chantypesOf,
   isJoinableChannelName,
   parseNamesResponse,
+  prefixSymbols,
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 import { applyUserModeDelta, getNickFromNuh } from "../utils";
@@ -148,7 +149,10 @@ export function handleNames(
   const channelName = parv[2];
   const namesStr = parv.slice(3).join(" ").trim();
   const names = namesStr.startsWith(":") ? namesStr.substring(1) : namesStr;
-  const newUsers = parseNamesResponse(names);
+  const newUsers = parseNamesResponse(
+    names,
+    prefixSymbols(ctx.isupportValues.get(serverId)?.get("PREFIX")),
+  );
   ctx.triggerEvent("NAMES", {
     serverId,
     channelName,
