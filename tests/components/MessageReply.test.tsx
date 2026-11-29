@@ -59,4 +59,41 @@ describe("MessageReply", () => {
     );
     expect(screen.queryByText(/^via /)).toBeNull();
   });
+
+  const sentAs = () => document.querySelector("[data-reply-sent-as]");
+
+  it("tells above the message box what a reply will start with", () => {
+    render(
+      <MessageReply
+        replyMessage={reply({ bridgedVia: "Bot" })}
+        theme="discord"
+        onClose={vi.fn()}
+        sentAs="mara"
+      />,
+    );
+    expect(sentAs()).toHaveTextContent("Sent as mara: …");
+  });
+
+  it("says nothing above the message box when a reply goes out as typed", () => {
+    render(
+      <MessageReply
+        replyMessage={reply({})}
+        theme="discord"
+        onClose={vi.fn()}
+      />,
+    );
+    expect(sentAs()).toBeNull();
+  });
+
+  it("says nothing on the quote inside a sent reply", () => {
+    render(
+      <MessageReply
+        replyMessage={reply({ bridgedVia: "Bot" })}
+        theme="discord"
+        onReplyClick={vi.fn()}
+        sentAs="mara"
+      />,
+    );
+    expect(sentAs()).toBeNull();
+  });
 });

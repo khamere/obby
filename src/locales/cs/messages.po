@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1×} few {{c}×} many {{c}×} other {{c}×}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# se připojil} few {# se připojili} many {# se připojilo} other {# se připojilo}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# odešel} few {# odešli} many {# odešlo} other {# odešlo}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# se odpojil} few {# se odpojili} many {# se odpojilo} other {# se odpojilo}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} other {# výsledků}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Bezpečnostní riziko!</0> Toto připojení může být zranitelné vůči odposlechu nebo útokům typu man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hodina"
 
@@ -398,7 +411,12 @@ msgstr "1 hodina"
 msgid "1 new mention"
 msgstr "1 nová zmínka"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 týden"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 hodin"
 
@@ -425,6 +443,10 @@ msgstr "Písmo nainstalované v tomto zařízení. Použije se, když je Písmo 
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Před měsícem"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Odpověď přemostěnému uživateli nebo na zprávu bez ID, na které lze odkázat, se odešle jako „jméno: váš text“, aby čtenáři, kteří odkaz na odpověď nevidí, věděli, komu odpovídáte."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "Tento odkaz nelze načíst. Musí vést přímo na soubor .json."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení a zkuste to znovu."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení, nebo na serveru povolte hlavičky expires-at a x-zipline-deletes-at (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Registrace se nezdařila. Zkuste to znovu"
@@ -2220,6 +2246,10 @@ msgstr "Smazat tuto pozvánku"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Smazat tuto zprávu? Tuto akci nelze vrátit zpět."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Mazat nahrané soubory po"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3781,6 +3811,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Označit jako bot - obvykle 'on' nebo prázdné"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Označit jako přečtené"
 
@@ -3788,6 +3821,8 @@ msgstr "Označit jako přečtené"
 msgid "Mark as verified"
 msgstr "Označit jako ověřené"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Označit všechny chaty ve všech sítích jako přečtené"
@@ -4141,6 +4176,10 @@ msgstr "Název sítě"
 msgid "Networks on {0}"
 msgstr "Sítě na {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nikdy"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Nové"
@@ -4391,12 +4430,12 @@ msgid "No slash commands yet"
 msgstr "Zatím žádné příkazy s lomítkem"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Žádný zvuk, upozornění ani červená tečka u zpráv od této osoby."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Žádný zvuk, upozornění ani značka nepřečtených u zpráv od této osoby."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Žádný zvuk, upozornění ani červená tečka z tohoto kanálu, ani když vás někdo zmíní."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Žádný zvuk, upozornění ani značka nepřečtených z tohoto kanálu, ani když vás někdo zmíní."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5191,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "reagoval na tuto zprávu"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5864,6 +5904,10 @@ msgstr "Odesílání"
 msgid "Sending…"
 msgstr "Odesílání…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Odešle se jako <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Odesláno nešifrovaně, protože OTR šifruje jen text"
@@ -6111,6 +6155,7 @@ msgstr "Zobrazit vykopnutí"
 msgid "show less"
 msgstr "zobrazit méně"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6120,6 +6165,7 @@ msgstr "Zobrazit méně"
 msgid "show more"
 msgstr "zobrazit více"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Zobrazit více"
@@ -6207,8 +6253,8 @@ msgid "Signed on"
 msgstr "Přihlášen"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Ztlumí vše na tomto serveru včetně zmínek a soukromých zpráv a skryje jeho červenou tečku."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Ztlumí vše na tomto serveru včetně zmínek a soukromých zpráv a skryje jeho značky nepřečtených."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6274,6 +6320,10 @@ msgstr "Reproduktor {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Výběr reproduktoru není v tomto prohlížeči podporován."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Začínat odpověď jménem dané osoby"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7185,6 +7235,7 @@ msgstr "Velmi uvolněný"
 msgid "Very Strict"
 msgstr "Velmi přísný"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
