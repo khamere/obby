@@ -125,6 +125,18 @@ msgstr "{c, plural, other {{c}번}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, other {# 명 입장}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {# 명 퇴장}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, other {# 명 접속 종료}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {결과 #개}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취약할 수 있습니다."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1시간"
 
@@ -398,7 +411,12 @@ msgstr "1시간"
 msgid "1 new mention"
 msgstr "새 멘션 1개"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1주"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24시간"
 
@@ -425,6 +443,10 @@ msgstr "이 기기에 설치된 글꼴. 채팅 글꼴이 사용자 지정일 때
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "한 달 전"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "브리지된 사용자에게 보내는 답장이나 연결할 ID가 없는 메시지에 대한 답장은 \"이름: 내 텍스트\" 형식으로 전송되므로, 답장 링크를 볼 수 없는 독자도 누구에게 답하는지 알 수 있습니다."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "이 링크를 불러올 수 없습니다. 원본 .json 파일을 가리�
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "파일 호스트에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "파일 호스트에 연결할 수 없습니다. 연결을 확인하거나 호스트에서 expires-at 및 x-zipline-deletes-at 헤더를 허용하세요(CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "등록하지 못했습니다. 다시 시도하세요"
@@ -2220,6 +2246,10 @@ msgstr "이 초대 삭제"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "이 메시지를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "업로드 삭제 시점"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3782,6 +3812,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "봇으로 표시 - 보통 'on' 또는 비워두기"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "읽음으로 표시"
 
@@ -3789,6 +3822,8 @@ msgstr "읽음으로 표시"
 msgid "Mark as verified"
 msgstr "확인됨으로 표시"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "모든 네트워크의 모든 채팅을 읽음으로 표시"
@@ -4142,6 +4177,10 @@ msgstr "네트워크 이름"
 msgid "Networks on {0}"
 msgstr "{0}의 네트워크"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "안 함"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "새 메시지"
@@ -4392,12 +4431,12 @@ msgid "No slash commands yet"
 msgstr "아직 슬래시 명령이 없습니다"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "이 사람의 메시지에 소리, 알림, 빨간 점을 표시하지 않습니다."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "이 사람의 메시지에 소리, 알림, 읽지 않음 표시를 하지 않습니다."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "누군가 나를 언급하더라도 이 채널에서 소리, 알림, 빨간 점을 표시하지 않습니다."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "누군가 나를 언급하더라도 이 채널에서 소리, 알림, 읽지 않음 표시를 하지 않습니다."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5153,6 +5192,7 @@ msgstr "반응"
 msgid "reacted to this message"
 msgstr "이 메시지에 반응했습니다"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5865,6 +5905,10 @@ msgstr "보내는 중"
 msgid "Sending…"
 msgstr "보내는 중…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "전송 형식: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "OTR은 텍스트만 암호화하므로 암호화 없이 전송됨"
@@ -6112,6 +6156,7 @@ msgstr "추방 표시"
 msgid "show less"
 msgstr "축소"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6121,6 +6166,7 @@ msgstr "접기"
 msgid "show more"
 msgstr "확장"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "더 보기"
@@ -6208,8 +6254,8 @@ msgid "Signed on"
 msgstr "접속 시각"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "멘션과 개인 메시지를 포함해 이 서버의 모든 것을 음소거하고 빨간 점을 숨깁니다."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "멘션과 개인 메시지를 포함해 이 서버의 모든 것을 음소거하고 읽지 않음 표시를 숨깁니다."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6275,6 +6321,10 @@ msgstr "스피커 {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "이 브라우저에서는 스피커 선택을 지원하지 않습니다."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "답장을 상대의 이름으로 시작"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7187,6 +7237,7 @@ msgstr "매우 완화"
 msgid "Very Strict"
 msgstr "매우 엄격"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

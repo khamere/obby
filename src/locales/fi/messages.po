@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 kerta} other {{c} kertaa}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# liittyi} other {# liittyi}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# poistui} other {# poistui}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# katkaisi yhteyden} other {# katkaisi yhteyden}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# tulos} other {# tulosta}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Tietoturvariski!</0> Tämä yhteys voi olla altis sieppaukselle tai välikäsihyökkäyksille."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 tunti"
 
@@ -398,7 +411,12 @@ msgstr "1 tunti"
 msgid "1 new mention"
 msgstr "1 uusi maininta"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 viikko"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 tuntia"
 
@@ -425,6 +443,10 @@ msgstr "Tälle laitteelle asennettu fontti. Käytetään, kun Keskustelun fontti
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Kuukausi sitten"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Vastaus sillatulle käyttäjälle tai viestiin, jolla ei ole linkitettävää tunnistetta, lähetetään muodossa ”nimi: tekstisi”, jotta lukijat, jotka eivät näe vastauslinkkiä, tietävät kenelle vastaat."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "Linkkiä ei voitu ladata. Sen on osoitettava suoraan .json-tiedostoon."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Tiedostopalvelimeen ei saatu yhteyttä. Tarkista yhteytesi ja yritä uudelleen."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Tiedostopalvelimeen ei saatu yhteyttä. Tarkista yhteytesi tai salli otsakkeet expires-at ja x-zipline-deletes-at palvelimella (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Rekisteröinti epäonnistui. Yritä uudelleen"
@@ -2220,6 +2246,10 @@ msgstr "Poista tämä kutsu"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Poistetaanko tämä viesti? Toimintoa ei voi kumota."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Poista lataukset tämän ajan jälkeen"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3782,6 +3812,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Merkitse botiksi – yleensä 'on' tai tyhjä"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Merkitse luetuksi"
 
@@ -3789,6 +3822,8 @@ msgstr "Merkitse luetuksi"
 msgid "Mark as verified"
 msgstr "Merkitse vahvistetuksi"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Merkitse kaikkien verkkojen kaikki keskustelut luetuiksi"
@@ -4142,6 +4177,10 @@ msgstr "Verkon nimi"
 msgid "Networks on {0}"
 msgstr "Verkot palvelimella {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Ei koskaan"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Uusi"
@@ -4392,12 +4431,12 @@ msgid "No slash commands yet"
 msgstr "Ei vielä kauttaviivakomentoja"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Ei ääntä, ilmoitusta eikä punaista pistettä tämän henkilön viesteistä."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Ei ääntä, ilmoitusta eikä lukemattoman merkkiä tämän henkilön viesteistä."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Ei ääntä, ilmoitusta eikä punaista pistettä tältä kanavalta, ei edes silloin kun joku mainitsee sinut."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Ei ääntä, ilmoitusta eikä lukemattoman merkkiä tältä kanavalta, ei edes silloin kun joku mainitsee sinut."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5153,6 +5192,7 @@ msgstr "Reagoi"
 msgid "reacted to this message"
 msgstr "reagoi tähän viestiin"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5865,6 +5905,10 @@ msgstr "Lähetetään"
 msgid "Sending…"
 msgstr "Lähetetään…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Lähetetään muodossa <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Lähetetty salaamattomana, koska OTR salaa vain tekstin"
@@ -6112,6 +6156,7 @@ msgstr "Näytä poistamiset"
 msgid "show less"
 msgstr "näytä vähemmän"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6121,6 +6166,7 @@ msgstr "Näytä vähemmän"
 msgid "show more"
 msgstr "näytä lisää"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Näytä lisää"
@@ -6208,8 +6254,8 @@ msgid "Signed on"
 msgstr "Kirjautui sisään"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen punaisen pisteen."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen lukemattomien merkit."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6275,6 +6321,10 @@ msgstr "Kaiutin {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Tämä selain ei tue kaiuttimen valintaa."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Aloita vastaus henkilön nimellä"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7187,6 +7237,7 @@ msgstr "Hyvin löysä"
 msgid "Very Strict"
 msgstr "Hyvin tiukka"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

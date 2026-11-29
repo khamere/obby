@@ -140,6 +140,7 @@ describe("summarizeFolders", () => {
           folders,
         ),
       ),
+      (c) => ({ unread: c.unreadCount, mentions: c.mentionCount }),
     );
     expect(summaries.get("f")).toEqual({
       channelCount: 2,
@@ -151,5 +152,34 @@ describe("summarizeFolders", () => {
       mentionCount: 0,
       hasUnread: false,
     });
+  });
+
+  it("counts what each channel shows, so a muted one adds nothing", () => {
+    const row = (name: string, unreadCount: number, mentionCount = 0) => ({
+      ...ch(name),
+      unreadCount,
+      isMentioned: mentionCount > 0,
+      mentionCount,
+    });
+    const summarize = (b: number) =>
+      summarizeFolders(
+        flattenChannelGroups(
+          arrangeChannels(
+            [row("#a", 3, 2), row("#b", b)],
+            [],
+            [folder("f", ["#a", "#b"])],
+          ),
+        ),
+        (c) =>
+          c.name === "#a"
+            ? { unread: 0, mentions: 0 }
+            : { unread: c.unreadCount, mentions: c.mentionCount },
+      ).get("f");
+    expect(summarize(1)).toEqual({
+      channelCount: 2,
+      mentionCount: 0,
+      hasUnread: true,
+    });
+    expect(summarize(0)?.hasUnread).toBe(false);
   });
 });

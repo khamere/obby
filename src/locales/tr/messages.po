@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 kez} other {{c} kez}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# kişi katıldı} other {# kişi katıldı}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# kişi ayrıldı} other {# kişi ayrıldı}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# kişi bağlantıyı kesti} other {# kişi bağlantıyı kesti}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# sonuç} other {# sonuç}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Güvenlik riski!</0> Bu bağlantı, araya girme (man-in-the-middle) saldırılarına ve dinlenmeye açık olabilir."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 saat"
 
@@ -398,7 +411,12 @@ msgstr "1 saat"
 msgid "1 new mention"
 msgstr "1 yeni bahsetme"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 hafta"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 saat"
 
@@ -425,6 +443,10 @@ msgstr "Bu cihazda yüklü bir yazı tipi. Sohbet yazı tipi Özel olarak ayarla
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Bir ay önce"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Köprülenen bir kullanıcıya ya da bağlanacak kimliği (ID) olmayan bir mesaja verilen yanıt \"ad: metniniz\" olarak gönderilir; böylece yanıt bağlantısını görmeyen okuyucular kime yanıt verdiğinizi bilir."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "Bu bağlantı yüklenemedi. Doğrudan ham .json dosyasına işaret etmel
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edin ya da sunucuda expires-at ve x-zipline-deletes-at başlıklarına izin verin (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Kayıt olunamadı. Tekrar dene"
@@ -2220,6 +2246,10 @@ msgstr "Bu daveti sil"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Bu mesaj silinsin mi? Bu işlem geri alınamaz."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Yüklemeleri şu süre sonra sil"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3782,6 +3812,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Bot olarak işaretle - genellikle 'on' veya boş"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Okundu olarak işaretle"
 
@@ -3789,6 +3822,8 @@ msgstr "Okundu olarak işaretle"
 msgid "Mark as verified"
 msgstr "Doğrulanmış olarak işaretle"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Tüm ağlardaki tüm sohbetleri okundu olarak işaretle"
@@ -4142,6 +4177,10 @@ msgstr "Ağ Adı"
 msgid "Networks on {0}"
 msgstr "{0} üzerindeki ağlar"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Asla"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Yeni"
@@ -4392,12 +4431,12 @@ msgid "No slash commands yet"
 msgstr "Henüz eğik çizgi komutu yok"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Bu kişiden gelen mesajlar için ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya kırmızı nokta yok."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Biri sizden bahsetse bile bu kanaldan ses, bildirim veya okunmamış işareti yok."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5153,6 +5192,7 @@ msgstr "Tepki Ver"
 msgid "reacted to this message"
 msgstr "bu mesaja tepki verdi"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5865,6 +5905,10 @@ msgstr "Gönderiliyor"
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Şu şekilde gönderilir: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Şifresiz gönderildi çünkü OTR yalnızca metni şifreler"
@@ -6112,6 +6156,7 @@ msgstr "Atmaları Göster"
 msgid "show less"
 msgstr "daha az göster"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6121,6 +6166,7 @@ msgstr "Daha az göster"
 msgid "show more"
 msgstr "daha fazla göster"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Daha fazla göster"
@@ -6208,8 +6254,8 @@ msgid "Signed on"
 msgstr "Giriş yaptı"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve kırmızı noktasını gizler."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Bahsetmeler ve özel mesajlar dahil bu sunucudaki her şeyi sessize alır ve okunmamış işaretlerini gizler."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6275,6 +6321,10 @@ msgstr "Hoparlör {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Hoparlör seçimi bu tarayıcıda desteklenmiyor."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Yanıta kişinin adıyla başla"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7187,6 +7237,7 @@ msgstr "Çok Rahat"
 msgid "Very Strict"
 msgstr "Çok Katı"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

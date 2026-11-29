@@ -184,8 +184,10 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
     }
     const result = await bouncerConnectNetwork(bouncerServerId, netid);
     // bouncerConnectNetwork seeds an in-memory Server with the computed
-    // childId before resolving, so this select call lands on the new row.
-    selectServer(childId, { clearSelection: true });
+    // childId before resolving, and the network can be deleted while it
+    // connects, so we open the row only while it is still there.
+    if (useStore.getState().servers.some((s) => s.id === childId))
+      selectServer(childId, { clearSelection: true });
     return result;
   };
 

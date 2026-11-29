@@ -5,7 +5,7 @@ import { FaCrown, FaPlug } from "react-icons/fa";
 import { GiGlassShot } from "react-icons/gi";
 import BaseModal from "../../lib/modal/BaseModal";
 import { Button, ModalBody, ModalFooter } from "../../lib/modal/components";
-import useStore from "../../store";
+import useStore, { loadSavedServers } from "../../store";
 import type { Server } from "../../types";
 import { SavedHistoryChoice } from "./SavedHistoryChoice";
 
@@ -30,6 +30,16 @@ export const BouncerDisconnectConfirmModal: React.FC = () => {
   if (!targetId || !parent) return null;
 
   const confirm = () => confirmDisconnectBouncer(shouldDeleteHistory);
+  // A turned-off bouncer's networks live only in the saved list, and their history goes too.
+  const historyIds = [
+    ...new Set([
+      parent.id,
+      ...children.map((child) => child.id),
+      ...loadSavedServers()
+        .filter((saved) => saved.bouncerServerId === parent.id)
+        .map((saved) => saved.id),
+    ]),
+  ];
 
   return (
     <BaseModal
@@ -71,7 +81,8 @@ export const BouncerDisconnectConfirmModal: React.FC = () => {
           </>
         )}
         <SavedHistoryChoice
-          serverIds={[parent.id, ...children.map((child) => child.id)]}
+          serverIds={historyIds}
+          bouncer={parent}
           shouldDelete={shouldDeleteHistory}
           onChange={setShouldDeleteHistory}
         />
