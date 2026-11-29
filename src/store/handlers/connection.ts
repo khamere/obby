@@ -403,11 +403,13 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       const ircCurrentUser = ircClient.getCurrentUser(serverId);
       let updatedCurrentUser = state.currentUser;
 
-      // The store holds one currentUser, the one for the selected server, so
-      // another server's registration leaves it alone.
+      // The store holds one currentUser, copied from one connection, so only
+      // the selected server or the connection it came from rebuilds it.
       if (
         ircCurrentUser &&
-        (state.ui.selectedServerId === serverId || !state.currentUser)
+        (state.ui.selectedServerId === serverId ||
+          !state.currentUser ||
+          isCurrentUserOf(state.currentUser, ircCurrentUser))
       ) {
         // Get saved metadata for this user on this server
         const savedMeta = storage.metadata.load();
