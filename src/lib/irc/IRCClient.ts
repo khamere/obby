@@ -112,6 +112,7 @@ export interface EventMap {
     reason: string;
     batchTag?: string;
     time?: string;
+    account?: string; // From account-tag
   };
   JOIN: BaseUserActionEvent & {
     channelName: string;

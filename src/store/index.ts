@@ -90,8 +90,10 @@ import {
   compareMessageOrder,
   dialsSavedAddress,
   ensureUrlFormat,
+  generateDeterministicId,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
+  newPrivateChatId,
   normalizeHost,
   serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
@@ -140,14 +142,6 @@ import type {
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 
 export const NETWORK_DELETE_WAIT_MS = 15_000;
-
-/**
- * Generate a deterministic UUID for a channel or private chat
- * based on the server ID and channel/chat name
- */
-function generateDeterministicId(serverId: string, name: string): string {
-  return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
-}
 
 const MSG_DEDUP_CAP = 10000;
 const MSG_DEDUP_EVICT_BATCH = 1000;
@@ -2766,9 +2760,18 @@ const useStore = create<AppState>((set, get) => ({
         const channelExists =
           selectedChannelId &&
           server.channels.some((c) => c.id === selectedChannelId);
-        const privateChatExists =
-          selectedPrivateChatId &&
-          server.privateChats?.some((pc) => pc.id === selectedPrivateChatId);
+        // A chat keeps the id it got under its peer's first nick, so we find the saved chat by the nick we saved with it.
+        const savedNick =
+          serverSelection.selectedPrivateChatUsername?.toLowerCase();
+        const savedPrivateChat = selectedPrivateChatId
+          ? server.privateChats?.find((pc) =>
+              savedNick
+                ? pc.username.toLowerCase() === savedNick
+                : pc.id === selectedPrivateChatId,
+            )
+          : undefined;
+        if (savedPrivateChat) selectedPrivateChatId = savedPrivateChat.id;
+        const privateChatExists = !!savedPrivateChat;
 
         if (!channelExists && !privateChatExists) {
           selectedChannelId = server.channels[0]?.id || null;
@@ -3219,7 +3222,7 @@ const useStore = create<AppState>((set, get) => ({
 
       // Create new private chat
       const newPrivateChat: PrivateChat = {
-        id: generateDeterministicId(serverId, username),
+        id: newPrivateChatId(serverId, username, server.privateChats),
         username,
         serverId,
         unreadCount: 0,
@@ -3329,6 +3332,19 @@ const useStore = create<AppState>((set, get) => ({
       const newState: Partial<AppState> = {
         servers: updatedServers,
       };
+
+      // A chat whose id its nick no longer gives is out of reach, and the next holder of its first nick would get its lines, so they go with it.
+      if (
+        privateChat &&
+        privateChat.id !==
+          generateDeterministicId(serverId, privateChat.username)
+      ) {
+        const key = `${serverId}-${privateChatId}`;
+        const { [key]: _lines, ...messages } = state.messages;
+        const { [key]: _window, ...historyWindows } = state.historyWindows;
+        newState.messages = messages;
+        newState.historyWindows = historyWindows;
+      }
 
       if (getCurrentSelection(state).selectedPrivateChatId === privateChatId) {
         newState.ui = {

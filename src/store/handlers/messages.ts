@@ -145,8 +145,11 @@ function ownEchoChat(
       )
   )
     return chat;
-  if (storage.closedChats.closedAt(server.id, target))
-    return { id: generateDeterministicId(server.id, target) };
+  if (storage.closedChats.closedAt(server.id, target)) {
+    const id = generateDeterministicId(server.id, target);
+    // A chat whose peer changed nick keeps the id its first nick gave, and this line is not for that peer.
+    return server.privateChats?.some((pc) => pc.id === id) ? undefined : { id };
+  }
   return privateChatForOwnMessage(server.id, target);
 }
 
