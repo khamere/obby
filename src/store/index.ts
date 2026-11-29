@@ -108,6 +108,7 @@ import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
 import {
   dropPacedRequest,
+  gapFillKey,
   sendNowIfQueued,
   sendOpenChatFirst,
 } from "./pacedRequests";
@@ -2211,7 +2212,10 @@ const useStore = create<AppState>((set, get) => ({
       get(),
       serverId,
     ).selectedChannelName;
-    if (nextChannelName) sendNowIfQueued(serverId, nextChannelName);
+    if (nextChannelName) {
+      sendNowIfQueued(serverId, nextChannelName);
+      sendNowIfQueued(serverId, gapFillKey(nextChannelName));
+    }
   },
 
   sendMessage: (serverId, channelId, content) => {
@@ -2971,8 +2975,10 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: null,
       },
     });
-    if (selectedServer && channelObj)
+    if (selectedServer && channelObj) {
       sendNowIfQueued(selectedServer.id, channelObj.name);
+      sendNowIfQueued(selectedServer.id, gapFillKey(channelObj.name));
+    }
   },
 
   markChannelAsRead: (serverId, channelId) => {
@@ -3112,6 +3118,8 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
+    if (selectedServer && pcObj)
+      sendNowIfQueued(selectedServer.id, gapFillKey(pcObj.username));
     if (
       selectedServer?.isConnected &&
       pcObj &&
