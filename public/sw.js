@@ -64,7 +64,8 @@ self.addEventListener("fetch", (event) => {
 
 const BODY_LIMIT = 200;
 const E2EE_BODY_MARKER = "?obe2ee:";
-const CONTEXT_URL = new URL("__obby-push-context", self.registration.scope).href;
+const CONTEXT_URL = new URL("__obby-push-context", self.registration.scope)
+  .href;
 const shownByPage = new Set();
 
 function serverIdOfScope() {
@@ -79,7 +80,8 @@ function isPushContext(context) {
     typeof context.chantypes === "string" &&
     typeof context.nick === "string" &&
     [context.ignoreList, context.customMentions].every(
-      (list) => Array.isArray(list) && list.every((item) => typeof item === "string"),
+      (list) =>
+        Array.isArray(list) && list.every((item) => typeof item === "string"),
     ) &&
     (context.silenced === undefined ||
       (Array.isArray(context.silenced) &&
@@ -107,10 +109,12 @@ self.addEventListener("message", (event) => {
   const data = event.data;
   if (data?.type === "obby-shown" && typeof data.msgid === "string") {
     shownByPage.add(data.msgid);
-    if (shownByPage.size > 200) shownByPage.delete(shownByPage.values().next().value);
+    if (shownByPage.size > 200)
+      shownByPage.delete(shownByPage.values().next().value);
     return;
   }
-  if (data?.type !== "obby-push-context" || !isPushContext(data.context)) return;
+  if (data?.type !== "obby-push-context" || !isPushContext(data.context))
+    return;
   event.waitUntil(
     caches
       .open(CONTEXT_CACHE)
@@ -127,8 +131,9 @@ async function pushContext() {
 }
 
 function unescapeTagValue(value) {
-  return value.replace(/\\(.?)/g, (_, c) =>
-    ({ ":": ";", s: " ", r: "\r", n: "\n", "\\": "\\" })[c] ?? c,
+  return value.replace(
+    /\\(.?)/g,
+    (_, c) => ({ ":": ";", s: " ", r: "\r", n: "\n", "\\": "\\" })[c] ?? c,
   );
 }
 
@@ -183,6 +188,7 @@ function readableText(text, nick, encryptedBody) {
   if (text === E2EE_BODY_MARKER || text.startsWith("?OTR"))
     return encryptedBody;
   if (text.startsWith("\x01")) {
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: CTCP wraps its text in \x01
     const ctcp = text.replace(/^\x01|\x01$/g, "");
     if (ctcp === "ACTION") return `* ${nick}`;
     return ctcp.startsWith("ACTION ") ? `* ${nick} ${ctcp.slice(7)}` : null;
@@ -192,7 +198,9 @@ function readableText(text, nick, encryptedBody) {
 
 function plainBody(text) {
   const plain = text
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: we strip the IRC colour codes
     .replace(/\x03\d{0,2}(,\d{0,2})?/g, "")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: we strip the IRC formatting codes
     .replace(/[\x02\x0f\x11\x16\x1d\x1e\x1f]/g, "")
     .trim();
   return plain.length > BODY_LIMIT
@@ -213,7 +221,11 @@ function addressesName(content, name) {
   const needle = name.trim().toLowerCase();
   if (!needle) return false;
   const haystack = content.toLowerCase();
-  for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, at + 1)) {
+  for (
+    let at = haystack.indexOf(needle);
+    at !== -1;
+    at = haystack.indexOf(needle, at + 1)
+  ) {
     const before = haystack[at - 1];
     const after = haystack[at + needle.length];
     if (
@@ -226,8 +238,8 @@ function addressesName(content, name) {
 }
 
 function mentionsUs(text, context) {
-  return [context?.nick ?? "", ...(context?.customMentions ?? [])].some((name) =>
-    addressesName(text, name),
+  return [context?.nick ?? "", ...(context?.customMentions ?? [])].some(
+    (name) => addressesName(text, name),
   );
 }
 
@@ -236,7 +248,10 @@ function mentionsUs(text, context) {
 const QUIET_TAG = "obby-quiet";
 
 async function showQuietly() {
-  await self.registration.showNotification("Obby", { tag: QUIET_TAG, silent: true });
+  await self.registration.showNotification("Obby", {
+    tag: QUIET_TAG,
+    silent: true,
+  });
   await closeChatNotifications(QUIET_TAG);
 }
 
@@ -255,11 +270,20 @@ async function showPush(event) {
   const chat = isChannel ? parsed.target : parsed.nick;
   const tag = `${serverId}:${chat.toLowerCase()}`;
   // Our own message from another client means we already read that chat.
-  if (context?.nick && parsed.nick.toLowerCase() === context.nick.toLowerCase()) {
-    await closeChatNotifications(isChannel ? tag : `${serverId}:${parsed.target.toLowerCase()}`);
+  if (
+    context?.nick &&
+    parsed.nick.toLowerCase() === context.nick.toLowerCase()
+  ) {
+    await closeChatNotifications(
+      isChannel ? tag : `${serverId}:${parsed.target.toLowerCase()}`,
+    );
     return false;
   }
-  if (context?.ignoreList.some((pattern) => matchesIgnorePattern(parsed.source, pattern)))
+  if (
+    context?.ignoreList.some((pattern) =>
+      matchesIgnorePattern(parsed.source, pattern),
+    )
+  )
     return false;
   if (isChannel && !mentionsUs(parsed.text, context)) return false;
   if (isSilenced(context, chat, Date.now())) return false;
@@ -293,7 +317,9 @@ async function showPush(event) {
     data: {
       serverId,
       target: chat,
-      time: Number.isNaN(parsed.time) ? Date.now() : (parsed.time ?? Date.now()),
+      time: Number.isNaN(parsed.time)
+        ? Date.now()
+        : (parsed.time ?? Date.now()),
       msgid: parsed.msgid ?? undefined,
     },
   });

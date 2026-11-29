@@ -14,7 +14,6 @@ interface ResizableSidebarProps {
   minWidth: number;
   maxWidth: number;
   side: "left" | "right";
-  bypass: boolean;
   onMinReached?: () => void;
   initialWidth?: number;
   onWidthChange?: (width: number) => void;
@@ -28,14 +27,9 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
   maxWidth,
   side,
   onMinReached,
-  bypass,
   initialWidth,
   onWidthChange,
 }) => {
-  if (bypass) {
-    return children;
-  }
-
   const validateWidth = useCallback(
     (width: number, min: number, max: number, fallback: number): number => {
       if (Number.isNaN(width) || width < min || width > max) {
