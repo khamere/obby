@@ -342,6 +342,7 @@ export type UnreadCounts = {
   unreadCount: number;
   mentionCount: number;
   isMentioned: boolean;
+  hasUnreadBeyondLoaded: boolean;
 };
 
 // Unread messages are the ones from someone else newer than the read marker.
@@ -367,7 +368,24 @@ export function countUnread(
     )
       mentionCount += 1;
   }
-  return { unreadCount, mentionCount, isMentioned: mentionCount > 0 };
+  return {
+    unreadCount,
+    mentionCount,
+    isMentioned: mentionCount > 0,
+    hasUnreadBeyondLoaded: false,
+  };
+}
+
+// The oldest line the server sent us for a chat, where what we can count from
+// the lines we hold begins.
+export function oldestChatMessageTime(messages: Message[]): number | undefined {
+  let oldest: number | undefined;
+  for (const message of messages) {
+    if (message.status || !isChatMessage(message)) continue;
+    const time = messageTime(message);
+    if (oldest === undefined || time < oldest) oldest = time;
+  }
+  return oldest;
 }
 
 export function serverTracksReadMarker(

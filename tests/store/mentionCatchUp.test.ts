@@ -224,7 +224,10 @@ describe("mention catch-up by server search", () => {
       },
     ]);
     expect(messages()).toEqual([]);
-    expect(useStore.getState().servers[0].channels[1].unreadCount).toBe(0);
+    expect(useStore.getState().servers[0].channels[1]).toMatchObject({
+      unreadCount: 0,
+      mentionCount: 1,
+    });
   });
 
   it("asks once per connection", () => {

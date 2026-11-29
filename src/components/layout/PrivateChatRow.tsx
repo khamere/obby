@@ -348,6 +348,7 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
           (shown.mentions > 0 ? (
             <span className="bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] text-center">
               {shown.mentions}
+              {privateChat.hasUnreadBeyondLoaded && "+"}
             </span>
           ) : shown.unread > 0 ? (
             <span className="w-2 h-2 bg-blue-500 rounded-full" />

@@ -1,11 +1,12 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
 import { closeChatNotification } from "../../lib/notifications";
-import type { Channel, PrivateChat, Server } from "../../types";
+import type { Channel, Message, PrivateChat, Server } from "../../types";
 import {
   countUnread,
   getViewedSelection,
   newestMessageTime,
+  oldestChatMessageTime,
   serverTracksReadMarker,
   type UnreadCounts,
 } from "../helpers";
@@ -32,6 +33,7 @@ const NOTHING_UNREAD: UnreadCounts = {
   unreadCount: 0,
   mentionCount: 0,
   isMentioned: false,
+  hasUnreadBeyondLoaded: false,
 };
 
 type Chat = Channel | PrivateChat;
@@ -179,16 +181,53 @@ function sameCounts(chat: Chat, counts: UnreadCounts) {
   return (
     chat.unreadCount === counts.unreadCount &&
     (chat.mentionCount ?? 0) === counts.mentionCount &&
-    !!chat.isMentioned === counts.isMentioned
+    !!chat.isMentioned === counts.isMentioned &&
+    !!chat.hasUnreadBeyondLoaded === counts.hasUnreadBeyondLoaded
   );
 }
 
 const chatInView = (state: AppState) =>
   state.ui.isChatAwayFromPresent ? undefined : viewedChat(state)?.key;
 
-// Unread counts follow from the marker and the messages we hold, so we work
-// them out again whenever either changes. The chat the user watches at the
-// bottom stays read while its marker waits to go out.
+// We hold only the newest lines of a chat after a reload, so the mentions we
+// logged before them still count, and the count says when it stops short of
+// the marker.
+function unreadCounts(
+  state: AppState,
+  serverId: string,
+  chat: Chat,
+  isPrivate: boolean,
+  after: number,
+  messages: Message[],
+): UnreadCounts {
+  const loaded = countUnread(
+    messages,
+    after,
+    ircClient.getNick(serverId),
+    isPrivate,
+  );
+  const oldest = oldestChatMessageTime(messages);
+  const logged = isPrivate
+    ? 0
+    : state.mentionLog.filter((m) => {
+        if (m.seen || m.serverId !== serverId || m.channelId !== chat.id)
+          return false;
+        const time = Date.parse(m.timestamp);
+        return time > after && (oldest === undefined || time < oldest);
+      }).length;
+  const mentionCount = loaded.mentionCount + logged;
+  return {
+    unreadCount: loaded.unreadCount,
+    mentionCount,
+    isMentioned: mentionCount > 0,
+    hasUnreadBeyondLoaded:
+      chat.hasMoreHistory === true && oldest !== undefined && oldest > after,
+  };
+}
+
+// Unread counts follow from the marker, the messages we hold and the mentions
+// we logged, so we work them out again whenever any changes. The chat the user
+// watches at the bottom stays read while its marker waits to go out.
 function withUnreadCounts(
   state: AppState,
   previous: AppState,
@@ -199,6 +238,7 @@ function withUnreadCounts(
     state.servers === previous.servers &&
     state.messages === previous.messages &&
     state.historyWindows === previous.historyWindows &&
+    state.mentionLog === previous.mentionLog &&
     inView === wasInView
   )
     return undefined;
@@ -212,6 +252,8 @@ function withUnreadCounts(
         : before?.channels.find((c) => c.id === chat.id);
       if (
         old?.readMarker === chat.readMarker &&
+        old?.hasMoreHistory === chat.hasMoreHistory &&
+        state.mentionLog === previous.mentionLog &&
         state.messages[key] === previous.messages[key] &&
         state.historyWindows[key] === previous.historyWindows[key] &&
         (key === inView) === (key === wasInView)
@@ -223,14 +265,9 @@ function withUnreadCounts(
         ...(state.historyWindows[key]?.present ?? []),
       ];
       const counts =
-        after === undefined || messages.length === 0
+        after === undefined
           ? NOTHING_UNREAD
-          : countUnread(
-              messages,
-              after,
-              ircClient.getNick(server.id),
-              isPrivate,
-            );
+          : unreadCounts(state, server.id, chat, isPrivate, after, messages);
       return sameCounts(chat, counts) ? chat : { ...chat, ...counts };
     });
   }

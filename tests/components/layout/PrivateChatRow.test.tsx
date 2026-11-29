@@ -148,6 +148,20 @@ describe("PrivateChatRow unread mark", () => {
     expect(marks().badge).toHaveTextContent("2");
   });
 
+  it("shows a count that stops at the loaded lines as a lower bound", () => {
+    resetMutesForTests();
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        unreadCount: 50,
+        mentionCount: 50,
+        isMentioned: true,
+        hasUnreadBeyondLoaded: true,
+      },
+    });
+    expect(marks().badge?.textContent).toBe("50+");
+  });
+
   it("shows no dot for a chat on a muted server", () => {
     resetMutesForTests();
     muteServer("server1", null);

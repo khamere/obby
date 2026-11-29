@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import { hasUnreadMention, serverUnread } from "../../src/lib/unreadMentions";
 import useStore from "../../src/store";
+import type { MentionEntry } from "../../src/store/mentionLog";
 import type { Channel, Message, PrivateChat, Server } from "../../src/types";
 
 vi.mock("../../src/lib/notificationSounds", () => ({
@@ -84,6 +85,7 @@ describe("mention indicators", () => {
         } as Server,
       ],
       messages: {},
+      mentionLog: [],
       activeBatches: {},
       processedMessageIds: new Set(),
     });
@@ -137,6 +139,115 @@ describe("mention indicators", () => {
     expect(chan().unreadCount).toBe(0);
     expect(chan().mentionCount).toBe(0);
     expect(chan().isMentioned).toBe(false);
+  });
+
+  describe("with only the newest lines loaded", () => {
+    const logged = (
+      messageId: string,
+      timestamp: string,
+      seen = false,
+    ): MentionEntry => ({
+      messageId,
+      msgid: messageId,
+      serverId: "s1",
+      channelId: "c1",
+      channelName: "#test",
+      sender: "bob",
+      content: "me: look",
+      timestamp,
+      seen,
+    });
+
+    beforeEach(() => {
+      select({ selectedChannelId: null, selectedPrivateChatId: null });
+      feed(":server MARKREAD #test timestamp=2026-10-31T09:30:00.000Z");
+    });
+
+    it("keeps the mention badge of a channel for a logged mention older than the loaded lines", () => {
+      useStore.setState({
+        mentionLog: [
+          logged("old-seen", "2026-10-31T09:40:00.000Z", true),
+          logged("read", "2026-10-31T09:20:00.000Z"),
+          logged("waiting", "2026-10-31T09:50:00.000Z"),
+          logged("loaded", "2026-10-31T10:01:00.000Z"),
+        ],
+        messages: {
+          "s1-c1": [
+            message("m1", "2026-10-31T10:00:00.000Z"),
+            {
+              ...message("loaded", "2026-10-31T10:01:00.000Z"),
+              mentioned: ["me"],
+            },
+          ],
+        },
+      });
+      expect(chan()).toMatchObject({
+        unreadCount: 2,
+        mentionCount: 2,
+        isMentioned: true,
+      });
+
+      useStore.getState().dismissMentions("s1-c1");
+      expect(chan()).toMatchObject({ unreadCount: 2, mentionCount: 1 });
+    });
+
+    it("counts the logged mention before the chat's lines arrive", () => {
+      useStore.setState({
+        mentionLog: [logged("waiting", "2026-10-31T09:50:00.000Z")],
+      });
+      expect(hasUnreadMention(chan())).toBe(true);
+    });
+
+    it("tells a count that stops at the loaded lines from a full one", () => {
+      const lines = [
+        message("p1", "2026-10-31T10:00:00.000Z"),
+        message("p2", "2026-10-31T10:01:00.000Z"),
+      ];
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          privateChats: s.privateChats?.map((pc) => ({
+            ...pc,
+            hasMoreHistory: true,
+          })),
+        })),
+        messages: { "s1-bob": lines },
+      }));
+      expect(pm()).toMatchObject({
+        unreadCount: 2,
+        hasUnreadBeyondLoaded: true,
+      });
+
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          privateChats: s.privateChats?.map((pc) => ({
+            ...pc,
+            hasMoreHistory: false,
+          })),
+        })),
+      }));
+      expect(pm().hasUnreadBeyondLoaded).toBe(false);
+
+      useStore.setState({
+        messages: {
+          "s1-bob": [message("p0", "2026-10-31T08:00:00.000Z"), ...lines],
+        },
+      });
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          privateChats: s.privateChats?.map((pc) => ({
+            ...pc,
+            hasMoreHistory: true,
+          })),
+        })),
+      }));
+      expect(pm()).toMatchObject({
+        unreadCount: 2,
+        hasUnreadBeyondLoaded: false,
+      });
+    });
   });
 
   it("clears a DM read elsewhere", () => {

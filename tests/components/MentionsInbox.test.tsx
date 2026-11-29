@@ -109,7 +109,12 @@ describe("MentionsInbox", () => {
   });
 
   it("offers Read all only while an unmuted chat is unread", () => {
-    const withUnread = (unreadCount: number) =>
+    // Unread counts follow the mention log, so we settle the log before we
+    // set the count by hand.
+    const withUnread = (unreadCount: number) => {
+      useStore.setState((state) => ({
+        mentionLog: state.mentionLog.map((m) => ({ ...m, seen: true })),
+      }));
       useStore.setState((state) => ({
         servers: state.servers.map((sv) =>
           sv.id === "s2"
@@ -119,8 +124,8 @@ describe("MentionsInbox", () => {
               }
             : sv,
         ),
-        mentionLog: state.mentionLog.map((m) => ({ ...m, seen: true })),
       }));
+    };
     withUnread(2);
     muteChat("s2", two, null);
     render(<MentionsInbox />);
