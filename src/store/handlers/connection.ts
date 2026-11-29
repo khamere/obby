@@ -10,6 +10,7 @@ import type { PrivateChat, Server } from "../../types";
 import {
   generateDeterministicId,
   getServerSelection,
+  isCurrentUserOf,
   newestMessageTime,
   serverSupportsMetadata,
   setServerSelection,
@@ -356,7 +357,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
 
         // Restore current user metadata
         let updatedCurrentUser = state.currentUser;
-        if (state.currentUser && serverMetadata[state.currentUser.username]) {
+        if (
+          isCurrentUserOf(
+            state.currentUser,
+            ircClient.getCurrentUser(serverId),
+          ) &&
+          state.currentUser &&
+          serverMetadata[state.currentUser.username]
+        ) {
           updatedCurrentUser = {
             ...state.currentUser,
             metadata: {
@@ -399,7 +407,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       const ircCurrentUser = ircClient.getCurrentUser(serverId);
       let updatedCurrentUser = state.currentUser;
 
-      if (ircCurrentUser) {
+      // The store holds one currentUser, copied from one connection, so only
+      // the selected server or the connection it came from rebuilds it.
+      if (
+        ircCurrentUser &&
+        (state.ui.selectedServerId === serverId ||
+          !state.currentUser ||
+          isCurrentUserOf(state.currentUser, ircCurrentUser))
+      ) {
         // Get saved metadata for this user on this server
         const savedMeta = storage.metadata.load();
         const serverMeta = savedMeta[serverId];
@@ -408,10 +423,7 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         // Create current user with IRC data and any saved metadata
         updatedCurrentUser = {
           ...ircCurrentUser,
-          metadata: {
-            ...(state.currentUser?.metadata || {}),
-            ...userMetadata,
-          },
+          metadata: { ...userMetadata },
         };
       }
 

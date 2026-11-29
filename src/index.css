@@ -413,9 +413,12 @@ body {
   background-color: rgb(var(--obby-bg-sidebar));
 }
 
-/* Light themes: native controls, scrollbars and form widgets follow */
+/* Native controls, scrollbars and form widgets follow the theme */
 html[data-appearance="light"] {
   color-scheme: light;
+}
+html[data-appearance="dark"] {
+  color-scheme: dark;
 }
 
 /* Chat text uses its own font and spacing */
@@ -554,6 +557,9 @@ html, body, #root {
   padding: 0 2px;
   font-weight: 500;
 }
+html[data-appearance="light"] .addressed-name {
+  color: #3730a3;
+}
 
 /* The tint is the row's ground and nothing more, so anything drawn on top of
    it keeps the colour it has on an ordinary row. These are what black/22 and
@@ -658,6 +664,9 @@ html[data-appearance="light"] {
   background-color: rgba(250, 204, 21, 0.22);
   border-radius: 3px;
   padding: 0 2px;
+}
+html[data-appearance="light"] .obby-mention-self {
+  color: #854d0e;
 }
 
 /* A member's nick inside message text: opens a PM with them */
@@ -907,7 +916,8 @@ html.window-blurred .group:hover .message-actions-container {
   line-height: 1;
 }
 
-.dark .markdown-content code {
+/* We keep this as specific as a .dark rule so a later custom stylesheet can override it */
+[data-appearance="dark"] .markdown-content code {
   background-color: rgb(31 41 55);
 }
 

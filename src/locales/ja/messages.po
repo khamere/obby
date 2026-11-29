@@ -2458,6 +2458,11 @@ msgstr "soju bouncer から切断しますか？"
 msgid "Disconnected"
 msgstr "切断"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer は {0} から切断されています"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "探す"
@@ -3385,6 +3390,10 @@ msgstr "アイドル"
 #: src/components/ui/PasswordRecoveryModal.tsx
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "{accountName} に確認済みのメールアドレスが登録されている場合、コードを送信しました。"
+
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "スタイルシートで Obby が見えなくなった場合は、アドレスに ?nocss を付けてカスタム CSS なしで開き、ここでスタイルシートを修正または削除してください。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"

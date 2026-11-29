@@ -93,6 +93,7 @@ import {
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
+  serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
 } from "./helpers";
 import { withLeftChannels } from "./leftChannelRows";
@@ -483,13 +484,7 @@ function loadSelectedServerId(): string | null {
 
 function serverSupportsMetadata(serverId: string): boolean;
 function serverSupportsMetadata(serverId: string): boolean {
-  const state = useStore.getState();
-  const server = state.servers.find((s) => s.id === serverId);
-  const supports =
-    server?.capabilities?.some(
-      (cap) => cap === "draft/metadata-2" || cap.startsWith("draft/metadata"),
-    ) ?? false;
-  return supports;
+  return serverSupportsMetadataIn(useStore.getState(), serverId);
 }
 
 // Check if a server supports multiline

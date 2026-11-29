@@ -171,6 +171,7 @@ export function handleMetadataFail(
     code === "RATE_LIMITED" && context[2]
       ? Number.parseInt(context[2], 10)
       : undefined;
+  if (code === "KEY_INVALID" && key) ctx.noteInvalidMetadataKey(serverId, key);
 
   ctx.triggerEvent("METADATA_FAIL", {
     serverId,

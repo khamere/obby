@@ -155,16 +155,25 @@ export function humanizeNamedMode(name: string): {
   return { vendor, display: display || raw };
 }
 
-export function parseNamesResponse(namesResponse: string): User[] {
+// A server names its member rank symbols in PREFIX, and we fall back to the common ones when it sends none.
+export function prefixSymbols(prefix: string | undefined): string {
+  return prefix === undefined ? "~&@%+" : prefix.replace(/^\([^)]*\)/, "");
+}
+
+export function parseNamesResponse(
+  namesResponse: string,
+  statusPrefixes = "~&@%+",
+): User[] {
   const users: User[] = [];
+  const ranks = `[${statusPrefixes.replace(/[\\\]^-]/g, "\\$&")}]*`;
   for (const name of namesResponse.split(" ")) {
     // Try to match with userhost format first (nick!user@host)
-    let regex = /([~&@%+]*)([^\s!]+)!/;
+    let regex = new RegExp(`(${ranks})([^\\s!]+)!`);
     let match = regex.exec(name);
 
     if (!match) {
       // If no match, try without ! (just nickname)
-      regex = /([~&@%+]*)([^\s!]+)/;
+      regex = new RegExp(`(${ranks})([^\\s!]+)`);
       match = regex.exec(name);
     }
 

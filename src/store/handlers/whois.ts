@@ -1,5 +1,6 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
+import { prefixSymbols } from "../../lib/ircUtils";
 import type { User } from "../../types";
 import { findWhois } from "../helpers";
 import type { AppState } from "../index";
@@ -406,10 +407,8 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
 
       if (flags) {
         // Extract channel status prefixes from flags
-        const statusChars = flags.match(/[~&@%+]/g);
-        if (statusChars) {
-          channelStatus = statusChars.join("");
-        }
+        const ranks = prefixSymbols(serverData.prefix);
+        channelStatus = [...flags].filter((c) => ranks.includes(c)).join("");
       }
 
       const botFlag = serverData.botMode;

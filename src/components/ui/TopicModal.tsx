@@ -31,7 +31,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   const formatTopics = useStore((s) => s.globalSettings.formatTopics);
 
   const currentUserInChannel = channel.users.find(
-    (u) => u.username === currentUser?.username,
+    (u) => u.username.toLowerCase() === currentUser?.username.toLowerCase(),
   );
   const canEdit = hasOpPermission(currentUserInChannel?.status);
   const isDirty = editedTopic !== (channel.topic || "");

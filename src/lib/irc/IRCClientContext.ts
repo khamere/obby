@@ -62,6 +62,8 @@ export interface IRCClientContext {
   ): void;
   // The server answered TAGMSG with "Unknown command"; no more go out.
   noteTagmsgRefused(serverId: string): void;
+  // The server called a metadata key invalid, so we no longer ask for it.
+  noteInvalidMetadataKey(serverId: string, key: string): void;
   hasLineServerTime: boolean;
   claimSearchAnswer(serverId: string, label: string | undefined): boolean;
   // The server sent 001, so this connection counts as a successful one.
