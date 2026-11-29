@@ -1913,6 +1913,27 @@ describe("keepHistory off", () => {
     expect(await w.stored()).toEqual([]);
   });
 
+  it("shows an older page asked for the disk when history goes off before it arrives", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+
+    w.useStore.getState().updateGlobalSettings({ keepHistory: false });
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+
   describe("a refused older page", () => {
     const request = `CHATHISTORY BEFORE #chan timestamp=${at(1)} 50`;
     let w: World;

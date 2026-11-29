@@ -1423,7 +1423,7 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     if (type !== "chathistory" || !target) return;
     if (batchId.startsWith(LOCAL_BATCH_PREFIX)) return;
     const key = conversationKey(serverId, target);
-    // Nothing records a page while history is off, so the requests sent before it went off end here and the page shows.
+    // Nothing records a page once the user turns history off or the browser refuses its database, so the requests sent before that end here and their page shows in the chat.
     if (!isEnabled(store)) {
       const stale = pendingRequests.get(key) ?? [];
       pendingRequests.delete(key);
@@ -2089,15 +2089,17 @@ export async function loadNewerMessages(
     const current = store.getState().historyWindows[conversation.key];
     return current?.until === window.until && current.jumpId === window.jumpId;
   };
-  if (rows.length === 0 && hole) {
+  // Once saving has stopped, a page past the gap can never be read back from disk, so the gap ends the window and it joins the present.
+  const gapAhead = isHistorySavingStopped() ? undefined : hole;
+  if (rows.length === 0 && gapAhead) {
     if (
       serverSupportsChathistory(store.getState(), serverId) &&
       (await fetchForwardToDisk(
         store,
         serverId,
         target,
-        Math.max(window.until, hole.from),
-        hole,
+        Math.max(window.until, gapAhead.from),
+        gapAhead,
       ).isSaved) &&
       isSameWindow()
     )
@@ -2122,7 +2124,7 @@ export async function loadNewerMessages(
     isShown = true;
     return true;
   };
-  if (rows.length < WINDOW_ROWS && !hole) {
+  if (rows.length < WINDOW_ROWS && !gapAhead) {
     if (!isSameWindow()) return;
     // The last saved rows land while the window still stands, so the reader keeps their place when it joins the present.
     if (newest) {
@@ -2136,6 +2138,16 @@ export async function loadNewerMessages(
         return;
     }
     joinWindowToPresent(store, conversation.key);
+    // A gap that ends the window leaves the lines in it off screen, so we mark where they are missing.
+    const isInHole = (m: Message) =>
+      hole !== undefined &&
+      messageTime(m) > hole.from &&
+      messageTime(m) < hole.to;
+    if (
+      hole &&
+      !(store.getState().messages[conversation.key] ?? []).some(isInHole)
+    )
+      showMissingMarker(store, serverId, conversation.channelId, hole);
     if (serverSupportsChathistory(store.getState(), serverId))
       ircClient.requestChathistoryLatest(serverId, target);
     return;
@@ -2143,8 +2155,8 @@ export async function loadNewerMessages(
   await replayRows(store, serverId, target, rows, showInWindow, "newest");
   if (dropOldestInWindow(store, conversation.key))
     await refreshHasMore(store, serverId, target, false);
-  if (isShown && hole)
-    await readAheadOfGap(store, serverId, target, newest, hole);
+  if (isShown && gapAhead)
+    await readAheadOfGap(store, serverId, target, newest, gapAhead);
 }
 
 // A page from the server takes a round trip, so we fetch the one past the gap
