@@ -10,7 +10,6 @@ import { moveChatMute } from "../../lib/mutes";
 import { releaseVoiceClient } from "../../lib/voice";
 import type { Channel, Message, User } from "../../types";
 import {
-  findWhois,
   generateDeterministicId,
   getCurrentSelection,
   isCurrentUserOf,
@@ -18,6 +17,7 @@ import {
   resolveUserMetadata,
   serverSupportsMetadata,
   setUserAway,
+  whoisWithNickGone,
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
@@ -541,6 +541,11 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       return {
         servers: updatedServers,
         currentUser: updatedCurrentUser,
+        // The profile stays on the old nick, which no one holds now; a change of case only keeps the same nick.
+        whoisData:
+          oldNick.toLowerCase() === newNick.toLowerCase()
+            ? state.whoisData
+            : whoisWithNickGone(state.whoisData, serverId, oldNick),
       };
     });
 
@@ -680,24 +685,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return server;
       });
 
-      // A finished WHOIS answer would keep showing the user as online, so we keep only that the nick is gone, which also makes the profile ask again.
-      const serverWhois = state.whoisData[serverId];
-      const whoisKey = findWhois(serverWhois, username)?.nick;
-      if (!whoisKey) return { servers: updatedServers };
       return {
         servers: updatedServers,
-        whoisData: {
-          ...state.whoisData,
-          [serverId]: {
-            ...serverWhois,
-            [whoisKey]: {
-              nick: whoisKey,
-              specialMessages: [],
-              timestamp: Date.now(),
-              isComplete: true,
-            },
-          },
-        },
+        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
       };
     });
 

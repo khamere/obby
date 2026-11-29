@@ -11,6 +11,7 @@ import {
   hasMsgid,
   mergeHistoryPage,
   redactedMessage,
+  whoisWithNickGone,
   withoutReaction,
   withReaction,
 } from "../helpers";
@@ -195,7 +196,10 @@ function processBatchedNetsplit(
         }
         return server;
       });
-      return { servers: updatedServers };
+      return {
+        servers: updatedServers,
+        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+      };
     });
   });
 

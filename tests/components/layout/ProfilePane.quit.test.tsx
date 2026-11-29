@@ -80,4 +80,55 @@ describe("the profile of a user who quits after a finished WHOIS", () => {
     expect(whois).toHaveBeenCalledWith("server1", "bob");
     expect(screen.getByText("Offline")).toBeTruthy();
   });
+
+  it("turns offline when the user leaves in a netsplit", () => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    render(<ProfilePane target={target} />);
+    expect(screen.getByText("Online")).toBeTruthy();
+
+    act(() => {
+      ircClient.replayLines("server1", [
+        ":irc.test BATCH +ns netsplit a.net b.net",
+        "@batch=ns :bob!b@host.example QUIT :a.net b.net",
+        ":irc.test BATCH -ns",
+      ]);
+    });
+
+    expect(screen.getByText("Offline")).toBeTruthy();
+  });
+});
+
+describe("the profile of a user who changes nick after a finished WHOIS", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    setupStore();
+  });
+
+  it("turns offline for the old nick and asks again on the next open", () => {
+    const whois = vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    const { unmount } = render(<ProfilePane target={target} />);
+    expect(screen.getByText("Online")).toBeTruthy();
+
+    act(() => {
+      ircClient.replayLines("server1", [":bob!b@host.example NICK bobby"]);
+    });
+
+    expect(screen.getByText("Offline")).toBeTruthy();
+    unmount();
+    whois.mockClear();
+    render(<ProfilePane target={target} />);
+    expect(whois).toHaveBeenCalledWith("server1", "bob");
+  });
+
+  it("keeps the answer when only the case changes", () => {
+    act(() => {
+      ircClient.replayLines("server1", [":bob!b@host.example NICK Bob"]);
+    });
+    const whois = vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+
+    render(<ProfilePane target={target} />);
+
+    expect(whois).not.toHaveBeenCalled();
+    expect(screen.getByText("Online")).toBeTruthy();
+  });
 });
