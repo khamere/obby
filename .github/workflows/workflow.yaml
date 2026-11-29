@@ -135,6 +135,8 @@ jobs:
             src-tauri
             src-tauri/plugins/share-sheet
             src-tauri/plugins/ios-keyboard
+            src-tauri/plugins/app-update
+            src-tauri/plugins/mobile-notifications
       - name: Install Tauri system deps
         run: |
           sudo apt-get update
