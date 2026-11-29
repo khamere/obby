@@ -1009,7 +1009,11 @@ export interface AppState {
     key?: string,
     options?: { isAutomatic?: boolean },
   ) => void;
-  leaveChannel: (serverId: string, channelName: string) => void;
+  leaveChannel: (
+    serverId: string,
+    channelName: string,
+    reason?: string,
+  ) => void;
   forgetChannel: (serverId: string, channelName: string) => void;
   sendMessage: (serverId: string, channelId: string, content: string) => void;
   startE2EESession: (
@@ -2112,12 +2116,12 @@ const useStore = create<AppState>((set, get) => ({
     }
   },
 
-  leaveChannel: (serverId, channelName) => {
+  leaveChannel: (serverId, channelName, reason) => {
     // A voice call keeps running after its view unmounts, so leaving the
     // channel is the only thing left that can end it.
     releaseVoiceClient(serverId, channelName);
     // A bouncer keeps a channel we were kicked from on its list until we part it, so we send PART for a channel we are already out of as well.
-    ircClient.leaveChannel(serverId, channelName);
+    ircClient.leaveChannel(serverId, channelName, reason);
     get().forgetChannel(serverId, channelName);
   },
 

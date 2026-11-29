@@ -350,6 +350,14 @@ describe("/raw", () => {
     expect(sendRaw.mock.calls).toEqual([["s1", "version"]]);
   });
 
+  it("is also typed as /quote", () => {
+    expect(run("/quote PRIVMSG #a :two  spaces")).toBeUndefined();
+    expect(sendRaw.mock.calls).toEqual([["s1", "PRIVMSG #a :two  spaces"]]);
+    expect(rows()).toMatchObject([
+      { type: "NOTE", command: "QUOTE", code: "SENT" },
+    ]);
+  });
+
   it.each(["/raw", "/raw   "])("answers %j with how to type it", (text) => {
     expectRefused(text, "USAGE");
     expect(sendRaw).not.toHaveBeenCalled();
@@ -429,15 +437,19 @@ describe("a bot that publishes one of our names", () => {
 describe("commands the client already had", () => {
   it("still leaves a channel on /part", () => {
     run("/part");
-    expect(actions.leaveChannel).toHaveBeenCalledWith("s1", "#lounge");
+    expect(actions.leaveChannel).toHaveBeenCalledWith(
+      "s1",
+      "#lounge",
+      undefined,
+    );
   });
 
   it("still sends an unknown command to the server", () => {
     run("/foo bar");
-    run("/quote one\ntwo");
+    run("/bar one\ntwo");
     expect(sendRaw.mock.calls).toEqual([
       ["s1", "foo bar"],
-      ["s1", "quote one two"],
+      ["s1", "bar one two"],
     ]);
     expect(rows()).toEqual([]);
   });

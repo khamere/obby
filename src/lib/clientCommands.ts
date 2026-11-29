@@ -42,6 +42,7 @@ export interface ClientCommand {
 // Callers re-invoke this on every render anyway (it's the popover/dispatcher
 // reading the live list), so the per-call allocation is fine.
 export function getClientCommands(inChannel = true): ClientCommand[] {
+  const rawLine = t`Send a raw line to the IRC server`;
   return [
     {
       name: "rainbow",
@@ -201,7 +202,12 @@ export function getClientCommands(inChannel = true): ClientCommand[] {
     },
     {
       name: "raw",
-      description: t`Send a raw line to the IRC server`,
+      description: rawLine,
+      options: [{ name: "line", type: "string", required: true }],
+    },
+    {
+      name: "quote",
+      description: rawLine,
       options: [{ name: "line", type: "string", required: true }],
     },
   ];
@@ -216,6 +222,7 @@ export const APP_COMMAND_NAMES: ReadonlySet<string> = new Set([
   "clear",
   "close",
   "raw",
+  "quote",
 ]);
 
 // Name set is locale-independent so it can stay module-scope.
@@ -258,6 +265,25 @@ export function clientCommandUsage(name: string): string {
     getClientCommands().find((c) => c.name === name)?.options,
   );
   return signature ? `/${name} ${signature}` : `/${name}`;
+}
+
+// The commands we pass to the server whose last parameter is free text, with the number of single-word parameters before it.
+const TEXT_AFTER_WORDS: Readonly<Record<string, number>> = {
+  notice: 1,
+  kick: 2,
+  quit: 0,
+};
+
+// The server reads only one word of a last parameter without a colon, so we put the colon in front of the free text.
+export function withTextParameter(command: string): string {
+  const [name = ""] = command.split(" ", 1);
+  const words = TEXT_AFTER_WORDS[name.toLowerCase()];
+  if (words === undefined) return command;
+  const match = new RegExp(`^((?:\\S+ +){${words + 1}})(\\S[\\s\\S]*)$`).exec(
+    command,
+  );
+  if (!match || match[2].startsWith(":")) return command;
+  return `${match[1].trimEnd()} :${match[2]}`;
 }
 
 // A nick, as opposed to a list of them or a nick!user@host mask. The ignore

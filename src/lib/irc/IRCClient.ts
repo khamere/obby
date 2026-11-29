@@ -1960,9 +1960,12 @@ export class IRCClient implements IRCClientContext {
     return `${this.chantypes(serverId)[0]}${name}`;
   }
 
-  leaveChannel(serverId: string, channelName: string): void {
+  leaveChannel(serverId: string, channelName: string, reason?: string): void {
     if (this.servers.has(serverId))
-      this.sendRaw(serverId, `PART ${channelName}`);
+      this.sendRaw(
+        serverId,
+        reason ? `PART ${channelName} :${reason}` : `PART ${channelName}`,
+      );
   }
 
   forgetChannel(serverId: string, channelName: string): void {

@@ -399,8 +399,8 @@ describe("a command with a line break", () => {
 
   it("sends a server command on one line", () => {
     const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
-    runCommand("/quote one\ntwo");
-    expect(sent(sendRaw)).toEqual(["quote one two"]);
+    runCommand("/foo one\ntwo");
+    expect(sent(sendRaw)).toEqual(["foo one two"]);
   });
 });
 
@@ -755,6 +755,65 @@ describe("a slash with no command name", () => {
     const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
     runCommand(text);
     expect(sendRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe("text a command passes on", () => {
+  const sent = (sendRaw: ReturnType<typeof vi.spyOn>) =>
+    sendRaw.mock.calls.map(([, line]: string[]) => line);
+
+  beforeEach(() => {
+    useStore.setState({ servers: [server], messages: {} });
+    vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.set(
+      "s1",
+      { channels: [] },
+    );
+  });
+
+  afterEach(() => {
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.delete(
+      "s1",
+    );
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["//shrug  text", "PRIVMSG #lobby :/shrug  text"],
+    ["//etc/hosts is broken", "PRIVMSG #lobby :/etc/hosts is broken"],
+    ["//", "PRIVMSG #lobby :/"],
+  ])("sends %j as a message that starts with one slash", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
+  });
+
+  it.each([
+    ["/notice bob hello  big world", "notice bob :hello  big world"],
+    ["/NOTICE #lobby hi all", "NOTICE #lobby :hi all"],
+    ["/kick #lobby bob go away now", "kick #lobby bob :go away now"],
+    ["/quit see you soon", "quit :see you soon"],
+    ["/notice bob :already a trailing", "notice bob :already a trailing"],
+    ["/notice bob hi", "notice bob :hi"],
+    ["/kick #lobby bob", "kick #lobby bob"],
+    ["/quit", "quit"],
+  ])("sends %j with its last parameter whole", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
+  });
+
+  it.each([
+    ["/part #other see you  all", "PART #other :see you  all"],
+    ["/part bye for now", "PART #lobby :bye for now"],
+    ["/part #other", "PART #other"],
+    ["/part", "PART #lobby"],
+  ])("sends %j with the reason", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   isNickWord,
   slapAction,
   typedAppCommand,
+  withTextParameter,
 } from "../lib/clientCommands";
 import { coerceOptionValue } from "../lib/commandInvocation";
 import {
@@ -293,7 +294,8 @@ function runAppCommand(
       store.openPage({ kind: "channelBrowser", serverId });
       return;
     }
-    case "raw": {
+    case "raw":
+    case "quote": {
       // We check for a line break before trimming, so a second line is refused and never sent as a command of its own.
       if (/[\r\n\0]/.test(argumentText))
         return refuse("ONE_LINE", t`Not sent. Put the command on one line`);
@@ -511,9 +513,15 @@ export function useMessageSending({
           console.error("No channel specified for /join command");
         }
       } else if (lowerName === "part") {
-        const partTarget = args[0] || selectedChannel?.name;
+        const rest = command.slice(commandName.length).trimStart();
+        const [first = ""] = rest.split(/\s/, 1);
+        const named = ircClient.isChannel(selectedServerId, first);
+        const partTarget = named ? first : selectedChannel?.name;
+        const reason = named ? rest.slice(first.length).trimStart() : rest;
         if (partTarget) {
-          useStore.getState().leaveChannel(selectedServerId, partTarget);
+          useStore
+            .getState()
+            .leaveChannel(selectedServerId, partTarget, reason || undefined);
         }
       } else if (lowerName === "msg") {
         const [target, ...messageParts] = args;
@@ -654,7 +662,7 @@ export function useMessageSending({
           args.length > 0 ? `${commandName} ${args.join(" ")}` : commandName;
         ircClient.sendRaw(
           selectedServerId,
-          fullCommand.replace(/[\r\n]+/g, " "),
+          withTextParameter(fullCommand.replace(/[\r\n]+/g, " ")),
         );
       }
     },
@@ -920,10 +928,11 @@ export function useMessageSending({
       if (!selectedServerId || (!selectedChannelId && !selectedPrivateChatId))
         return;
 
-      // Handle commands
-      if (!rainbow && cleanedText.startsWith("/")) {
+      // A doubled slash is how a message that starts with a slash is typed.
+      if (!rainbow && cleanedText.startsWith("//"))
+        cleanedText = cleanedText.slice(1);
+      else if (!rainbow && cleanedText.startsWith("/"))
         return handleCommand(cleanedText);
-      }
 
       // Handle regular messages
       const target =

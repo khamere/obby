@@ -20,7 +20,7 @@ describe("the client command list", () => {
   });
 
   it("ends with the app commands, clear before close", () => {
-    expect(names.slice(-8)).toEqual([
+    expect(names.slice(-9)).toEqual([
       "query",
       "whois",
       "ignore",
@@ -29,6 +29,7 @@ describe("the client command list", () => {
       "clear",
       "close",
       "raw",
+      "quote",
     ]);
   });
 
@@ -72,6 +73,7 @@ describe("clientCommandUsage", () => {
     ["ignore", "/ignore [user]"],
     ["close", "/close"],
     ["raw", "/raw <line>"],
+    ["quote", "/quote <line>"],
   ])("writes %s as %s", (name, usage) => {
     expect(clientCommandUsage(name)).toBe(usage);
   });
