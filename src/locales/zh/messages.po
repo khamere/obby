@@ -1478,6 +1478,7 @@ msgstr "频道名称"
 msgid "Channel-scoped"
 msgstr "频道范围"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx

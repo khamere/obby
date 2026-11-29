@@ -1478,6 +1478,7 @@ msgstr "kanaalnaam"
 msgid "Channel-scoped"
 msgstr "Kanaalgebonden"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx

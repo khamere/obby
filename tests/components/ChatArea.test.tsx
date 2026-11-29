@@ -199,6 +199,17 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("bob: world");
   });
 
+  it("completes a channel name of this server", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "see #ge");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("see #general ");
+  });
+
   it("should reset completion on other key presses", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 

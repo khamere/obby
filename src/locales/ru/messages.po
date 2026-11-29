@@ -1478,6 +1478,7 @@ msgstr "имя-канала"
 msgid "Channel-scoped"
 msgstr "Для канала"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx

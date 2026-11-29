@@ -114,6 +114,7 @@ import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
   addressNick,
   bridgedSenders,
+  channelProvider,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
@@ -948,24 +949,41 @@ export const ChatArea: React.FC<{
       ),
     [selectedServer, selectedChannel, command.begin],
   );
-  const completionProviders = useMemo(
-    () => [slashCommandProvider, emojiProvider(emojiItems), memberProvider],
-    [slashCommandProvider, emojiItems, memberProvider],
+  const serverChannels = selectedServer?.channels;
+  const channelNameProvider = useMemo(
+    () =>
+      channelProvider(
+        serverChannels?.map((c) => c.name) ?? [],
+        (name) =>
+          !!selectedServerId && ircClient.isChannel(selectedServerId, name),
+      ),
+    [serverChannels, selectedServerId],
   );
-  const completion = useCompletion<SlashSuggestion | EmojiItem | User>({
-    providers: completionProviders,
-    text: completionInput.text,
-    caret: completionInput.caret,
-    onReplace: (text, caret) => {
-      applyText(text);
-      setCompletionInput({ text, caret });
-      cursorPositionRef.current = caret;
-      setTimeout(() => {
-        inputRef.current?.setSelectionRange(caret, caret);
-        inputRef.current?.focus();
-      }, 0);
+  const completionProviders = useMemo(
+    () => [
+      slashCommandProvider,
+      emojiProvider(emojiItems),
+      channelNameProvider,
+      memberProvider,
+    ],
+    [slashCommandProvider, emojiItems, channelNameProvider, memberProvider],
+  );
+  const completion = useCompletion<SlashSuggestion | EmojiItem | User | string>(
+    {
+      providers: completionProviders,
+      text: completionInput.text,
+      caret: completionInput.caret,
+      onReplace: (text, caret) => {
+        applyText(text);
+        setCompletionInput({ text, caret });
+        cursorPositionRef.current = caret;
+        setTimeout(() => {
+          inputRef.current?.setSelectionRange(caret, caret);
+          inputRef.current?.focus();
+        }, 0);
+      },
     },
-  });
+  );
 
   const onBeforeInputGuard = useMentionAutocorrectGuard(
     selectedChannel?.users.map((u) => u.username) ?? [],

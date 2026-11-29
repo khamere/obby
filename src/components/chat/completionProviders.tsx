@@ -91,6 +91,12 @@ export function mentionSlot(
   return { start, end, lead };
 }
 
+// We complete past an @ or an opening mark that no nick or channel name can start with.
+function typedName(text: string, caret: number): string {
+  const word = text.slice(0, caret).split(/\s+/).pop() ?? "";
+  return word.replace(/^[@("'<]+/, "");
+}
+
 function byUsername(a: User, b: User): number {
   return a.username.toLowerCase().localeCompare(b.username.toLowerCase());
 }
@@ -119,9 +125,7 @@ export function nickProvider(
     quietFirstStep: true,
     cycleKeys: CYCLE_KEYS,
     match: (text, caret) => {
-      const word = text.slice(0, caret).split(/\s+/).pop() ?? "";
-      // We complete past an @ or an opening mark that no nick can start with.
-      const query = word.replace(/^[@("'<]+/, "");
+      const query = typedName(text, caret);
       return query ? { query, start: caret - query.length, end: caret } : null;
     },
     getItems: (query) => {
@@ -152,6 +156,39 @@ export function nickProvider(
         text.slice(0, range.start),
         text.slice(range.end),
       ),
+  };
+}
+
+export function channelProvider(
+  names: readonly string[],
+  isChannel: (name: string) => boolean,
+): CompletionProvider<string> {
+  return {
+    title: <Trans>Channels</Trans>,
+    manual: true,
+    quietFirstStep: true,
+    cycleKeys: CYCLE_KEYS,
+    match: (text, caret) => {
+      const query = typedName(text, caret);
+      return isChannel(query)
+        ? { query, start: caret - query.length, end: caret }
+        : null;
+    },
+    getItems: (query) => {
+      const needle = query.toLowerCase();
+      return names
+        .filter((name) => {
+          const lower = name.toLowerCase();
+          return lower.startsWith(needle) && lower !== needle;
+        })
+        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    },
+    getKey: (name) => name,
+    renderItem: (name) => (
+      <span className="flex-1 min-w-0 truncate">{name}</span>
+    ),
+    accept: (name, range, text) =>
+      /^\s/.test(text.slice(range.end)) ? name : `${name} `,
   };
 }
 

@@ -4,6 +4,7 @@ import {
   addressNick,
   type BridgedSender,
   bridgedSenders,
+  channelProvider,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
@@ -88,6 +89,35 @@ describe("nickProvider", () => {
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
+  });
+});
+
+describe("channelProvider", () => {
+  const isChannel = (name: string) => "#&".includes(name[0]);
+  const channels = channelProvider(
+    ["#obby", "#Off-topic", "&local", "#help"],
+    isChannel,
+  );
+
+  it("completes a channel name with a space after it", () => {
+    expect(complete(channels, "join #ob")).toBe("join #obby ");
+    expect(complete(channels, "#OF")).toBe("#Off-topic ");
+    expect(complete(channels, "&")).toBe("&local ");
+    expect(complete(channels, "see #he there", 7)).toBe("see #help there");
+  });
+
+  it("lists the channels in name order and skips one typed out in full", () => {
+    expect(channels.getItems("#").map(String)).toEqual([
+      "#help",
+      "#obby",
+      "#Off-topic",
+    ]);
+    expect(channels.getItems("#obby")).toEqual([]);
+  });
+
+  it("leaves words that are no channel name to the other providers", () => {
+    expect(channels.match("hello ob", 8)).toBeNull();
+    expect(channels.match("hello ", 6)).toBeNull();
   });
 });
 
