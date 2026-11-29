@@ -140,6 +140,14 @@ const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 
 export const NETWORK_DELETE_WAIT_MS = 15_000;
 
+const REPLAYED_STATUS_TYPES: ReadonlySet<string> = new Set([
+  "join",
+  "part",
+  "quit",
+  "nick",
+  "kick",
+]);
+
 /**
  * Generate a deterministic UUID for a channel or private chat
  * based on the server ID and channel/chat name
@@ -2494,13 +2502,18 @@ const useStore = create<AppState>((set, get) => ({
       const currentMessages = state.messages[channelKey] || [];
 
       // Check for duplicate messages (same id, or same content/timestamp/user)
+      const time = new Date(message.timestamp).getTime();
       const isDuplicate = currentMessages.some((existingMessage) => {
+        const sameMoment =
+          new Date(existingMessage.timestamp).getTime() === time &&
+          existingMessage.userId === message.userId;
         return (
           existingMessage.id === message.id ||
-          (existingMessage.content === message.content &&
-            new Date(existingMessage.timestamp).getTime() ===
-              new Date(message.timestamp).getTime() &&
-            existingMessage.userId === message.userId)
+          (sameMoment &&
+            (existingMessage.content === message.content ||
+              // A replayed row about us reads differently once we hold another nick, so we match status rows by kind.
+              (existingMessage.type === message.type &&
+                REPLAYED_STATUS_TYPES.has(message.type))))
         );
       });
 

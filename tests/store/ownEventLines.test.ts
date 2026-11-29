@@ -165,6 +165,24 @@ describe("our own mode, kick, join, part and quit", () => {
   });
 });
 
+describe("our own rows replayed after a nick change", () => {
+  const LATER = "2026-10-20T07:22:00.000Z";
+
+  test("a nick change history replays under a nick we no longer hold is shown once", () => {
+    handle(`@time=${TIME} :me!~u@host NICK newme`);
+    handle(`@time=${LATER} :newme!~u@host NICK third`);
+    handle(`@batch=hist1;time=${TIME} :me!~u@host NICK newme`);
+    expect(lines("nick")).toHaveLength(2);
+  });
+
+  test("a join history replays after we changed nick is shown once", () => {
+    handle(`@time=${TIME} :me!~u@host JOIN #help`);
+    handle(`@time=${LATER} :me!~u@host NICK newme`);
+    handle(`@batch=hist1;time=${TIME} :me!~u@host JOIN #help`);
+    expect(lines("join")).toHaveLength(1);
+  });
+});
+
 describe("topic changes", () => {
   function topicLines() {
     return lines("system").filter((m) => m.id.startsWith("topic-"));
