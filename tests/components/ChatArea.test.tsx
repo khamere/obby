@@ -1134,4 +1134,42 @@ describe("ChatArea drafts", () => {
     expect(screen.getByPlaceholderText(/Message #general/i)).toHaveValue("");
     expect(getDraft("server1", "#general")).toBe("");
   });
+
+  describe("typing notices", () => {
+    const typingCalls = (target: string, isActive: boolean) =>
+      vi
+        .mocked(ircClient.sendTyping)
+        .mock.calls.filter(
+          ([serverId, to, active]) =>
+            serverId === "server1" && to === target && active === isActive,
+        ).length;
+
+    it("tells the chat we leave that we stopped typing there", async () => {
+      renderChat();
+      await userEvent.type(
+        screen.getByPlaceholderText(/Message #general/i),
+        "hi",
+      );
+      expect(typingCalls("#general", true)).toBe(1);
+
+      act(() => selectChannel("channel2"));
+      expect(typingCalls("#general", false)).toBe(1);
+      await userEvent.type(
+        screen.getByPlaceholderText(/Message #random/i),
+        "yo",
+      );
+      expect(typingCalls("#random", true)).toBe(1);
+    });
+
+    it("tells the chat at once that we type the next message after a send", async () => {
+      renderChat();
+      const input = screen.getByPlaceholderText(/Message #general/i);
+      await userEvent.type(input, "one");
+      fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+      expect(typingCalls("#general", false)).toBe(1);
+
+      await userEvent.type(input, "t");
+      expect(typingCalls("#general", true)).toBe(2);
+    });
+  });
 });

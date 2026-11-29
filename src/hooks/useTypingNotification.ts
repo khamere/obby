@@ -13,8 +13,9 @@ interface UseTypingNotificationOptions {
 interface UseTypingNotificationReturn {
   notifyTyping: (target: string, text: string) => void;
   notifyTypingDone: (target: string) => void;
-  resetTypingState: () => void;
 }
+
+const ACTIVE_INTERVAL_MS = 3000;
 
 /**
  * Manages typing notifications with throttling
@@ -23,7 +24,17 @@ export function useTypingNotification({
   serverId,
   enabled,
 }: UseTypingNotificationOptions): UseTypingNotificationReturn {
-  const lastTypingTimeRef = useRef(0);
+  // When we last told each chat that we type, for the chats not yet told we stopped.
+  const activeSinceRef = useRef(new Map<string, number>());
+
+  const notifyTypingDone = useCallback(
+    (target: string) => {
+      if (!enabled || !serverId || !target) return;
+      if (!activeSinceRef.current.delete(`${serverId} ${target}`)) return;
+      ircClient.sendTyping(serverId, target, false);
+    },
+    [serverId, enabled],
+  );
 
   /**
    * Send typing notification based on text input
@@ -32,48 +43,24 @@ export function useTypingNotification({
     (target: string, text: string) => {
       if (!enabled || !serverId || !target) return;
 
-      // Don't send typing for commands
-      if (text.length > 0 && text[0] === "/") return;
-
-      const currentTime = Date.now();
-
-      if (text.length > 0) {
-        // Only send typing active if 3 seconds have passed
-        if (currentTime - lastTypingTimeRef.current < 3000) return;
-
-        lastTypingTimeRef.current = currentTime;
-        ircClient.sendTyping(serverId, target, true);
-      } else {
-        // Text is empty, send typing done
-        ircClient.sendTyping(serverId, target, false);
-        lastTypingTimeRef.current = 0;
+      // Commands reach no one in the chat, so text that becomes one ends our typing there.
+      if (text.length === 0 || text[0] === "/") {
+        notifyTypingDone(target);
+        return;
       }
-    },
-    [serverId, enabled],
-  );
 
-  /**
-   * Send typing done notification
-   */
-  const notifyTypingDone = useCallback(
-    (target: string) => {
-      if (!enabled || !serverId || !target) return;
-      ircClient.sendTyping(serverId, target, false);
-      lastTypingTimeRef.current = 0;
+      const key = `${serverId} ${target}`;
+      const now = Date.now();
+      const since = activeSinceRef.current.get(key);
+      if (since !== undefined && now - since < ACTIVE_INTERVAL_MS) return;
+      activeSinceRef.current.set(key, now);
+      ircClient.sendTyping(serverId, target, true);
     },
-    [serverId, enabled],
+    [serverId, enabled, notifyTypingDone],
   );
-
-  /**
-   * Reset typing state (called on channel change)
-   */
-  const resetTypingState = useCallback(() => {
-    lastTypingTimeRef.current = 0;
-  }, []);
 
   return {
     notifyTyping,
     notifyTypingDone,
-    resetTypingState,
   };
 }

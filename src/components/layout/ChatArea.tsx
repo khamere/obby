@@ -874,6 +874,13 @@ export const ChatArea: React.FC<{
     [selectedServer, selectedPrivateChatId],
   );
 
+  const typingTarget = selectedChannel?.name ?? selectedPrivateChat?.username;
+  // We stop typing in a chat as we leave it, so it does not show us typing there until the notice runs out.
+  useEffect(() => {
+    if (!typingTarget) return;
+    return () => typingNotification.notifyTypingDone(typingTarget);
+  }, [typingTarget, typingNotification.notifyTypingDone]);
+
   const command = useCommandInvocation({
     serverId: selectedServerId,
     channel: selectedChannel ?? null,
@@ -1385,6 +1392,7 @@ export const ChatArea: React.FC<{
       selectedPrivateChat?.username,
     );
     applyText("");
+    if (typingTarget) typingNotification.notifyTypingDone(typingTarget);
     setCompletionInput(NO_COMPLETION_INPUT);
     setLocalReplyTo(null);
     setNavHighlightedMsgId(null);
@@ -1983,23 +1991,6 @@ export const ChatArea: React.FC<{
       }
 
       handleSendMessage();
-      // Send typing done notification
-      const storeState = useStore.getState();
-      if (storeState.globalSettings.sendTypingNotifications) {
-        if (selectedChannel?.name) {
-          ircClient.sendTyping(
-            selectedServerId ?? "",
-            selectedChannel.name,
-            false,
-          );
-        } else if (selectedPrivateChat?.username) {
-          ircClient.sendTyping(
-            selectedServerId ?? "",
-            selectedPrivateChat.username,
-            false,
-          );
-        }
-      }
       return;
     }
 
