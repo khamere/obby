@@ -221,6 +221,7 @@ function makeEventMessage(
   serverId: string,
   timestamp: Date,
   fromHistory?: boolean,
+  isOwnEvent?: boolean,
 ): Message {
   return {
     id: uuidv4(),
@@ -234,7 +235,39 @@ function makeEventMessage(
     replyMessage: null,
     mentioned: [],
     fromHistory,
+    ...(isOwnEvent && { isOwnEvent }),
   };
+}
+
+function partContent(
+  channelName: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You left ${{ channelName: channel }} (${reason})`
+      : t`You left ${{ channelName: channel }}`;
+  return reason
+    ? t`left ${{ channelName: channel }} (${reason})`
+    : t`left ${{ channelName: channel }}`;
+}
+
+function kickContent(
+  channelName: string,
+  username: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You were kicked from ${{ channelName: channel }} by ${username} (${reason})`
+      : t`You were kicked from ${{ channelName: channel }} by ${username}`;
+  return reason
+    ? t`was kicked from ${{ channelName: channel }} by ${username} (${reason})`
+    : t`was kicked from ${{ channelName: channel }} by ${username}`;
 }
 
 // Our own JOINs this soon after registration only restore membership: a
@@ -494,11 +527,15 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             channel.id,
             makeEventMessage(
               "join",
-              t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
+              isOurJoin
+                ? t`You joined ${{ channelName: voiceDisplayName(channelName) }}`
+                : t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
               username,
               channel.id,
               serverId,
               time ? new Date(time) : new Date(),
+              undefined,
+              isOurJoin,
             ),
           );
         }
@@ -523,9 +560,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               (c) => c.name.toLowerCase() === channelName.toLowerCase(),
             );
             if (channel) {
-              const ourNick = ircClient.getNick(serverId);
               const isOurNickChange =
-                oldNick === ourNick || newNick === ourNick;
+                isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
               appendMessage(
                 store,
                 serverId,
@@ -533,13 +569,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 makeEventMessage(
                   "nick",
                   isOurNickChange
-                    ? t`are now known as **${newNick}**`
+                    ? t`You are now known as **${newNick}**`
                     : t`is now known as **${newNick}**`,
                   oldNick,
                   channel.id,
                   serverId,
                   mtags?.time ? new Date(mtags.time) : new Date(),
                   true,
+                  isOurNickChange,
                 ),
               );
             }
@@ -638,10 +675,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       state.globalSettings.showEvents &&
       state.globalSettings.showNickChanges
     ) {
-      const ourNick = ircClient.getNick(serverId);
-      const isOurNickChange = oldNick === ourNick || newNick === ourNick;
+      const isOurNickChange =
+        isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
       const nickContent = isOurNickChange
-        ? t`are now known as **${newNick}**`
+        ? t`You are now known as **${newNick}**`
         : t`is now known as **${newNick}**`;
       const nickTime = mtags?.time ? new Date(mtags.time) : new Date();
 
@@ -661,6 +698,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               serverId,
               nickTime,
+              undefined,
+              isOurNickChange,
             ),
           );
         }
@@ -681,6 +720,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             privateChat.id,
             serverId,
             nickTime,
+            undefined,
+            isOurNickChange,
           ),
         );
       }
@@ -777,7 +818,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
         if (server) {
-          const quitContent = reason ? t`quit (${reason})` : t`quit`;
+          const isOurQuit = isOwnNick(serverId, username);
+          const quitContent = isOurQuit
+            ? reason
+              ? t`You quit (${reason})`
+              : t`You quit`
+            : reason
+              ? t`quit (${reason})`
+              : t`quit`;
           server.channels.forEach((channel) => {
             if (channelsUserWasIn.includes(channel.id)) {
               appendMessage(
@@ -791,6 +839,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
+                  undefined,
+                  isOurQuit,
                 ),
               );
             }
@@ -852,14 +902,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 channel.id,
                 makeEventMessage(
                   "part",
-                  reason
-                    ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                    : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                  partContent(
+                    channelName,
+                    reason,
+                    isOwnNick(serverId, username),
+                  ),
                   username,
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
                   true,
+                  isOwnNick(serverId, username),
                 ),
               );
             }
@@ -909,13 +962,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               makeEventMessage(
                 "part",
-                reason
-                  ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                  : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                partContent(channelName, reason, isOwnNick(serverId, username)),
                 username,
                 channel.id,
                 serverId,
                 time ? new Date(time) : new Date(),
+                undefined,
+                isOwnNick(serverId, username),
               ),
             );
           }
@@ -982,8 +1035,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
           return { servers: updatedServers };
         });
       }
-      if (!historical && isOwnNick(serverId, target))
+      if (!historical && isOwnNick(serverId, target)) {
         setLeftReason(store, serverId, channelName, "kicked");
+        // A kick can land while another chat is open or the app is in the background, so we tell the user wherever they are.
+        if (!isOwnNick(serverId, username)) {
+          const channel = voiceDisplayName(channelName);
+          store.getState().addGlobalNotification({
+            type: "warn",
+            command: "KICK",
+            code: "KICKED",
+            message: reason
+              ? t`${username} kicked you from ${channel}: ${reason}`
+              : t`${username} kicked you from ${channel}`,
+            target: channelName,
+            serverId,
+          });
+        }
+      }
 
       const state = store.getState();
       if (state.globalSettings.showEvents && state.globalSettings.showKicks) {
@@ -993,22 +1061,25 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             (c) => c.name.toLowerCase() === channelName.toLowerCase(),
           );
           if (channel) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
+            appendMessage(store, serverId, channel.id, {
+              ...makeEventMessage(
                 "kick",
-                reason
-                  ? t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username} (${reason})`
-                  : t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username}`,
+                kickContent(
+                  channelName,
+                  username,
+                  reason,
+                  isOwnNick(serverId, target),
+                ),
                 target,
                 channel.id,
                 serverId,
                 mtags?.time ? new Date(mtags.time) : new Date(),
                 historical,
+                isOwnNick(serverId, target),
               ),
-            );
+              actor: username,
+              ...(isOwnNick(serverId, username) && { involvesUs: true }),
+            });
           }
         }
       }

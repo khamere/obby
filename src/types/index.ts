@@ -489,6 +489,17 @@ export interface Message {
   motdLines?: string[];
   // True when the message was replayed from chathistory (not a live event)
   fromHistory?: boolean;
+  // An event line about us: its text is a whole sentence with "You" as the
+  // subject, so the line shows no nick before it.
+  isOwnEvent?: boolean;
+  // The line names us besides its subject (a mode change on us, a kick we
+  // made), so it stays a line of its own.
+  involvesUs?: boolean;
+  // The nick that made the change a line reports when `userId` names someone
+  // else (the kicker of a kick) or no one; a system line shows it before its text.
+  actor?: string;
+  // A mode line's changes, each marked when it sets a member's status (+o, +v).
+  modeChanges?: ModeLineChange[];
   // Server text (MOTD, numeric replies): shown as is, in a monospace block,
   // never as markdown, so ASCII art and indented lines survive.
   preformatted?: boolean;
@@ -506,6 +517,13 @@ export interface Message {
   // The server's own words for refusing a "failed" message (ERR_CANNOTSENDTOCHAN
   // and friends), shown under the line so the user knows why it never arrived.
   failReason?: string;
+}
+
+export interface ModeLineChange {
+  action: "+" | "-";
+  mode: string;
+  arg?: string;
+  isStatus: boolean;
 }
 
 // Alias for backwards compatibility
