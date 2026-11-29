@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   HistoryRow,
   NewHistoryRow,
@@ -54,6 +54,147 @@ describe("appendRows", () => {
         row({ server: "s2" }),
       ]),
     ).toEqual([true, true, true]);
+  });
+});
+
+// A browser that blocks site data fails the open request itself.
+function refuseDatabase() {
+  const refusal = new DOMException("denied", "UnknownError");
+  globalThis.indexedDB = {
+    open: () => {
+      const request = { error: refusal } as {
+        error: DOMException;
+        onerror?: () => void;
+      };
+      setTimeout(() => request.onerror?.(), 0);
+      return request;
+    },
+  } as unknown as IDBFactory;
+}
+
+describe("a database the browser refuses to open", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("answers every call as if nothing were saved", async () => {
+    refuseDatabase();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(await db.appendRows([row()])).toEqual([false]);
+    expect(await db.newestEventRows("s1", "#a", 10)).toEqual([]);
+    expect(await db.gapsFor("s1", "#a")).toEqual([]);
+    expect(await db.usageBytes()).toBe(0);
+  });
+});
+
+describe("a write the browser refuses for lack of space", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const fill = (count: number) =>
+    db.appendRows(
+      Array.from({ length: count }, (_, at) =>
+        row({ key: `old${at}`, time: at }),
+      ),
+    );
+  const savedRows = async () => (await db.usageBytes()) / ROW_BYTES;
+  const refuseOnce = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  const refuseAlways = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+  it("frees one step of the oldest rows and saves the new one", async () => {
+    await fill(1000);
+    refuseOnce();
+
+    expect(await db.appendRows([row({ key: "new", time: 5000 })])).toEqual([
+      true,
+    ]);
+
+    expect(await savedRows()).toBe(1000 - db.PRUNE_STEP_ROWS + 1);
+    expect(await db.newestEventRows("s1", "#a", 1)).toEqual([
+      expect.objectContaining({ key: "new" }),
+    ]);
+  });
+
+  it("stops saving once the second try fails too, and deletes nothing more", async () => {
+    await fill(1000);
+    refuseAlways();
+
+    await expect(
+      db.appendRows([row({ key: "n1", time: 5000 })]),
+    ).rejects.toThrow(expect.objectContaining({ name: "QuotaExceededError" }));
+    expect(await db.appendRows([row({ key: "n2", time: 5001 })])).toEqual([
+      false,
+    ]);
+    expect(await db.appendRows([row({ key: "n3", time: 5002 })])).toEqual([
+      false,
+    ]);
+
+    expect(await savedRows()).toBe(1000 - db.PRUNE_STEP_ROWS);
+  });
+
+  it("saves again after the history is cleared", async () => {
+    await fill(10);
+    const spy = refuseAlways();
+    await expect(db.appendRows([row({ key: "n1" })])).rejects.toThrow();
+    spy.mockRestore();
+
+    await db.clearHistory();
+
+    expect(await db.appendRows([row({ key: "n2" })])).toEqual([true]);
+  });
+});
+
+describe("lines saved while other history work runs", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const writes = () => {
+    const transaction = IDBDatabase.prototype.transaction;
+    const counted = { rows: 0 };
+    vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (
+      this: IDBDatabase,
+      stores,
+      mode,
+      ...rest
+    ) {
+      if (mode === "readwrite" && [stores].flat().includes("rows"))
+        counted.rows++;
+      return transaction.call(this, stores, mode, ...rest);
+    });
+    return counted;
+  };
+
+  it("go into one transaction and each learns which of its rows were new", async () => {
+    await db.appendRows([row({ key: "k1", time: 1 })]);
+    // Opening the database queues a check of the search index of its own.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await db.whenHistoryIdle();
+    const counted = writes();
+
+    void db.newestEventRows("s1", "#a", 10);
+    const results = await Promise.all([
+      db.appendRows([row({ key: "k2", time: 2 })]),
+      db.appendRows([row({ key: "k1", time: 1 }), row({ key: "k3", time: 3 })]),
+      db.appendRows([row({ key: "k4", time: 4 })]),
+    ]);
+
+    expect(results).toEqual([[true], [false, true], [true]]);
+    expect(counted.rows).toBe(1);
+    expect(
+      (await db.newestEventRows("s1", "#a", 10)).map((r) => r.key),
+    ).toEqual(["k1", "k2", "k3", "k4"]);
+  });
+
+  it("stay behind a read asked for between them", async () => {
+    const first = db.appendRows([row({ key: "k1" })]);
+    const read = db.newestEventRows("s1", "#a", 10);
+    const second = db.appendRows([row({ key: "k2", time: 2 })]);
+
+    expect((await read).map((r) => r.key)).toEqual(["k1"]);
+    expect(await Promise.all([first, second])).toEqual([[true], [true]]);
   });
 });
 
@@ -672,6 +813,115 @@ describe("deleteServerHistory", () => {
     expect(await db.gapsFor("s1", "#a")).toEqual([]);
     expect(await db.gapsFor("s2", "#a")).toHaveLength(1);
     expect(await db.usageBytes()).toBe(ROW_BYTES);
+  });
+});
+
+describe("deleting a large server history", () => {
+  const COUNT = 2 * 150 + 10;
+  const fill = (server: string, from = 0) =>
+    db.appendRows(
+      Array.from({ length: COUNT }, (_, at) =>
+        row({ server, key: `k${from + at}`, time: from + at }),
+      ),
+    );
+
+  // A page that closes during a delete leaves the marker and some rows, as
+  // the first step of the delete writes them.
+  function leaveMarker(server: string, newestRowId: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history");
+      open.onsuccess = () => {
+        const tx = open.result.transaction("meta", "readwrite");
+        tx.objectStore("meta").put({
+          name: `deleting:${server}`,
+          value: newestRowId,
+        });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  const reopen = async () => {
+    await db.whenHistoryIdle();
+    vi.resetModules();
+    db = await import("../../../src/lib/history/historyDb");
+  };
+
+  it("lets a read queued meanwhile through before the delete ends", async () => {
+    await fill("s1");
+    await db.appendRows([row({ server: "s2", key: "other" })]);
+    const order: string[] = [];
+
+    const deleting = db
+      .deleteServerHistory("s1")
+      .then(() => order.push("deleted"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const reading = db
+      .newestEventRows("s2", "#a", 10)
+      .then(() => order.push("read"));
+    await Promise.all([deleting, reading]);
+
+    expect(order).toEqual(["read", "deleted"]);
+    expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([]);
+    expect(await db.usageBytes()).toBe(ROW_BYTES);
+  });
+
+  it("finishes a delete the page closed on when the database opens again", async () => {
+    await fill("s1");
+    await db.appendRows([row({ server: "s2", key: "other" })]);
+    const [newest] = await db.newestEventRows("s1", "#a", 1);
+    await reopen();
+    await leaveMarker("s1", newest.id);
+    await reopen();
+
+    await db.usageBytes();
+
+    await vi.waitFor(async () =>
+      expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([]),
+    );
+    expect(await db.newestEventRows("s2", "#a", 10)).toHaveLength(1);
+    expect(await db.usageBytes()).toBe(ROW_BYTES);
+  });
+
+  it("deletes rows a page edge would reorder while the delete runs", async () => {
+    const said = (msgid: string) =>
+      row({ key: msgid, msgid, raw: `:n!u@h PRIVMSG #a :${msgid}` });
+    await db.appendRows([said("m3"), said("m4")]);
+    await db.appendRows([said("m1"), said("m2")]);
+
+    const deleting = db.deleteServerHistory("s1");
+    const ordering = db.orderRowsAtPageEdge(
+      "s1",
+      "#a",
+      1000,
+      ["m1", "m2"],
+      "behind",
+    );
+    await Promise.all([deleting, ordering]);
+
+    expect(await db.newestEventRows("s1", "#a", 50)).toEqual([]);
+    expect(await db.usageBytes()).toBe(0);
+  });
+
+  it("keeps rows saved under the same server after the delete began", async () => {
+    await fill("s1");
+    const [newest] = await db.newestEventRows("s1", "#a", 1);
+    await db.appendRows([row({ key: "later", time: 99_999 })]);
+    await reopen();
+    await leaveMarker("s1", newest.id);
+    await reopen();
+
+    await db.usageBytes();
+
+    await vi.waitFor(async () =>
+      expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([
+        expect.objectContaining({ key: "later" }),
+      ]),
+    );
   });
 });
 

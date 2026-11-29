@@ -263,6 +263,25 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("xyz");
   });
 
+  it("names the message box by the chat it writes to, also while it holds text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByRole("textbox", { name: "Message #general" });
+    await userEvent.type(input, "hello");
+    expect(screen.getByRole("textbox", { name: "Message #general" })).toBe(
+      input,
+    );
+  });
+
+  it("gives the attach button a hover hint", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    expect(screen.getByRole("button", { name: "Attach" })).toHaveAttribute(
+      "title",
+      "Attach",
+    );
+  });
+
   it("should send message on Enter key", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 

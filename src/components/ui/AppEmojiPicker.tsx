@@ -1,12 +1,19 @@
-import { useLingui } from "@lingui/react/macro";
-import EmojiPicker, {
-  type EmojiClickData,
-  EmojiStyle,
-  Theme,
-} from "emoji-picker-react";
-import { useEffect, useRef } from "react";
+import { Trans } from "@lingui/react/macro";
+import type { EmojiClickData } from "emoji-picker-react";
+import {
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+} from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { PickerCustomEmoji } from "../../lib/customEmojiPicker";
+import { LoadingSpinner } from "./LoadingSpinner";
+
+// We load the picker library when a picker first opens, so it stays out of the startup bundle.
+const AppEmojiPickerPanel = lazy(() => import("./AppEmojiPickerPanel"));
 
 interface AppEmojiPickerProps {
   onEmojiClick: (emojiData: EmojiClickData) => void;
@@ -24,6 +31,64 @@ const toUnified = (emoji: string) =>
     .filter(Boolean)
     .join("-");
 
+// The library's search takes focus once it loads; until then we hold focus and keep
+// the keys typed for the search here, so the stray-typing handler never sends them to the composer.
+function PickerLoading({
+  height,
+  shouldTakeFocus,
+}: {
+  height: number;
+  shouldTakeFocus: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (shouldTakeFocus) ref.current?.focus();
+  }, [shouldTakeFocus]);
+  return (
+    <div
+      ref={ref}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
+          e.stopPropagation();
+      }}
+      style={{ height }}
+      className="flex items-center justify-center focus:outline-none"
+    >
+      <LoadingSpinner />
+    </div>
+  );
+}
+
+// A picker chunk can fail to load, for example after a deploy replaced it while
+// the app was open, so we show the failure in the picker and the app keeps running.
+class PickerLoadBoundary extends Component<
+  { height: number; children: ReactNode },
+  { hasFailed: boolean }
+> {
+  state = { hasFailed: false };
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+
+  render() {
+    return this.state.hasFailed ? (
+      <div
+        role="alert"
+        style={{ height: this.props.height }}
+        className="flex items-center justify-center p-4 text-center text-sm text-discord-text-muted"
+      >
+        <Trans>
+          Could not load the emoji picker. Reload Obby to try again.
+        </Trans>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
 /**
  * Shared emoji picker with app-wide defaults.
  * On mobile the search input is not auto-focused (prevents keyboard popup).
@@ -33,22 +98,9 @@ export function AppEmojiPicker({
   reactedEmojis,
   customEmojis,
 }: AppEmojiPickerProps) {
-  const { t } = useLingui();
   const isMobile = useMediaQuery();
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  // The library calls element.focus() via requestAnimationFrame internally,
-  // which races with autoFocusSearch={false}. Blurring after a short delay
-  // reliably prevents the on-screen keyboard from appearing on mobile.
-  useEffect(() => {
-    if (!isMobile) return;
-    const id = setTimeout(() => {
-      const input =
-        wrapperRef.current?.querySelector<HTMLInputElement>("input");
-      input?.blur();
-    }, 50);
-    return () => clearTimeout(id);
-  }, [isMobile]);
+  const height = isMobile ? 500 : 400;
 
   return (
     <div ref={wrapperRef} data-reaction-picker="">
@@ -62,19 +114,21 @@ export function AppEmojiPicker({
             .join("\n")}
         </style>
       )}
-      <EmojiPicker
-        onEmojiClick={onEmojiClick}
-        theme={Theme.DARK}
-        emojiStyle={EmojiStyle.NATIVE}
-        width="100%"
-        height={isMobile ? 500 : 400}
-        searchPlaceholder={t`Search emojis...`}
-        previewConfig={{ showPreview: false }}
-        skinTonesDisabled={false}
-        lazyLoadEmojis={true}
-        autoFocusSearch={!isMobile}
-        customEmojis={customEmojis}
-      />
+      <PickerLoadBoundary height={height}>
+        <Suspense
+          fallback={
+            <PickerLoading height={height} shouldTakeFocus={!isMobile} />
+          }
+        >
+          <AppEmojiPickerPanel
+            onEmojiClick={onEmojiClick}
+            customEmojis={customEmojis}
+            height={height}
+            isMobile={isMobile}
+            wrapperRef={wrapperRef}
+          />
+        </Suspense>
+      </PickerLoadBoundary>
     </div>
   );
 }

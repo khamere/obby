@@ -37,6 +37,7 @@ import {
 } from "../messageProtocol";
 import { createSocket, type ISocket } from "../socket";
 import { IRC_DISPATCH } from "./handlers";
+import { isLiveReply, replyLabel } from "./handlers/messages";
 import type { IRCClientContext } from "./IRCClientContext";
 import {
   chunkForMultiline,
@@ -274,6 +275,8 @@ export interface EventMap {
     target?: string;
     context: string[];
     message: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   WARN: EventWithTags & {
     command: string;
@@ -353,6 +356,8 @@ export interface EventMap {
     source: string;
     numeric: string;
     text: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   // ERR_NOMOTD that answers nothing we asked: a bouncer's "use /motd" on connect.
   MOTD_UNSOLICITED: BaseIRCEvent;
@@ -2051,12 +2056,17 @@ export class IRCClient implements IRCClientContext {
       this.sendSeparately(serverId, target, line, tags, splitToBytes);
   }
 
-  setTopic(serverId: string, channelName: string, topic: string): void {
+  setTopic(
+    serverId: string,
+    channelName: string,
+    topic: string,
+    tags = "",
+  ): void {
     // Send TOPIC command to set the channel topic
     // Format: TOPIC #channel :New topic text
     this.sendRaw(
       serverId,
-      `TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
+      `${tags}TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
     );
   }
 
@@ -2069,10 +2079,10 @@ export class IRCClient implements IRCClientContext {
     return topicLength > 0 ? Math.min(topicLength, lineRoom) : lineRoom;
   }
 
-  getTopic(serverId: string, channelName: string): void {
+  getTopic(serverId: string, channelName: string, tags = ""): void {
     // Send TOPIC command without parameters to get current topic
     // Format: TOPIC #channel
-    this.sendRaw(serverId, `TOPIC ${channelName}`);
+    this.sendRaw(serverId, `${tags}TOPIC ${channelName}`);
   }
 
   whois(serverId: string, nickname: string): void {
@@ -2830,13 +2840,14 @@ export class IRCClient implements IRCClientContext {
       if (command === "BATCH") this.trackNestedDiskOnlyBatch(serverId, parv);
     } else if (handler) {
       handler(this, serverId, source, parv, mtags, trailing);
-    } else if (/^\d{3}$/.test(command) && !mtags.batch) {
+    } else if (/^\d{3}$/.test(command) && isLiveReply(this, serverId, mtags)) {
       // parv[0] is our own nick; the rest is what the server has to say.
       this.triggerEvent("SERVER_REPLY", {
         serverId,
         source,
         numeric: command,
         text: parv.slice(1).join(" "),
+        label: replyLabel(this, serverId, mtags),
       });
     }
   }

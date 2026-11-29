@@ -1,7 +1,22 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { ChatArea } from "../../src/components/layout/ChatArea";
+import { AppEmojiPicker } from "../../src/components/ui/AppEmojiPicker";
 import { NARROW_VIEW_QUERY } from "../../src/hooks/useMediaQuery";
 import { getDraft, resetDraftsForTests } from "../../src/lib/drafts";
 import ircClient from "../../src/lib/ircClient";
@@ -180,6 +195,13 @@ const openByMouse = () =>
 const pickerShown = () => screen.queryByTestId("emoji-picker") !== null;
 const ctrlE = (target: Element, init: Record<string, unknown> = {}) =>
   fireEvent.keyDown(target, { key: "e", code: "KeyE", ctrlKey: true, ...init });
+
+// The picker library loads on first use, so we load it once and every test opens it at once.
+beforeAll(async () => {
+  render(<AppEmojiPicker onEmojiClick={() => {}} />);
+  await screen.findByTestId("emoji-picker");
+  cleanup();
+});
 
 beforeEach(() => {
   setMedia({});

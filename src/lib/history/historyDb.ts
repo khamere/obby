@@ -64,7 +64,6 @@ export interface HistoryGap {
 export type NewHistoryRow = Omit<HistoryRow, "id" | "bytes" | SearchColumn>;
 
 const PRUNE_TARGET = 0.9;
-const QUOTA_RETRY_TARGET = 0.8;
 // Every other read and write waits while one step deletes its rows, at one to
 // two milliseconds a row, so we keep a step near a quarter of a second.
 export const PRUNE_STEP_ROWS = 150;
@@ -76,6 +75,11 @@ interface PruneStep {
   ranOutOfRows: boolean;
 }
 
+interface QueuedAppend {
+  rows: NewHistoryRow[];
+  inserted: Promise<boolean[]>;
+}
+
 interface Trim {
   limitBytes: number;
   done: Promise<void>;
@@ -84,6 +88,9 @@ interface Trim {
 let dbPromise: Promise<IDBDatabase> | undefined;
 let chain: Promise<unknown> = Promise.resolve();
 let trim: Trim | undefined;
+let isUnavailable = false;
+let isSavingStopped = false;
+let queuedAppend: QueuedAppend | undefined;
 
 function createV1(db: IDBDatabase) {
   const rows = db.createObjectStore(ROWS, {
@@ -128,7 +135,7 @@ function reopenLostGaps(tx: IDBTransaction) {
 function upgrade(db: IDBDatabase, tx: IDBTransaction, oldVersion: number) {
   if (oldVersion < 1) createV1(db);
   if (oldVersion < 2) createV2(db, tx);
-  if (oldVersion === 1) startBackfill(tx);
+  if (oldVersion >= 1 && oldVersion < 4) startBackfill(tx);
   if (oldVersion >= 1 && oldVersion < 3) reopenLostGaps(tx);
 }
 
@@ -141,7 +148,7 @@ function openDb(): Promise<IDBDatabase> {
     if (dbPromise === opening) dbPromise = undefined;
   };
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open("obby-history", 3);
+    const open = indexedDB.open("obby-history", 4);
     let isBlocked = false;
     open.onupgradeneeded = (event) =>
       upgrade(
@@ -163,6 +170,7 @@ function openDb(): Promise<IDBDatabase> {
       db.onclose = forget;
       resolve(db);
       setTimeout(continueBackfill, 0);
+      setTimeout(resumeDeletes, 0);
     };
     open.onerror = () => reject(open.error);
   })
@@ -181,12 +189,38 @@ function openDb(): Promise<IDBDatabase> {
   return opening;
 }
 
+// A browser that refuses the database (site data blocked, a private window)
+// refuses it for the whole session, so we run without saved history then.
+// A blocked upgrade opens later.
+export function isHistoryRefused(): boolean {
+  return isUnavailable;
+}
+
+// Storage too full to save in still lets us read what we saved.
+export function isHistorySavingStopped(): boolean {
+  return isSavingStopped;
+}
+
+function openOrGiveUp(): Promise<IDBDatabase | undefined> {
+  return openDb().catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
+    if (!isUnavailable) console.warn("history database is unavailable", error);
+    isUnavailable = true;
+    return undefined;
+  });
+}
+
 function enqueue<T>(
   fallback: T,
   op: (db: IDBDatabase) => Promise<T>,
 ): Promise<T> {
-  if (typeof indexedDB === "undefined") return Promise.resolve(fallback);
-  const result = chain.then(openDb).then(op);
+  if (typeof indexedDB === "undefined" || isUnavailable)
+    return Promise.resolve(fallback);
+  queuedAppend = undefined;
+  const result = chain
+    .then(openOrGiveUp)
+    .then((db) => (db ? op(db) : fallback));
   chain = result.catch(() => undefined);
   return result;
 }
@@ -404,21 +438,58 @@ function pruneDb(
 const conversationOf = ({ server, target }: HistoryRow | HistoryGap) =>
   `${server}\n${target}`;
 
+export const isQuotaError = (error: unknown) =>
+  error instanceof DOMException && error.name === "QuotaExceededError";
+
+// The space a full quota lacks can belong to other data on the device, so we
+// free about as many old rows as we write, try once more, and stop saving for
+// the session when the browser still refuses. The caller learns of the stop
+// from the quota error, and every later call saves nothing.
+async function insertOrStop(
+  db: IDBDatabase,
+  rows: NewHistoryRow[],
+): Promise<boolean[]> {
+  if (isSavingStopped) return rows.map(() => false);
+  try {
+    return await insertRows(db, rows);
+  } catch (error) {
+    if (!isQuotaError(error)) throw error;
+    try {
+      await pruneDb(db, 0, Math.max(rows.length, PRUNE_STEP_ROWS));
+      return await insertRows(db, rows);
+    } catch {
+      isSavingStopped = true;
+      throw error;
+    }
+  }
+}
+
+// Lines that arrive while other history work runs join the write still
+// waiting at the end of the queue, so a burst of lines costs a few
+// transactions instead of one per line.
 export function appendRows(rows: NewHistoryRow[]): Promise<boolean[]> {
-  return enqueue(
-    rows.map(() => false),
-    async (db) => {
-      try {
-        return await insertRows(db, rows);
-      } catch (error) {
-        const quotaExceeded =
-          error instanceof DOMException && error.name === "QuotaExceededError";
-        if (!quotaExceeded) throw error;
-        await pruneDb(db, (await usageDb(db)) * QUOTA_RETRY_TARGET);
-        return insertRows(db, rows);
-      }
-    },
-  );
+  const ownPart = (at: number) => (inserted: boolean[]) =>
+    rows.map((_, index) => inserted[at + index] ?? false);
+  const waiting = queuedAppend;
+  if (waiting) {
+    const at = waiting.rows.length;
+    waiting.rows.push(...rows);
+    return waiting.inserted.then(ownPart(at));
+  }
+  const append: QueuedAppend = {
+    rows: [...rows],
+    inserted: Promise.resolve([]),
+  };
+  append.inserted = enqueue([], (db) => {
+    if (queuedAppend === append) queuedAppend = undefined;
+    return insertOrStop(db, append.rows);
+  });
+  queuedAppend = append;
+  const forget = () => {
+    if (queuedAppend === append) queuedAppend = undefined;
+  };
+  append.inserted.then(forget, forget);
+  return append.inserted.then(ownPart(0));
 }
 
 export function eventRowsBefore(
@@ -626,7 +697,10 @@ export function orderRowsAtPageEdge(
 ): Promise<void> {
   const rank = new Map(pageMsgids.map((msgid, index) => [msgid, index]));
   return enqueue(undefined, (db) =>
-    inTx(db, [ROWS, TERMS], "readwrite", async (tx) => {
+    inTx(db, [ROWS, TERMS, META], "readwrite", async (tx) => {
+      // A moved row gets a new id past the delete marker, so we leave the rows of a server being deleted where they are.
+      if (await awaitRequest(tx.objectStore(META).get(deletingName(server))))
+        return;
       const store = tx.objectStore(ROWS);
       const rows = (
         await awaitRequest<HistoryRow[]>(
@@ -866,6 +940,10 @@ export function pruneToLimit(limitBytes: number): Promise<void> {
   return running.done;
 }
 
+export function whenHistoryTrimmed(): Promise<void> {
+  return (trim?.done ?? Promise.resolve()).catch(() => undefined);
+}
+
 async function trimInSteps(running: Trim): Promise<void> {
   try {
     const startBytes = await usageBytes();
@@ -907,23 +985,25 @@ export function hasServerHistory(server: string): Promise<boolean> {
   );
 }
 
-export function deleteServerHistory(server: string): Promise<void> {
-  return enqueue(undefined, (db) =>
-    inTx(db, [ROWS, GAPS, META, TERMS], "readwrite", async (tx) => {
-      let freed = 0;
-      await walk(
-        tx.objectStore(ROWS).index("server"),
-        IDBKeyRange.only(server),
-        "next",
-        (cursor) => {
-          const row = cursor.value as HistoryRow;
-          freed += row.bytes;
-          unindexRow(tx, row);
-          cursor.delete();
-          return true;
-        },
+const DELETING_PREFIX = "deleting:";
+const deletingName = (server: string) => `${DELETING_PREFIX}${server}`;
+
+// A large history takes seconds to delete, so we delete it a step at a time
+// behind a marker that lets the next start finish a delete the page closed
+// on. The marker names the newest row of the moment, so rows a network saves
+// later under the same id stay.
+export async function deleteServerHistory(server: string): Promise<void> {
+  await enqueue(undefined, (db) =>
+    inTx(db, [ROWS, GAPS, META], "readwrite", async (tx) => {
+      const newest = await awaitRequest<IDBCursor | null>(
+        tx.objectStore(ROWS).openKeyCursor(null, "prev"),
       );
-      await addBytes(tx, -freed);
+      await awaitRequest(
+        tx.objectStore(META).put({
+          name: deletingName(server),
+          value: newest ? (newest.primaryKey as number) : 0,
+        }),
+      );
       await walk(
         tx.objectStore(GAPS).index("conv"),
         wholeServer(server),
@@ -936,6 +1016,66 @@ export function deleteServerHistory(server: string): Promise<void> {
       await awaitRequest(tx.objectStore(META).delete(parkedName(server)));
     }),
   );
+  await deleteMarkedRows(server);
+}
+
+async function deleteMarkedRows(server: string): Promise<void> {
+  for (;;) {
+    const isDone = await enqueue(true, (db) =>
+      inTx(db, [ROWS, META, TERMS], "readwrite", async (tx) => {
+        const meta = tx.objectStore(META);
+        const marker = await awaitRequest<{ value: number } | undefined>(
+          meta.get(deletingName(server)),
+        );
+        if (!marker) return true;
+        let freed = 0;
+        let deleted = 0;
+        let hasMore = false;
+        await walk(
+          tx.objectStore(ROWS).index("server"),
+          IDBKeyRange.only(server),
+          "next",
+          (cursor) => {
+            if ((cursor.primaryKey as number) > marker.value) return false;
+            if (deleted >= PRUNE_STEP_ROWS) {
+              hasMore = true;
+              return false;
+            }
+            const row = cursor.value as HistoryRow;
+            freed += row.bytes;
+            deleted++;
+            unindexRow(tx, row);
+            cursor.delete();
+            return true;
+          },
+        );
+        await addBytes(tx, -freed);
+        if (!hasMore) await awaitRequest(meta.delete(deletingName(server)));
+        return !hasMore;
+      }),
+    );
+    if (isDone) return;
+    await new Promise((resolve) => setTimeout(resolve, PRUNE_STEP_PAUSE_MS));
+  }
+}
+
+function resumeDeletes() {
+  void enqueue<IDBValidKey[]>([], (db) =>
+    inTx(db, [META], "readonly", (tx) =>
+      awaitRequest<IDBValidKey[]>(
+        tx
+          .objectStore(META)
+          .getAllKeys(
+            IDBKeyRange.bound(DELETING_PREFIX, `${DELETING_PREFIX}\uffff`),
+          ),
+      ),
+    ),
+  ).then((names) => {
+    for (const name of names)
+      deleteMarkedRows(String(name).slice(DELETING_PREFIX.length)).catch(
+        (error: unknown) => console.warn("history delete failed", error),
+      );
+  });
 }
 
 const PARKED_PREFIX = "parked:";
@@ -1158,6 +1298,7 @@ export function clearHistory(): Promise<void> {
       await Promise.all([
         awaitRequest(tx.objectStore(META).put({ name: "bytes", value: 0 })),
       ]);
+      isSavingStopped = false;
     }),
   );
 }

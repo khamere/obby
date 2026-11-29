@@ -48,3 +48,23 @@ describe("InputToolbar format button", () => {
     expect(circle.className.split(" ")).toContain("border-current");
   });
 });
+
+describe("InputToolbar hover hints", () => {
+  it("names the format and mention buttons in their titles", () => {
+    render(
+      <InputToolbar
+        selectedColor={null}
+        onEmojiClick={noop}
+        onColorPickerClick={noop}
+        onAtClick={noop}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Format text" })).toHaveAttribute(
+      "title",
+      "Format text",
+    );
+    expect(
+      screen.getByRole("button", { name: "Mention someone" }),
+    ).toHaveAttribute("title", "Mention someone");
+  });
+});

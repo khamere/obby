@@ -11,6 +11,7 @@ import {
   type UploadExpiry,
   useUserFilehost,
 } from "../../../lib/userFilehost";
+import { uploadExpiryOptions } from "../UploadExpiryPicker";
 
 const inputClass =
   "w-full rounded border border-discord-button-secondary-default bg-discord-dark-100 px-3 py-2 text-discord-text-normal placeholder-discord-text-muted focus:border-discord-text-link focus:outline-none disabled:opacity-50";
@@ -24,28 +25,31 @@ const buttonClass =
 export const UserFilehostField: React.FC<SettingComponentProps> = ({
   disabled,
 }) => {
-  const { url, token, expiry } = useUserFilehost();
+  const { url, token, expiry, perUpload } = useUserFilehost();
   const isTouch = useIsTouchInput();
   const [urlDraft, setUrlDraft] = useState(url);
   const [tokenDraft, setTokenDraft] = useState(token);
   const [expiryDraft, setExpiryDraft] = useState<UploadExpiry>(expiry);
+  const [perUploadDraft, setPerUploadDraft] = useState(perUpload);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => setUrlDraft(url), [url]);
   useEffect(() => setTokenDraft(token), [token]);
   useEffect(() => setExpiryDraft(expiry), [expiry]);
+  useEffect(() => setPerUploadDraft(perUpload), [perUpload]);
 
-  const effectiveExpiry = urlDraft.trim() ? expiryDraft : "";
+  const hasAddress = urlDraft.trim() !== "";
+  const effectiveExpiry = hasAddress ? expiryDraft : "";
+  const effectivePerUpload = hasAddress && perUploadDraft;
   const dirty =
     urlDraft.trim() !== url ||
     tokenDraft.trim() !== token ||
-    effectiveExpiry !== expiry;
+    effectiveExpiry !== expiry ||
+    effectivePerUpload !== perUpload;
 
-  const expiryOptions: { value: UploadExpiry; label: string }[] = [
-    { value: "", label: t`Never` },
-    { value: "1h", label: t`1 hour` },
-    { value: "1d", label: t`24 hours` },
-    { value: "7d", label: t`1 week` },
+  const modeOptions: { value: boolean; label: string }[] = [
+    { value: false, label: t`Same for every upload` },
+    { value: true, label: t`Choose for each upload` },
   ];
 
   const save = () => {
@@ -60,8 +64,12 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
       url: trimmed,
       token: tokenDraft,
       expiry: effectiveExpiry,
+      perUpload: effectivePerUpload,
     });
-    if (!trimmed) setExpiryDraft("");
+    if (!trimmed) {
+      setExpiryDraft("");
+      setPerUploadDraft(false);
+    }
     setMessage(trimmed ? t`File host saved.` : t`File host removed.`);
   };
 
@@ -69,7 +77,8 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
     setUrlDraft("");
     setTokenDraft("");
     setExpiryDraft("");
-    setUserFilehost({ url: "", token: "", expiry: "" });
+    setPerUploadDraft(false);
+    setUserFilehost({ url: "", token: "", expiry: "", perUpload: false });
     setMessage(t`File host removed.`);
   };
 
@@ -117,16 +126,38 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
         <select
           value={effectiveExpiry}
           onChange={(e) => setExpiryDraft(toUploadExpiry(e.target.value))}
-          disabled={disabled || !urlDraft.trim()}
+          disabled={disabled || !hasAddress}
           className={`${inputClass} ${isTouch ? "min-h-11" : ""}`}
         >
-          {expiryOptions.map((o) => (
+          {uploadExpiryOptions().map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
         </select>
       </label>
+      {hasAddress && (
+        <fieldset
+          className="space-y-1"
+          aria-label={t`When to choose the time`}
+          disabled={disabled}
+        >
+          {modeOptions.map((o) => (
+            <label
+              key={String(o.value)}
+              className={`flex items-center gap-2 text-sm text-discord-text-normal ${isTouch ? "min-h-11" : ""}`}
+            >
+              <input
+                type="radio"
+                name="user-filehost-expiry-mode"
+                checked={perUploadDraft === o.value}
+                onChange={() => setPerUploadDraft(o.value)}
+              />
+              {o.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

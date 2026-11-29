@@ -1,7 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useMemo, useState } from "react";
-import type { CompletionProvider } from "../../hooks/useCompletion";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type {
+  CompletionProvider,
+  CompletionRange,
+} from "../../hooks/useCompletion";
 import { botPriority } from "../../lib/botPriority";
 import { formatOptions, getClientCommands } from "../../lib/clientCommands";
 import type { ResolvedShortcode } from "../../lib/customEmoji";
@@ -247,25 +250,26 @@ function toEmojiItem(raw: RawEmojiData): EmojiItem {
 }
 
 // Custom pack shortcodes shadow Unicode emoji of the same name, since a
-// network pack usually means to override them.
-export function useEmojiItems(
-  customShortcodes: readonly ResolvedShortcode[],
-): EmojiItem[] {
+// network pack usually means to override them. We fetch the Unicode list only
+// when `load` is called, so a reader who never types a shortcode never downloads it.
+export function useEmojiItems(customShortcodes: readonly ResolvedShortcode[]): {
+  items: EmojiItem[];
+  load: () => void;
+} {
   const [unicodeEmoji, setUnicodeEmoji] = useState<EmojiItem[]>([]);
-  useEffect(() => {
-    let isCurrent = true;
-    import("virtual:emoji-slim")
-      .then((m) => {
-        if (isCurrent)
-          setUnicodeEmoji((m.default as RawEmojiData[]).map(toEmojiItem));
-      })
-      .catch(() => {});
-    return () => {
-      isCurrent = false;
-    };
+  const isRequestedRef = useRef(false);
+  const load = useCallback(() => {
+    if (isRequestedRef.current) return;
+    isRequestedRef.current = true;
+    import("virtual:emoji-slim").then(
+      (m) => setUnicodeEmoji((m.default as RawEmojiData[]).map(toEmojiItem)),
+      () => {
+        isRequestedRef.current = false;
+      },
+    );
   }, []);
 
-  return useMemo(() => {
+  const items = useMemo(() => {
     const custom = customShortcodes.map((sc) => ({
       unified: `custom-${sc.packId}-${sc.shortcode}`,
       short_names: [sc.shortcode],
@@ -283,6 +287,18 @@ export function useEmojiItems(
       ),
     ];
   }, [customShortcodes, unicodeEmoji]);
+  return { items, load };
+}
+
+// We start a shortcode only after a non-word character, so times like 12:30 stay text.
+export function matchEmojiShortcode(
+  text: string,
+  caret: number,
+): CompletionRange | null {
+  const found = /(?:^|[^\w:]):([\w+-]*)$/.exec(text.slice(0, caret));
+  if (!found) return null;
+  const start = caret - found[1].length - 1;
+  return { query: found[1], start, end: caret };
 }
 
 export function emojiProvider(
@@ -293,13 +309,7 @@ export function emojiProvider(
     manual: true,
     cycleKeys: CYCLE_KEYS,
     closeKeys: EMOJI_CLOSE_KEYS,
-    match: (text, caret) => {
-      // We start a shortcode only after a non-word character, so times like 12:30 stay text.
-      const found = /(?:^|[^\w:]):([\w+-]*)$/.exec(text.slice(0, caret));
-      if (!found) return null;
-      const start = caret - found[1].length - 1;
-      return { query: found[1], start, end: caret };
-    },
+    match: matchEmojiShortcode,
     getItems: (query) => rankEmojis(emojis, query, MAX_EMOJIS),
     getKey: (item) => item.unified,
     renderItem: (item) => (

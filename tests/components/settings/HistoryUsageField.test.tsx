@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SettingDefinition } from "../../../src/lib/settings/types";
 
@@ -6,6 +12,7 @@ vi.mock("../../../src/lib/history/historyDb", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usageBytes: vi.fn(),
   clearHistory: vi.fn(),
+  whenHistoryTrimmed: vi.fn(),
 }));
 
 vi.mock("../../../src/lib/search/recents", async (importOriginal) => ({
@@ -14,7 +21,11 @@ vi.mock("../../../src/lib/search/recents", async (importOriginal) => ({
 }));
 
 import { HistoryUsageField } from "../../../src/components/ui/settings/HistoryUsageField";
-import { clearHistory, usageBytes } from "../../../src/lib/history/historyDb";
+import {
+  clearHistory,
+  usageBytes,
+  whenHistoryTrimmed,
+} from "../../../src/lib/history/historyDb";
 import { clearRecents } from "../../../src/lib/search/recents";
 import useStore from "../../../src/store";
 
@@ -34,11 +45,12 @@ describe("HistoryUsageField", () => {
   beforeEach(() => {
     vi.mocked(usageBytes).mockReset();
     vi.mocked(clearHistory).mockReset();
+    vi.mocked(whenHistoryTrimmed).mockReset().mockResolvedValue();
     setKeepHistory(true);
   });
 
-  it("shows megabytes with one decimal", async () => {
-    vi.mocked(usageBytes).mockResolvedValue(12_340_000);
+  it("shows the disk space of the saved rows in megabytes with one decimal", async () => {
+    vi.mocked(usageBytes).mockResolvedValue(4_110_000);
     renderField();
     expect(await screen.findByText("12.3 MB used")).toBeTruthy();
   });
@@ -46,7 +58,7 @@ describe("HistoryUsageField", () => {
   it("shows kilobytes under 1 MB", async () => {
     vi.mocked(usageBytes).mockResolvedValue(2000);
     renderField();
-    expect(await screen.findByText("2.0 KB used")).toBeTruthy();
+    expect(await screen.findByText("6.0 KB used")).toBeTruthy();
   });
 
   it("names the action that starts saving when nothing is saved", async () => {
@@ -71,7 +83,7 @@ describe("HistoryUsageField", () => {
   it("keeps the history when we cancel the confirmation", async () => {
     vi.mocked(usageBytes).mockResolvedValue(5_000_000);
     renderField();
-    await screen.findByText("5.0 MB used");
+    await screen.findByText("15.0 MB used");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     expect(screen.getByText("Clear all saved history?")).toBeTruthy();
@@ -79,7 +91,7 @@ describe("HistoryUsageField", () => {
 
     expect(screen.queryByText("Clear all saved history?")).toBeNull();
     expect(clearHistory).not.toHaveBeenCalled();
-    expect(screen.getByText("5.0 MB used")).toBeTruthy();
+    expect(screen.getByText("15.0 MB used")).toBeTruthy();
   });
 
   it("clears the history once we confirm, then refreshes usage", async () => {
@@ -88,7 +100,7 @@ describe("HistoryUsageField", () => {
       .mockResolvedValueOnce(0);
     vi.mocked(clearHistory).mockResolvedValue();
     renderField();
-    await screen.findByText("5.0 MB used");
+    await screen.findByText("15.0 MB used");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     expect(clearHistory).not.toHaveBeenCalled();
@@ -105,5 +117,31 @@ describe("HistoryUsageField", () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByText("Clear all saved history?")).toBeNull();
+  });
+
+  it("shows the usage left after a new limit trims the history", async () => {
+    vi.mocked(usageBytes)
+      .mockResolvedValueOnce(5_000_000)
+      .mockResolvedValueOnce(2_000_000);
+    renderField();
+    await screen.findByText("15.0 MB used");
+    let finishTrim = () => {};
+    vi.mocked(whenHistoryTrimmed).mockReturnValue(
+      new Promise((resolve) => {
+        finishTrim = resolve;
+      }),
+    );
+
+    act(() =>
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, historyLimitMb: 100 },
+      })),
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(screen.getByText("15.0 MB used")).toBeTruthy();
+    expect(usageBytes).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishTrim());
+    expect(await screen.findByText("6.0 MB used")).toBeTruthy();
   });
 });

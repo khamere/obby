@@ -106,7 +106,11 @@ import {
   type SelectedRegion,
   selectScreenRegion,
 } from "../../lib/screenRegion";
-import { uploadToUserFilehost, useUserFilehost } from "../../lib/userFilehost";
+import {
+  type UploadExpiry,
+  uploadToUserFilehost,
+  useUserFilehost,
+} from "../../lib/userFilehost";
 import useStore, { loadSavedServers } from "../../store";
 import { sendEncryptedMedia } from "../../store/handlers/e2ee";
 import { injectSystemNotice } from "../../store/handlers/e2eeConversation";
@@ -126,6 +130,7 @@ import {
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  matchEmojiShortcode,
   mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
@@ -172,6 +177,7 @@ import { TextArea } from "../ui/TextInput";
 import { TopicMediaStrip } from "../ui/TopicMediaStrip";
 import { TypingIndicator } from "../ui/TypingIndicator";
 import UnencryptedUploadConfirmModal from "../ui/UnencryptedUploadConfirmModal";
+import { UploadExpiryPicker } from "../ui/UploadExpiryPicker";
 import { type UploadJob, UploadProgressBar } from "../ui/UploadProgressBar";
 import UserContextMenu from "../ui/UserContextMenu";
 import {
@@ -295,6 +301,13 @@ export const ChatArea: React.FC<{
   const [attachmentsByChannel, setAttachmentsByChannel] = useState<
     Record<string, PendingAttachment[]>
   >({});
+  const attachmentsByChannelRef = useRef(attachmentsByChannel);
+  attachmentsByChannelRef.current = attachmentsByChannel;
+  // The expiry picked for the files waiting in each conversation. One without
+  // a pick starts at the expiry saved for the user's own host.
+  const [expiryPicks, setExpiryPicks] = useState<Record<string, UploadExpiry>>(
+    {},
+  );
   // Multimedia uploads in flight.  Each job tracks one file's
   // XHR-driven progress; once they all settle we send a single
   // PRIVMSG with the URLs joined.
@@ -309,6 +322,7 @@ export const ChatArea: React.FC<{
     links: string[];
     replyTo: MessageType | null;
     reason: PlainUploadReason;
+    expiry: UploadExpiry | undefined;
     // The upload path reads the current selection, so the conversation the
     // warning was raised about is pinned here. Otherwise a confirmation aimed
     // at one peer would send to whichever chat is open when it is answered.
@@ -655,7 +669,9 @@ export const ChatArea: React.FC<{
     [customEmojiShortcodes],
   );
 
-  const emojiItems = useEmojiItems(customEmojiShortcodes);
+  const { items: emojiItems, load: loadEmojiItems } = useEmojiItems(
+    customEmojiShortcodes,
+  );
 
   // Typing notification hook
   const typingNotification = useTypingNotification({
@@ -1369,6 +1385,27 @@ export const ChatArea: React.FC<{
   }, [channelKey]);
 
   const attachments = attachmentsByChannel[channelKey] ?? NO_ATTACHMENTS;
+  const expiryPick = expiryPicks[channelKey] ?? userFilehost.expiry;
+  const showExpiryPicker =
+    !!userHost?.perUpload && attachments.some((a) => a.kind === "file");
+
+  // A pick belongs to the files it was made for, so we drop it once they are
+  // sent or removed and the next files start at the saved expiry.
+  useEffect(() => {
+    setExpiryPicks((prev) => {
+      const kept = Object.entries(prev).filter(([key]) =>
+        attachmentsByChannel[key]?.some((a) => a.kind === "file"),
+      );
+      return kept.length === Object.keys(prev).length
+        ? prev
+        : Object.fromEntries(kept);
+    });
+  }, [attachmentsByChannel]);
+
+  const restoreExpiryPick = (key: string, expiry: UploadExpiry | undefined) => {
+    if (expiry === undefined) return;
+    setExpiryPicks((prev) => ({ ...prev, [key]: expiry }));
+  };
 
   const reportUploadFailure = (message: string) =>
     useStore.getState().addGlobalNotification({
@@ -1430,22 +1467,28 @@ export const ChatArea: React.FC<{
         const held = attachments;
         const replyTo = localReplyTo;
         const sentFrom = openChatRef.current;
+        const expiry = showExpiryPicker ? expiryPick : undefined;
         updateAttachments(channelKey, () => NO_ATTACHMENTS);
-        void handleFilesUpload(files, caption, links, replyTo).then(
-          (outcome) => {
-            if (outcome === "failed") {
-              updateAttachments(channelKey, () => held);
-              // The words and the reply go back to the chat they were written in, which may no longer be the open one.
-              setLocalReplyTo(replyTo);
-              if (openChatRef.current?.key === sentFrom?.key)
-                applyText(caption);
-              else if (sentFrom)
-                setDraft(sentFrom.serverId, sentFrom.name, caption);
-              return;
-            }
-            for (const attachment of held) releasePreview(attachment);
-          },
-        );
+        void handleFilesUpload(
+          files,
+          caption,
+          links,
+          replyTo,
+          null,
+          expiry,
+        ).then((outcome) => {
+          if (outcome === "failed") {
+            updateAttachments(channelKey, () => held);
+            restoreExpiryPick(channelKey, expiry);
+            // The words and the reply go back to the chat they were written in, which may no longer be the open one.
+            setLocalReplyTo(replyTo);
+            if (openChatRef.current?.key === sentFrom?.key) applyText(caption);
+            else if (sentFrom)
+              setDraft(sentFrom.serverId, sentFrom.name, caption);
+            return;
+          }
+          for (const attachment of held) releasePreview(attachment);
+        });
       } else {
         if (sendMessage([caption, ...links].join(" ")) === "withheld") return;
         clearAttachments();
@@ -1490,6 +1533,7 @@ export const ChatArea: React.FC<{
     links: string[],
     replyTo: MessageType | null,
     confirmedForNick: string | null = null,
+    expiry?: UploadExpiry,
   ): Promise<UploadOutcome> => {
     if (!selectedServerId || files.length === 0) return "failed";
     // Prefer the standard tokenless draft/FILEHOST when offered; otherwise
@@ -1579,6 +1623,7 @@ export const ChatArea: React.FC<{
         links,
         replyTo,
         reason: encryptHere ? "too-large" : "scheme",
+        expiry,
         nick: target,
       });
       return "held";
@@ -1692,6 +1737,7 @@ export const ChatArea: React.FC<{
           const url = userHost
             ? await uploadToUserFilehost(upload, {
                 host: userHost,
+                expiry,
                 signal: ac.signal,
                 onProgress,
               })
@@ -1790,7 +1836,14 @@ export const ChatArea: React.FC<{
       .filter((job) => !cancelledUploadsRef.current.has(job.id))
       .map((job) => job.file);
     for (const job of initialJobs) cancelledUploadsRef.current.delete(job.id);
-    if (returnedFiles.length > 0) attachFiles(bufferKey, returnedFiles);
+    if (returnedFiles.length > 0) {
+      // We keep the time shown for files added meanwhile, so the user sends what they see.
+      const othersWaiting = attachmentsByChannelRef.current[bufferKey]?.some(
+        (a) => a.kind === "file",
+      );
+      attachFiles(bufferKey, returnedFiles);
+      if (!othersWaiting) restoreExpiryPick(bufferKey, expiry);
+    }
 
     // Clear the strip after a pause so the user can see the outcome first. A
     // failure is worth reading, so it gets longer than a plain "done".
@@ -1953,6 +2006,15 @@ export const ChatArea: React.FC<{
     return t`Type a message...`;
   })();
 
+  // We name the box apart from its placeholder, since the placeholder carries a key hint and goes away once the box holds text.
+  const composerLabel = command.activeParam
+    ? command.activeParam.name
+    : selectedChannel
+      ? t`Message ${voiceDisplayName(selectedChannel.name)}`
+      : selectedPrivateChat
+        ? t`Message @${selectedPrivateChat.username}`
+        : t`Type a message...`;
+
   const showRecalledInput = (input: SentInput) => {
     if (typeof input !== "string") {
       applyText("");
@@ -2020,11 +2082,11 @@ export const ChatArea: React.FC<{
 
     if (e.key === "Tab") {
       e.preventDefault();
-      completion.cycle(
-        messageTextRef.current,
-        inputRef.current?.selectionStart ?? messageTextRef.current.length,
-        e.shiftKey ? -1 : 1,
-      );
+      // A restored draft can end in a shortcode nobody typed, so we also fetch the list on Tab.
+      const caret =
+        inputRef.current?.selectionStart ?? messageTextRef.current.length;
+      if (matchEmojiShortcode(messageTextRef.current, caret)) loadEmojiItems();
+      completion.cycle(messageTextRef.current, caret, e.shiftKey ? -1 : 1);
       return;
     }
 
@@ -2119,6 +2181,8 @@ export const ChatArea: React.FC<{
     }
 
     handleUpdatedText(newText);
+
+    if (matchEmojiShortcode(newText, newCursorPosition)) loadEmojiItems();
 
     // We re-render on keystrokes only while the user types a slash command
     // name, and once after that to close any open completion.
@@ -2722,6 +2786,17 @@ export const ChatArea: React.FC<{
                   attachments={attachments}
                   onRemove={removeAttachment}
                 />
+                {showExpiryPicker && (
+                  <UploadExpiryPicker
+                    value={expiryPick}
+                    onChange={(value) =>
+                      setExpiryPicks((prev) => ({
+                        ...prev,
+                        [channelKey]: value,
+                      }))
+                    }
+                  />
+                )}
                 {/* We align to the bottom so the buttons stay beside the last line while the box grows. */}
                 <div
                   data-composer
@@ -2730,6 +2805,7 @@ export const ChatArea: React.FC<{
                   <button
                     ref={plusButtonRef}
                     aria-label={t`Attach`}
+                    title={t`Attach`}
                     aria-haspopup="menu"
                     aria-expanded={showPlusMenu}
                     className="flex h-[52px] w-11 shrink-0 items-center justify-center text-discord-text-muted hover:text-discord-text-normal"
@@ -2766,6 +2842,7 @@ export const ChatArea: React.FC<{
                       autoCapitalize={isMobileInput ? "sentences" : "off"}
                       spellCheck={isMobileInput}
                       placeholder={placeholder}
+                      aria-label={composerLabel}
                       aria-describedby={
                         command.invocation ? COMMAND_DETAIL_ID : undefined
                       }
@@ -3200,9 +3277,17 @@ export const ChatArea: React.FC<{
           reason={pendingPlainUpload.reason}
           nick={pendingPlainUpload.nick}
           onConfirm={() => {
-            const { files, caption, links, replyTo, nick } = pendingPlainUpload;
+            const { files, caption, links, replyTo, nick, expiry } =
+              pendingPlainUpload;
             setPendingPlainUpload(null);
-            void handleFilesUpload(files, caption, links, replyTo, nick);
+            void handleFilesUpload(
+              files,
+              caption,
+              links,
+              replyTo,
+              nick,
+              expiry,
+            );
           }}
           onCancel={() => setPendingPlainUpload(null)}
         />

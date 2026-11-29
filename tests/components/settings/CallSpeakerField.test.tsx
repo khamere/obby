@@ -14,6 +14,7 @@ vi.mock("../../../src/store", () => {
   };
 });
 
+import { SettingRow } from "../../../src/components/ui/page/SettingRow";
 import { CallSpeakerField } from "../../../src/components/ui/settings/CallSpeakerField";
 import useStore from "../../../src/store";
 
@@ -97,6 +98,25 @@ describe("CallSpeakerField", () => {
     });
     expect(
       screen.getByRole("option", { name: "Built-in Speaker" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the picker by the settings row it sits in", async () => {
+    (
+      HTMLMediaElement.prototype as unknown as Record<string, unknown>
+    ).setSinkId = vi.fn();
+    enumerateDevicesMock.mockResolvedValue([
+      fakeDevice("audiooutput", "spk-1", "Built-in Speaker"),
+    ]);
+
+    render(
+      <SettingRow title="Speaker">
+        <CallSpeakerField setting={setting} value="" onChange={vi.fn()} />
+      </SettingRow>,
+    );
+
+    expect(
+      await screen.findByRole("combobox", { name: "Speaker" }),
     ).toBeInTheDocument();
   });
 

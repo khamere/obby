@@ -30,7 +30,6 @@ Obby/
 - **React 19** - UI framework with strict mode
 - **TypeScript** - Type safety and developer experience
 - **TailwindCSS** - Utility-first CSS framework
-- **DaisyUI** - Component library built on Tailwind
 - **Zustand** - Lightweight state management
 - **React Router Dom** - Client-side routing
 
@@ -181,7 +180,6 @@ npm run test:coverage  # Coverage report
 
 - **Discord-inspired colors** - Primary, secondary, background variants
 - **CSS Custom Properties** - HSL-based color system
-- **DaisyUI integration** - Pre-built component themes
 - **Dark mode** - Class-based theme switching
 - **Responsive design** - Mobile-first approach
 

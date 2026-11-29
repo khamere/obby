@@ -1,5 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import ircClient from "../../lib/ircClient";
+import { makeLabel, withLabel } from "../../lib/labeledResponse";
 import type { Message } from "../../types";
 import { messageTime } from "../helpers";
 import type { AppState } from "../index";
@@ -83,9 +85,72 @@ export function showCommandReply(
     );
 }
 
-/** Clears a server's problem count whenever its notices are on screen,
+interface TypedCommand {
+  serverId: string;
+  chatId: string;
+  command: string;
+}
+
+// A command answers within moments, so we remember only the last few we sent.
+const TYPED_COMMANDS_KEPT = 20;
+const typedCommands = new Map<string, TypedCommand>();
+
+/** The tags that label a command the user typed in a chat, so an error the
+ *  server answers it with shows in that chat. Empty in Server Notices, which
+ *  files every reply anyway, and when the server cannot label its answers. */
+export function typedCommandTags(
+  serverId: string,
+  chatId: string,
+  command: string,
+): string {
+  if (
+    chatId === SERVER_NOTICES_ID ||
+    !ircClient.hasCapability(serverId, "labeled-response") ||
+    !ircClient.hasCapability(serverId, "batch")
+  )
+    return "";
+  const label = makeLabel();
+  typedCommands.set(label, {
+    serverId,
+    chatId,
+    command: command.toUpperCase(),
+  });
+  for (const oldest of typedCommands.keys()) {
+    if (typedCommands.size <= TYPED_COMMANDS_KEPT) break;
+    typedCommands.delete(oldest);
+  }
+  return withLabel("", label);
+}
+
+// Server Notices keeps every reply, so the chat gets a copy of the error.
+function showTypedCommandError(
+  store: StoreApi<AppState>,
+  serverId: string,
+  label: string | undefined,
+  code: string,
+  message: string,
+): void {
+  const typed = label ? typedCommands.get(label) : undefined;
+  if (typed?.serverId !== serverId) return;
+  showCommandReply(
+    store,
+    { serverId, type: "fail", command: typed.command, code, message },
+    typed.chatId,
+  );
+}
+
+/** Shows an error in the chat where the user typed the command it answers,
+ *  and clears a server's problem count whenever its notices are on screen,
  *  however the user got there. */
 export function registerServerReplyHandlers(store: StoreApi<AppState>): void {
+  ircClient.on("SERVER_REPLY", ({ serverId, numeric, text, label }) => {
+    if (/^[45]\d\d$/.test(numeric))
+      showTypedCommandError(store, serverId, label, numeric, text);
+  });
+  ircClient.on("FAIL", ({ serverId, code, message, label }) =>
+    showTypedCommandError(store, serverId, label, code, message),
+  );
+
   store.subscribe((state) => {
     const serverId = state.ui.selectedServerId;
     if (!serverId || !state.serverAlerts[serverId]) return;

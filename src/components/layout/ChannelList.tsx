@@ -24,6 +24,7 @@ import { useChannelMru } from "../../hooks/useChannelTabSwitching";
 import { useDragReorder } from "../../hooks/useDragReorder";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useJoinAndSelectChannel } from "../../hooks/useJoinAndSelectChannel";
+import { useServerDisplayName } from "../../hooks/useServerDisplayName";
 import {
   arrangeChannels,
   type ChannelListEntry,
@@ -38,6 +39,7 @@ import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
 import { isTauriDesktop, isTauriMobile } from "../../lib/platformUtils";
+import { serverDisplayName } from "../../lib/serverDisplayName";
 import { chatUnread } from "../../lib/unreadMentions";
 import { getLiveVoiceCalls, subscribeLiveVoiceCalls } from "../../lib/voice";
 import useStore, { type AppState } from "../../store";
@@ -187,18 +189,27 @@ export const ChannelList: React.FC = () => {
     (server) => server.id === selectedServerId,
   );
 
-  const upstreamSubtitle = useStore((state) => {
-    if (!selectedServer) return undefined;
-    if (selectedServer.bouncerServerId && selectedServer.bouncerNetid) {
-      const net =
-        state.bouncers[selectedServer.bouncerServerId]?.networks[
+  const selectedNetwork = useStore((state) =>
+    selectedServer?.bouncerServerId && selectedServer.bouncerNetid
+      ? state.bouncers[selectedServer.bouncerServerId]?.networks[
           selectedServer.bouncerNetid
-        ];
-      return net?.attributes.host || undefined;
-    }
-    if (selectedServer.isBouncerControl) return selectedServer.host;
-    return undefined;
-  });
+        ]
+      : undefined,
+  );
+  const upstreamSubtitle = selectedServer?.bouncerNetid
+    ? selectedNetwork?.attributes.host || undefined
+    : selectedServer?.isBouncerControl
+      ? selectedServer.host
+      : undefined;
+  const serverTitle = useServerDisplayName(selectedServer);
+  const titleName = selectedServer
+    ? serverDisplayName(selectedServer, selectedNetwork)
+    : "";
+  const serverSubtitle =
+    upstreamSubtitle ||
+    [selectedServer?.networkName, selectedServer?.name].find(
+      (name) => name && name !== titleName,
+    );
 
   const userStatus = useMemo(
     () => presenceOf(selectedServer),
@@ -495,15 +506,11 @@ export const ChannelList: React.FC = () => {
         >
           <span className="flex flex-col min-w-0 flex-1">
             <span className="font-bold text-discord-text-strong truncate">
-              {selectedServer?.networkName || selectedServer?.name || t`Home`}
+              {serverTitle || t`Home`}
             </span>
-            {(upstreamSubtitle ||
-              (selectedServer?.networkName &&
-                selectedServer.name !== selectedServer.networkName)) && (
+            {serverSubtitle && (
               <span className="text-xs text-discord-channels-default truncate flex items-center gap-1">
-                <span className="truncate">
-                  {upstreamSubtitle || selectedServer?.name}
-                </span>
+                <span className="truncate">{serverSubtitle}</span>
                 {(selectedServer?.isBouncerControl ||
                   !!selectedServer?.bouncerNetid) && (
                   <span

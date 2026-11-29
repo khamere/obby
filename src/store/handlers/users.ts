@@ -4,9 +4,11 @@ import type { StoreApi } from "zustand";
 import { releaseAutoAway } from "../../lib/autoAway";
 import { voiceDisplayName } from "../../lib/channelMentions";
 import { moveDraft } from "../../lib/drafts";
+import { isUserIgnored } from "../../lib/ignoreUtils";
 import ircClient from "../../lib/ircClient";
 import { saveLeftReason } from "../../lib/leftChannels";
-import { moveChatMute } from "../../lib/mutes";
+import { isSilenced, moveChatMute } from "../../lib/mutes";
+import { playNotificationSound } from "../../lib/notificationSounds";
 import { releaseVoiceClient } from "../../lib/voice";
 import type { Channel, Message, User } from "../../types";
 import {
@@ -35,9 +37,38 @@ import {
   noteMemberLeft,
   noteMemberRenamed,
 } from "../whoReplyBatcher";
-import { reportServerReply } from "./serverReplies";
+import { reportServerReply, SERVER_NOTICES_ID } from "./serverReplies";
 
 const ERR_BADCHANNELKEY = "475";
+
+// The server's own words stay in Server Notices, and the toast says it in the user's language.
+function joinRefusalText(numeric: string, channelName: string): string {
+  switch (numeric) {
+    case "403":
+      return t`${channelName} does not exist on this server`;
+    case "405":
+      return t`You are in too many channels to join ${channelName}. Leave one first`;
+    case "471":
+      return t`${channelName} is full. Try joining again later`;
+    case "473":
+      return t`${channelName} is invite-only. Ask a channel operator to invite you`;
+    case "474":
+      return t`You are banned from ${channelName}`;
+    case "476":
+    case "479":
+      return t`${channelName} is not a valid channel name`;
+    case "477":
+      return t`Log in to a registered account to join ${channelName}`;
+    case "489":
+      return t`${channelName} takes secure connections only. Connect with TLS to join it`;
+    case "500":
+      return t`Joining too fast. Wait a moment, then join ${channelName} again`;
+    case "520":
+      return t`Only IRC operators can join ${channelName}`;
+    default:
+      return t`Could not join ${channelName}`;
+  }
+}
 
 function setNeedsKey(
   store: StoreApi<AppState>,
@@ -295,9 +326,21 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const isNewJoin = takePendingJoin(serverId, channelName);
     const hadKey = takeKeyedJoin(serverId, channelName);
     if (isNewJoin) store.getState().forgetChannel(serverId, channelName);
-    if (numeric !== ERR_BADCHANNELKEY) return;
+    const isAutomatic = isAutomaticJoin(serverId, channelName);
+    if (numeric !== ERR_BADCHANNELKEY) {
+      if (!isAutomatic)
+        store.getState().addGlobalNotification({
+          type: "fail",
+          command: "JOIN",
+          code: numeric,
+          message: joinRefusalText(numeric, channelName),
+          target: channelName,
+          serverId,
+        });
+      return;
+    }
     if (!isNewJoin) setNeedsKey(store, serverId, channelName, true);
-    if (!isAutomaticJoin(serverId, channelName))
+    if (!isAutomatic)
       store.setState({
         channelKeyPrompt: { serverId, channelName, isWrongKey: hadKey },
       });
@@ -1128,37 +1171,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const currentUser = ircClient.getCurrentUser(serverId);
     if (!currentUser) return;
 
-    let targetChannelId: string | null = null;
-    let targetChannelName: string | null = null;
-
-    // Show in the currently selected channel; private chats fall through to channel fallback
-    if (state.ui.selectedServerId === serverId) {
-      const currentSelection = getCurrentSelection(state);
-      if (currentSelection.selectedChannelId) {
-        const selectedChannel = server.channels.find(
-          (c) => c.id === currentSelection.selectedChannelId,
-        );
-        if (selectedChannel) {
-          targetChannelId = selectedChannel.id;
-          targetChannelName = selectedChannel.name;
-        }
-      } else if (currentSelection.selectedPrivateChatId) {
-        targetChannelId = currentSelection.selectedPrivateChatId;
-      }
-    }
-
-    if (!targetChannelId && server.channels.length > 0) {
-      targetChannelId = server.channels[0].id;
-      targetChannelName = server.channels[0].name;
-    }
-
-    if (!targetChannelId) return;
-
     const isForCurrentUser =
       target.toLowerCase() === currentUser.username.toLowerCase();
     const content = isForCurrentUser
       ? t`${inviter} has invited you to join ${channel}`
       : t`${inviter} has invited ${target} to join ${channel}`;
+    // An invite for us waits in Server Notices, which every server has, and one for someone else goes to the channel it names.
+    const namedChannel = server.channels.find(
+      (c) => c.name.toLowerCase() === channel.toLowerCase(),
+    );
+    const targetChannelId =
+      !isForCurrentUser && namedChannel ? namedChannel.id : SERVER_NOTICES_ID;
 
     const inviteMessage: Message = {
       ...makeEventMessage(
@@ -1174,6 +1197,26 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     };
 
     appendMessage(store, serverId, targetChannelId, inviteMessage);
+    if (
+      !isForCurrentUser ||
+      isSilenced(serverId, undefined, true) ||
+      isUserIgnored(
+        inviter,
+        undefined,
+        undefined,
+        state.globalSettings.ignoreList,
+      )
+    )
+      return;
+    state.addGlobalNotification({
+      type: "note",
+      command: "INVITE",
+      code: "INVITED",
+      message: t`${inviter} invited you to ${channel}. Open Server Notices to join`,
+      target: channel,
+      serverId,
+    });
+    void playNotificationSound(state.globalSettings);
   });
 
   ircClient.on("INVITE_SENT", ({ serverId, target, channel }) => {

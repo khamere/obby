@@ -114,11 +114,25 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} 人が配信中 · {1} 人が視聴中"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {1 件のファイルをアップロード中} other {# 件のファイルをアップロード中}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} はこのサーバーに存在しません"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} は満員です。しばらくしてから参加し直してください"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} は招待制です。チャンネルのオペレーターに招待を頼んでください"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} は有効なチャンネル名ではありません"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} は安全な接続のみ受け付けます。参加するには TLS で接続してください"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
@@ -148,6 +162,10 @@ msgstr "{count, plural, other {{setter} が # 個のモードを設定}}"
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, other {# 件のメンション}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, other {新しいメンション # 件}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {# 件の結果}}"
@@ -155,10 +173,6 @@ msgstr "{count, plural, other {# 件の結果}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, other {# 個のネットワークに接続中}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "新しいメンション {count} 件"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -196,6 +210,10 @@ msgstr "{inviter} が {target} を {channel} に招待しました"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} があなたを {channel} に招待しました"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} があなたを {channel} に招待しました。参加するにはサーバー通知を開いてください"
+
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
 msgstr "{kb} KB 使用中"
@@ -211,6 +229,10 @@ msgstr "{name} · 入力"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · 出力"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -454,20 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>セキュリティリスク!</0> この接続は、傍受や中間者攻撃を受ける可能性があります。"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1時間"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "新しいメンション 1 件"
-
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1週間"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24時間"
 
@@ -565,12 +583,14 @@ msgid "Account name"
 msgstr "アカウント名"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "アカウント名"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "アカウントのパスワード"
 
@@ -713,6 +733,7 @@ msgstr "ルールを追加"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "監視するアクティビティと、しきい値を超えた場合の動作を定義するルールを追加してください。"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "サーバーを追加"
@@ -921,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "{PASSWORD_MIN_LENGTH}文字以上"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1136,6 +1158,10 @@ msgstr "画像をアップロードする前に、PNG、JPEG、WebP ファイル
 msgid "Biometric / security key"
 msgstr "生体認証 / セキュリティキー"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "黒"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "カラーコードをブロック"
@@ -1179,6 +1205,14 @@ msgstr "/INVITE コマンドをブロック"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "/KNOCK コマンドをブロック"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "青"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "太字"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1227,6 +1261,10 @@ msgstr "ブリッジ"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "このウィンドウを前面に出してからもう一度お試しください。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "茶色"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1339,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "アクセントカラーを変更"
 
@@ -1539,6 +1578,10 @@ msgstr "チャットの背景画像"
 msgid "Chat font"
 msgstr "チャットのフォント"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "チャット履歴は保存されなくなりました: ブラウザのストレージがいっぱいです"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "チャットとネットワーク"
@@ -1596,6 +1639,7 @@ msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "よくある用途向けの定義済みフラッド保護プロファイルを選択してください。"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "安全なパスワードを選択してください"
 
@@ -1610,6 +1654,10 @@ msgstr "バックアップファイルを選択"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "ファイルを選択"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "アップロードごとに選択"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -1826,6 +1874,10 @@ msgstr "カラーと書式設定"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "ニックネームの色分け"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "色 {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2126,9 +2178,17 @@ msgstr "位置情報を時間内に取得できませんでした。空が開け
 msgid "Could not get your location."
 msgstr "位置情報を取得できませんでした。"
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "{channelName} に参加できませんでした"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF を読み込めませんでした。もう一度検索してください。"
+
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "絵文字ピッカーを読み込めませんでした。Obby を再読み込みしてもう一度お試しください。"
 
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
@@ -2277,6 +2337,10 @@ msgstr "カスタム: {0}"
 msgid "Custom…"
 msgstr "カスタム…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "シアン"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "データ"
@@ -2323,6 +2387,10 @@ msgstr "デフォルト"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "デフォルト（プロファイルなし）"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "既定の色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2698,6 +2766,7 @@ msgstr "サーバーを編集"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "メール"
 
@@ -3044,6 +3113,10 @@ msgstr "メンバーリストを展開"
 msgid "Expand workflow"
 msgstr "ワークフローを展開"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "有効期限"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "エクスポート"
@@ -3326,9 +3399,14 @@ msgstr "{name} に移動"
 msgid "Go to reply"
 msgstr "返信に移動"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "緑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "灰色"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3645,6 +3723,10 @@ msgstr "発行者 URL"
 msgid "Issuer URL is required."
 msgstr "発行者 URL は必須です。"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "斜体"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "保存済みのチャット履歴はこの端末に残ります。このネットワークと同じサーバー、ニックネーム、ユーザー名でネットワークを追加し直すと、履歴が戻ります。"
@@ -3713,6 +3795,10 @@ msgstr "{channelName} に参加しました"
 msgid "Joined the channel"
 msgstr "チャンネルに参加しました"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "参加が速すぎます。少し待ってから {channelName} にもう一度参加してください"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "メッセージへ移動"
@@ -3770,6 +3856,7 @@ msgstr "Kill"
 msgid "Kill User"
 msgstr "ユーザーを切断"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
@@ -3860,6 +3947,22 @@ msgstr "入力中であることを他のユーザーに知らせる"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "水色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "明るいシアン"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "黄緑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "明るい灰色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3975,6 +4078,10 @@ msgstr "ログイン"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "再度ログイン"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "{channelName} に参加するには登録済みアカウントにログインしてください"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4112,6 +4219,7 @@ msgid "Media"
 msgstr "メディア"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "メディアプレビュー"
@@ -4166,6 +4274,7 @@ msgstr "メッセージ"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "{0} にメッセージ"
 
@@ -4184,6 +4293,7 @@ msgid "Message {username}"
 msgstr "{username} にメッセージ"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "@{0} へメッセージ"
@@ -4308,6 +4418,10 @@ msgstr "モード："
 msgid "Monochrome"
 msgstr "モノクロ"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "等幅"
+
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4423,7 +4537,7 @@ msgstr "ネットワーク名"
 msgid "Networks on {0}"
 msgstr "{0} のネットワーク"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "削除しない"
 
@@ -4810,6 +4924,10 @@ msgstr "送信されませんでした。再接続するか、ボットがこの
 msgid "Not sent. Shorten the topic to {limit} bytes"
 msgstr "送信されませんでした。トピックを{limit}バイト以内に短くしてください"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "送信されませんでした。/whisper はチャンネルで入力してください"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未サインイン"
@@ -4941,6 +5059,10 @@ msgstr "TLS/SSL で接続したクライアントのみ参加できます。"
 msgid "Only connect to servers you choose"
 msgstr "自分で選んだサーバーにのみ接続します"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "{channelName} に参加できるのは IRC オペレーターだけです"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "IRC オペレーターのみ参加できます (IRC オペレーターのみ設定可能)。"
@@ -4953,6 +5075,10 @@ msgstr "ログイン済み (登録済み) のユーザーのみ参加できま�
 #: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "このランク以上のメンバーだけがこのメッセージを見られます"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "検索したのはこのデバイスに保存されたメッセージだけです。"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -5089,6 +5215,10 @@ msgstr "任意"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "アプリ改善のための任意のクラッシュレポート"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "オレンジ"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5282,6 +5412,7 @@ msgstr "プライベートチャットをピン留め"
 msgid "Pin this private message conversation"
 msgstr "このプライベートメッセージの会話をピン留めする"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "ピンク"
@@ -5431,6 +5562,10 @@ msgstr "プロバイダーのプリセット"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "プロバイダーがベアラートークンを返しませんでした。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "紫"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5619,6 +5754,7 @@ msgstr "音声メッセージを録音"
 msgid "Recovery failed: {0}"
 msgstr "復旧に失敗しました: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "赤"
@@ -5934,6 +6070,10 @@ msgstr "実行中 · {elapsed}"
 msgid "Safe"
 msgstr "安全"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "すべてのアップロードで同じ"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "サンプルメッセージ"
@@ -6042,7 +6182,7 @@ msgstr "もう一度検索"
 msgid "Search channels..."
 msgstr "チャンネルを検索..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "絵文字を検索..."
 
@@ -6327,6 +6467,7 @@ msgid "Server password"
 msgstr "サーバーパスワード"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "サーバーパスワード"
 
@@ -6389,6 +6530,10 @@ msgstr "セッション"
 msgid "Set a topic…"
 msgstr "トピックを設定…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "保存した履歴が使用できるおおよそのディスク容量を設定してください。上限に達すると、古いメッセージから削除されます。"
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "離席に設定"
@@ -6405,10 +6550,6 @@ msgstr "設定者："
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "カウンターがリセットされるまでフラッド活動を数える秒数を設定してください"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "保存した履歴が使用できるディスク容量を設定してください。上限に達すると、古いメッセージから削除されます。"
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6850,6 +6991,10 @@ msgstr "厳格"
 msgid "Strict - More aggressive protection"
 msgstr "厳格 — より積極的な保護"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "取り消し線"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "カラーコードを除去"
@@ -7247,6 +7392,7 @@ msgstr "タイムアウト"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7380,6 +7526,7 @@ msgid "Type"
 msgstr "種類"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "メッセージを入力..."
 
@@ -7394,6 +7541,10 @@ msgstr "入力、送信、返信"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "スピーカーミュートを解除"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "下線"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7886,6 +8037,10 @@ msgstr "叩くもの（既定は大きなマス）"
 msgid "What you're doing"
 msgstr "あなたの行動"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "期間を選ぶタイミング"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
 msgstr "切断してもゴーストとしてチャンネルに残るため、同じアカウントで再接続すると続きから再開できます。"
@@ -7901,6 +8056,10 @@ msgstr "WHISPER"
 #: src/lib/clientCommands.ts
 msgid "Whisper to a user in the current channel context"
 msgstr "現在のチャンネルのコンテキストでユーザーにささやく"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "白"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
@@ -7949,6 +8108,7 @@ msgstr "キーが違います。もう一度お試しください"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "パスワードが違うか、保存後にファイルが変更されています。"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "黄"
@@ -7966,6 +8126,14 @@ msgstr "外部リンクを開こうとしています："
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "あなたはIRC Operatorです"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "{channelName} から BAN されています"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "参加しているチャンネルが多すぎるため {channelName} に参加できません。先にどれかから退出してください"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
