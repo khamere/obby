@@ -169,22 +169,19 @@ function isOwnNick(serverId: string, nick: string): boolean {
   return ircClient.getNick(serverId)?.toLowerCase() === nick.toLowerCase();
 }
 
-// History keeps the nick we had at the time, and our account names us under any of them.
+// History keeps the nick each line was sent under, which may have changed hands since, so the account decides whose line it is where both are known.
 function isOwnHistoryLine(
   state: AppState,
   serverId: string,
   nick: string,
   account: string | undefined,
 ): boolean {
-  if (isOwnNick(serverId, nick)) return true;
   const server = state.servers.find((s) => s.id === serverId);
   // A bouncer network carries the bouncer's login, which names no account on the network behind it.
   const ownAccount = server?.bouncerServerId ? undefined : server?.account;
-  return (
-    !!account &&
-    !!ownAccount &&
-    account.toLowerCase() === ownAccount.toLowerCase()
-  );
+  if (account && ownAccount)
+    return account.toLowerCase() === ownAccount.toLowerCase();
+  return isOwnNick(serverId, nick);
 }
 
 // We save only a nick the user asked for, so a nick the server assigns us never sticks.

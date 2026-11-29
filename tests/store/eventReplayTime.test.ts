@@ -336,6 +336,22 @@ describe("JOIN, PART and QUIT replayed from chathistory", () => {
     expect(lines("quit")).toHaveLength(1);
   });
 
+  test("the JOIN and QUIT of an earlier holder of our nick under another account are shown", () => {
+    logIn("me");
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=bob :me!~u@host JOIN #help bob :Bob",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=bob :me!~u@host QUIT :Quit: bye",
+      "msgid=c;time=2026-10-20T07:22:00.000Z;account=me :me!~u@host QUIT :Quit: bye",
+      "msgid=d;time=2026-10-20T07:23:00.000Z :me!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join").map((m) => m.timestamp.toISOString())).toEqual([
+      "2026-10-20T07:20:00.000Z",
+    ]);
+    expect(lines("quit").map((m) => m.timestamp.toISOString())).toEqual([
+      "2026-10-20T07:21:00.000Z",
+    ]);
+  });
+
   // A bouncer network carries the bouncer's login, while the server behind it
   // tags each line with the account on that network, which can be someone else's.
   test("on a bouncer network the lines of an account named like our bouncer login are shown", () => {
