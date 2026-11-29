@@ -148,6 +148,27 @@ describe("the chat font", () => {
     }
   });
 
+  it("sets the line spacing on wrapped event text over Tailwind's text-sm", () => {
+    // Tailwind's generated .text-sm rule also sets a line height; we model it
+    // as the last rule so only a more specific rule can win.
+    RULES.push({
+      selector: ".text-sm",
+      specificity: specificity(".text-sm"),
+      order: RULES.length,
+      decls: { "font-size": "0.875rem", "line-height": "1.25rem" },
+    });
+    try {
+      document.body.innerHTML =
+        '<div class="obby-chat-area"><span id="ev" class="text-sm italic">left</span><span id="own" class="text-sm leading-snug">chip</span></div><nav><span id="ui" class="text-sm">menu</span></nav>';
+      const el = (id: string) => document.getElementById(id) as Element;
+      expect(declared(el("ev"), "line-height")).toBe("var(--obby-line-height)");
+      expect(declared(el("own"), "line-height")).toBe("1.25rem");
+      expect(declared(el("ui"), "line-height")).toBe("1.25rem");
+    } finally {
+      RULES.pop();
+    }
+  });
+
   it("stays out of the rest of the app", () => {
     document.body.innerHTML = '<nav><span id="x">#chan</span></nav>';
     expect(

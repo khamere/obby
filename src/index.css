@@ -435,6 +435,12 @@ html[data-appearance="dark"] {
   line-height: var(--obby-line-height);
 }
 
+/* Tailwind's text-sm carries its own line height, so we set the line spacing
+   on it for the event and notice rows of the message list. */
+.obby-chat-area .text-sm:not([class*="leading-"]) {
+  line-height: var(--obby-line-height);
+}
+
 /* Compact density: no avatars, no gap between messages */
 html[data-density="compact"] .obby-message-avatar {
   display: none;
