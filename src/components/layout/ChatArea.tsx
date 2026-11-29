@@ -245,7 +245,6 @@ export const ChatArea: React.FC<{
     FormattingType[]
   >([]);
   const [isFormattingInitialized, setIsFormattingInitialized] = useState(false);
-  const cursorPositionRef = useRef(0);
   const [showMembersDropdown, setShowMembersDropdown] = useState(false);
   const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [isGifSelectorOpen, setIsGifSelectorOpen] = useState(false);
@@ -958,7 +957,6 @@ export const ChatArea: React.FC<{
     onReplace: (text, caret) => {
       applyText(text);
       setCompletionInput({ text, caret });
-      cursorPositionRef.current = caret;
       setTimeout(() => {
         inputRef.current?.setSelectionRange(caret, caret);
         inputRef.current?.focus();
@@ -1917,7 +1915,7 @@ export const ChatArea: React.FC<{
       e.preventDefault();
       completion.cycle(
         messageTextRef.current,
-        cursorPositionRef.current,
+        inputRef.current?.selectionStart ?? messageTextRef.current.length,
         e.shiftKey ? -1 : 1,
       );
       return;
@@ -2030,7 +2028,6 @@ export const ChatArea: React.FC<{
       if (isNativeMobile) setHasText(ht);
     }
 
-    cursorPositionRef.current = newCursorPosition;
     handleUpdatedText(newText);
 
     // We re-render on keystrokes only while the user types a slash command
@@ -2057,21 +2054,6 @@ export const ChatArea: React.FC<{
     }
 
     messageHistory.resetHistory();
-  };
-
-  const handleInputClick = (e: React.MouseEvent<HTMLTextAreaElement>) => {
-    const target = e.target as HTMLTextAreaElement;
-    const newCursorPos = target.selectionStart || 0;
-    cursorPositionRef.current = newCursorPos;
-  };
-
-  const handleInputKeyUp = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Skip if it was Tab key (handled by keyDown)
-    if (e.key === "Tab") return;
-
-    const target = e.target as HTMLTextAreaElement;
-    const newCursorPos = target.selectionStart || 0;
-    cursorPositionRef.current = newCursorPos;
   };
 
   const handleUpdatedText = (text: string) => {
@@ -2670,8 +2652,6 @@ export const ChatArea: React.FC<{
                       ref={inputRef}
                       defaultValue=""
                       onChange={handleInputChange}
-                      onClick={handleInputClick}
-                      onKeyUp={handleInputKeyUp}
                       onKeyDown={handleKeyDown}
                       onPaste={handlePaste}
                       onBeforeInput={onBeforeInputGuard}

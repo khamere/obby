@@ -991,6 +991,49 @@ describe("ChatArea drafts", () => {
     expect(getDraft("server1", "#general")).toBe("alice: ");
   });
 
+  it("closes a command list left open in the chat we left", async () => {
+    // jsdom lays nothing out, and the list waits for its anchor to have a size.
+    const rect = vi
+      .spyOn(HTMLTextAreaElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, 500, 400, 52));
+    renderChat();
+    await userEvent.type(
+      screen.getByPlaceholderText(/Message #general/i),
+      "/jo",
+    );
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    act(() => selectChannel("channel2"));
+    const random = screen.getByPlaceholderText(/Message #random/i);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(random, { key: "Enter", code: "Enter" });
+    expect(random).toHaveValue("");
+    rect.mockRestore();
+  });
+
+  it("completes a nick at the end of the opened chat's draft on the first Tab", async () => {
+    setDraft("server1", "#random", "hi bo");
+    renderChat();
+    await userEvent.type(screen.getByPlaceholderText(/Message #general/i), "x");
+
+    act(() => selectChannel("channel2"));
+    const random = screen.getByPlaceholderText(/Message #random/i);
+    expect(random).toHaveValue("hi bo");
+    fireEvent.keyDown(random, { key: "Tab", code: "Tab" });
+    expect(random).toHaveValue("hi bob ");
+  });
+
+  it("completes the nick at the caret after the caret is moved", async () => {
+    renderChat();
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+    await userEvent.type(input, "bo said hi");
+    input.setSelectionRange(2, 2);
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+    expect(input.value).toMatch(/^bob: +said hi$/);
+  });
+
   it("records under the new nick after the person in the open chat changes nick", async () => {
     setServer({ privateChats: [alice] });
     select({ selectedChannelId: null, selectedPrivateChatId: "pm1" });
