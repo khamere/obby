@@ -116,6 +116,22 @@ describe("FAIL BOUNCER handler", () => {
     });
   });
 
+  test("reads the netid of a refused BIND that carries no subcommand", () => {
+    const ctx = makeCtx();
+    handleBouncerFail(ctx, "s1", "", [
+      "BOUNCER",
+      "INVALID_NETID",
+      "23",
+      "Unknown network ID",
+    ]);
+    expect(ctx.events[0]?.data).toMatchObject({
+      code: "INVALID_NETID",
+      subcommand: "",
+      netid: "23",
+      description: "Unknown network ID",
+    });
+  });
+
   test("decodes INVALID_ATTRIBUTE into netid + attribute fields", () => {
     const ctx = makeCtx();
     handleBouncerFail(ctx, "s1", "", [

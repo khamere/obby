@@ -36,4 +36,37 @@ describe("MuteModal", () => {
     fireEvent.click(screen.getAllByText("Until I unmute")[0]);
     expect(chatMute("s1", { kind: "dm", name: "MARA" })?.until).toBeNull();
   });
+
+  it("says a mute hides the unread mark", () => {
+    open({ id: "p1", name: "mara", kind: "dm" });
+    expect(
+      screen.getByText(
+        "No sound, notification or unread mark for messages from this person.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Silences everything on this server, including mentions and private messages, and hides its unread marks.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says a channel mute hides the unread mark", () => {
+    render(
+      <MuteModal
+        isOpen
+        onClose={() => {}}
+        serverId="s1"
+        serverName="Example"
+        chat={{ id: "c1", name: "#ops", kind: "channel" }}
+        soundsOn
+        onToggleSounds={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "No sound, notification or unread mark from this channel, even when someone mentions you.",
+      ),
+    ).toBeInTheDocument();
+  });
 });

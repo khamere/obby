@@ -57,6 +57,8 @@ interface MessageReplyProps {
   onIrcLinkClick?: (url: string) => void;
   onReplyClick?: () => void;
   onClose?: () => void;
+  // We show the name a plain reply starts with, so the user sees what goes out before sending.
+  sentAs?: string | null;
 }
 
 export const MessageReply: React.FC<MessageReplyProps> = ({
@@ -65,6 +67,7 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
   onUsernameClick,
   onReplyClick,
   onClose,
+  sentAs,
 }) => {
   const { t } = useLingui();
   const replyUsername = replyMessage.displayNick ?? replyMessage.userId;
@@ -103,6 +106,8 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
       : null;
 
   const isClickable = !!onReplyClick && !onClose;
+  // We keep the colon and space out of the translated text, since they are the form on the wire.
+  const sample = `${sentAs}: …`;
 
   return (
     <div
@@ -154,6 +159,16 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
               <AttachmentIcon kind={attachment.kind} />
             )}
             <span className="truncate">{attachment.name}</span>
+          </div>
+        )}
+        {onClose && sentAs && (
+          <div
+            className={`mt-0.5 text-[10px] text-${theme}-text-muted break-words`}
+            data-reply-sent-as=""
+          >
+            <Trans>
+              Sent as <span className="font-mono">{sample}</span>
+            </Trans>
           </div>
         )}
       </div>

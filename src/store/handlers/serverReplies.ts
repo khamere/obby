@@ -83,16 +83,12 @@ export function showCommandReply(
     );
 }
 
-/** Marks a server's notices read whenever they are on screen, however the
- *  user got there. */
+/** Clears a server's problem count whenever its notices are on screen,
+ *  however the user got there. */
 export function registerServerReplyHandlers(store: StoreApi<AppState>): void {
   store.subscribe((state) => {
     const serverId = state.ui.selectedServerId;
-    if (
-      !serverId ||
-      (!state.unreadServerNotices[serverId] && !state.serverAlerts[serverId])
-    )
-      return;
+    if (!serverId || !state.serverAlerts[serverId]) return;
     const isViewingNotices =
       state.ui.perServerSelections[serverId]?.selectedChannelId ===
         SERVER_NOTICES_ID &&
@@ -101,7 +97,6 @@ export function registerServerReplyHandlers(store: StoreApi<AppState>): void {
     if (!isViewingNotices) return;
     store.setState({
       serverAlerts: { ...state.serverAlerts, [serverId]: 0 },
-      unreadServerNotices: { ...state.unreadServerNotices, [serverId]: false },
     });
   });
 }

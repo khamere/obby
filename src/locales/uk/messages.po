@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 раз} few {{c} рази} many {{c} разів} othe
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# приєднався} few {# приєдналися} many {# приєдналися} other {# приєдналися}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# вийшов} few {# вийшли} many {# вийшли} other {# вийшли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# від’єднався} few {# від’єдналися} many {# від’єдналися} other {# від’єдналися}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ризик безпеки!</0> Це з'єднання може бути вразливим до перехоплення або атак типу «людина посередині»."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 година"
 
@@ -398,7 +411,12 @@ msgstr "1 година"
 msgid "1 new mention"
 msgstr "1 нова згадка"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 тиждень"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 години"
 
@@ -425,6 +443,10 @@ msgstr "Шрифт, встановлений на цьому пристрої. �
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Місяць тому"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Відповідь користувачу мосту або на повідомлення без ID для посилання надсилається як «ім'я: ваш текст», щоб читачі, які не бачать посилання на відповідь, знали, кому ви відповідаєте."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "Не вдалося завантажити це посилання. Во
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання та спробуйте ще раз."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання або дозвольте на хості заголовки expires-at і x-zipline-deletes-at (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Не вдалося зареєструватися. Спробуйте ще раз"
@@ -2220,6 +2246,10 @@ msgstr "Видалити це запрошення"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Видалити це повідомлення? Цю дію неможливо скасувати."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Видаляти завантаження через"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3781,6 +3811,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Позначити як бот - зазвичай 'on' або порожньо"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Позначити як прочитане"
 
@@ -3788,6 +3821,8 @@ msgstr "Позначити як прочитане"
 msgid "Mark as verified"
 msgstr "Позначити як перевірено"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Позначити всі чати в усіх мережах прочитаними"
@@ -4141,6 +4176,10 @@ msgstr "Назва мережі"
 msgid "Networks on {0}"
 msgstr "Мережі на {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Ніколи"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Нові"
@@ -4391,12 +4430,12 @@ msgid "No slash commands yet"
 msgstr "Слеш-команд ще немає"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Без звуку, сповіщень і червоної крапки для повідомлень від цієї людини."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Без звуку, сповіщень і позначки непрочитаного для повідомлень від цієї людини."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Без звуку, сповіщень і червоної крапки з цього каналу, навіть при згадці."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Без звуку, сповіщень і позначки непрочитаного з цього каналу, навіть при згадці."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5191,7 @@ msgstr "React"
 msgid "reacted to this message"
 msgstr "відреагував на це повідомлення"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5864,6 +5904,10 @@ msgstr "Надсилання"
 msgid "Sending…"
 msgstr "Надсилання…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Буде надіслано як <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Надіслано без шифрування, бо OTR шифрує лише текст"
@@ -6111,6 +6155,7 @@ msgstr "Показати виключення"
 msgid "show less"
 msgstr "показати менше"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6120,6 +6165,7 @@ msgstr "Показати менше"
 msgid "show more"
 msgstr "показати більше"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Показати більше"
@@ -6207,8 +6253,8 @@ msgid "Signed on"
 msgstr "Час входу"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Вимикає все на цьому сервері, зокрема згадки й особисті повідомлення, і приховує його червону крапку."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Вимикає все на цьому сервері, зокрема згадки й особисті повідомлення, і приховує його позначки непрочитаного."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6274,6 +6320,10 @@ msgstr "Динамік {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Вибір динаміка не підтримується в цьому браузері."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Починати відповідь з імені співрозмовника"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7185,6 +7235,7 @@ msgstr "Дуже розслаблений"
 msgid "Very Strict"
 msgstr "Дуже строгий"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts
