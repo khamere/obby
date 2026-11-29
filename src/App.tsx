@@ -1,17 +1,17 @@
 import { onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Route, Routes } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import AppLayout from "./components/layout/AppLayout";
 import { ServerNoticesPopup } from "./components/message/ServerNoticesPopup";
-import PrivacyPolicy from "./components/PrivacyPolicy";
 import AddServerModal from "./components/ui/AddServerModal";
 import { BouncerDisconnectConfirmModal } from "./components/ui/BouncerDisconnectConfirmModal";
 import { BouncerNetworkDisconnectConfirmModal } from "./components/ui/BouncerNetworkDisconnectConfirmModal";
 import { ChannelKeyModal } from "./components/ui/ChannelKeyModal";
 import LinkSecurityWarningModal from "./components/ui/LinkSecurityWarningModal";
+import { LoadingSpinner } from "./components/ui/LoadingSpinner";
 import QuickActions from "./components/ui/QuickActions";
 import { RemoveServerConfirmModal } from "./components/ui/RemoveServerConfirmModal";
 import { TicTacToeModal } from "./components/ui/TicTacToeModal";
@@ -34,6 +34,9 @@ import useStore, { type AppState, loadSavedServers } from "./store";
 import { offerNotificationsOnce } from "./store/handlers/chatNotifications";
 import { isAppInFront } from "./store/helpers";
 import type { ConnectionDetails } from "./store/types";
+
+// We load the privacy page only when it is opened, so it stays out of the startup bundle.
+const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
 
 // The address still carries the link's parameter only while the module loads, so we read it here.
 const linkedChannel =
@@ -369,7 +372,20 @@ const AppContent: React.FC = () => {
   return (
     <div className="h-full overflow-hidden">
       <Routes>
-        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route
+          path="/privacy"
+          element={
+            <Suspense
+              fallback={
+                <div className="h-screen flex items-center justify-center bg-discord-dark-200">
+                  <LoadingSpinner />
+                </div>
+              }
+            >
+              <PrivacyPolicy />
+            </Suspense>
+          }
+        />
         <Route
           path="/*"
           element={

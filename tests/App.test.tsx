@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -27,8 +27,10 @@ vi.mock("../src/lib/ircClient", () => ({
 }));
 
 const routeFailure = vi.hoisted(() => ({ error: null as Error | null }));
+const privacyPage = vi.hoisted(() => ({ loads: 0 }));
 
 vi.mock("../src/components/PrivacyPolicy", async (importOriginal) => {
+  privacyPage.loads++;
   const actual =
     await importOriginal<typeof import("../src/components/PrivacyPolicy")>();
   const PrivacyPolicy = () => {
@@ -140,6 +142,29 @@ describe("App", () => {
     vi.clearAllMocks();
   });
 
+  // This runs first, while no test has opened the privacy page yet.
+  describe("Privacy page", () => {
+    it("loads the page only when it is opened", async () => {
+      render(
+        <MemoryRouter initialEntries={["/"]}>
+          <App />
+        </MemoryRouter>,
+      );
+      expect(privacyPage.loads).toBe(0);
+      cleanup();
+
+      render(
+        <MemoryRouter initialEntries={["/privacy"]}>
+          <App />
+        </MemoryRouter>,
+      );
+      expect(
+        await screen.findByRole("heading", { name: "Obby" }),
+      ).toBeInTheDocument();
+      expect(privacyPage.loads).toBe(1);
+    });
+  });
+
   describe("Quick search shortcut", () => {
     it("ignores a Cmd+K that arrives as the window gains focus", () => {
       const now = vi.spyOn(performance, "now");
@@ -194,7 +219,7 @@ describe("App", () => {
       vi.restoreAllMocks();
     });
 
-    it("shows the recovery screen when a page fails to draw", () => {
+    it("shows the recovery screen when a page fails to draw", async () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       routeFailure.error = new RangeError("Invalid time value");
 
@@ -204,7 +229,7 @@ describe("App", () => {
         </MemoryRouter>,
       );
 
-      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
       expect(
         screen.getByRole("button", { name: "Copy error details" }),
