@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "사용자 연결 끊기"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "언어"
@@ -4070,6 +4071,7 @@ msgstr "최대값은 {0}입니다"
 msgid "Media"
 msgstr "미디어"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

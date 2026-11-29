@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "踢出用户"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "语言"
@@ -4070,6 +4071,7 @@ msgstr "最大值为 {0}"
 msgid "Media"
 msgstr "媒体"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

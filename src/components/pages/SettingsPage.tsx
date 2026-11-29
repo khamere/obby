@@ -458,6 +458,7 @@ const SettingsContent: React.FC<
           title={<Trans>Language</Trans>}
           control={
             <select
+              aria-label={t`Language`}
               className="field-input w-auto min-w-40"
               value={i18n.locale}
               onChange={(e) => changeLocale(e.target.value)}
@@ -523,6 +524,7 @@ const SettingsContent: React.FC<
           >
             <input
               type="range"
+              aria-label={t`Media Previews`}
               min={0}
               max={3}
               step={1}

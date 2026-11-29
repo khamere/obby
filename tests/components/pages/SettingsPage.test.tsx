@@ -621,6 +621,46 @@ describe("SettingsPage", () => {
     expect(screen.getByTestId("avatar-upload")).toBeInTheDocument();
   });
 
+  it("names every drop-down and slider by its row title", () => {
+    state.current.globalSettings = { mediaVisibilityLevel: 1 };
+    const sections: SettingsSection[] = [
+      "profile",
+      "general",
+      "appearance",
+      "media",
+      "data",
+    ];
+    for (const section of sections) {
+      const { unmount } = render(
+        <SettingsPage page={{ kind: "settings", section }} />,
+      );
+      const controls = [
+        ...screen.queryAllByRole("combobox"),
+        ...screen.queryAllByRole("slider"),
+      ];
+      expect(controls.length, section).toBeGreaterThan(0);
+      expect(
+        [
+          ...screen.queryAllByRole("combobox", { name: "" }),
+          ...screen.queryAllByRole("slider", { name: "" }),
+        ],
+        section,
+      ).toEqual([]);
+      unmount();
+    }
+
+    render(<SettingsPage page={{ kind: "settings", section: "appearance" }} />);
+    expect(screen.getByRole("slider", { name: "Font size" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Chat font" })).toBeTruthy();
+  });
+
+  it("names the profile colour picker by its row title", () => {
+    render(<SettingsPage page={{ kind: "settings" }} />);
+    expect(
+      screen.getByLabelText("Color", { selector: 'input[type="color"]' }),
+    ).toBeTruthy();
+  });
+
   it("shows the default profile color while none is set", () => {
     const { container } = render(<SettingsPage page={{ kind: "settings" }} />);
 

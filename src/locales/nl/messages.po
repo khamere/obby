@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "Gebruiker verbreken"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Taal"
@@ -4070,6 +4071,7 @@ msgstr "Maximale waarde is {0}"
 msgid "Media"
 msgstr "Media"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

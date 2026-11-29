@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "Відключити користувача"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Мова"
@@ -4070,6 +4071,7 @@ msgstr "Максимальне значення: {0}"
 msgid "Media"
 msgstr "Медіа"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

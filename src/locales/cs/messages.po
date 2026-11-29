@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "Odpojit uživatele"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Jazyk"
@@ -4070,6 +4071,7 @@ msgstr "Maximální hodnota je {0}"
 msgid "Media"
 msgstr "Média"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

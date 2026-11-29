@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "Expulser l'utilisateur"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Langue"
@@ -4070,6 +4071,7 @@ msgstr "La valeur maximale est {0}"
 msgid "Media"
 msgstr "Médias"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

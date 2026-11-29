@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "ユーザーを切断"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "言語"
@@ -4070,6 +4071,7 @@ msgstr "最大値は {0} です"
 msgid "Media"
 msgstr "メディア"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"

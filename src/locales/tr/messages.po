@@ -3724,6 +3724,7 @@ msgid "Kill User"
 msgstr "Kullanıcıyı at"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Dil"
@@ -4070,6 +4071,7 @@ msgstr "Maksimum değer {0}"
 msgid "Media"
 msgstr "Medya"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
