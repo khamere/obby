@@ -560,7 +560,7 @@ describe("local history with a chathistory server", () => {
         expect(msgids).toHaveLength(200);
         expect(msgids).not.toContain("gone");
       });
-      expect(trim).toHaveBeenCalledWith(500_000_000);
+      expect(trim).toHaveBeenCalledWith(500_000_000 / 3);
     });
 
     it("keeps the saved rows and reports it when the trim fails", async () => {
@@ -1401,6 +1401,25 @@ describe("the history disk limit", () => {
 
     w.useStore.getState().updateGlobalSettings({
       historyLimitMb: used / 2 / 1_000_000,
+    });
+
+    await vi.waitFor(async () =>
+      expect(await w.db.usageBytes()).toBeLessThanOrEqual(used / 2),
+    );
+  });
+
+  it("counts the disk space the saved rows take, about three times their bytes", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(...lines(20));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(20));
+    const used = await w.db.usageBytes();
+    const { historyDiskBytes } = await import(
+      "../../src/store/handlers/history"
+    );
+    expect(await historyDiskBytes()).toBe(3 * used);
+
+    w.useStore.getState().updateGlobalSettings({
+      historyLimitMb: (3 * used) / 2 / 1_000_000,
     });
 
     await vi.waitFor(async () =>

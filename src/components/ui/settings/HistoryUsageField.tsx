@@ -3,7 +3,6 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import {
   clearHistory,
-  usageBytes,
   whenHistoryTrimmed,
 } from "../../../lib/history/historyDb";
 import BaseModal from "../../../lib/modal/BaseModal";
@@ -11,7 +10,10 @@ import { Button, ModalBody, ModalFooter } from "../../../lib/modal/components";
 import { clearRecents } from "../../../lib/search/recents";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import useStore from "../../../store";
-import { BYTES_PER_MB } from "../../../store/handlers/history";
+import {
+  BYTES_PER_MB,
+  historyDiskBytes,
+} from "../../../store/handlers/history";
 
 export const HistoryUsageField: React.FC<SettingComponentProps> = ({
   disabled,
@@ -29,7 +31,7 @@ export const HistoryUsageField: React.FC<SettingComponentProps> = ({
   useEffect(() => {
     let isCancelled = false;
     whenHistoryTrimmed()
-      .then(usageBytes)
+      .then(historyDiskBytes)
       .then((used) => {
         if (!isCancelled) setBytes(used);
       });
@@ -42,7 +44,7 @@ export const HistoryUsageField: React.FC<SettingComponentProps> = ({
     setIsConfirming(false);
     clearRecents();
     await clearHistory();
-    setBytes(await usageBytes());
+    setBytes(await historyDiskBytes());
   };
 
   const kb = ((bytes ?? 0) / 1000).toFixed(1);

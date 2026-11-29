@@ -29,6 +29,7 @@ import {
   rowByMsgid,
   savedSenders,
   updateGap,
+  usageBytes,
 } from "../../lib/history/historyDb";
 import {
   buildReplayLines,
@@ -529,9 +530,18 @@ async function saveRows(store: StoreApi<AppState>, rows: NewHistoryRow[]) {
   return inserted;
 }
 
+// The browser stores each saved row with its indexes and search terms, which
+// take about three times the bytes we count for the row.
+const DISK_BYTES_PER_COUNTED_BYTE = 3;
+
+export async function historyDiskBytes(): Promise<number> {
+  return (await usageBytes()) * DISK_BYTES_PER_COUNTED_BYTE;
+}
+
 function trimToLimit(store: StoreApi<AppState>) {
   pruneToLimit(
-    store.getState().globalSettings.historyLimitMb * BYTES_PER_MB,
+    (store.getState().globalSettings.historyLimitMb * BYTES_PER_MB) /
+      DISK_BYTES_PER_COUNTED_BYTE,
   ).catch((error: unknown) => console.warn("history trim failed", error));
 }
 

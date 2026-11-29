@@ -43,8 +43,8 @@ describe("HistoryUsageField", () => {
     setKeepHistory(true);
   });
 
-  it("shows megabytes with one decimal", async () => {
-    vi.mocked(usageBytes).mockResolvedValue(12_340_000);
+  it("shows the disk space of the saved rows in megabytes with one decimal", async () => {
+    vi.mocked(usageBytes).mockResolvedValue(4_110_000);
     renderField();
     expect(await screen.findByText("12.3 MB used")).toBeTruthy();
   });
@@ -52,7 +52,7 @@ describe("HistoryUsageField", () => {
   it("shows kilobytes under 1 MB", async () => {
     vi.mocked(usageBytes).mockResolvedValue(2000);
     renderField();
-    expect(await screen.findByText("2.0 KB used")).toBeTruthy();
+    expect(await screen.findByText("6.0 KB used")).toBeTruthy();
   });
 
   it("names the action that starts saving when nothing is saved", async () => {
@@ -77,7 +77,7 @@ describe("HistoryUsageField", () => {
   it("keeps the history when we cancel the confirmation", async () => {
     vi.mocked(usageBytes).mockResolvedValue(5_000_000);
     renderField();
-    await screen.findByText("5.0 MB used");
+    await screen.findByText("15.0 MB used");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     expect(screen.getByText("Clear all saved history?")).toBeTruthy();
@@ -85,7 +85,7 @@ describe("HistoryUsageField", () => {
 
     expect(screen.queryByText("Clear all saved history?")).toBeNull();
     expect(clearHistory).not.toHaveBeenCalled();
-    expect(screen.getByText("5.0 MB used")).toBeTruthy();
+    expect(screen.getByText("15.0 MB used")).toBeTruthy();
   });
 
   it("clears the history once we confirm, then refreshes usage", async () => {
@@ -94,7 +94,7 @@ describe("HistoryUsageField", () => {
       .mockResolvedValueOnce(0);
     vi.mocked(clearHistory).mockResolvedValue();
     renderField();
-    await screen.findByText("5.0 MB used");
+    await screen.findByText("15.0 MB used");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     expect(clearHistory).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("HistoryUsageField", () => {
       .mockResolvedValueOnce(5_000_000)
       .mockResolvedValueOnce(2_000_000);
     renderField();
-    await screen.findByText("5.0 MB used");
+    await screen.findByText("15.0 MB used");
 
     act(() =>
       useStore.setState((state) => ({
@@ -126,6 +126,6 @@ describe("HistoryUsageField", () => {
       })),
     );
 
-    expect(await screen.findByText("2.0 MB used")).toBeTruthy();
+    expect(await screen.findByText("6.0 MB used")).toBeTruthy();
   });
 });
