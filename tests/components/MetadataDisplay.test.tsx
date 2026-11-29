@@ -192,6 +192,8 @@ describe("Metadata Display Features", () => {
         showJoinsParts: true,
         showQuits: true,
         showKicks: true,
+        showModeChanges: true,
+        collapseEvents: true,
         customMentions: [],
         ignoreList: ["HistServ!*@*"],
         keepHistory: true,
@@ -445,7 +447,11 @@ describe("Metadata Display Features", () => {
 
       // Should show action message with display name
       expect(
-        screen.getByText("Alice Wonderland (alice) waves hello"),
+        screen.getByText(
+          (_, element) =>
+            element?.classList.contains("italic") === true &&
+            element.textContent === "Alice Wonderland (alice) waves hello",
+        ),
       ).toBeInTheDocument();
     });
   });

@@ -45,6 +45,27 @@ describe("shouldShowMessageHeader", () => {
     expect(shouldShowMessageHeader(msg(whisper), msg(whisper))).toBe(true);
   });
 
+  it("starts a new header when the rank a line was sent to changes", () => {
+    expect(shouldShowMessageHeader(msg(), msg({ statusPrefix: "@" }))).toBe(
+      true,
+    );
+    expect(shouldShowMessageHeader(msg({ statusPrefix: "@" }), msg())).toBe(
+      true,
+    );
+    expect(
+      shouldShowMessageHeader(
+        msg({ statusPrefix: "+" }),
+        msg({ statusPrefix: "@" }),
+      ),
+    ).toBe(true);
+    expect(
+      shouldShowMessageHeader(
+        msg({ statusPrefix: "@" }),
+        msg({ statusPrefix: "@" }),
+      ),
+    ).toBe(false);
+  });
+
   it("shows a header for the first message", () => {
     expect(shouldShowMessageHeader(undefined, msg())).toBe(true);
   });
@@ -84,5 +105,12 @@ describe("shouldShowMessageHeader", () => {
     const a = unprotected({ timestamp: new Date("2026-01-01T12:00:00.000Z") });
     const b = unprotected({ timestamp: new Date("2026-01-01T12:00:10.000Z") });
     expect(shouldShowMessageHeader(a, b)).toBe(false);
+  });
+
+  it("breaks the group on either side of an action", () => {
+    const action = msg({ content: "\u0001ACTION waves\u0001" });
+    expect(shouldShowMessageHeader(action, msg())).toBe(true);
+    expect(shouldShowMessageHeader(msg(), action)).toBe(true);
+    expect(shouldShowMessageHeader(action, action)).toBe(true);
   });
 });

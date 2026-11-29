@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FaAt, FaChevronDown, FaChevronRight } from "react-icons/fa";
+import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isSilenced, nextMuteExpiry, useMutes } from "../../lib/mutes";
 import { unreadTotals } from "../../lib/unreadMentions";
@@ -31,6 +32,7 @@ function preview(entry: MentionEntry): string {
 // opens its channel and scrolls to the message.
 export const MentionsInbox: React.FC = () => {
   const { t } = useLingui();
+  const isTouch = useIsTouchInput();
   const mentionLog = useStore((state) => state.mentionLog);
   const servers = useStore((state) => state.servers);
   const [open, setOpen] = useState(false);
@@ -148,7 +150,7 @@ export const MentionsInbox: React.FC = () => {
       <button
         ref={triggerRef}
         type="button"
-        className="relative flex items-center p-2 md:p-0 hover:text-discord-text-normal"
+        className={`icon-button relative hover:text-discord-text-normal ${isTouch ? "w-11 h-11" : ""}`}
         onClick={() => setOpen((o) => !o)}
         title={t`Mentions`}
         aria-label={t`Mentions`}
@@ -157,7 +159,9 @@ export const MentionsInbox: React.FC = () => {
       >
         <FaAt />
         {unseen > 0 && (
-          <span className="absolute -top-1.5 -right-2 md:-top-2 md:-right-2.5 bg-red-500 text-white text-[10px] font-bold leading-none rounded-full px-1 py-0.5 min-w-[16px] text-center tabular-nums">
+          <span
+            className={`absolute ${isTouch ? "top-1.5 right-1" : "-top-0.5 -right-1"} bg-red-500 text-white text-[10px] font-bold leading-none rounded-full px-1 py-0.5 min-w-[16px] text-center tabular-nums`}
+          >
             {unseen > 99 ? "99+" : unseen}
           </span>
         )}

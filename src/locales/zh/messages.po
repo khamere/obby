@@ -114,10 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} 人正在直播 · {1} 人观看中"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, other {正在上传 # 个文件}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, other {{c} 次}}"
-
 #. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #: src/components/ui/MentionJumpBar.tsx
@@ -125,16 +121,32 @@ msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, other {# 人加入}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, other {{names} 更改了昵称}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {# 人离开}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, other {{names} 加入了}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, other {# 人断开连接}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, other {{names} 离开了}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, other {{names} 退出了}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, other {{names} 被踢出}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, other {{setter} 设置了 # 个模式}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, other {# 条提及}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -164,6 +176,10 @@ msgstr "{done} / {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, other {# 个上传失败}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {再显示 # 个表情}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, other {还有 # 行}}"
@@ -179,10 +195,6 @@ msgstr "{inviter} 邀请了 {target} 加入 {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} 邀请您加入 {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, other {已加入 {joinCount} 次}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -245,8 +257,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "{nick} 的新指纹"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, other {已重新连接 {reconnectCount} 次}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, other {其他 # 人}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +297,18 @@ msgstr "{serverName}（已关闭）"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "已连接 {sessionCount} 个会话。请以此账户登录，或请 IRC 管理员查看其详细信息。"
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} 给予 {names} {mode}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} 设置了 {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} 移除了 {names} 的 {mode}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} 切换模式"
@@ -318,6 +342,14 @@ msgstr "{userCount} 位用户"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} 人观看中"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} 将您踢出了 {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} 将您踢出了 {channel}：{reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -869,11 +901,6 @@ msgstr "批准以继续"
 msgid "Approximate"
 msgstr "大致位置"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "现在称为 **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "您确定要删除此消息吗？此操作无法撤销。"
@@ -1016,6 +1043,11 @@ msgstr "后置"
 #: src/components/ui/page/PageShell.tsx
 msgid "Back to {0}"
 msgstr "返回{0}"
+
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "返回聊天"
 
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
@@ -1478,6 +1510,9 @@ msgstr "频道名称"
 msgid "Channel-scoped"
 msgstr "频道范围"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1527,6 +1562,14 @@ msgstr "立即检查"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "请检查验证码后重试"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "请检查上方的网站名称：其中含有其他字母表的字母，可能被伪装成熟悉的网站。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "请检查上方的网站名称：地址中“@”之前的文字不属于网站名称。"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1766,6 +1809,10 @@ msgstr "收起成员列表"
 #: src/components/layout/ServerList.tsx
 msgid "Collapse server names"
 msgstr "收起服务器名称"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "折叠状态行"
 
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -2509,6 +2556,10 @@ msgstr "显示名称"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display Name"
 msgstr "显示名称"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "当有人更改频道模式或用户状态（如 +o 或 +v）时显示"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
@@ -3662,10 +3713,6 @@ msgstr "已加入"
 msgid "joined {channelName}"
 msgstr "加入了 {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "已加入并退出"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "已加入频道"
@@ -3778,16 +3825,10 @@ msgstr "频道留空可用于通用网络邀请。描述仅用于您自己的记
 msgid "Leave on disconnect"
 msgstr "断开时离开"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "已离开"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "离开了 {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "离开了 {channelName} ({reason})"
@@ -4786,6 +4827,10 @@ msgstr "注意：无论账户是否有已验证的邮箱，服务器都会返回
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "忽略列表中没有与 {0} 匹配的条目。输入 /ignore 查看列表"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "通知"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "通知声音"
@@ -4904,6 +4949,11 @@ msgstr "只有 IRC 管理员才能加入（仅 IRC 管理员可设置）。"
 msgid "Only logged-in (registered) users may join."
 msgstr "只有已登录（已注册）的用户才能加入。"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "只有此等级或更高等级的成员能看到这条消息"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "仅支持安全的 WebSocket 连接"
@@ -4941,16 +4991,6 @@ msgstr "向用户打开私信"
 msgid "Open Android settings"
 msgstr "打开 Android 设置"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "打开频道选项"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "打开聊天选项"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4981,6 +5021,13 @@ msgstr "打开地图"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "打开网络选项"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "打开 {chatName} 的选项"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5389,8 +5436,6 @@ msgstr "提供方未返回 bearer 令牌。"
 msgid "Questions about privacy? Contact us:"
 msgstr "有隐私问题？联系我们："
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6320,6 +6365,8 @@ msgstr "服务器范围"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "服务器范围的机器人，可从任何频道访问"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "服务器"
@@ -6481,18 +6528,22 @@ msgstr "显示踢出事件"
 msgid "show less"
 msgstr "显示更少"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "收起"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "显示模式变更"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "显示更多"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "显示更多"
 
@@ -6548,6 +6599,10 @@ msgstr "再次显示安装提示"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "显示每日消息"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "将连续三条或更多的加入、离开、退出、昵称更改、踢出和模式更改显示为一行，可展开查看"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7136,6 +7191,10 @@ msgstr "此消息未加密。它可能来自对方另一个未使用加密的客
 msgid "This network"
 msgstr "此网络"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "此网络没有文件主机。请在 设置 > 媒体 > 文件上传 中添加你自己的文件主机。"
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "此表情包还没有表情。请在上方添加。"
@@ -7199,6 +7258,11 @@ msgstr "TLS 证书指纹"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "至"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "发给 {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7369,6 +7433,11 @@ msgstr "取消置顶私聊"
 msgid "Unpin this private message conversation"
 msgstr "取消置顶此私信对话"
 
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "未读消息"
+
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
 msgstr "取消停用"
@@ -7491,6 +7560,10 @@ msgstr "请至少使用 {PASSWORD_MIN_LENGTH} 个字符。"
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "使用 OAuth2 登录（SASL IRCV3BEARER）"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "只能使用字母、数字、空格、句点、连字符和下划线。在此之前将显示默认字体。"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7884,11 +7957,6 @@ msgstr "黄色"
 msgid "Yesterday"
 msgstr "昨天"
 
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "您"
-
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
 msgstr "您即将打开一个外部链接："
@@ -7912,9 +7980,18 @@ msgstr "你不在此频道中"
 msgid "You are not logged in"
 msgstr "你尚未登录"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "您现在称为 **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "你可以关闭此窗口，继续聊天。"
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "您将主题更改为：{topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7936,13 +8013,46 @@ msgstr "您还没有创建任何邀请链接。使用上面的表单来创建您
 msgid "You invited {target} to join {channel}"
 msgstr "您邀请了 {target} 加入 {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "您加入了 {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "您离开了 {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "您离开了 {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "你已离开此频道。"
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "您已退出"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "您已退出 ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "您设置了模式：{0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "你已验证此联系人。"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "您被 {username} 踢出了 {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "您被 {username} 踢出了 {channelName} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

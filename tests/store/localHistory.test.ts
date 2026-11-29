@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState } from "../../src/store";
 
 vi.mock("../../src/lib/notificationSounds", () => ({
@@ -648,6 +648,27 @@ describe("local history with a chathistory server", () => {
     });
   });
 
+  it("takes a refusal without a target for a request typed in lowercase that went out first", async () => {
+    w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
+    w.useStore.setState((state) => ({
+      servers: state.servers.map((server) => ({
+        ...server,
+        channels: server.channels.map((c) => ({ ...c, hasMoreHistory: true })),
+      })),
+    }));
+    w.ircClient.sendRaw(SERVER, "chathistory before #other * 50");
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+
+    w.feed(
+      ":irc.test FAIL CHATHISTORY MESSAGE_ERROR BEFORE :Messages could not be retrieved",
+    );
+    await w.drain();
+
+    expect(w.channel()?.isLoadingHistory).toBe(true);
+    expect(w.channel()?.historyRefusedAt).toBeUndefined();
+  });
+
   describe("a refused older page", () => {
     const request = `CHATHISTORY BEFORE #chan timestamp=${at(1)} 50`;
     const offerMore = () =>
@@ -713,7 +734,7 @@ describe("local history with a chathistory server", () => {
       expect(w.channel()?.historyRefusedAt).toBeUndefined();
     });
 
-    it("leaves a chat alone when a refusal without a target could be for either of two", async () => {
+    it("takes a refusal without a target for the chat that asked first, and matches each later reply to its own request", async () => {
       w.ircClient.sendRaw(
         SERVER,
         `CHATHISTORY BEFORE #other timestamp=${at(1)} 50`,
@@ -723,9 +744,18 @@ describe("local history with a chathistory server", () => {
       );
       await w.drain();
 
-      expect(w.channel()?.isLoadingHistory).toBe(true);
-      expect(w.channel()?.historyRefusedAt).toBeUndefined();
+      expect(w.channel()?.isLoadingHistory).toBe(false);
+      expect(w.channel()?.historyRefusedAt).toEqual(expect.any(Number));
       expect(w.channel()?.hasMoreHistory).toBe(true);
+      w.feed(...inBatch("o1", "#other", []));
+      w.sent.length = 0;
+      expect(await w.loadOlder(BASE + 1000)).toBe(true);
+      expect(w.chathistoryRequests()).toEqual([request]);
+      w.feed(...inBatch("r1", "#chan", [privmsg("m0", 0, "zero")]));
+      await vi.waitFor(() =>
+        expect(w.channelMessages()[0]?.content).toBe("zero"),
+      );
+      expect(w.channel()?.isLoadingHistory).toBe(false);
     });
 
     it("stops loading after the server answers the request as an unknown command", async () => {
@@ -871,10 +901,88 @@ describe("local history with a chathistory server", () => {
     });
   });
 
+  describe("gap fill after a newer page", () => {
+    const fill = `CHATHISTORY BEFORE #chan timestamp=${new Date(BASE + 1000_000).toISOString()} 50`;
+    const select = (channelId: string | null) =>
+      w.useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            ...state.ui.perServerSelections,
+            [SERVER]: {
+              selectedChannelId: channelId,
+              selectedPrivateChatId: null,
+            },
+          },
+        },
+      }));
+    const saveGap = async () => {
+      w.ircClient.sendRaw(SERVER, "CHATHISTORY LATEST #chan * 50");
+      w.feed(...inBatch("h1", "#chan", page(50, 1000, "n")));
+      for (let pass = 0; pass < 20; pass++) {
+        if ((await w.db.gapsFor(SERVER, "#chan")).length > 0) break;
+        await w.drain();
+      }
+      await w.drain();
+    };
+
+    beforeEach(async () => {
+      w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
+      await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("waits its turn among the paced requests for a chat in the background", async () => {
+      select(null);
+      await saveGap();
+      expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1);
+      expect(w.chathistoryRequests()).not.toContain(fill);
+
+      vi.advanceTimersByTime(0);
+      await w.drain();
+      expect(w.chathistoryRequests()).toContain(fill);
+    });
+
+    it("goes out when the reader opens the chat while it waits its turn", async () => {
+      select(null);
+      await saveGap();
+      expect(w.chathistoryRequests()).not.toContain(fill);
+
+      w.useStore.setState((state) => ({
+        ui: { ...state.ui, selectedServerId: SERVER },
+      }));
+      w.useStore.getState().selectChannel("chan-1");
+      await w.drain();
+      expect(w.chathistoryRequests()).toContain(fill);
+    });
+
+    it("goes out at once for the open chat", async () => {
+      select("chan-1");
+      await saveGap();
+      expect(w.chathistoryRequests()).toContain(fill);
+    });
+  });
+
   describe("gap fill", () => {
     const GAP_TO = BASE + 1000_000;
 
     beforeEach(async () => {
+      // The open chat fills its gap without waiting for the paced requests.
+      w.useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            ...state.ui.perServerSelections,
+            [SERVER]: {
+              selectedChannelId: "chan-1",
+              selectedPrivateChatId: null,
+            },
+          },
+        },
+      }));
       w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
       await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
       w.ircClient.sendRaw(SERVER, "CHATHISTORY LATEST #chan * 50");

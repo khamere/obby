@@ -12,6 +12,8 @@
       "**/src/**/*.tsx",
       "**/tests/**/*.ts",
       "**/tests/**/*.tsx",
+      "public/sw.js",
+      "scripts/**/*.mjs",
       "!**/dist",
       "!**/.next",
       "!**/node_modules",
@@ -34,7 +36,7 @@
           "level": "error",
           "fix": "safe"
         },
-        "useHookAtTopLevel": "off",
+        "useHookAtTopLevel": "error",
         "useUniqueElementIds": "off"
       },
       "nursery": {},
@@ -73,6 +75,14 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": { "correctness": { "useHookAtTopLevel": "off" } }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
