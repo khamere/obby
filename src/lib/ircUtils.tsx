@@ -1244,14 +1244,14 @@ function processUrlsInText(
     }
 
     const url = match[0];
-    const isIrcLink = url.startsWith("irc://") || url.startsWith("ircs://");
-
-    // Ensure URL has protocol
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const isIrcLink = /^ircs?:\/\//i.test(url);
+    const webHref = isIrcLink
+      ? undefined
+      : webLinkHref(/^www\./i.test(url) ? `https://${url}` : url);
     const shownUrl = revealHiddenChars(url);
 
     // IRC links: only make clickable on Tauri, otherwise show as plain text
-    if (isIrcLink && !isTauriEnv) {
+    if ((isIrcLink && !isTauriEnv) || (!isIrcLink && !webHref)) {
       parts.push(
         <span
           key={`${keyPrefix}text-${elementIndex++}`}
@@ -1272,28 +1272,27 @@ function processUrlsInText(
         </span>,
       );
     } else {
-      // Add appropriate class based on link type
-      const isExternalLink =
-        fullUrl.startsWith("http://") || fullUrl.startsWith("https://");
       const linkClass = isIrcLink
         ? "text-blue-500 hover:text-blue-700 underline irc-link"
-        : isExternalLink
-          ? "text-blue-500 hover:text-blue-700 underline external-link-security link-compact"
-          : "text-blue-500 hover:text-blue-700 underline";
+        : "text-blue-500 hover:text-blue-700 underline external-link-security link-compact";
 
       parts.push(
         <a
           key={`${keyPrefix}url-${elementIndex++}`}
-          href={isIrcLink ? url : fullUrl}
+          href={
+            isIrcLink
+              ? url.replace(/^ircs?/i, (scheme) => scheme.toLowerCase())
+              : webHref
+          }
           target="_blank"
           rel="noopener noreferrer"
           className={`${linkClass} inline-block max-w-[min(40ch,100%)] truncate align-bottom`}
           style={style}
-          title={isExternalLink ? undefined : shownUrl}
+          title={isIrcLink ? shownUrl : undefined}
         >
-          {isExternalLink
-            ? (labelFor(linkLabels, url) ?? compactUrl(url))
-            : shownUrl}
+          {isIrcLink
+            ? shownUrl
+            : (labelFor(linkLabels, url) ?? compactUrl(url))}
         </a>,
       );
     }
@@ -1414,6 +1413,21 @@ export function hasOpPermission(userStatus?: string): boolean {
 export function isAbsoluteHttpUrl(url: string): boolean {
   const u = url.replace(/^[\t\n\f\r ]+/, "").toLowerCase();
   return u.startsWith("https://") || u.startsWith("http://");
+}
+
+const WEB_SCHEME = /^https?:\/\//i;
+
+/** The href a chat link gets: an absolute http(s) URL with its scheme in
+ * lower case, or undefined for any other destination, which chat shows as
+ * text so nothing opens without the external-link warning. */
+export function webLinkHref(url: string): string | undefined {
+  if (!WEB_SCHEME.test(url)) return undefined;
+  try {
+    new URL(url);
+  } catch {
+    return undefined;
+  }
+  return url.replace(WEB_SCHEME, (scheme) => scheme.toLowerCase());
 }
 
 /**
