@@ -34,7 +34,6 @@ import {
   generateDeterministicId,
   getViewedSelection,
   isHistoryEvent,
-  isSameLine,
   redactedMessage,
   resolveReplyMessage,
   serverSupportsMetadata,
@@ -541,7 +540,15 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           const channelKey = `${newMessage.serverId}-${newMessage.channelId}`;
           const currentMessages = state.messages[channelKey] || [];
 
-          if (currentMessages.some((m) => isSameLine(m, newMessage)))
+          // We match by id only, so a pasted run of identical lines keeps
+          // every row on a server that sends no msgids.
+          if (
+            currentMessages.some(
+              (m) =>
+                m.id === newMessage.id ||
+                (!!m.msgid && m.msgid === newMessage.msgid),
+            )
+          )
             return state;
 
           const updatedMessages = [...currentMessages, newMessage].sort(

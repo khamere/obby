@@ -139,10 +139,20 @@ describe("identical lines", () => {
     expect(rows(channel.id)).toHaveLength(3);
   });
 
-  it("shows a channel line without a msgid once when it comes again at the same time", () => {
+  it("keeps every channel line without a msgid, however alike", () => {
     feed(
-      `@time=${time} :bob!u@h PRIVMSG #chan :hello`,
-      `@time=${time} :bob!u@h PRIVMSG #chan :hello`,
+      `@time=${time} :bob!u@h PRIVMSG #chan :    }`,
+      `@time=${time} :bob!u@h PRIVMSG #chan :    }`,
+      ":bob!u@h PRIVMSG #chan :    }",
+      ":bob!u@h PRIVMSG #chan :    }",
+    );
+    expect(rows(channel.id)).toHaveLength(4);
+  });
+
+  it("keeps one row for a channel line that comes again under the same msgid", () => {
+    feed(
+      `@msgid=c1;time=${time} :bob!u@h PRIVMSG #chan :hello`,
+      `@msgid=c1;time=${time} :bob!u@h PRIVMSG #chan :hello`,
     );
     expect(rows(channel.id)).toHaveLength(1);
   });
