@@ -143,6 +143,10 @@ msgstr "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# mention} other {# mentions}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# result} other {# results}}"
@@ -1039,6 +1043,11 @@ msgstr "Back"
 msgid "Back to {0}"
 msgstr "Back to {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Back to chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Back to image"
@@ -1500,6 +1509,8 @@ msgstr "channel-name"
 msgid "Channel-scoped"
 msgstr "Channel-scoped"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -4974,16 +4985,6 @@ msgstr "Open a private message to a user"
 msgid "Open Android settings"
 msgstr "Open Android settings"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Open channel options"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Open chat options"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5014,6 +5015,13 @@ msgstr "Open map"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Open network options"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Open options for {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6351,6 +6359,8 @@ msgstr "Server-wide"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Server-wide bot, reachable from any channel"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servers"
@@ -7416,6 +7426,11 @@ msgstr "Unpin Private Chat"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Unpin this private message conversation"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Unread messages"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

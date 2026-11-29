@@ -144,6 +144,10 @@ msgstr "{count, plural, =1 {{names} був вигнаний} other {{names} бу
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} встановив # режим} few {{setter} встановив # режими} many {{setter} встановив # режимів} other {{setter} встановив # режиму}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# згадка} few {# згадки} many {# згадок} other {# згадки}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}"
@@ -1040,6 +1044,11 @@ msgstr "Задня"
 msgid "Back to {0}"
 msgstr "Назад до {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Назад до чату"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Назад до зображення"
@@ -1501,6 +1510,8 @@ msgstr "назва-каналу"
 msgid "Channel-scoped"
 msgstr "Для каналу"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -4975,16 +4986,6 @@ msgstr "Відкрити приватне повідомлення з корис
 msgid "Open Android settings"
 msgstr "Відкрити налаштування Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Відкрити параметри каналу"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Відкрити параметри чату"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5015,6 +5016,13 @@ msgstr "Відкрити карту"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Відкрити параметри мережі"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Відкрити параметри: {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6352,6 +6360,8 @@ msgstr "По всьому серверу"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Бот на рівні сервера, доступний з будь-якого каналу"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Сервери"
@@ -7417,6 +7427,11 @@ msgstr "Відкріпити приватну розмову"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Відкріпити цю приватну розмову"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Непрочитані повідомлення"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

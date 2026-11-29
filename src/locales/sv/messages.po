@@ -144,6 +144,10 @@ msgstr "{count, plural, one {{names} blev utsparkad} other {{names} blev utspark
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} satte # läge} other {{setter} satte # lägen}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# omnämnande} other {# omnämnanden}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultat} other {# resultat}}"
@@ -1040,6 +1044,11 @@ msgstr "Bak"
 msgid "Back to {0}"
 msgstr "Tillbaka till {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Tillbaka till chatten"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Tillbaka till bild"
@@ -1501,6 +1510,8 @@ msgstr "kanalnamn"
 msgid "Channel-scoped"
 msgstr "Kanalspecifik"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -4975,16 +4986,6 @@ msgstr "Öppna ett privat meddelande till en användare"
 msgid "Open Android settings"
 msgstr "Öppna Android-inställningar"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Öppna kanalalternativ"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Öppna chattalternativ"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5015,6 +5016,13 @@ msgstr "Öppna kartan"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Öppna nätverksalternativ"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Öppna alternativ för {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6352,6 +6360,8 @@ msgstr "Hela servern"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Server-omfattande bot, åtkomlig från alla kanaler"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servrar"
@@ -7417,6 +7427,11 @@ msgstr "Lossa privatchatt"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Lossa den här privata meddelandekonversationen"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Olästa meddelanden"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

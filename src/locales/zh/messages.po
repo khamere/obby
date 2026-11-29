@@ -144,6 +144,10 @@ msgstr "{count, plural, other {{names} 被踢出}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, other {{setter} 设置了 # 个模式}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, other {# 条提及}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {# 条结果}}"
@@ -1040,6 +1044,11 @@ msgstr "后置"
 msgid "Back to {0}"
 msgstr "返回{0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "返回聊天"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "返回图片"
@@ -1501,6 +1510,8 @@ msgstr "频道名称"
 msgid "Channel-scoped"
 msgstr "频道范围"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -4975,16 +4986,6 @@ msgstr "向用户打开私信"
 msgid "Open Android settings"
 msgstr "打开 Android 设置"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "打开频道选项"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "打开聊天选项"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5015,6 +5016,13 @@ msgstr "打开地图"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "打开网络选项"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "打开 {chatName} 的选项"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6352,6 +6360,8 @@ msgstr "服务器范围"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "服务器范围的机器人，可从任何频道访问"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "服务器"
@@ -7417,6 +7427,11 @@ msgstr "取消置顶私聊"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "取消置顶此私信对话"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "未读消息"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

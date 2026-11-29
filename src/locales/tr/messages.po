@@ -144,6 +144,10 @@ msgstr "{count, plural, one {{names} atıldı} other {{names} atıldı}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} # mod ayarladı} other {{setter} # mod ayarladı}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# bahsetme} other {# bahsetme}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# sonuç} other {# sonuç}}"
@@ -1040,6 +1044,11 @@ msgstr "Arka"
 msgid "Back to {0}"
 msgstr "{0} sayfasına dön"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Sohbete dön"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Görüntüye geri dön"
@@ -1501,6 +1510,8 @@ msgstr "kanal-adı"
 msgid "Channel-scoped"
 msgstr "Kanala özel"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -4975,16 +4986,6 @@ msgstr "Bir kullanıcıya özel mesaj aç"
 msgid "Open Android settings"
 msgstr "Android ayarlarını aç"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Kanal seçeneklerini aç"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Sohbet seçeneklerini aç"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5015,6 +5016,13 @@ msgstr "Haritayı aç"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Ağ seçeneklerini aç"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "{chatName} seçeneklerini aç"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6352,6 +6360,8 @@ msgstr "Sunucu genelinde"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Sunucuya geniş bot, herhangi bir kanaldan erişilebilir"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Sunucular"
@@ -7417,6 +7427,11 @@ msgstr "Özel Sohbetin Sabitlemesini Kaldır"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Bu özel mesaj konuşmasının sabitlemesini kaldır"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Okunmamış mesajlar"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
