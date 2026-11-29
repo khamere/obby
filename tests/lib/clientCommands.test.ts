@@ -33,6 +33,12 @@ describe("the client command list", () => {
     ]);
   });
 
+  it("says that a cleared view fills again once history loads", () => {
+    expect(
+      getClientCommands().find((c) => c.name === "clear")?.description,
+    ).toBe("Clear this view until history loads again");
+  });
+
   it("describes close by what it closes", () => {
     const close = (inChannel: boolean) =>
       getClientCommands(inChannel).find((c) => c.name === "close")?.description;

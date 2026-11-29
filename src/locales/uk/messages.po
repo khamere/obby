@@ -1631,8 +1631,8 @@ msgid "Clear search"
 msgstr "Очистити пошук"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Очистити цей вигляд і залишити збережену історію"
+msgid "Clear this view until history loads again"
+msgstr "Очистити цей вигляд до наступного завантаження історії"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"

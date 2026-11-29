@@ -194,7 +194,7 @@ export function getClientCommands(inChannel = true): ClientCommand[] {
     // that takes nothing away from the server.
     {
       name: "clear",
-      description: t`Clear this view and keep saved history`,
+      description: t`Clear this view until history loads again`,
     },
     {
       name: "close",

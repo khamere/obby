@@ -1631,8 +1631,8 @@ msgid "Clear search"
 msgstr "검색 지우기"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "이 보기를 지우고 저장된 기록은 유지"
+msgid "Clear this view until history loads again"
+msgstr "기록을 다시 불러올 때까지 이 보기를 지우기"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
