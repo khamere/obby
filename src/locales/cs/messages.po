@@ -3226,6 +3226,10 @@ msgstr "Nečinný"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Pokud má {accountName} u nás ověřený e-mail, byl odeslán kód."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Pokud styl skryje Obby, přidejte do adresy ?nocss, otevřete jej bez vlastního CSS a styl zde opravte nebo odstraňte."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Seznam ignorovaných"
@@ -3707,6 +3711,7 @@ msgstr "Přihlásit se"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Přihlásit se znovu"
 
@@ -6602,6 +6607,7 @@ msgstr "Server odmítl vaše připojení. Zkontrolujte režimy kanálu a zkuste 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Server odmítl vaše přihlášení. Opravte název účtu nebo heslo, abyste se připojili"
 

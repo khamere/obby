@@ -3226,6 +3226,10 @@ msgstr "유휴"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "{accountName}에 인증된 이메일이 등록되어 있으면 코드가 전송되었습니다."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "스타일시트 때문에 Obby가 보이지 않으면 주소에 ?nocss를 붙여 사용자 지정 CSS 없이 연 다음, 여기에서 스타일시트를 고치거나 제거하세요."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "무시 목록"
@@ -3707,6 +3711,7 @@ msgstr "로그인"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "다시 로그인"
 
@@ -6602,6 +6607,7 @@ msgstr "서버가 참여를 거부했습니다. 채널 모드를 확인하고 �
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "서버가 로그인을 거부했습니다. 연결하려면 계정 이름 또는 비밀번호를 수정하세요"
 

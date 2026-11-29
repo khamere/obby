@@ -3226,6 +3226,10 @@ msgstr "Boşta"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "{accountName} hesabında doğrulanmış bir e-posta kayıtlıysa bir kod gönderildi."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Bir stil sayfası Obby'yi gizlerse, özel CSS olmadan açmak için adrese ?nocss ekleyin, ardından stil sayfasını burada düzeltin veya kaldırın."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Engelleme Listesi"
@@ -3707,6 +3711,7 @@ msgstr "Giriş yap"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Tekrar giriş yap"
 
@@ -6602,6 +6607,7 @@ msgstr "Sunucu katılımınızı reddetti. Kanal modlarını kontrol edip tekrar
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Sunucu girişini reddetti. Bağlanmak için hesap adını veya şifreni düzelt"
 

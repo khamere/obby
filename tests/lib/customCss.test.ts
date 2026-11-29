@@ -580,6 +580,55 @@ describe("own and linked stylesheets", () => {
     expect(linkStyleText()).toBe(".b{background:none} /**/");
   });
 
+  it("loads both stylesheets for editing but applies none with ?nocss in the address", async () => {
+    backing.set("obby.customCss", "#root{display:none!important}");
+    backing.set("obby.customCss.link", LINK);
+    backing.set("obby.customCss.linkCache", ".linked { color: blue; }");
+    window.history.replaceState(null, "", "/?nocss");
+    try {
+      loadCustomCss();
+      await vi.waitFor(() => expect(getCustomCssState().linkStatus).toBe("ok"));
+      expect(getCustomCssState().own).toBe("#root{display:none!important}");
+      expect(getCustomCssState().link).toBe(LINK);
+      expect(styleText()).toBeNull();
+      expect(linkStyleText()).toBeNull();
+      saveOwnCss("#root{color:red}");
+      expect(backing.get("obby.customCss")).toBe("#root{color:red}");
+      expect(styleText()).toBeNull();
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+    resetCustomCssForTests();
+    loadCustomCss();
+    expect(styleText()).toBe("#root{color:red}");
+  });
+
+  it.each(["/?lang=de?nocss", "/?lang=de&nocss", "/#top?nocss"])(
+    "applies no custom CSS with nocss added to %s",
+    (address) => {
+      backing.set("obby.customCss", "#root{display:none!important}");
+      window.history.replaceState(null, "", address);
+      try {
+        loadCustomCss();
+        expect(getCustomCssState().own).toBe("#root{display:none!important}");
+        expect(styleText()).toBeNull();
+      } finally {
+        window.history.replaceState(null, "", "/");
+      }
+    },
+  );
+
+  it("applies custom CSS when nocss is only part of a parameter value", () => {
+    backing.set("obby.customCss", "#root{color:red}");
+    window.history.replaceState(null, "", "/?channel=%23nocss");
+    try {
+      loadCustomCss();
+      expect(styleText()).toBe("#root{color:red}");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("stores no link cache when no link is set", () => {
     backing.set("obby.customCss.linkCache", ".b{color:red}");
     loadCustomCss();

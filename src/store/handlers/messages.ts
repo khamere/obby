@@ -1,6 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { canCarryPassword } from "../../hooks/useMessageHistory";
 import {
   applyBridgeRules,
   getCompiledBridgeRules,
@@ -11,7 +12,11 @@ import {
   E2EE_UNPROTECTED_TAG,
 } from "../../lib/e2ee/messageFlags";
 import { e2eeSessionKey, expectsProtection } from "../../lib/e2ee/session";
-import { isLocalReplay } from "../../lib/history/historyLines";
+import {
+  isCredentialLine,
+  isLocalReplay,
+  isServicesNick,
+} from "../../lib/history/historyLines";
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
@@ -22,7 +27,8 @@ import {
   shouldPlayNotificationSound,
 } from "../../lib/notificationSounds";
 import { checkForMention, extractMentions } from "../../lib/notifications";
-import type { Channel, Message, PrivateChat, User } from "../../types";
+import { privateChatForOwnMessage } from "../../lib/ownPrivateMessage";
+import type { Channel, Message, PrivateChat, Server, User } from "../../types";
 import {
   compareMessageOrder,
   generateDeterministicId,
@@ -41,6 +47,7 @@ import {
   rememberMsgId,
   rememberMsgIds,
 } from "../index";
+import * as storage from "../localStorage";
 import { bufferChathistoryMessage, bufferHistoryEdit } from "./batches";
 import { notifyChatMessage } from "./chatNotifications";
 import { handleInboundObby } from "./e2ee";
@@ -111,6 +118,36 @@ export function markPrivateChatPeerOnline(
         : s,
     ),
   }));
+}
+
+// Our line from another session of the account lists its chat as the peer's
+// reply would, and a chat the user closed keeps the line without coming back.
+// A line to a service or one that can carry a password gets neither, as when
+// we send it here.
+function ownEchoChat(
+  server: Server,
+  target: string,
+  body: string,
+  replayed: boolean,
+): Pick<PrivateChat, "id"> | undefined {
+  const chat = server.privateChats?.find(
+    (pc) => pc.username.toLowerCase() === target.toLowerCase(),
+  );
+  if (
+    chat ||
+    replayed ||
+    isServicesNick(target) ||
+    body
+      .split("\n")
+      .some(
+        (line) =>
+          isCredentialLine(line) || canCarryPassword(`/msg ${target} ${line}`),
+      )
+  )
+    return chat;
+  if (storage.closedChats.closedAt(server.id, target))
+    return { id: generateDeterministicId(server.id, target) };
+  return privateChatForOwnMessage(server.id, target);
 }
 
 // A CTCP request (VERSION, PING, TIME): not a conversation, just a question
@@ -754,6 +791,13 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             },
             isActiveChannel,
           );
+        if (hasMention)
+          recordChannelMention(
+            store,
+            newMessage,
+            channel.name,
+            isActiveChannel,
+          );
 
         const soundState = store.getState();
         if (
@@ -783,9 +827,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         if (currentUser?.username.toLowerCase() === sender.toLowerCase()) {
           // Own message echo — store under DM keyed by `target`, same as USERMSG echo handler.
           if (!target) return;
-          const privateChat = server.privateChats?.find(
-            (pc) => pc.username.toLowerCase() === target.toLowerCase(),
-          );
+          const privateChat = ownEchoChat(server, target, message, replayed);
           if (privateChat) {
             // labeled-response: confirm the pending placeholder when
             // a matching label tag is on the BATCH-wrapped echo.
@@ -872,31 +914,23 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         }
 
         // Incoming DM from another user
-        let privateChat = server.privateChats.find(
-          (chat) => chat.username.toLowerCase() === sender.toLowerCase(),
-        );
-        if (!privateChat) {
-          const newPrivateChat = {
-            id: generateDeterministicId(server.id, sender),
-            username: sender,
-            serverId: server.id,
-            unreadCount: 0,
-            isMentioned: false,
-            lastActivity: timestamp,
-            isPinned: false,
-            order: undefined,
-            isOnline: undefined,
-            isAway: false,
-          };
-          privateChat = newPrivateChat;
-          store.setState((state) => ({
-            servers: state.servers.map((s) =>
-              s.id === server.id
-                ? { ...s, privateChats: [...s.privateChats, newPrivateChat] }
-                : s,
-            ),
-          }));
-        }
+        const findChat = () =>
+          store
+            .getState()
+            .servers.find((s) => s.id === server.id)
+            ?.privateChats?.find(
+              (chat) => chat.username.toLowerCase() === sender.toLowerCase(),
+            );
+        if (!findChat()) store.getState().openPrivateChat(server.id, sender);
+        const privateChat = findChat();
+        if (!privateChat) return;
+        if (mtags?.batch === undefined)
+          markPrivateChatPeerOnline(store, server.id, sender);
+        const unprotectedUnderLock =
+          !replayed &&
+          expectsProtection(
+            store.getState().e2eeSessions[e2eeSessionKey(server.id, sender)],
+          );
 
         const privateChatKey = `${server.id}-${privateChat.id}`;
         const newMessage = {
@@ -917,7 +951,9 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             store.getState().messages[privateChatKey] || [],
           ),
           mentioned: [],
-          tags: mtags,
+          tags: unprotectedUnderLock
+            ? { ...(mtags ?? {}), [E2EE_UNPROTECTED_TAG]: "1" }
+            : mtags,
         };
 
         const idsToTrack =
@@ -944,19 +980,14 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         }
 
         addOrBuffer(newMessage);
-        if (!replayed) {
-          const state = store.getState();
-          const serverCurrentUser = ircClient.getCurrentUser(response.serverId);
-          if (
-            shouldPlayNotificationSound(
-              newMessage,
-              serverCurrentUser,
-              state.globalSettings,
-            )
-          ) {
-            playNotificationSound(state.globalSettings);
-          }
-        }
+        notePrivateMessageArrived(store, {
+          serverId: response.serverId,
+          privateChatId: privateChat.id,
+          sender,
+          message: newMessage,
+          body: message,
+          isHistorical: replayed,
+        });
       }
     }
   });
@@ -1188,12 +1219,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     }
 
     const currentUser = ircClient.getCurrentUser(response.serverId);
-    if (currentUser?.username === sender) {
+    if (currentUser?.username.toLowerCase() === sender.toLowerCase()) {
       // Own message echo — store under the DM keyed by `target`, not `sender`.
       if (server && target) {
-        const privateChat = server.privateChats?.find(
-          (pc) => pc.username.toLowerCase() === target.toLowerCase(),
-        );
+        const privateChat = ownEchoChat(server, target, message, replayed);
         if (privateChat) {
           // labeled-response: replace the pending placeholder we
           // inserted on send instead of appending a new entry.
@@ -1992,14 +2021,15 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     }
 
     // Handle link previews
+    const previewTargetId = mtags?.["+reply"] ?? mtags?.["+draft/reply"];
     if (
       mtags &&
       (mtags["obsidianirc/link-preview-title"] ||
         mtags["obsidianirc/link-preview-snippet"] ||
         mtags["obsidianirc/link-preview-meta"]) &&
-      mtags["+reply"]
+      previewTargetId
     ) {
-      const replyMessageId = mtags["+reply"];
+      const replyMessageId = previewTargetId;
 
       const server = store
         .getState()
@@ -2048,19 +2078,22 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     store.setState((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
-      const lowered = target.toLowerCase();
-      const channel: Channel | PrivateChat | undefined = ircClient.isChannel(
-        serverId,
-        target,
-      )
-        ? server.channels.find((c) => c.name.toLowerCase() === lowered)
-        : server.privateChats?.find(
+      // A peer deleting their private message aims it at our nick.
+      const ownNick = ircClient.getCurrentUser(serverId)?.username;
+      const peer =
+        target.toLowerCase() === ownNick?.toLowerCase() ? sender : target;
+      const lowered = peer.toLowerCase();
+      // A private chat the user closed keeps its lines under its own id, so
+      // a deletion reaches them there and a reopened chat never shows them.
+      const channelId = ircClient.isChannel(serverId, target)
+        ? server.channels.find((c) => c.name.toLowerCase() === lowered)?.id
+        : (server.privateChats?.find(
             (pc) => pc.username.toLowerCase() === lowered,
-          );
-      if (!channel) return {};
+          )?.id ?? generateDeterministicId(server.id, peer));
+      if (!channelId) return {};
       return updateMessageByMsgid(
         state,
-        `${server.id}-${channel.id}`,
+        `${server.id}-${channelId}`,
         msgid,
         (original) => redactedMessage(original, sender),
       );

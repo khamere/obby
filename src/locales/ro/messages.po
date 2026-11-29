@@ -3226,6 +3226,10 @@ msgstr "Inactiv"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Dacă {accountName} are o adresă de e-mail verificată, a fost trimis un cod."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Dacă o foaie de stil ascunde Obby, adaugă ?nocss la adresă pentru a-l deschide fără CSS personalizat, apoi corectează sau elimină foaia de stil aici."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Listă de ignorați"
@@ -3707,6 +3711,7 @@ msgstr "Autentifică-te"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Conectează-te din nou"
 
@@ -6602,6 +6607,7 @@ msgstr "Serverul ți-a refuzat intrarea. Verifică modurile canalului și încea
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Serverul a refuzat autentificarea. Corectează numele contului sau parola pentru a te conecta"
 

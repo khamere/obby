@@ -3226,6 +3226,10 @@ msgstr "Toimeton"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Jos tilillä {accountName} on vahvistettu sähköposti, koodi on lähetetty."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Jos tyylitiedosto piilottaa Obbyn, lisää osoitteeseen ?nocss, niin Obby avautuu ilman omaa CSS:ää. Korjaa tai poista tyylitiedosto sitten täällä."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Estolistа"
@@ -3707,6 +3711,7 @@ msgstr "Kirjaudu sisään"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Kirjaudu uudelleen"
 
@@ -6602,6 +6607,7 @@ msgstr "Palvelin hylkäsi liittymisesi. Tarkista kanavan tilat ja yritä uudelle
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Palvelin hylkäsi kirjautumisesi. Korjaa tilin nimi tai salasana, jotta voit yhdistää"
 

@@ -412,7 +412,9 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
 
   const handleChannelClick = (name: string) => {
     if (!server) return;
-    const existing = server.channels.find((ch) => ch.name === name);
+    const existing = server.channels.find(
+      (ch) => ch.name.toLowerCase() === name.toLowerCase(),
+    );
     if (existing) {
       selectChannel(existing.id, { navigate: true });
     } else {
@@ -421,7 +423,9 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
         const updated = useStore
           .getState()
           .servers.find((s) => s.id === serverId);
-        const ch = updated?.channels.find((c) => c.name === name);
+        const ch = updated?.channels.find(
+          (c) => c.name.toLowerCase() === name.toLowerCase(),
+        );
         if (ch) selectChannel(ch.id, { navigate: true });
       }, 100);
     }

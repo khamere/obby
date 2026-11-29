@@ -3226,6 +3226,10 @@ msgstr "闲置"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "如果 {accountName} 已有验证过的邮箱，验证码已发送。"
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "如果样式表让 Obby 无法显示，请在地址后加上 ?nocss，以不带自定义 CSS 的方式打开，然后在这里修正或移除样式表。"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "忽略列表"
@@ -3707,6 +3711,7 @@ msgstr "登录"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "重新登录"
 
@@ -6602,6 +6607,7 @@ msgstr "服务器拒绝了你的加入。请检查频道模式后重试。"
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "服务器拒绝了你的登录。请修正账号名或密码后再连接"
 

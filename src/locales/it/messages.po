@@ -3226,6 +3226,10 @@ msgstr "Inattivo"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Se {accountName} ha un'email verificata, abbiamo inviato un codice."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Se un foglio di stile nasconde Obby, aggiungi ?nocss all'indirizzo per aprirlo senza CSS personalizzato, poi correggi o rimuovi il foglio di stile qui."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Lista di ignorati"
@@ -3707,6 +3711,7 @@ msgstr "Accedi"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Accedi di nuovo"
 
@@ -6602,6 +6607,7 @@ msgstr "Il server ha rifiutato il tuo ingresso. Controlla le modalità del canal
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Il server ha rifiutato l'accesso. Correggi il nome dell'account o la password per connetterti"
 

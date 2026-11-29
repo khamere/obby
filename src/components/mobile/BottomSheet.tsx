@@ -33,6 +33,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
 
   // React bubbles portal events through the component tree, so we stop touches
   // here or the long-press and swipe handlers around the opener would fire too.
+  // We portal where dialogs do, so one opened from the sheet comes after it.
   return createPortal(
     <div
       className="fixed inset-0 z-[9998]"
@@ -54,7 +55,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
         {children}
       </div>
     </div>,
-    document.body,
+    document.getElementById("root") || document.body,
   );
 };
 

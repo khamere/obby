@@ -2296,19 +2296,10 @@ export const ChatArea: React.FC<{
           const server = currentServers.find((s) => s.id === selectedServerId);
           if (!server) return;
 
-          let target: string | undefined;
-          if (message.channelId) {
-            const channel = server.channels.find(
-              (c) => c.id === message.channelId,
-            );
-            target = channel?.name;
-          } else {
-            // Private message, find by userId
-            const privateChat = server.privateChats?.find(
-              (pc) => pc.username === message.userId,
-            );
-            target = privateChat?.username;
-          }
+          const target =
+            server.channels.find((c) => c.id === message.channelId)?.name ??
+            server.privateChats?.find((pc) => pc.id === message.channelId)
+              ?.username;
 
           if (target) {
             redactMessage(selectedServerId, target, message.msgid);

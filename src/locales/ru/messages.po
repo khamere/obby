@@ -3226,6 +3226,10 @@ msgstr "Не активен"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Если у {accountName} есть подтверждённая почта, код отправлен."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Если таблица стилей скрывает Obby, добавьте ?nocss к адресу, чтобы открыть его без своего CSS, а затем исправьте или удалите таблицу стилей здесь."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Список игнорирования"
@@ -3707,6 +3711,7 @@ msgstr "Войти"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Войти снова"
 
@@ -6602,6 +6607,7 @@ msgstr "Сервер отклонил ваш вход. Проверьте реж
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Сервер отклонил вход. Исправьте имя учётной записи или пароль, чтобы подключиться"
 

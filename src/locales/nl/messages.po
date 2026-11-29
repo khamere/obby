@@ -3226,6 +3226,10 @@ msgstr "Inactief"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Als {accountName} een geverifieerd e-mailadres heeft, is er een code verstuurd."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Als een stylesheet Obby verbergt, voeg dan ?nocss aan het adres toe om Obby zonder eigen CSS te openen en herstel of verwijder het stylesheet hier."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Negeerlijst"
@@ -3707,6 +3711,7 @@ msgstr "Inloggen"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Opnieuw inloggen"
 
@@ -6602,6 +6607,7 @@ msgstr "De server heeft je deelname geweigerd. Controleer de kanaalmodi en probe
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "De server heeft je login geweigerd. Herstel je accountnaam of wachtwoord om te verbinden"
 
