@@ -84,6 +84,8 @@ export function describeUploadFailure(failure: unknown): string {
 export interface UploadOptions {
   filehostUrl: string;
   bearerToken: string;
+  /** What fetchUploadInfo() returned for this host; null when it has no /upload/info. */
+  info: UploadInfo | null;
   onProgress?: (loaded: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -91,10 +93,6 @@ export interface UploadOptions {
 /**
  * Upload a single file via the backend's POST /upload endpoint.
  * Resolves with the *absolute* URL of the saved file.
- *
- * The "file" form field is the new name; we pass it in addition to
- * "image" for back-compat with older backend deployments that only
- * recognise the legacy field name.
  */
 export function uploadFile(file: File, opts: UploadOptions): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -137,10 +135,9 @@ export function uploadFile(file: File, opts: UploadOptions): Promise<string> {
     xhr.setRequestHeader("Authorization", `Bearer ${opts.bearerToken}`);
 
     const form = new FormData();
-    // Send under both "file" (new) and "image" (legacy) so older
-    // backends keep working.
     form.append("file", file);
-    form.append("image", file);
+    // A backend that publishes /upload/info reads "file", so only one without it needs the legacy "image" copy.
+    if (!opts.info) form.append("image", file);
     xhr.send(form);
   });
 }

@@ -3,6 +3,47 @@ import ircClient from "../../lib/ircClient";
 import { isCurrentUserOf } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
+import type { SavedMetadata } from "../types";
+
+// The server names a channel or nick in its own letter case, which can differ from the one we joined or opened it with.
+const isSameName = (a: string, b: string) =>
+  a.toLowerCase() === b.toLowerCase();
+
+// We can hold a nick's saved metadata under more than one spelling, so a removed key has to leave all of them.
+function forgetSavedKey(
+  saved: SavedMetadata,
+  serverId: string,
+  target: string,
+  key: string,
+): boolean {
+  let removed = false;
+  for (const [name, entry] of Object.entries(saved[serverId] ?? {})) {
+    if (name.toLowerCase() === target.toLowerCase() && key in entry) {
+      delete entry[key];
+      removed = true;
+    }
+  }
+  return removed;
+}
+
+// We keep a nick's saved metadata under the spelling the server used last, so readers that look the nick up exactly and readers that take the first match find the same values.
+function adoptSavedName(
+  saved: SavedMetadata,
+  serverId: string,
+  target: string,
+): boolean {
+  const names = saved[serverId];
+  let entry = names[target] ?? {};
+  let moved = false;
+  for (const [name, other] of Object.entries(names)) {
+    if (name === target || !isSameName(name, target)) continue;
+    entry = { ...other, ...entry };
+    delete names[name];
+    moved = true;
+  }
+  names[target] = entry;
+  return moved;
+}
 
 export function registerMetadataHandlers(store: StoreApi<AppState>): void {
   ircClient.on("METADATA", ({ serverId, target, key, visibility, value }) => {
@@ -19,7 +60,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
           // Update metadata for users in channels
           const updatedChannels = server.channels.map((channel) => {
             const updatedUsers = channel.users.map((user) => {
-              if (user.username === resolvedTarget) {
+              if (isSameName(user.username, resolvedTarget)) {
                 const metadata = { ...(user.metadata || {}) };
                 if (value) {
                   metadata[key] = { value, visibility };
@@ -33,7 +74,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
 
             // Update metadata for the channel itself if target matches channel name
             const channelMetadata = { ...(channel.metadata || {}) };
-            if (resolvedTarget === channel.name) {
+            if (isSameName(resolvedTarget, channel.name)) {
               if (value) {
                 channelMetadata[key] = { value, visibility };
               } else {
@@ -86,13 +127,11 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
       if (!savedMetadata[serverId]) {
         savedMetadata[serverId] = {};
       }
-      if (!savedMetadata[serverId][resolvedTarget]) {
-        savedMetadata[serverId][resolvedTarget] = {};
-      }
+      adoptSavedName(savedMetadata, serverId, resolvedTarget);
       if (value) {
         savedMetadata[serverId][resolvedTarget][key] = { value, visibility };
       } else {
-        delete savedMetadata[serverId][resolvedTarget][key];
+        forgetSavedKey(savedMetadata, serverId, resolvedTarget, key);
       }
       storage.metadata.save(savedMetadata);
 
@@ -188,7 +227,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
             // Update metadata for users in channels
             const updatedChannels = server.channels.map((channel) => {
               const updatedUsers = channel.users.map((user) => {
-                if (user.username === resolvedTarget) {
+                if (isSameName(user.username, resolvedTarget)) {
                   const existingValue = user.metadata?.[key]?.value;
                   const existingVisibility = user.metadata?.[key]?.visibility;
 
@@ -218,7 +257,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
 
               // Update metadata for the channel itself if target matches channel name
               let updatedChannelMetadata = channel.metadata || {};
-              if (resolvedTarget === channel.name) {
+              if (isSameName(resolvedTarget, channel.name)) {
                 const existingValue = updatedChannelMetadata[key]?.value;
                 const existingVisibility =
                   updatedChannelMetadata[key]?.visibility;
@@ -304,10 +343,11 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
           if (!savedMetadata[serverId]) {
             savedMetadata[serverId] = {};
           }
-          if (!savedMetadata[serverId][resolvedTarget]) {
-            savedMetadata[serverId][resolvedTarget] = {};
-          }
-          if (savedMetadata[serverId][resolvedTarget][key]?.value !== value) {
+          const moved = adoptSavedName(savedMetadata, serverId, resolvedTarget);
+          if (
+            moved ||
+            savedMetadata[serverId][resolvedTarget][key]?.value !== value
+          ) {
             savedMetadata[serverId][resolvedTarget][key] = {
               value,
               visibility,
@@ -315,8 +355,9 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
             storage.metadata.save(savedMetadata);
             hasChanges = true;
           }
-        } else if (savedMetadata[serverId]?.[resolvedTarget]?.[key]) {
-          delete savedMetadata[serverId][resolvedTarget][key];
+        } else if (
+          forgetSavedKey(savedMetadata, serverId, resolvedTarget, key)
+        ) {
           storage.metadata.save(savedMetadata);
         }
 
@@ -403,8 +444,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
         : target.split("!")[0]; // Extract nickname from mask
 
     const savedMetadata = storage.metadata.load();
-    if (savedMetadata[serverId]?.[resolvedTarget]?.[key]) {
-      delete savedMetadata[serverId][resolvedTarget][key];
+    if (forgetSavedKey(savedMetadata, serverId, resolvedTarget, key)) {
       storage.metadata.save(savedMetadata);
     }
 
@@ -417,14 +457,14 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
         const updatedChannels = server.channels.map((channel) => {
           let usersChanged = false;
           const updatedUsers = channel.users.map((user) => {
-            if (user.username !== resolvedTarget) return user;
+            if (!isSameName(user.username, resolvedTarget)) return user;
             if (!user.metadata || !(key in user.metadata)) return user;
             const { [key]: _, ...rest } = user.metadata;
             usersChanged = true;
             return { ...user, metadata: rest };
           });
 
-          const isChannelTarget = resolvedTarget === channel.name;
+          const isChannelTarget = isSameName(resolvedTarget, channel.name);
           const channelHasKey =
             isChannelTarget && channel.metadata && key in channel.metadata;
 

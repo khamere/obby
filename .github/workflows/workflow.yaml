@@ -114,7 +114,7 @@ jobs:
   rust:
     name: Rust fmt & clippy
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -135,6 +135,8 @@ jobs:
             src-tauri
             src-tauri/plugins/share-sheet
             src-tauri/plugins/ios-keyboard
+            src-tauri/plugins/app-update
+            src-tauri/plugins/mobile-notifications
       - name: Install Tauri system deps
         run: |
           sudo apt-get update
@@ -149,6 +151,8 @@ jobs:
         run: npm ci
       - name: Run lefthook rust hooks
         run: npx lefthook run pre-commit --commands rust-fmt,rust-clippy --all-files
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
 
   build:
     name: Build and Test
@@ -164,5 +168,7 @@ jobs:
           cache: npm
       - name: Install deps
         run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
       - name: Test
         run: npm run test
