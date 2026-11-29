@@ -161,6 +161,7 @@ function makeEventMessage(
   serverId: string,
   timestamp: Date,
   fromHistory?: boolean,
+  isOwnEvent?: boolean,
 ): Message {
   return {
     id: uuidv4(),
@@ -174,6 +175,7 @@ function makeEventMessage(
     replyMessage: null,
     mentioned: [],
     fromHistory,
+    ...(isOwnEvent && { isOwnEvent }),
   };
 }
 
@@ -463,9 +465,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               (c) => c.name.toLowerCase() === channelName.toLowerCase(),
             );
             if (channel) {
-              const ourNick = ircClient.getNick(serverId);
               const isOurNickChange =
-                oldNick === ourNick || newNick === ourNick;
+                isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
               appendMessage(
                 store,
                 serverId,
@@ -473,13 +474,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 makeEventMessage(
                   "nick",
                   isOurNickChange
-                    ? t`are now known as **${newNick}**`
+                    ? t`You are now known as **${newNick}**`
                     : t`is now known as **${newNick}**`,
                   oldNick,
                   channel.id,
                   serverId,
                   mtags?.time ? new Date(mtags.time) : new Date(),
                   true,
+                  isOurNickChange,
                 ),
               );
             }
@@ -556,10 +558,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       state.globalSettings.showEvents &&
       state.globalSettings.showNickChanges
     ) {
-      const ourNick = ircClient.getNick(serverId);
-      const isOurNickChange = oldNick === ourNick || newNick === ourNick;
+      const isOurNickChange =
+        isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
       const nickContent = isOurNickChange
-        ? t`are now known as **${newNick}**`
+        ? t`You are now known as **${newNick}**`
         : t`is now known as **${newNick}**`;
       const nickTime = mtags?.time ? new Date(mtags.time) : new Date();
 
@@ -579,6 +581,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               serverId,
               nickTime,
+              undefined,
+              isOurNickChange,
             ),
           );
         }
@@ -599,6 +603,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             privateChat.id,
             serverId,
             nickTime,
+            undefined,
+            isOurNickChange,
           ),
         );
       }

@@ -489,6 +489,9 @@ export interface Message {
   motdLines?: string[];
   // True when the message was replayed from chathistory (not a live event)
   fromHistory?: boolean;
+  // An event line about us: its text is a whole sentence with "You" as the
+  // subject, so the line shows no nick before it.
+  isOwnEvent?: boolean;
   // Server text (MOTD, numeric replies): shown as is, in a monospace block,
   // never as markdown, so ASCII art and indented lines survive.
   preformatted?: boolean;

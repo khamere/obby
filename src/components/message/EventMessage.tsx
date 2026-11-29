@@ -123,13 +123,17 @@ export const EventMessage: React.FC<EventMessageProps> = ({
 
       {/* Event content */}
       <div className="flex-1 min-w-0">
-        <span
-          className="text-sm italic text-discord-text-muted font-bold cursor-pointer hover:underline"
-          style={{ color: userColor }}
-          onClick={handleAvatarClick}
-        >
-          {displayText}
-        </span>{" "}
+        {!message.isOwnEvent && (
+          <>
+            <span
+              className="text-sm italic text-discord-text-muted font-bold cursor-pointer hover:underline"
+              style={{ color: userColor }}
+              onClick={handleAvatarClick}
+            >
+              {displayText}
+            </span>{" "}
+          </>
+        )}
         <span className="text-sm italic text-discord-text-muted">
           {message.type === "nick"
             ? withBoldNick(message.content)

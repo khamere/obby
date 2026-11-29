@@ -869,11 +869,6 @@ msgstr "schválit pro pokračování"
 msgid "Approximate"
 msgstr "Přibližná"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "je nyní znám jako **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Opravdu chcete tuto zprávu smazat? Tuto akci nelze vrátit zpět."
@@ -7907,6 +7902,11 @@ msgstr "Nejste v tomto kanálu"
 #: src/components/layout/NickClaimStrip.tsx
 msgid "You are not logged in"
 msgstr "Nejste přihlášeni"
+
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Nyní jste známi jako **{newNick}**"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
