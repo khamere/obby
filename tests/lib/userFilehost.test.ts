@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  expiryHeaders,
   getUserFilehost,
   isValidFilehostUrl,
   parseZiplineResponse,
   resetUserFilehostForTests,
   setUserFilehost,
   subscribeUserFilehost,
+  toUploadExpiry,
   userFilehostOrigin,
   ziplineUploadEndpoint,
 } from "../../src/lib/userFilehost";
@@ -106,33 +108,90 @@ describe("store", () => {
   });
 
   it("is empty by default and persists what is saved", () => {
-    expect(getUserFilehost()).toEqual({ url: "", token: "" });
+    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
     expect(userFilehostOrigin()).toBeNull();
-    setUserFilehost({ url: " https://img.example.com/ ", token: " tok " });
+    setUserFilehost({
+      url: " https://img.example.com/ ",
+      token: " tok ",
+      expiry: "",
+    });
     expect(getUserFilehost()).toEqual({
       url: "https://img.example.com",
       token: "tok",
+      expiry: "",
     });
     expect(userFilehostOrigin()).toBe("https://img.example.com");
     resetUserFilehostForTests();
     expect(getUserFilehost()).toEqual({
       url: "https://img.example.com",
       token: "tok",
+      expiry: "",
     });
   });
 
-  it("clearing the URL removes the token too", () => {
-    setUserFilehost({ url: "https://img.example.com", token: "tok" });
-    setUserFilehost({ url: "", token: "tok" });
-    expect(getUserFilehost()).toEqual({ url: "", token: "" });
+  it("clearing the URL removes the token and expiry too", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "1d",
+    });
+    setUserFilehost({ url: "", token: "tok", expiry: "1d" });
+    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
     expect(localStorage.getItem("obby.userFilehost.token")).toBeNull();
+    expect(localStorage.getItem("obby.userFilehost.expiry")).toBeNull();
+  });
+
+  it("persists the expiry and removes it when set back to never", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "1d",
+    });
+    expect(localStorage.getItem("obby.userFilehost.expiry")).toBe("1d");
+    resetUserFilehostForTests();
+    expect(getUserFilehost().expiry).toBe("1d");
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+    });
+    expect(localStorage.getItem("obby.userFilehost.expiry")).toBeNull();
+  });
+
+  it("loads an unknown stored expiry, or one without a host, as never", () => {
+    store.set("obby.userFilehost.url", "https://img.example.com");
+    store.set("obby.userFilehost.expiry", "2 weeks");
+    expect(getUserFilehost().expiry).toBe("");
+    resetUserFilehostForTests();
+    store.delete("obby.userFilehost.url");
+    store.set("obby.userFilehost.expiry", "1d");
+    expect(getUserFilehost().expiry).toBe("");
   });
 
   it("notifies subscribers", () => {
     const fn = vi.fn();
     const unsub = subscribeUserFilehost(fn);
-    setUserFilehost({ url: "https://img.example.com", token: "" });
+    setUserFilehost({ url: "https://img.example.com", token: "", expiry: "" });
     expect(fn).toHaveBeenCalledTimes(1);
     unsub();
+  });
+});
+
+describe("expiryHeaders / toUploadExpiry", () => {
+  it("sends nothing for never and both Zipline headers for a time", () => {
+    expect(expiryHeaders("")).toEqual({});
+    for (const v of ["1h", "1d", "7d"] as const) {
+      expect(expiryHeaders(v)).toEqual({
+        "expires-at": v,
+        "x-zipline-deletes-at": v,
+      });
+    }
+  });
+
+  it("keeps only the listed values", () => {
+    expect(toUploadExpiry("1d")).toBe("1d");
+    for (const v of ["", "3 fortnights", "1D", "never", "1d\r\nx-evil: 1"]) {
+      expect(toUploadExpiry(v)).toBe("");
+    }
   });
 });

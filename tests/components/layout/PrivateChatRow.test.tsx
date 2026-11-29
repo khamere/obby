@@ -2,6 +2,12 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivateChatRow } from "../../../src/components/layout/PrivateChatRow";
 import { resetDraftsForTests, setDraft } from "../../../src/lib/drafts";
+import {
+  muteChat,
+  muteServer,
+  resetMutesForTests,
+  unmuteChat,
+} from "../../../src/lib/mutes";
 import useStore from "../../../src/store";
 import type { PrivateChat } from "../../../src/types";
 
@@ -105,5 +111,47 @@ describe("PrivateChatRow draft mark", () => {
     setDraft("server2", "alice", "hi");
     renderRow({});
     expect(mark()).toBeNull();
+  });
+});
+
+describe("PrivateChatRow unread mark", () => {
+  const ref = { kind: "dm", name: "Alice" } as const;
+  const marks = () => ({
+    dot: document.querySelector("span.bg-blue-500"),
+    badge: document.querySelector("span.bg-red-500"),
+  });
+
+  afterEach(() => resetMutesForTests());
+
+  it("shows no dot for a muted chat, until it is unmuted", () => {
+    resetMutesForTests();
+    muteChat("server1", ref, null);
+    renderRow({ privateChat: { ...privateChat, unreadCount: 3 } });
+    expect(marks().dot).toBeNull();
+    act(() => unmuteChat("server1", ref));
+    expect(marks().dot).not.toBeNull();
+  });
+
+  it("shows no badge for a muted chat's mention, until it is unmuted", () => {
+    resetMutesForTests();
+    muteChat("server1", ref, null);
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        unreadCount: 2,
+        mentionCount: 2,
+        isMentioned: true,
+      },
+    });
+    expect(marks().badge).toBeNull();
+    act(() => unmuteChat("server1", ref));
+    expect(marks().badge).toHaveTextContent("2");
+  });
+
+  it("shows no dot for a chat on a muted server", () => {
+    resetMutesForTests();
+    muteServer("server1", null);
+    renderRow({ privateChat: { ...privateChat, unreadCount: 3 } });
+    expect(marks().dot).toBeNull();
   });
 });

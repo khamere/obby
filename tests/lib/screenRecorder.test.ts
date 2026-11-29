@@ -5,11 +5,12 @@ const monitors = vi.hoisted(() => ({ value: [] as unknown[] }));
 vi.mock("@tauri-apps/api/window", () => ({
   availableMonitors: () => Promise.resolve(monitors.value),
 }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+const invoke = vi.hoisted(() => vi.fn());
+vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 import {
-  decodeRecording,
   desktopRectFor,
+  finishRegionRecording,
   monitorCropFor,
 } from "../../src/lib/screenRecorder";
 
@@ -107,20 +108,51 @@ describe("monitorCropFor", () => {
   });
 });
 
-describe("decodeRecording", () => {
+describe("finishRegionRecording", () => {
   // The filehost identifies an upload by its first bytes and refuses one whose
   // content does not match its extension, so the header has to survive intact.
-  test("restores a QuickTime header byte for byte", () => {
-    const bytes = decodeRecording("AAAAFGZ0eXBxdCAg");
-    expect(Array.from(bytes)).toEqual([
-      0, 0, 0, 0x14, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20,
-    ]);
+  const header = [
+    0, 0, 0, 0x14, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20,
+  ];
+
+  // jsdom's File has no arrayBuffer(), so we read it the way older browsers do.
+  function bytesOf(file: File): Promise<number[]> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () =>
+        resolve(Array.from(new Uint8Array(reader.result as ArrayBuffer)));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function answer(recording: ArrayBuffer | number[]) {
+    invoke.mockImplementation((cmd: string) =>
+      Promise.resolve(
+        cmd === "stop_region_recording"
+          ? "/tmp/obby-screen-1.mp4"
+          : cmd === "take_recording"
+            ? recording
+            : undefined,
+      ),
+    );
+  }
+
+  test("keeps every byte of a recording that arrives as an ArrayBuffer", async () => {
+    answer(new Uint8Array(header).buffer);
+
+    const file = await finishRegionRecording();
+
+    expect(await bytesOf(file)).toEqual(header);
+    expect(file.name).toBe("obby-screen-1.mp4");
+    expect(file.type).toBe("video/mp4");
   });
 
-  test("handles every padding length", () => {
-    expect(new TextDecoder().decode(decodeRecording("YQ=="))).toBe("a");
-    expect(new TextDecoder().decode(decodeRecording("YWI="))).toBe("ab");
-    expect(new TextDecoder().decode(decodeRecording("YWJj"))).toBe("abc");
-    expect(decodeRecording("").length).toBe(0);
+  test("keeps every byte of a recording that arrives as numbers", async () => {
+    answer(header);
+
+    const file = await finishRegionRecording();
+
+    expect(await bytesOf(file)).toEqual(header);
   });
 });

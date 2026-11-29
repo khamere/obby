@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { FaCopy, FaTrash } from "react-icons/fa";
 import { copyToClipboard } from "../../lib/clipboard";
 import useStore from "../../store";
+import { useRawLog } from "../../store/rawLog";
 import { PageShell } from "../ui/page/PageShell";
 import type { PageProps } from "./PageHost";
 
@@ -22,7 +23,7 @@ const directionPrefix: Record<string, string> = {
 
 const RawLogPage: React.FC<PageProps<"rawLog">> = ({ page }) => {
   const { serverId } = page;
-  const lines = useStore((s) => s.rawLog[serverId]);
+  const lines = useRawLog(serverId);
   const clearRawLog = useStore((s) => s.clearRawLog);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
