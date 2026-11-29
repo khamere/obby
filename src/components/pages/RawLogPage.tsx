@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
 import { FaCopy, FaTrash } from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import useStore from "../../store";
 import { useRawLog } from "../../store/rawLog";
 import { PageShell } from "../ui/page/PageShell";
@@ -43,7 +44,7 @@ const RawLogPage: React.FC<PageProps<"rawLog">> = ({ page }) => {
   }, [lines]);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(asText).catch(() => {});
+    void copyToClipboard(asText);
   };
 
   return (

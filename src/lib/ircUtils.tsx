@@ -5,6 +5,7 @@ import { ChannelLink } from "../components/message/ChannelLink";
 /* eslint-disable no-control-regex */
 import type { Server, User } from "../types";
 import { findChannelMentions } from "./channelMentions";
+import { copyToClipboard } from "./clipboard";
 import { revealHiddenChars } from "./hiddenChars";
 import {
   decodeCharacterReferences,
@@ -897,9 +898,9 @@ export function renderMarkdown(
             const codeElement = document.getElementById(codeId);
             if (codeElement) {
               const textToCopy = codeElement.textContent || "";
-              navigator.clipboard
-                .writeText(textToCopy)
-                .then(() => {
+              copyToClipboard(textToCopy)
+                .then((isCopied) => {
+                  if (!isCopied) throw new Error("clipboard refused");
                   // Show success feedback
                   const originalText = button.innerHTML;
                   button.innerHTML = `

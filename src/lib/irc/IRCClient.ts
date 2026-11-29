@@ -27,6 +27,7 @@ import {
   parseMessageTags,
 } from "../ircUtils";
 import {
+  byteLength,
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
@@ -73,6 +74,9 @@ export const LINE_BREAK = /\r\n?|\n/;
 const PING_INTERVAL_MS = 30_000;
 const PONG_TIMEOUT_MS = 10_000;
 const WAKE_PONG_TIMEOUT_MS = 5_000;
+const MONITOR_GATHER_MS = 250;
+// The bytes of targets in one MONITOR line, kept well inside the 512-byte line limit.
+const MONITOR_LINE_TARGET_BYTES_MAX = 400;
 const DEAD_SOCKET_CLOSE_WAIT_MS = 2_000;
 // The server echoes a CAP REQ in its answer behind its own name and our nick, so we keep the request well under the 512-byte line.
 const MAX_CAP_REQ_LINE = 400;
@@ -2522,8 +2526,8 @@ export class IRCClient implements IRCClientContext {
 
   // MONITOR commands
   // Servers whose registration burst (ISUPPORT, MOTD) has finished, and the
-  // MONITOR targets asked for before that: whether the server supports
-  // MONITOR is only known from ISUPPORT, which arrives after the welcome.
+  // MONITOR targets not sent yet: whether the server supports MONITOR is
+  // only known from ISUPPORT, which arrives after the welcome.
   private registered = new Set<string>();
   private pendingMonitor = new Map<string, Set<string>>();
 
@@ -2531,32 +2535,51 @@ export class IRCClient implements IRCClientContext {
   finishRegistration(serverId: string): void {
     if (this.registered.has(serverId)) return;
     this.registered.add(serverId);
-    const pending = this.pendingMonitor.get(serverId);
-    this.pendingMonitor.delete(serverId);
-    if (pending?.size) this.monitorAdd(serverId, [...pending]);
+    this.sendPendingMonitor(serverId);
   }
 
   supportsMonitor(serverId: string): boolean {
     return this.isupportValues.get(serverId)?.has("MONITOR") ?? false;
   }
 
+  // Many private messages can open many chats at once, and a bouncer relays
+  // each MONITOR line upstream at its own pace while the rest of our lines
+  // wait, so we gather the targets of a moment into as few lines as we can.
   monitorAdd(serverId: string, targets: string[]): void {
     if (targets.length === 0) return;
-    if (!this.registered.has(serverId)) {
-      const pending = this.pendingMonitor.get(serverId) ?? new Set<string>();
-      for (const target of targets) pending.add(target);
-      this.pendingMonitor.set(serverId, pending);
-      return;
-    }
+    const pending = this.pendingMonitor.get(serverId) ?? new Set<string>();
+    const isFirstPending = pending.size === 0;
+    for (const target of targets) pending.add(target);
+    this.pendingMonitor.set(serverId, pending);
+    if (isFirstPending && this.registered.has(serverId))
+      setTimeout(() => this.sendPendingMonitor(serverId), MONITOR_GATHER_MS);
+  }
+
+  private sendPendingMonitor(serverId: string): void {
+    if (!this.registered.has(serverId)) return;
+    const pending = this.pendingMonitor.get(serverId);
+    this.pendingMonitor.delete(serverId);
     // A server without MONITOR would only answer "Unknown command".
-    if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR + ${targetsStr}`);
+    if (!pending?.size || !this.supportsMonitor(serverId)) return;
+    let line = "";
+    for (const target of pending) {
+      if (
+        line &&
+        byteLength(line) + byteLength(target) >= MONITOR_LINE_TARGET_BYTES_MAX
+      ) {
+        this.sendRaw(serverId, `MONITOR + ${line}`);
+        line = "";
+      }
+      line = line ? `${line},${target}` : target;
+    }
+    this.sendRaw(serverId, `MONITOR + ${line}`);
   }
 
   monitorRemove(serverId: string, targets: string[]): void {
     const pending = this.pendingMonitor.get(serverId);
-    if (pending) for (const target of targets) pending.delete(target);
+    const removed = new Set(targets.map((target) => target.toLowerCase()));
+    for (const target of pending ?? [])
+      if (removed.has(target.toLowerCase())) pending?.delete(target);
     if (!this.supportsMonitor(serverId)) return;
     const targetsStr = targets.join(",");
     this.sendRaw(serverId, `MONITOR - ${targetsStr}`);

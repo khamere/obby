@@ -1,7 +1,7 @@
 # Obby Architecture
 
 > **Modern IRC Client** - React + TypeScript + TailwindCSS + Tauri
-> Next-generation IRC client supporting websockets only
+> IRC client over WebSocket in the browser and over raw TCP/TLS in the native apps
 
 ## 🏗️ Project Structure
 
@@ -27,7 +27,7 @@ Obby/
 
 ### Frontend
 
-- **React 18** - UI framework with strict mode
+- **React 19** - UI framework with strict mode
 - **TypeScript** - Type safety and developer experience
 - **TailwindCSS** - Utility-first CSS framework
 - **DaisyUI** - Component library built on Tailwind
@@ -85,7 +85,7 @@ interface AppState {
 
 Event-driven IRC client supporting:
 
-- WebSocket-only connections (no raw TCP)
+- WebSocket connections in the browser, raw TCP/TLS sockets in the native apps
 - SASL authentication
 - IRC v3 message tags
 - Capability negotiation
@@ -118,7 +118,7 @@ interface EventMap {
 #### UI Components (`src/components/ui/`)
 
 - **AddServerModal** - Server connection dialog
-- **UserSettings** - User preferences
+- **SettingsPage** (`src/components/pages/`) - User preferences
 - **EmojiSelector** - Emoji picker
 - **ColorPicker** - Theme customization
 - **AutocompleteDropdown** - Tab completion
@@ -325,7 +325,7 @@ The Babel plugin (`@lingui/babel-plugin-lingui-macro`) transforms `t` and `Trans
 
 ### Supported locales
 
-`en es fr zh pt de it ro` — defined in `lingui.config.ts` and the `SUPPORTED` array in `src/main.tsx`.
+`en es fr zh zh-TW pt de it ro ru fi ja pl nl ko tr uk sv cs` — defined in `lingui.config.ts`. `src/main.tsx` derives its `SUPPORTED` list from the compiled catalogs.
 
 ### File layout
 
@@ -340,11 +340,10 @@ lingui.config.ts   # Locale list, PO format, catalog paths
 ### Adding a new locale
 
 1. Add the locale code to `locales` in `lingui.config.ts`
-2. Add it to `SUPPORTED` in `src/main.tsx`
-3. Add a `<option>` for it in the Language `<select>` in `src/components/ui/UserSettings.tsx`
-4. Run `npm run i18n:extract` → creates `src/locales/{locale}/messages.po`
-5. Fill in translations (manually or via an AI agent — see AGENTS.md)
-6. Run `npm run i18n:compile` → produces `src/locales/{locale}/messages.mjs`
+2. Add the code and the language's own name to `LOCALES` in `src/components/pages/SettingsPage.tsx`
+3. Run `npm run i18n:extract` → creates `src/locales/{locale}/messages.po`
+4. Fill in translations (manually or via an AI agent — see AGENTS.md)
+5. Run `npm run i18n:compile` → produces `src/locales/{locale}/messages.mjs`
 
 ### Tooling scripts
 
@@ -402,10 +401,15 @@ This means commits automatically stay in sync — you never need to run extract 
   - Server-specific filehost URLs (per-server configuration)
   - Global trusted media URLs (build-time configuration via `VITE_TRUSTED_MEDIA_URLS`)
   - Useful for chat bridge integrations (Matterbridge, Matrix bridges)
-- **Content Display Settings**:
-  - `showSafeMedia`: Display media from trusted sources only
-  - `showExternalContent`: Display all external media (requires user confirmation)
-- **URL Validation**: `isUrlFromTrustedSource()` validates URLs against all trusted sources
+- **Media preview level** (`globalSettings.mediaVisibilityLevel`, Settings → Media):
+  - Off: no previews
+  - Safe: the server's filehost and the global trusted media URLs
+  - Trusted Sources: adds known embed services (YouTube, Vimeo, …)
+  - All Content: every absolute http(s) link
+- **Allowed sites** (`globalSettings.mediaAllowedHosts`): sites the user adds also preview at Safe and Trusted Sources;
+  a known embed service (YouTube, Tenor, …) admitted only by an allowed site still needs Trusted Sources, since its preview contacts other hosts
+- **URL Validation**: `canShowMedia()` in `src/lib/mediaUtils.ts` checks a URL against the level
+  (through `mediaLevelToSettings()`), the filehosts and the allowed sites before any request
 
 ## 📋 Implementation Guidelines
 

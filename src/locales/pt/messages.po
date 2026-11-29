@@ -1873,6 +1873,7 @@ msgstr "Copiado"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Cópia falhou, selecione para tentar novamente"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Cópia falhou, toque para tentar novamente"
@@ -6399,6 +6401,11 @@ msgstr "Pare a transmissão"
 msgid "Stop video"
 msgstr "Parar vídeo"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "O armazenamento está cheio. Remova o fundo do chat ou o CSS personalizado."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Senhas salvas"
@@ -6668,6 +6675,10 @@ msgstr "Estúdio de temas"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Não há espaço livre suficiente para a atualização."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Esta cópia de segurança é demasiado grande para o armazenamento deste navegador. Nada foi alterado."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7067,6 +7078,7 @@ msgid "Use /{0}"
 msgstr "Usar /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Use um nome sem espaços nem vírgulas"
 

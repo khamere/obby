@@ -21,7 +21,7 @@ import { insertText, useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
 import { useCommandInvocation } from "../../hooks/useCommandInvocation";
 import { useCompletion } from "../../hooks/useCompletion";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NARROW_VIEW_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useMentionAutocorrectGuard } from "../../hooks/useMentionAutocorrectGuard";
 import {
   recordSentInput,
@@ -527,7 +527,7 @@ export const ChatArea: React.FC<{
   const isProfileOpen = sidePane?.kind === "profile";
   const searchPane = sidePane?.kind === "search" ? sidePane : null;
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery(NARROW_VIEW_QUERY);
   const isCompactInput = useMediaQuery("(max-width: 900px)");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear reply state whenever the active channel/server changes
