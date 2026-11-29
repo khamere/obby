@@ -158,8 +158,12 @@ export const AppLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 2000));
-    idle(() => preloadPages());
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(() => preloadPages());
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => preloadPages(), 2000);
+    return () => clearTimeout(id);
   }, []);
 
   // Set theme class on body

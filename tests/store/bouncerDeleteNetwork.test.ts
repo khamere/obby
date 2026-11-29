@@ -356,6 +356,85 @@ describe("deleting a bouncer network", () => {
     );
   });
 
+  test("removes the saved row of a network the list after a reload lacks", () => {
+    seed(true);
+    useStore.setState((state) => ({
+      servers: state.servers.filter((s) => s.id !== CHILD),
+      bouncers: {
+        [PARENT]: { ...state.bouncers[PARENT], networks: {} },
+      },
+    }));
+    lsBacking.set("savedServers", JSON.stringify([SAVED_CHILD]));
+
+    listNetworks(["7"]);
+
+    expect(JSON.parse(lsBacking.get("savedServers") ?? "[]")).toEqual([]);
+    expect(settle).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: CHILD }),
+      false,
+    );
+  });
+
+  test("drops a network whose connection the bouncer refuses for its unknown id", () => {
+    seed(true);
+    ircClient.triggerEvent("BOUNCER_FAIL", {
+      serverId: CHILD,
+      code: "INVALID_NETID",
+      subcommand: "",
+      netid: NETID,
+      context: [NETID],
+      description: "Unknown network ID",
+    });
+
+    expect(hasChild()).toBe(false);
+    expect(useStore.getState().bouncers[PARENT].networks[NETID]).toBe(
+      undefined,
+    );
+    expect(settle).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: CHILD }),
+      false,
+    );
+  });
+
+  test("deletes the history asked for when the network's refusal comes before the bouncer's answer", () => {
+    seed(true);
+    useStore.getState().requestDeleteServer(CHILD);
+    useStore.getState().confirmDisconnectNetwork(true);
+
+    ircClient.triggerEvent("BOUNCER_FAIL", {
+      serverId: CHILD,
+      code: "INVALID_NETID",
+      subcommand: "",
+      netid: NETID,
+      context: [NETID],
+      description: "Unknown network ID",
+    });
+    ircClient.triggerEvent("BOUNCER_DELNETWORK_OK", {
+      serverId: PARENT,
+      netid: NETID,
+    });
+
+    expect(hasChild()).toBe(false);
+    expect(settle).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: CHILD }),
+      true,
+    );
+  });
+
+  test("keeps a network when the bouncer refuses another network id on its connection", () => {
+    seed(true);
+    ircClient.triggerEvent("BOUNCER_FAIL", {
+      serverId: CHILD,
+      code: "INVALID_NETID",
+      subcommand: "CHANGENETWORK",
+      netid: "7",
+      context: ["7"],
+      description: "Unknown network ID",
+    });
+
+    expect(hasChild()).toBe(true);
+  });
+
   test("keeps a network the list still has after a lost answer", () => {
     seed(true);
     useStore.getState().requestDeleteServer(CHILD);
@@ -857,7 +936,7 @@ describe("deleting a bouncer network", () => {
 
     expect(useStore.getState().ui).toMatchObject({
       selectedServerId: PARENT,
-      selectedChannelId: null,
+      perServerSelections: { [PARENT]: { selectedChannelId: null } },
     });
   });
 

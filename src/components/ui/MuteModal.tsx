@@ -127,13 +127,13 @@ export const MuteModal: React.FC<MuteModalProps> = ({
               hint={
                 chat.kind === "dm" ? (
                   <Trans>
-                    No sound, notification or red dot for messages from this
+                    No sound, notification or unread mark for messages from this
                     person.
                   </Trans>
                 ) : (
                   <Trans>
-                    No sound, notification or red dot from this channel, even
-                    when someone mentions you.
+                    No sound, notification or unread mark from this channel,
+                    even when someone mentions you.
                   </Trans>
                 )
               }
@@ -147,7 +147,7 @@ export const MuteModal: React.FC<MuteModalProps> = ({
             hint={
               <Trans>
                 Silences everything on this server, including mentions and
-                private messages, and hides its red dot.
+                private messages, and hides its unread marks.
               </Trans>
             }
             until={server ? server.until : undefined}
