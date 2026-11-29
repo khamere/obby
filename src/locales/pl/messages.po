@@ -4801,6 +4801,10 @@ msgstr "Nie wysłano. Wpisz polecenie w jednej linii"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Nie wysłano. Połącz się ponownie lub użyj czatu, w którym bot oferuje to polecenie"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Nie wysłano. Wpisz /whisper na kanale"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Nie zalogowano"

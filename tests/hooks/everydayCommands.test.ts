@@ -426,6 +426,24 @@ describe("a bot that publishes one of our names", () => {
   });
 });
 
+describe("a client command typed without what it needs", () => {
+  it.each([
+    ["/join", "/join <channel>"],
+    ["/join   ", "/join <channel>"],
+    ["/whisper bob", "/whisper <user> <message>"],
+    ["/slap", "/slap <user> [item]"],
+  ])("answers %j with how to type it and keeps the draft", (text, usage) => {
+    expectRefused(text, "USAGE");
+    expect(rows()[0].text).toContain(usage);
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+
+  it("says where a whisper can be sent from", () => {
+    expectRefused("/whisper bob hello", "CHANNEL_ONLY", withPeer(bob));
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+});
+
 describe("commands the client already had", () => {
   it("still leaves a channel on /part", () => {
     run("/part");

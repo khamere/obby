@@ -4801,6 +4801,10 @@ msgstr "Niet verzonden. Zet het commando op één regel"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Niet verzonden. Maak opnieuw verbinding of gebruik een chat waar de bot deze opdracht aanbiedt"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Niet verzonden. Typ /whisper in een kanaal"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Niet aangemeld"

@@ -4801,6 +4801,10 @@ msgstr "未发送。请将命令写在一行内"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "未发送。请重新连接，或在机器人提供此命令的聊天中使用"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "未发送。请在频道中输入 /whisper"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未登录"

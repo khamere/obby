@@ -4801,6 +4801,10 @@ msgstr "Neodesláno. Napište příkaz na jeden řádek"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Neodesláno. Připojte se znovu nebo použijte chat, kde bot tento příkaz nabízí"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Neodesláno. Napište /whisper v kanálu"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Nepřihlášeno"

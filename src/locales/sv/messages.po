@@ -4801,6 +4801,10 @@ msgstr "Skickades inte. Skriv kommandot på en rad"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Inte skickat. Anslut igen eller använd en chatt där boten erbjuder kommandot"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Skickades inte. Skriv /whisper i en kanal"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Inte inloggad"

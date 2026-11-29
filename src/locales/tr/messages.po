@@ -4801,6 +4801,10 @@ msgstr "Gönderilmedi. Komutu tek satıra yazın"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Gönderilmedi. Yeniden bağlanın veya botun bu komutu sunduğu bir sohbeti kullanın"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Gönderilmedi. /whisper komutunu bir kanalda yazın"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Oturum açılmadı"

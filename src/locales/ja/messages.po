@@ -4801,6 +4801,10 @@ msgstr "送信されませんでした。コマンドは1行で入力してく�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "送信されませんでした。再接続するか、ボットがこのコマンドを提供しているチャットで使ってください"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "送信されませんでした。/whisper はチャンネルで入力してください"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未サインイン"
