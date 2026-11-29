@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildGotoResults } from "../../../src/components/ui/QuickActions/gotoResults";
+import { settingsSectionTitle } from "../../../src/components/ui/QuickActions/pageTargets";
 import type { QuickActionContext } from "../../../src/components/ui/QuickActions/types";
+import type { SettingSearchResult } from "../../../src/lib/settings/types";
 import useStore from "../../../src/store";
 import type { Server } from "../../../src/types";
 
@@ -34,5 +36,29 @@ describe("buildGotoResults", () => {
       translate: (d) => d.message ?? d.id,
     }).map((r) => r.id);
     expect(ids).toContain("page-raw-log");
+  });
+
+  it.each([
+    ["backup", "data", "preferences.backup"],
+    ["custom css", "appearance", undefined],
+    ["bridge", "bridges", undefined],
+  ])("opens a searched %s setting in its own section", (query, section, id) => {
+    const results = buildGotoResults({
+      query,
+      servers: [server],
+      channelList: {},
+      context,
+      ownNick: "me",
+      translate: (d) => d.message ?? d.id,
+    }).filter((r) => r.type === "setting");
+    const match = results.find(
+      (r) =>
+        (r.data as SettingSearchResult).setting.category === section &&
+        (!id || (r.data as SettingSearchResult).setting.id === id),
+    );
+    expect(match).toBeTruthy();
+    expect(match?.description).toBe(
+      `Settings › ${settingsSectionTitle(section)}`,
+    );
   });
 });

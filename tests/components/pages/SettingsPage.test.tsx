@@ -169,13 +169,18 @@ describe("SettingsPage", () => {
     ).toBeTruthy();
   });
 
-  it("shows the ignore list under the privacy policy", () => {
+  it("shows the ignore list above the privacy policy", () => {
     const { container } = render(
       <SettingsPage page={{ kind: "settings", section: "privacy" }} />,
     );
-    expect(screen.getByText("Privacy Policy")).toBeTruthy();
+    const policy = screen.getByText("Privacy Policy");
+    const ignoreList = container.querySelector(
+      '[id="setting-preferences.ignoreList"]',
+    );
+    if (!ignoreList) throw new Error("ignore list row missing");
     expect(
-      container.querySelector('[id="setting-preferences.ignoreList"]'),
+      ignoreList.compareDocumentPosition(policy) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -184,22 +189,24 @@ describe("SettingsPage", () => {
       <SettingsPage page={{ kind: "settings", section: "media" }} />,
     );
     expect(
-      container.querySelector('[id="setting-preferences.userFilehost"]'),
-    ).toBeTruthy();
+      container.querySelectorAll('[id="setting-preferences.userFilehost"]'),
+    ).toHaveLength(1);
+    expect(
+      container.querySelectorAll('[id="setting-media.allowedHosts"]'),
+    ).toHaveLength(1);
   });
 
   it("shows no heading that repeats the section", () => {
     const { unmount } = render(
       <SettingsPage page={{ kind: "settings", section: "appearance" }} />,
     );
-    // the page title is the only heading with the section name
+    // we count headings by name because the page title must be the only one with the section name
     expect(screen.getAllByRole("heading", { name: "Appearance" })).toHaveLength(
       1,
     );
     expect(screen.getByRole("heading", { name: "Custom CSS" })).toBeTruthy();
     unmount();
     render(<SettingsPage page={{ kind: "settings", section: "chat" }} />);
-    // the page title is the only heading with the section name
     expect(screen.getAllByRole("heading", { name: "Chat" })).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Events" })).toBeTruthy();
   });

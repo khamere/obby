@@ -237,7 +237,7 @@ function runAppCommand(
       if (words.length === 0) {
         store.openPage({
           kind: "settings",
-          section: "preferences",
+          section: "privacy",
           highlight: "preferences.ignoreList",
           fromSearch: true,
         });
