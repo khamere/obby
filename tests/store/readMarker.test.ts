@@ -137,6 +137,102 @@ describe("read markers", () => {
     expect(channel()).toMatchObject({ unreadCount: 0, isMentioned: false });
   });
 
+  it("marks one server read, or every server, with its muted chats and the mentions of chats it can mark", async () => {
+    const { useStore, markreadSet, channel } = await boot({ selected: false });
+    const { muteChat, resetMutesForTests } = await import(
+      "../../src/lib/mutes"
+    );
+    resetMutesForTests();
+    const at =
+      (chatId: string, serverId = SERVER) =>
+      (m: Message) => ({
+        ...m,
+        channelId: chatId,
+        serverId,
+      });
+    const logged = (serverId: string, channelName: string) => ({
+      messageId: `${serverId}${channelName}`,
+      msgid: `${serverId}${channelName}`,
+      serverId,
+      channelId: "x",
+      channelName,
+      sender: "alice",
+      content: "tester: hi",
+      timestamp: new Date(BASE).toISOString(),
+      seen: false,
+    });
+    useStore.setState((state) => {
+      const [first] = state.servers;
+      const base = first.channels[0];
+      return {
+        servers: [
+          {
+            ...first,
+            channels: [
+              base,
+              { ...base, id: "chan-2", name: "#muted" },
+              { ...base, id: "chan-3", name: "#fresh", readMarker: undefined },
+            ],
+          },
+          {
+            ...first,
+            id: "other",
+            capabilities: [],
+            account: undefined,
+            channels: [{ ...base, id: "o-1", name: "#o", serverId: "other" }],
+          },
+        ],
+        messages: {
+          ...state.messages,
+          [`${SERVER}-chan-2`]: [message(1), message(2)].map(at("chan-2")),
+          [`${SERVER}-chan-3`]: [message(1), message(2)].map(at("chan-3")),
+          "other-o-1": [message(1), message(2)].map(at("o-1", "other")),
+        },
+        mentionLog: [
+          logged(SERVER, "#chan"),
+          logged("other", "#o"),
+          logged(SERVER, "#Fresh"),
+        ],
+      };
+    });
+    muteChat(SERVER, { kind: "channel", name: "#muted" }, null);
+    const chat = (serverId: string, id: string) =>
+      useStore
+        .getState()
+        .servers.find((s) => s.id === serverId)
+        ?.channels.find((c) => c.id === id);
+    expect(chat(SERVER, "chan-2")?.unreadCount).toBe(1);
+    expect(chat("other", "o-1")?.unreadCount).toBe(1);
+
+    useStore.getState().markAllRead(SERVER);
+
+    expect(markreadSet.mock.calls.map(([, target]) => target).sort()).toEqual([
+      "#chan",
+      "#muted",
+    ]);
+    expect(channel().unreadCount).toBe(0);
+    expect(chat(SERVER, "chan-2")?.unreadCount).toBe(0);
+    expect(chat("other", "o-1")?.unreadCount).toBe(1);
+    expect(
+      useStore.getState().mentionLog.map((m) => [m.serverId, m.seen]),
+    ).toEqual([
+      [SERVER, true],
+      ["other", false],
+      [SERVER, false],
+    ]);
+
+    useStore.getState().markAllRead();
+
+    expect(chat("other", "o-1")?.unreadCount).toBe(0);
+    expect(markreadSet).toHaveBeenCalledTimes(2);
+    expect(useStore.getState().mentionLog.map((m) => m.seen)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    resetMutesForTests();
+  });
+
   it("puts the new messages line above the first message from someone else after the marker", async () => {
     const { helpers } = await boot({ selected: false });
     const messages = [message(1), message(2, "tester"), message(3)];
@@ -832,7 +928,7 @@ describe("read markers", () => {
       servers: state.servers.map((server) => ({ ...server, privateChats })),
     }));
     const find = vi.spyOn(privateChats, "find");
-    useStore.setState({ rawLog: { [SERVER]: [] } });
+    useStore.setState({ channelList: { [SERVER]: [] } });
     expect(find).not.toHaveBeenCalled();
   });
 
@@ -933,6 +1029,30 @@ describe("read markers", () => {
     });
 
     expect(channel()).toMatchObject({ unreadCount: 1, isMentioned: false });
+  });
+
+  it("keeps the counts of a muted channel and shows them once it is unmuted", async () => {
+    const { useStore, channel } = await boot({ selected: false });
+    const { muteChat, unmuteChat, resetMutesForTests } = await import(
+      "../../src/lib/mutes"
+    );
+    const { chatUnread } = await import("../../src/lib/unreadMentions");
+    resetMutesForTests();
+    muteChat(SERVER, { kind: "channel", name: "#chan" }, null);
+    useStore.setState({
+      messages: {
+        [KEY]: [message(1), { ...message(2), mentioned: ["tester"] }],
+      },
+    });
+    expect(channel()).toMatchObject({
+      unreadCount: 1,
+      mentionCount: 1,
+      isMentioned: true,
+    });
+    expect(chatUnread(SERVER, channel())).toEqual({ unread: 0, mentions: 0 });
+    unmuteChat(SERVER, { kind: "channel", name: "#chan" });
+    expect(chatUnread(SERVER, channel())).toEqual({ unread: 1, mentions: 1 });
+    resetMutesForTests();
   });
 
   it("marks a chat read when the user leaves it before the marker would go out", async () => {

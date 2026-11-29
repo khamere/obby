@@ -83,8 +83,14 @@ export function handleBouncerFail(
   parv: string[],
 ): void {
   // parv = [ "BOUNCER", code, subcommand, ...context, description ]
-  const [, code, subcommand, ...rest] = parv;
+  const [, code] = parv;
   if (!code) return;
+  // soju refuses a BIND to an unknown network at registration with no
+  // subcommand: FAIL BOUNCER INVALID_NETID <netid> :<description>.
+  const hasNoSubcommand = code === "INVALID_NETID" && parv.length === 4;
+  const [subcommand, ...rest] = hasNoSubcommand
+    ? ["", ...parv.slice(2)]
+    : parv.slice(2);
   const description = rest.length > 0 ? rest[rest.length - 1] : "";
   const context = rest.slice(0, -1);
   // Helpful destructured fields for the common cases.

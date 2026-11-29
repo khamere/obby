@@ -1,7 +1,13 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useState } from "react";
-import { type EventGroup, getEventGroupTooltip } from "../../lib/eventGrouping";
+import { FaChevronDown, FaChevronRight } from "react-icons/fa";
+import { useIsTouchInput } from "../../hooks/useIsTouchInput";
+import {
+  type EventGroup,
+  getEventFloodSummary,
+  getEventGroupTooltip,
+} from "../../lib/eventGrouping";
 import ircClient from "../../lib/ircClient";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { nickColor } from "../../lib/nickColor";
@@ -159,5 +165,50 @@ export const CollapsedEventMessage: React.FC<CollapsedEventMessageProps> = ({
         {formatTime(eventGroup.timestamp)}
       </div>
     </div>
+  );
+};
+
+interface EventFloodRowProps {
+  group: EventGroup;
+  isExpanded: boolean;
+  onToggle: (row: HTMLButtonElement) => void;
+}
+
+// One row for a flood of joins, parts and quits; it expands to the single rows.
+// The button is the row's outermost element, so its offsetTop is measured
+// against the message list, which holding the row in place relies on.
+export const EventFloodRow: React.FC<EventFloodRowProps> = ({
+  group,
+  isExpanded,
+  onToggle,
+}) => {
+  const { i18n } = useLingui();
+  const isTouchInput = useIsTouchInput();
+  const time = new Intl.DateTimeFormat(i18n.locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(group.timestamp);
+  const Chevron = isExpanded ? FaChevronDown : FaChevronRight;
+  return (
+    <button
+      type="button"
+      data-event-flood
+      aria-expanded={isExpanded}
+      onClick={(e) => onToggle(e.currentTarget)}
+      className={`flex w-full items-center px-4 py-1 mt-2 text-left hover:bg-discord-dark-500 transition-colors duration-75 ${isTouchInput ? "min-h-11" : ""}`}
+    >
+      <span className="flex-shrink-0 mr-3 w-3 flex items-center justify-center text-discord-text-muted">
+        <Chevron className="w-3 h-3" aria-hidden />
+      </span>
+      <span className="flex-1 min-w-0 break-words text-sm italic text-discord-text-muted">
+        {getEventFloodSummary(group.floodCounts ?? [])}
+      </span>
+      <span className="flex-shrink-0 ml-2 text-sm text-discord-text-link">
+        {isExpanded ? <Trans>Show less</Trans> : <Trans>Show more</Trans>}
+      </span>
+      <span className="flex-shrink-0 opacity-70 text-xs text-discord-text-muted ml-2">
+        {time}
+      </span>
+    </button>
   );
 };
