@@ -1873,6 +1873,7 @@ msgstr "Copiato"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Copia non riuscita, seleziona per riprovare"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Copia non riuscita, tocca per riprovare"
@@ -5613,6 +5615,7 @@ msgstr "Salva"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Salva tutto ciò che Obby conserva in questo browser in un file protetto da password, o reimporta un file salvato."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Salvataggio fallito: {msg}"
@@ -6398,6 +6401,11 @@ msgstr "Interrompi la trasmissione"
 msgid "Stop video"
 msgstr "Interrompi video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Lo spazio di archiviazione è pieno. Rimuovi lo sfondo della chat o il CSS personalizzato."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Password salvate"
@@ -6667,6 +6675,10 @@ msgstr "Studio temi"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Non c'è abbastanza spazio libero per l'aggiornamento."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Questo backup è troppo grande per lo spazio di archiviazione di questo browser. Non è stato modificato nulla."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

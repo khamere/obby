@@ -89,24 +89,27 @@ const LoginSection: React.FC<{
   const defaultAccount =
     ircClient.getNick(serverId) || serverConfig.nickname || undefined;
 
-  const saveConfig = (config: Partial<ServerConfig>): void => {
-    updateServer(serverId, config);
+  const saveConfig = (config: Partial<ServerConfig>): boolean => {
+    if (!updateServer(serverId, config)) return false;
     setServerConfig(loadServerConfig(serverId));
     setSaslPassword("");
     setPassword("");
+    return true;
   };
 
   const logIn = (): void => {
     const storedSaslPassword = encodeStoredSaslPassword(saslPassword);
     setIsPasswordUnencodable(storedSaslPassword === null);
     if (storedSaslPassword === null) return;
-    saveConfig({
+    const isSaved = saveConfig({
       saslAccountName: account.trim() || defaultAccount,
       ...(saslPassword
         ? { saslPassword: storedSaslPassword, saslEnabled: true }
         : {}),
       ...(password ? { password } : {}),
     });
+    // A reconnect reads the credentials from storage, so it would log in with the old ones.
+    if (!isSaved) return;
     if (server?.isDisabled) setServerEnabled(serverId, true);
     else reconnectServer(serverId);
   };
@@ -337,7 +340,7 @@ const ServerSettingsPage: React.FC<PageProps<"serverSettings">> = ({
         oauth: draft.oauth,
         accentColor: draft.accentColor || "",
       };
-      updateServer(page.serverId, updatedConfig);
+      if (!updateServer(page.serverId, updatedConfig)) return;
       const saved: Draft = {
         ...draft,
         operName: draft.forgetOperCredentials ? "" : draft.operName,

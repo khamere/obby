@@ -27,12 +27,12 @@ Grab the latest version for your platform from [https://github.com/obbyworld/obb
 
 ### Mobile
 
-- **Android**: `Obby-*.apk` (unsigned - follow [this guide](https://developer.android.com/studio/run/install-apk))
+- **Android**: `Obby-*.apk`, signed with the release key (to install it outside Google Play, follow [this guide](https://developer.android.com/studio/run/install-apk))
 - **iOS**: `Obby-*-unsigned.ipa` (use [LiveContainer](https://github.com/LiveContainer/LiveContainer) or [AltStore](https://altstore.io/))
 
 ### Web
 
-- `Obby-*-web.zip` - Unzip and open `dist/index.html` in your browser
+- `Obby-*-web.zip` - Unzip and serve the `dist` folder with a static web server. Opening `dist/index.html` straight from disk shows a blank page.
 
 ## Debian/Ubuntu/ZorinOS Prerequisites
 

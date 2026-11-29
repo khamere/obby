@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useState } from "react";
 import { FaCheck, FaCopy, FaExternalLinkAlt } from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import { revealHiddenChars } from "../../lib/hiddenChars";
 import { ConfirmDialog } from "../../lib/modal/ConfirmDialog";
 import { openExternalUrl } from "../../lib/openUrl";
@@ -27,7 +28,8 @@ const ExternalLinkWarningModal: React.FC<ExternalLinkWarningModalProps> = ({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(url).then(() => {
+    copyToClipboard(url).then((isCopied) => {
+      if (!isCopied) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });

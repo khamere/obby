@@ -1873,6 +1873,7 @@ msgstr "Kopioitu"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopiointi epäonnistui, valitse uudelleen yrittämiseksi"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopiointi epäonnistui, napauta uudelleen yrittämiseksi"
@@ -5613,6 +5615,7 @@ msgstr "Tallenna"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Tallenna kaikki, mitä Obby säilyttää tässä selaimessa, salasanalla suojattuun tiedostoon, tai palauta tallennettu tiedosto."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Tallennus epäonnistui: {msg}"
@@ -6398,6 +6401,11 @@ msgstr "Lopeta suoratoisto"
 msgid "Stop video"
 msgstr "Pysäytä video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Tallennustila on täynnä. Poista keskustelun tausta tai oma CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Tallennetut salasanat"
@@ -6667,6 +6675,10 @@ msgstr "Teemastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Päivitykselle ei ole tarpeeksi vapaata tilaa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tämä varmuuskopio on liian suuri tämän selaimen tallennustilaan. Mitään ei muutettu."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

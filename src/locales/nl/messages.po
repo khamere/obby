@@ -1873,6 +1873,7 @@ msgstr "Gekopieerd"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopie mislukt, selecteer om opnieuw te proberen"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopie mislukt, tik om opnieuw te proberen"
@@ -5613,6 +5615,7 @@ msgstr "Opslaan"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Sla alles wat Obby in deze browser bewaart op in een met wachtwoord beveiligd bestand, of zet een opgeslagen bestand terug."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Opslaan mislukt: {msg}"
@@ -6398,6 +6401,11 @@ msgstr "Stop met streamen"
 msgid "Stop video"
 msgstr "Video stoppen"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "De opslag is vol. Verwijder de chatachtergrond of eigen CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Opgeslagen wachtwoorden"
@@ -6667,6 +6675,10 @@ msgstr "Themastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Er is niet genoeg vrije ruimte voor de update."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Deze back-up is te groot voor de opslag van deze browser. Er is niets gewijzigd."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

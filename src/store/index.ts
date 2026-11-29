@@ -1,5 +1,7 @@
+import { t } from "@lingui/core/macro";
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
+import { NARROW_VIEW_QUERY } from "../hooks/useMediaQuery";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
 import { BOT_TOOLS_TAG, encodeBotToolsValue } from "../lib/botTools";
 import { encodeBouncerAttrs } from "../lib/bouncerAttrs";
@@ -131,8 +133,6 @@ import type {
   SidePane,
   UISelections,
 } from "./types";
-
-const NARROW_VIEW_QUERY = "(max-width: 768px)";
 
 // Namespace UUID for generating deterministic channel/chat IDs
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
@@ -345,6 +345,17 @@ function closeServerConnections(serverIds: Iterable<string>): void {
   }
 }
 export const saveServersToLocalStorage = storage.servers.save;
+
+// A change the browser cannot store lasts only until the next reload, so we tell the user.
+function notifyStorageFull(): void {
+  useStore.getState().addGlobalNotification({
+    type: "warn",
+    command: storage.STORAGE_FULL_COMMAND,
+    code: "",
+    message: storage.STORAGE_FULL_COMMAND,
+    serverId: "",
+  });
+}
 export const loadSavedMetadata = storage.metadata.load;
 const saveMetadataToLocalStorage = storage.metadata.save;
 const loadSavedGlobalSettings = storage.settings.load;
@@ -1206,7 +1217,7 @@ export interface AppState {
   ) => void;
   selectChannel: (
     channelId: string | null,
-    options?: { navigate?: boolean },
+    options?: { navigate?: boolean; hasSentJoin?: boolean },
   ) => void;
   selectPrivateChat: (
     privateChatId: string | null,
@@ -1222,7 +1233,7 @@ export interface AppState {
   connectToSavedServers: () => void; // New action to load servers from localStorage
   reconnectServer: (serverId: string) => Promise<void>; // Reconnect to an existing server
   deleteServer: (serverId: string) => void; // New action to delete a server
-  updateServer: (serverId: string, config: Partial<ServerConfig>) => void; // Update server configuration
+  updateServer: (serverId: string, config: Partial<ServerConfig>) => boolean; // Update server configuration; false when storage refused it
   setServerEnabled: (serverId: string, isEnabled: boolean) => void;
   capAck: (serverId: string, key: string, capabilities: string) => void; // Handle CAP ACK
   // UI actions
@@ -1753,7 +1764,10 @@ const useStore = create<AppState>((set, get) => ({
         const idx = pre.findIndex((s) => s.id === existingSavedServer.id);
         if (idx !== -1) {
           pre[idx] = { ...pre[idx], oauth: oauthConfig };
-          saveServersToLocalStorage(pre);
+          if (!saveServersToLocalStorage(pre))
+            throw new Error(
+              t`Storage is full. Remove the chat background or custom CSS.`,
+            );
         }
       }
       const oauthBearerEnabled = !!(
@@ -1805,7 +1819,7 @@ const useStore = create<AppState>((set, get) => ({
         addedAt: savedServer?.addedAt || Date.now(),
         oauth: mergedOauth ?? savedServer?.oauth,
       });
-      saveServersToLocalStorage(updatedServers);
+      if (!saveServersToLocalStorage(updatedServers)) notifyStorageFull();
 
       set((state) => {
         const existingServerIndex = state.servers.findIndex(
@@ -2875,11 +2889,16 @@ const useStore = create<AppState>((set, get) => ({
         // are commonly orphaned across restarts -- the cost of an
         // extra JOIN line is nothing compared to the 401 the user
         // sees today.
+        // A channel the caller has just sent JOIN for also has no members yet, so we send no second JOIN for it.
         if (
           channelName &&
           server &&
           !ch?.needsKey &&
-          !leftReasonOf(server.id, channelName)
+          !leftReasonOf(server.id, channelName) &&
+          !options?.hasSentJoin &&
+          !ircClient.joinsDuringReady
+            .get(server.id)
+            ?.has(channelName.toLowerCase())
         ) {
           const isVoiceOrStream =
             channelName.startsWith("^") || channelName.startsWith("$");
@@ -2892,6 +2911,10 @@ const useStore = create<AppState>((set, get) => ({
             ircClient.isCapNegotiationComplete(server.id)
           ) {
             ircClient.sendRaw(server.id, `JOIN ${channelName}`);
+            // The client rejoins held channels after registering, so we record this JOIN for it to skip.
+            ircClient.joinsDuringReady
+              .get(server.id)
+              ?.add(channelName.toLowerCase());
           }
         }
 
@@ -3692,7 +3715,11 @@ const useStore = create<AppState>((set, get) => ({
 
     if (serverIndex !== -1) {
       savedServers[serverIndex] = { ...savedServers[serverIndex], ...config };
-      saveServersToLocalStorage(savedServers);
+      // The connection code reads the server from storage, so we act on no change it does not hold.
+      if (!saveServersToLocalStorage(savedServers)) {
+        notifyStorageFull();
+        return false;
+      }
     }
     // A bouncer network left dialling an address its bouncer no longer has would retry there, so we close it.
     const moved = savedServers[serverIndex];
@@ -3715,6 +3742,7 @@ const useStore = create<AppState>((set, get) => ({
         };
       });
     }
+    return true;
   },
 
   setServerEnabled: (serverId, isEnabled) => {
@@ -4684,63 +4712,33 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   updateGlobalSettings: (settings: Partial<GlobalSettings>) => {
+    let saved = true;
     set((state) => {
       const newGlobalSettings = {
         ...state.globalSettings,
         ...settings,
       };
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
+      saved = saveGlobalSettingsToLocalStorage(newGlobalSettings);
       return {
         globalSettings: newGlobalSettings,
       };
     });
+    if (!saved) notifyStorageFull();
   },
 
   // Ignore list actions
   addToIgnoreList: (pattern: string) => {
-    set((state) => {
-      const trimmedPattern = pattern.trim();
-      if (
-        !trimmedPattern ||
-        state.globalSettings.ignoreList.includes(trimmedPattern)
-      ) {
-        return state;
-      }
-
-      const newIgnoreList = [
-        ...state.globalSettings.ignoreList,
-        trimmedPattern,
-      ];
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    const trimmedPattern = pattern.trim();
+    const { ignoreList } = get().globalSettings;
+    if (!trimmedPattern || ignoreList.includes(trimmedPattern)) return;
+    get().updateGlobalSettings({
+      ignoreList: [...ignoreList, trimmedPattern],
     });
   },
 
   removeFromIgnoreList: (pattern: string) => {
-    set((state) => {
-      const newIgnoreList = state.globalSettings.ignoreList.filter(
-        (p) => p !== pattern,
-      );
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    get().updateGlobalSettings({
+      ignoreList: get().globalSettings.ignoreList.filter((p) => p !== pattern),
     });
   },
 
@@ -4960,7 +4958,7 @@ const useStore = create<AppState>((set, get) => ({
         isBouncerControl: false,
         addedAt: Date.now(),
       });
-      storage.servers.save(savedServers);
+      if (!storage.servers.save(savedServers)) notifyStorageFull();
     }
 
     // Seed an in-memory Server row in "connecting" state so the UI
