@@ -1425,6 +1425,9 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
       pendingRequests.delete(key);
       setLoading(serverId, key.slice(serverId.length + 1), false);
     }
+    // With local history off we track no request, so we end the loading of every chat the closed socket left waiting.
+    for (const target of chatsLoadingUntracked(store, serverId, undefined))
+      setLoading(serverId, target, false);
   });
 }
 

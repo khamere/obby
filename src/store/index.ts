@@ -3226,6 +3226,10 @@ const useStore = create<AppState>((set, get) => ({
         // and an unknown peer must stay messageable.
         isOnline: undefined,
         isAway: false,
+        // The read marker can answer before the first page, so the chat waits for that page to place its unread line.
+        ...(server.isConnected &&
+          server.capabilities?.includes("draft/chathistory") &&
+          !server.isBouncerControl && { isLoadingHistory: true }),
       };
 
       // Check if we already have user info from channels
