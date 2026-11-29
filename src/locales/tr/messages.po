@@ -7132,6 +7132,10 @@ msgstr "Bu mesaj şifrelenmemişti. Bu kişinin şifreleme kullanmayan başka bi
 msgid "This network"
 msgstr "Bu ağ"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Bu ağın dosya sunucusu yok. Kendi sunucunuzu Ayarlar > Medya > Dosya yüklemeleri bölümünden ekleyin."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Bu pakette henüz emoji yok. Yukarıdan bir tane ekleyin."

@@ -7132,6 +7132,10 @@ msgstr "Acest mesaj nu a fost criptat. Poate proveni de la un alt client al aces
 msgid "This network"
 msgstr "Această rețea"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Această rețea nu are o gazdă de fișiere. Adaugă-ți propria gazdă în Setări > Media > Încărcare fișiere."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Acest pachet nu are încă emoji. Adaugă unul mai sus."

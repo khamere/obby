@@ -7132,6 +7132,10 @@ msgstr "Ce message n'était pas chiffré. Il provient peut-être d'un autre de l
 msgid "This network"
 msgstr "Ce réseau"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Ce réseau n'a pas d'hébergeur de fichiers. Ajoutez le vôtre dans Paramètres > Médias > Envoi de fichiers."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Ce pack ne contient pas encore d'emoji. Ajoutez-en un ci-dessus."
