@@ -55,3 +55,58 @@ describe("vite build options for Tauri", () => {
     });
   });
 });
+
+function chunksFor(ids: string[]): Record<string, string | null> {
+  const configUrl = pathToFileURL(path.resolve("vite.config.ts")).href;
+  const output = execFileSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--no-warnings",
+      "--input-type=module",
+      "-e",
+      `const { default: config } = await import(${JSON.stringify(configUrl)});
+       const { build } = config({ command: "build", mode: "production" });
+       const chunkOf = build.rollupOptions.output.manualChunks;
+       const ids = ${JSON.stringify(ids)};
+       console.log(JSON.stringify(Object.fromEntries(ids.map((id) => [id, chunkOf(id) ?? null]))));`,
+    ],
+    { encoding: "utf8" },
+  );
+  return JSON.parse(output.trim().split("\n").pop() ?? "{}");
+}
+
+describe("vite vendor chunks", () => {
+  it("assigns every file of a vendor package, entry points such as react-dom/client included", () => {
+    const nm = "/app/node_modules";
+    expect(
+      chunksFor([
+        `${nm}/react/index.js`,
+        `${nm}/react-dom/client.js`,
+        `${nm}/react-dom/cjs/react-dom-client.production.js`,
+        `${nm}/scheduler/index.js`,
+        `${nm}/react-router/dist/development/index.mjs`,
+        `${nm}/react-router-dom/dist/index.mjs`,
+        `${nm}/zustand/esm/react/shallow.mjs`,
+        `${nm}/marked/lib/marked.esm.js`,
+        `${nm}/react-icons/fa/index.mjs`,
+        `${nm}/emoji-picker-react/dist/emoji-picker-react.esm.js`,
+        `${nm}/@tauri-apps/api/core.js`,
+        "/app/src/main.tsx",
+      ]),
+    ).toEqual({
+      [`${nm}/react/index.js`]: "vendor-react",
+      [`${nm}/react-dom/client.js`]: "vendor-react",
+      [`${nm}/react-dom/cjs/react-dom-client.production.js`]: "vendor-react",
+      [`${nm}/scheduler/index.js`]: "vendor-react",
+      [`${nm}/react-router/dist/development/index.mjs`]: "vendor-react",
+      [`${nm}/react-router-dom/dist/index.mjs`]: "vendor-react",
+      [`${nm}/zustand/esm/react/shallow.mjs`]: "vendor-zustand",
+      [`${nm}/marked/lib/marked.esm.js`]: "vendor-markdown",
+      [`${nm}/react-icons/fa/index.mjs`]: null,
+      [`${nm}/emoji-picker-react/dist/emoji-picker-react.esm.js`]: null,
+      [`${nm}/@tauri-apps/api/core.js`]: null,
+      "/app/src/main.tsx": null,
+    });
+  });
+});
