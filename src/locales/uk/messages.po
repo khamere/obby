@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# елемент} few {# елементи} many {# ел
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# ключ} few {# ключі} many {# ключів} other {# ключів}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# мережа — виберіть, до якої приєднатися} few {# мережі — виберіть, до якої приєднатися} many {# мереж — виберіть, до якої приєднатися} other {# мережі — виберіть, до якої приєднатися}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} запрошує вас зіграти."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} без активності"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} мереж{1} — виберіть одну, щоб приєднатися"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -213,6 +212,10 @@ msgstr "{nick} не відповів(ла) на запит шифрування.
 msgid "{nick} ended encryption."
 msgstr "{nick} завершив(ла) шифрування."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} не в мережі. Ваше повідомлення не надіслано."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} надсилає зашифровані повідомлення, які цей пристрій не може розшифрувати. Запустіть шифрування знову, щоб їх прочитати."
@@ -323,6 +326,22 @@ msgstr "*канал*"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*spam*"
 msgstr "*спам*"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE не приймається для цього каналу."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK у каналі вимкнено."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK не приймається на цьому каналі."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE до каналу відхиляється."
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
@@ -490,6 +509,10 @@ msgstr "Прийняти новий ключ"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "Контроль доступу"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "Контроль доступу"
 
 #: src/lib/mediaDevices.ts
@@ -815,6 +838,10 @@ msgstr "Android відхилив оновлення, бо його підпис�
 msgid "Anonymous Analytics:"
 msgstr "Анонімна аналітика:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Будь-який IdP, що публікує /.well-known/openid-configuration і видає токени доступу JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Застосунок"
@@ -890,18 +917,9 @@ msgid "Audio Processing"
 msgstr "Обробка аудіо"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Автентифікуватися як IRC-оператор для адміністративного доступу"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Автентифікуватися зараз"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Автентифікуватися під час підключення"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +956,6 @@ msgstr "Автоматичне закриття через {secondsLeft}с"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Автоматично регулювати гучність мікрофона"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Автоматично автентифікуватися як оператор при підключенні"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1089,6 +1103,10 @@ msgstr "Перед завантаженням зображення видаля�
 msgid "Biometric / security key"
 msgstr "Біометрія / ключ безпеки"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Блокувати кольорові коди"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Блокувати коди кольорів (+c)"
@@ -1096,6 +1114,10 @@ msgstr "Блокувати коди кольорів (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Блокувати команди CTCP у каналі"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Блокувати CTCP"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1160,6 +1182,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Правила мостів"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Користувачі через мости"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1181,6 +1207,10 @@ msgstr "Браузер не надає WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Браузери показують ваші динаміки лише після того, як ви дозволите доступ до мікрофона або камери. Нічого не записується."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Вбудований профіль захисту від флуду. Використовуйте один із: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1333,6 +1363,10 @@ msgstr "Попередній перегляд аватара каналу"
 msgid "Channel behavior"
 msgstr "Поведінка каналу"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Поведінка каналу"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Канальний бот, лише в каналах, до яких приєднано"
@@ -1346,6 +1380,10 @@ msgstr "Напів-оператор каналу"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Канал перейменовано з {oldName} на {newName} користувачем {user}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Історія каналу"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Історія каналу (+H)"
@@ -1353,6 +1391,10 @@ msgstr "Історія каналу (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Інформація про канал"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Канал позначено як приватний."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1362,6 +1404,10 @@ msgstr "Ключ каналу"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Ключ каналу (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Переспрямування каналу"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1387,8 +1433,16 @@ msgstr "Оператор каналу"
 msgid "Channel Owner"
 msgstr "Власник каналу"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Канал зберігається, навіть коли порожній (встановлюють лише IRC-оператори)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Властивості каналу"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Властивості каналу"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1544,6 +1598,10 @@ msgstr "Виберіть камеру й перегляньте, що вона �
 msgid "Choose your microphone and preview its input level"
 msgstr "Виберіть мікрофон і перегляньте рівень вхідного сигналу"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "Чистий вихід під час закриття застосунку: ви залишаєте всі канали, а сервер одразу забуває вашу сесію."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1602,6 +1660,22 @@ msgstr "клієнт"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Client"
 msgstr "Клієнт"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID клієнта"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID клієнта з console.cloud.google.com -> APIs & Services -> Credentials. На сервері: jwks-file з https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID клієнта з github.com/settings/developers. Непрозорі токени; серверу потрібен oauth-provider з userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "Вкажіть ID клієнта."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
@@ -1755,6 +1829,10 @@ msgstr "Налаштувати"
 msgid "Configure notification sounds and highlights"
 msgstr "Налаштувати звуки сповіщень та виділення"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Налаштовано адміністратором вашої мережі."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
 msgstr "Підтвердити застосунок-автентифікатор"
@@ -1799,6 +1877,14 @@ msgstr "Підключіться до сервера, щоб керувати н
 msgid "Connect to the server to list its channels."
 msgstr "Підключіться до сервера, щоб побачити його канали."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "Підключіться до цього сервера, щоб змінити збереження сесії."
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Підключено"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Підключено як гість"
@@ -1819,6 +1905,8 @@ msgid "Connecting..."
 msgstr "Підключення..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Підключення…"
 
@@ -1851,6 +1939,10 @@ msgstr "Контакт"
 msgid "Content filtering"
 msgstr "Фільтрація контенту"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Фільтрування вмісту"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Продовжити все одно"
@@ -1873,9 +1965,13 @@ msgstr "Скопійовано"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Копіювати"
 
@@ -1910,6 +2006,7 @@ msgid "Copy failed, select to retry"
 msgstr "Копіювання не вдалося, виберіть для повтору"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Копіювання не вдалося, торкніться для повтору"
@@ -2064,9 +2161,21 @@ msgstr "Створено раніше (хв тому)"
 msgid "Creating…"
 msgstr "Створення…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "Поточний"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "Поточний аватар"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "Зараз вимкнено"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "Зараз увімкнено"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -2076,6 +2185,7 @@ msgstr "Власний акцентний колір"
 msgid "Custom chat font name"
 msgstr "Назва власного шрифту чату"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Власний CSS"
@@ -2168,6 +2278,14 @@ msgstr "Стандартне повідомлення при позначенн�
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default Nickname"
 msgstr "Стандартний псевдонім"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Типово: <0>{redirectDefault}</0>. Зареєструйте цю адресу у своєму IdP."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Відкладені входи"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
@@ -2336,6 +2454,15 @@ msgstr "Відключитися від {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Відключитися від soju bouncer?"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Відключено"
+
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer відключено від {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Дослідити"
@@ -2364,6 +2491,7 @@ msgid "Display all server events in chat"
 msgstr "Відображати всі події сервера в чаті"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Відображуване ім'я"
 
@@ -2445,6 +2573,10 @@ msgstr "Перетягніть, щоб вибрати, що записати. Es
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Перетягніть, щоб перемістити"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Відкидати CTCP-повідомлення до каналу, крім ACTION (/me)."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2719,22 +2851,6 @@ msgstr "Введіть відображуване ім'я"
 msgid "Enter nickname..."
 msgstr "Введіть нік..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Введіть пароль оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Введіть пароль оператора..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Введіть ім'я оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Введіть ім'я користувача оператора..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Введіть параметри у форматі [rules]:seconds або створіть їх через «Налаштувати»."
@@ -2890,6 +3006,7 @@ msgstr "помилка"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Не вдалося завантажити аудіо"
 
@@ -2926,6 +3043,10 @@ msgstr "Файл не завантажено: шифрування перест�
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Файл не завантажено: ключ шифрування змінився. Перевірте новий ключ або завершіть шифрування, щоб завантажити без нього."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Завантаження файлів"
+
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"
 msgstr "Зображення з файлового хостингу"
@@ -2943,6 +3064,10 @@ msgstr "files.example.com або вставлене посилання"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Fill in {0}"
 msgstr "Заповніть {0}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Фільтрувати лайку"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
@@ -2981,6 +3106,10 @@ msgstr "Перше повідомлення для надсилання"
 msgid "Flood parameters (+f)"
 msgstr "Параметри флуду (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Профіль захисту від флуду"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Профіль флуду (+F)"
@@ -2991,6 +3120,11 @@ msgstr "Профіль флуду (+F)"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
+msgstr "Захист від флуду"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
 msgstr "Захист від флуду"
 
 #: src/components/ui/FloodSettingsModal.tsx
@@ -3060,6 +3194,10 @@ msgstr "Форматувати теми каналів"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Форматувати текст"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Переспрямовувати користувачів до цього каналу, якщо вони не можуть увійти (наприклад, через бан, ліміт або ключ)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3158,6 +3296,10 @@ msgstr "Сховати кольори"
 msgid "Hide comments"
 msgstr "Приховати коментарі"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Приховувати входи, доки користувач не заговорить. Корисно в жвавих каналах, щоб зменшити шум."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
 msgstr "Приховати канал зі списків LIST та NAMES."
@@ -3178,6 +3320,7 @@ msgstr "Історія"
 msgid "History disk limit"
 msgstr "Ліміт дискового простору для історії"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3248,6 +3391,10 @@ msgstr "Бездіяльний"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Якщо для {accountName} є підтверджена електронна пошта, код надіслано."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Якщо таблиця стилів приховує Obby, додайте ?nocss до адреси, щоб відкрити його без власного CSS, а потім виправте або видаліть таблицю стилів тут."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Список ігнорування"
@@ -3299,6 +3446,10 @@ msgstr "Інфо:"
 #: src/components/message/BotInvocationChip.tsx
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "Інформація про те, хто викликав цю команду, надається ботом, і сервер не може перевірити відправника."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "Використовується те, що налаштували оператори мережі. Більшість мереж типово залишають вас у мережі."
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
@@ -3390,16 +3541,15 @@ msgstr "IRC OP"
 msgid "IRC Operator"
 msgstr "IRC оператор"
 
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Лише IRC-оператори"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
 msgstr "Лише IRC-оператори (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Пароль IRC оператора"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Ім'я IRC оператора"
 
@@ -3412,9 +3562,25 @@ msgstr "IRC сервери:"
 msgid "is now known as **{newNick}**"
 msgstr "тепер відомий як **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Видавець: https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Видавець: https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL видавця"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "Вкажіть URL видавця."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Збережена історія чату залишиться на цьому пристрої. Додана знову мережа отримає її назад, лише якщо bouncer надасть їй той самий ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Збережена історія чату залишиться на цьому пристрої. Додана знову мережа з тим самим сервером, ніком та іменем користувача, що й у цієї, отримає її назад."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3492,6 +3658,10 @@ msgstr "Перейти до повідомлення"
 msgid "Jump to the oldest one"
 msgstr "Перейти до найстарішої"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — сервер перевіряє локально (Logto / Auth0 / Keycloak / Google id_token)"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
 msgstr "Зберігати історію чатів на цьому пристрої"
@@ -3538,6 +3708,7 @@ msgid "Kill User"
 msgstr "Відключити користувача"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Мова"
 
@@ -3578,6 +3749,10 @@ msgstr "Покинути канал"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "Залиште поле каналу порожнім для загального запрошення в мережу. Опис призначений лише для ваших записів — видимий лише вам у цьому списку."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "Виходити під час відключення"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -3708,6 +3883,8 @@ msgstr "Завантаження даних WHOIS..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -3734,6 +3911,7 @@ msgstr "Увійти"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Увійти знову"
 
@@ -3895,6 +4073,10 @@ msgstr "Учасники — {0}"
 #: src/components/layout/MemberList.tsx
 msgid "Members — {0} of {1}"
 msgstr "Учасники — {0} з {1}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Учасники не можуть змінювати нік, перебуваючи в каналі."
 
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
@@ -4093,6 +4275,10 @@ msgstr "Перемістити в папку"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Multiline on Shift+Enter"
 msgstr "Багаторядковий на Shift+Enter"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Має збігатися з блоком <0>oauth-provider \"name\"</0> на IRC-сервері (параметр <1>userinfo-url</1> в obbyircd)."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4344,6 +4530,10 @@ msgstr "Запрошень ще немає, додайте одне вище"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Запрошень ще немає, попросіть оператора каналу додати"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Без запрошень"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Без запрошень (+V)"
@@ -4352,9 +4542,17 @@ msgstr "Без запрошень (+V)"
 msgid "No key"
 msgstr "Без ключа"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Без кіків"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Без кіків (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Без KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4389,9 +4587,17 @@ msgstr "Немає відповідних повідомлень. Шукайте
 msgid "No microphone detected."
 msgstr "Мікрофон не виявлено."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Без зміни ніка"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Без зміни нікнеймів (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Без notice"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4445,6 +4651,7 @@ msgstr "Динамік не виявлено."
 msgid "No topic"
 msgstr "Без теми"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "Тема не встановлена"
@@ -4538,6 +4745,10 @@ msgstr "Не надіслано. Запишіть команду в один р�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Не надіслано. Перепідключіться або скористайтеся чатом, де бот пропонує цю команду"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Вхід не виконано"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Примітка: для зміни метаданих каналу потрібні права оператора (@) або вище. Зміни будуть видимі всім користувачам, які підтримують специфікацію METADATA."
@@ -4570,6 +4781,10 @@ msgstr "Ідентичність OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Вхід через OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4649,13 +4864,29 @@ msgstr "Раз на добу питає сторінку випусків про
 msgid "Online"
 msgstr "Онлайн"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Увійти можуть лише клієнти, підключені через TLS/SSL."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Підключатися лише до обраних вами серверів"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Увійти можуть лише IRC-оператори (встановлюють лише IRC-оператори)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Увійти можуть лише користувачі, що увійшли в обліковий запис (зареєстровані)."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Підтримуються лише захищені websocket-з'єднання"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Писати в канал можуть лише користувачі із зареєстрованим ніком. Незареєстровані все одно можуть увійти."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4664,6 +4895,10 @@ msgstr "Ой! Розрив мережі! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Оп"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Непрозорий — сервер звертається до userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -4746,6 +4981,8 @@ msgid "Open workflow"
 msgstr "Відкрити процес"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Облікові дані оператора"
 
@@ -4753,35 +4990,18 @@ msgstr "Облікові дані оператора"
 msgid "Oper name"
 msgstr "Ім'я оператора"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Ім'я оператора"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER під час підключення"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Оператор при підключенні"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
-msgstr "Пароль оператора"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
 msgstr "Пароль оператора"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Стати оператором"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Ім'я оператора"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -4872,6 +5092,10 @@ msgstr "Вставте CSS сюди або завантажте файл .css"
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Вставте сюди JSON із правилами або завантажте файл .json"
 
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Вставте URL свого тенанта, наприклад https://my-tenant.logto.app/oidc"
+
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
 msgstr "Вставте свій токен Zipline"
@@ -4920,9 +5144,17 @@ msgstr "очікує"
 msgid "People"
 msgstr "Люди"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Правила захисту від флуду для каналу. Формат: [N1c1[#action[Ntime]],...]:seconds. Якщо не впевнені, скористайтеся кнопкою «Налаштувати» у старому вигляді."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Постійний"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Постійний канал"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5044,7 +5276,7 @@ msgstr "Публікувати у сповіщеннях сервера відп
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "Налаштування"
+msgstr "Параметри"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5091,6 +5323,10 @@ msgstr "Політика конфіденційності"
 msgid "Privacy warning:"
 msgstr "Попередження про конфіденційність:"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Приватний канал"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
 msgstr "Приватний канал (+p)"
@@ -5112,6 +5348,10 @@ msgstr "Займенники"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Protected topic (+t)"
 msgstr "Захищена тема (+t)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Шаблон провайдера"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
@@ -5165,6 +5405,13 @@ msgstr "виконав"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Необроблений журнал"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Увійти знову через {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5266,6 +5513,10 @@ msgstr "Перепідключення. Відредагуйте з'єднанн
 msgid "Record Audio"
 msgstr "Записати аудіо"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Записувати історію каналу. Формат: max-lines:max-time (наприклад, 100:1d — 100 рядків або 1 день)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Записувати історію як max-lines:max-minutes. Залиште порожнім, щоб вимкнути."
@@ -5298,6 +5549,10 @@ msgstr "Відновлення не вдалося: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Червоний"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Власний URI переспрямування (необов’язково)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5338,6 +5593,14 @@ msgstr "Зареєстровані облікові дані"
 msgid "Registered nick required (+M)"
 msgstr "Потрібен зареєстрований нік (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Пишуть лише зареєстровані ніки"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Лише зареєстровані користувачі"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Лише зареєстровані користувачі (+R)"
@@ -5345,6 +5608,10 @@ msgstr "Лише зареєстровані користувачі (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Відхилити"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Відхиляти повідомлення з кольоровими кодами mIRC."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5383,6 +5650,7 @@ msgstr "Перезавантажте, щоб продовжити. Скопію�
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Видалити"
@@ -5478,6 +5746,10 @@ msgstr "Замінити й перезавантажити"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Замінювати лайливі слова на <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Замінювати задані лайливі слова на <censored> у повідомленнях до каналу."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5613,6 +5885,7 @@ msgstr "Зберегти"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Збережіть усе, що Obby зберігає в цьому браузері, у захищений паролем файл або поверніть збережений файл."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Помилка збереження: {msg}"
@@ -5664,6 +5937,10 @@ msgstr "Скануйте цей QR-код застосунком-автенти�
 #: src/components/ui/PluginsScreen.tsx
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Плануйте зустрічі й нагадуйте про них каналу заздалегідь."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Області доступу (через пробіл)"
 
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
@@ -5765,6 +6042,10 @@ msgstr "Секретний (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Безпечне з'єднання"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Потрібне захищене з'єднання"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -5976,11 +6257,20 @@ msgstr "Пароль сервера"
 msgid "Server Password (PASS)"
 msgstr "Пароль сервера (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Ім’я провайдера на сервері"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "Сервер відхилив запит ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Сервер повернув недійсний виклик WebAuthn."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Налаштування сервера"
@@ -6005,6 +6295,10 @@ msgstr "Сервери"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "Сеанс"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "Збереження сесії"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6235,9 +6529,22 @@ msgstr "Показується за повідомленнями, зберіга
 msgid "Sidebar background"
 msgstr "Тло бічної панелі"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Увійти через {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Увійдіть через провайдера, щоб прив'язати його до свого облікового запису. Потім ви зможете входити через нього під час наступних підключень (SASL OAUTHBEARER та IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Вийти"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6247,14 +6554,35 @@ msgstr "Не вдалося увійти, ви спілкуєтеся як гі�
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Не вдалося увійти. Перевірте ім’я облікового запису та пароль"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Вхід виконано"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Вхід виконано (термін дії токена минув)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Вхід виконано (токен спливе за ~{mins} хв)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Час входу"
 
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Виконується вхід…"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 msgstr "Вимикає все на цьому сервері, зокрема згадки й особисті повідомлення, і приховує його позначки непрочитаного."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Тихо вилучати кольорові коди з повідомлень замість їх відкидання."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6373,6 +6701,14 @@ msgstr "Статусні повідомлення"
 msgid "Stay connected in the background"
 msgstr "Залишатися на зв'язку у фоні"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "Залишатися в каналах"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "Залишайтеся в каналах навіть після відключення."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
@@ -6398,6 +6734,11 @@ msgstr "Зупинити трансляцію"
 msgid "Stop video"
 msgstr "Вимкнути відео"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Сховище заповнене. Видаліть тло чату або власний CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Збережені паролі"
@@ -6421,6 +6762,10 @@ msgstr "Строгий"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Строгий - більш агресивний захист"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Вилучати кольорові коди"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
@@ -6637,6 +6982,7 @@ msgstr "Сервер відхилив ваш вхід. Перевірте реж
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Сервер відхилив вхід. Виправте назву облікового запису або пароль, щоб підключитися"
 
@@ -6667,6 +7013,10 @@ msgstr "Студія тем"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Недостатньо вільного місця для оновлення."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Ця резервна копія завелика для сховища цього браузера. Нічого не змінено."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -6838,6 +7188,10 @@ msgstr "Перемкнути список учасників"
 msgid "Toggle Notifications"
 msgstr "Перемкнути сповіщення"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Тип токена"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "інструмент"
@@ -6992,6 +7346,10 @@ msgstr "Оновити"
 msgid "Update available"
 msgstr "Доступне оновлення"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Перевірка оновлень недоступна в цій збірці."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Не вдалося оновити. Спробуйте ще раз."
@@ -7066,6 +7424,7 @@ msgid "Use /{0}"
 msgstr "Використати /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Використовуйте назву без пробілів і ком"
 
@@ -7089,14 +7448,17 @@ msgstr "Використайте меншу таблицю стилів. Ця н
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Використовуйте щонайменше {PASSWORD_MIN_LENGTH} символів."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Використовуйте в паролі лише латинські символи"
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Входити через OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Використати фото"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "Як налаштовано на сервері"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
@@ -7133,6 +7495,10 @@ msgstr "Для кнопок, виділення та ваших підсвічу
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Використовується, поки вибрано цю мережу"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "Користувач"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
@@ -7410,6 +7776,10 @@ msgstr "Чим відшмагати (типово — великою форел�
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Що ви робите"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "Після відключення ви залишаєтеся в каналах як привид і можете продовжити з того ж місця, коли знову підключитеся з тим самим обліковим записом."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

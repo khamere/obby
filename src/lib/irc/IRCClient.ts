@@ -27,6 +27,7 @@ import {
   parseMessageTags,
 } from "../ircUtils";
 import {
+  byteLength,
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
@@ -73,6 +74,9 @@ export const LINE_BREAK = /\r\n?|\n/;
 const PING_INTERVAL_MS = 30_000;
 const PONG_TIMEOUT_MS = 10_000;
 const WAKE_PONG_TIMEOUT_MS = 5_000;
+const MONITOR_GATHER_MS = 250;
+// The bytes of targets in one MONITOR line, kept well inside the 512-byte line limit.
+const MONITOR_LINE_TARGET_BYTES_MAX = 400;
 const DEAD_SOCKET_CLOSE_WAIT_MS = 2_000;
 // The server echoes a CAP REQ in its answer behind its own name and our nick, so we keep the request well under the 512-byte line.
 const MAX_CAP_REQ_LINE = 400;
@@ -352,6 +356,12 @@ export interface EventMap {
     reason: string;
     label?: string;
   };
+  // The server refused a labelled send of ours without naming its target, as
+  // a bouncer does while its upstream network is down.
+  SEND_FAILED: BaseIRCEvent & {
+    label: string;
+    reason: string;
+  };
   RPL_YOURHOST: BaseIRCEvent & {
     serverName: string;
     version: string;
@@ -629,6 +639,10 @@ export interface EventMap {
     snomask?: string;
   };
   WHOIS_END: {
+    serverId: string;
+    nick: string;
+  };
+  NO_SUCH_NICK: {
     serverId: string;
     nick: string;
   };
@@ -1025,6 +1039,9 @@ export class IRCClient implements IRCClientContext {
       this.saslMechanisms.delete(server.id);
       server.capabilities = [];
       server.capabilityValues = undefined;
+      // MONITOR waits for this connection's own ISUPPORT, and a refused TAGMSG speaks only for the connection that refused it.
+      this.registered.delete(server.id);
+      this.tagmsgRefused.delete(server.id);
       // Network selection belongs to the session, not just its first socket.
       const bouncerNetid = this.bouncerBindings.get(server.id);
       if (bouncerNetid) this.pendingBouncerBind.set(server.id, bouncerNetid);
@@ -1052,8 +1069,9 @@ export class IRCClient implements IRCClientContext {
         !!(_saslAccountName && _saslPassword) || wantOauth,
       );
 
+      // Our user keeps its id across reconnects so the store can tell it is still the same connection's user.
       this.currentUsers.set(server.id, {
-        id: uuidv4(),
+        id: this.currentUsers.get(server.id)?.id ?? uuidv4(),
         username: nickname,
         isOnline: true,
         status: "online",
@@ -1070,6 +1088,8 @@ export class IRCClient implements IRCClientContext {
         //registerAllProtocolHandlers(this);
         this.welcomed.delete(server.id);
         this.loginRefused.delete(server.id);
+        // A server can start taking a key between connections, so each connection asks for every key again.
+        this.invalidMetadataKeys.delete(server.id);
 
         this.triggerEvent("rawLine", {
           serverId: server.id,
@@ -1220,6 +1240,7 @@ export class IRCClient implements IRCClientContext {
     this.serverConnectParams.delete(serverId);
     this.pendingMonitor.delete(serverId);
     this.tagmsgRefused.delete(serverId);
+    this.invalidMetadataKeys.delete(serverId);
     const server = this.servers.get(serverId);
     if (server) {
       server.isConnected = false;
@@ -1394,6 +1415,14 @@ export class IRCClient implements IRCClientContext {
 
   noteTagmsgRefused(serverId: string): void {
     this.tagmsgRefused.add(serverId);
+  }
+
+  // A key the server called invalid fails the same way on every request, so we stop asking for it.
+  private invalidMetadataKeys = new Map<string, Set<string>>();
+
+  noteInvalidMetadataKey(serverId: string, key: string): void {
+    const keys = this.invalidMetadataKeys.get(serverId) ?? new Set<string>();
+    this.invalidMetadataKeys.set(serverId, keys.add(key));
   }
 
   // A server can open the socket and still turn us away, so only its welcome restarts the retry delay.
@@ -2235,8 +2264,10 @@ export class IRCClient implements IRCClientContext {
 
   // Metadata commands
   metadataGet(serverId: string, target: string, keys: string[]): void {
-    const keysStr = keys.join(" ");
-    this.sendRaw(serverId, `METADATA ${target} GET ${keysStr}`);
+    const invalid = this.invalidMetadataKeys.get(serverId);
+    const wanted = keys.filter((key) => !invalid?.has(key));
+    if (wanted.length === 0) return;
+    this.sendRaw(serverId, `METADATA ${target} GET ${wanted.join(" ")}`);
   }
 
   metadataList(serverId: string, target: string): void {
@@ -2509,8 +2540,8 @@ export class IRCClient implements IRCClientContext {
 
   // MONITOR commands
   // Servers whose registration burst (ISUPPORT, MOTD) has finished, and the
-  // MONITOR targets asked for before that: whether the server supports
-  // MONITOR is only known from ISUPPORT, which arrives after the welcome.
+  // MONITOR targets not sent yet: whether the server supports MONITOR is
+  // only known from ISUPPORT, which arrives after the welcome.
   private registered = new Set<string>();
   private pendingMonitor = new Map<string, Set<string>>();
 
@@ -2518,35 +2549,71 @@ export class IRCClient implements IRCClientContext {
   finishRegistration(serverId: string): void {
     if (this.registered.has(serverId)) return;
     this.registered.add(serverId);
-    const pending = this.pendingMonitor.get(serverId);
-    this.pendingMonitor.delete(serverId);
-    if (pending?.size) this.monitorAdd(serverId, [...pending]);
+    this.sendPendingMonitor(serverId);
   }
 
   supportsMonitor(serverId: string): boolean {
     return this.isupportValues.get(serverId)?.has("MONITOR") ?? false;
   }
 
+  // Many private messages can open many chats at once, and a bouncer relays
+  // each MONITOR line upstream at its own pace while the rest of our lines
+  // wait, so we gather the targets of a moment into as few lines as we can.
   monitorAdd(serverId: string, targets: string[]): void {
     if (targets.length === 0) return;
-    if (!this.registered.has(serverId)) {
-      const pending = this.pendingMonitor.get(serverId) ?? new Set<string>();
-      for (const target of targets) pending.add(target);
-      this.pendingMonitor.set(serverId, pending);
-      return;
-    }
+    const pending = this.pendingMonitor.get(serverId) ?? new Set<string>();
+    const isFirstPending = pending.size === 0;
+    for (const target of targets) pending.add(target);
+    this.pendingMonitor.set(serverId, pending);
+    if (isFirstPending && this.registered.has(serverId))
+      setTimeout(() => this.sendPendingMonitor(serverId), MONITOR_GATHER_MS);
+  }
+
+  private sendPendingMonitor(serverId: string): void {
+    if (!this.registered.has(serverId)) return;
+    const pending = this.pendingMonitor.get(serverId);
+    this.pendingMonitor.delete(serverId);
     // A server without MONITOR would only answer "Unknown command".
-    if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR + ${targetsStr}`);
+    if (!pending?.size || !this.supportsMonitor(serverId)) return;
+    this.sendMonitorLines(serverId, "+", [...pending]);
   }
 
   monitorRemove(serverId: string, targets: string[]): void {
     const pending = this.pendingMonitor.get(serverId);
-    if (pending) for (const target of targets) pending.delete(target);
+    const removed = new Set(targets.map((target) => target.toLowerCase()));
+    for (const target of pending ?? [])
+      if (removed.has(target.toLowerCase())) pending?.delete(target);
     if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR - ${targetsStr}`);
+    this.sendMonitorLines(serverId, "-", targets);
+  }
+
+  // A server drops a MONITOR line longer than 512 bytes whole, and some ignore one naming more targets than NICKLEN, so we spread a long list over several lines.
+  private sendMonitorLines(
+    serverId: string,
+    op: "+" | "-",
+    targets: string[],
+  ): void {
+    const prefix = `MONITOR ${op} `;
+    const perLine =
+      Number(this.isupportValues.get(serverId)?.get("NICKLEN")) ||
+      Number.POSITIVE_INFINITY;
+    let line = "";
+    let count = 0;
+    for (const target of targets) {
+      const next = line ? `${line},${target}` : target;
+      if (
+        line &&
+        (count >= perLine || byteLength(next) > MONITOR_LINE_TARGET_BYTES_MAX)
+      ) {
+        this.sendRaw(serverId, prefix + line);
+        line = target;
+        count = 1;
+      } else {
+        line = next;
+        count += 1;
+      }
+    }
+    if (line) this.sendRaw(serverId, prefix + line);
   }
 
   monitorClear(serverId: string): void {

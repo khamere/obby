@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { NARROW_VIEW_QUERY } from "../../hooks/useMediaQuery";
 import { useMessageJump } from "../../hooks/useMessageJump";
 import {
   isScrolledToBottom,
@@ -1381,7 +1382,7 @@ export const ChannelMessageList = forwardRef<
     // biome-ignore lint/correctness/useExhaustiveDependencies: only scroll when messages change, not when isActive changes
     useEffect(() => {
       if (!isActive || isDetachedRef.current || isHoldingRef.current) return;
-      const isNarrowView = window.matchMedia("(max-width: 768px)").matches;
+      const isNarrowView = window.matchMedia(NARROW_VIEW_QUERY).matches;
       const isChatVisible =
         !isNarrowView || mobileViewActiveColumn === "chatView";
       if (wasAtBottomRef.current && isChatVisible) followNewMessages();

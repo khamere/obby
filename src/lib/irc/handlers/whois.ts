@@ -1,4 +1,5 @@
 import type { WhoisSession } from "../../../types";
+import { prefixSymbols } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 
 /** Reserved key under which we stash the synthesized "single-session"
@@ -149,6 +150,25 @@ export function handleWhoisEnd(
 ): void {
   const nick = parv[1];
   ctx.triggerEvent("WHOIS_END", { serverId, nick });
+}
+
+// ERR_NOSUCHNICK also answers a message or mode sent to a missing nick, so we still show it as a server reply.
+export function handleNoSuchNick(
+  ctx: IRCClientContext,
+  serverId: string,
+  source: string,
+  parv: string[],
+  mtags: Record<string, string> | undefined,
+): void {
+  const nick = parv[1];
+  if (nick) ctx.triggerEvent("NO_SUCH_NICK", { serverId, nick });
+  if (mtags?.batch) return;
+  ctx.triggerEvent("SERVER_REPLY", {
+    serverId,
+    source,
+    numeric: "401",
+    text: parv.slice(1).join(" "),
+  });
 }
 
 export function handleWhoisChannels(
@@ -455,9 +475,12 @@ export function handleWhoxReply(
   let opLevel = "";
   if (flags.length > 1) {
     const statusPart = flags.substring(1);
+    const ranks = prefixSymbols(
+      ctx.isupportValues.get(serverId)?.get("PREFIX"),
+    );
     opLevel = statusPart
       .split("")
-      .filter((char) => ["@", "+", "~", "%", "&"].includes(char))
+      .filter((char) => ranks.includes(char))
       .join("");
   }
 

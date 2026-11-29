@@ -84,14 +84,15 @@ const isCompleteColor = (color: string) =>
 
 const ColorField: React.FC<{
   value: string;
+  defaultColor?: string;
   onChange: (value: SettingValue) => void;
   placeholder?: string;
   disabled: boolean;
-}> = ({ value, onChange, placeholder, disabled }) => (
+}> = ({ value, defaultColor, onChange, placeholder, disabled }) => (
   <div className="flex items-center gap-2">
     <input
       type="color"
-      value={value || "#000000"}
+      value={value || defaultColor || "#000000"}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
       className="w-10 h-9 shrink-0 rounded-lg border-none cursor-pointer bg-transparent disabled:opacity-50"
@@ -100,7 +101,7 @@ const ColorField: React.FC<{
       value={value}
       onCommit={onChange}
       isComplete={isCompleteColor}
-      placeholder={placeholder ?? "#000000"}
+      placeholder={placeholder ?? defaultColor ?? "#000000"}
       disabled={disabled}
     />
   </div>
@@ -253,6 +254,11 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
       return (
         <ColorField
           value={(value as string) ?? ""}
+          defaultColor={
+            typeof setting.defaultValue === "string"
+              ? setting.defaultValue
+              : undefined
+          }
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}

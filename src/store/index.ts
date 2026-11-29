@@ -1,5 +1,7 @@
+import { t } from "@lingui/core/macro";
 import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import { create } from "zustand";
+import { NARROW_VIEW_QUERY } from "../hooks/useMediaQuery";
 import { expectAutoBack, forgetAutoAway } from "../lib/autoAway";
 import { BOT_TOOLS_TAG, encodeBotToolsValue } from "../lib/botTools";
 import { encodeBouncerAttrs } from "../lib/bouncerAttrs";
@@ -25,7 +27,7 @@ import {
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
 import { forgetServerMutes } from "../lib/mutes";
-import { encodeStoredSaslPassword } from "../lib/sasl/storedPassword";
+import { encodeStoredPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
 import { serializeSearchQuery } from "../lib/search/searchQuery";
 import type { SearchQuery, SearchScope } from "../lib/search/searchTypes";
@@ -91,6 +93,7 @@ import {
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
+  serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
 } from "./helpers";
 import { withLeftChannels } from "./leftChannelRows";
@@ -103,7 +106,11 @@ import {
 } from "./mentionLog";
 import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
-import { dropPacedRequest, sendNowIfQueued } from "./pacedRequests";
+import {
+  dropPacedRequest,
+  sendNowIfQueued,
+  sendOpenChatFirst,
+} from "./pacedRequests";
 import {
   markKeyedJoin,
   markPendingJoin,
@@ -127,8 +134,6 @@ import type {
   SidePane,
   UISelections,
 } from "./types";
-
-const NARROW_VIEW_QUERY = "(max-width: 768px)";
 
 // Namespace UUID for generating deterministic channel/chat IDs
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
@@ -341,6 +346,17 @@ function closeServerConnections(serverIds: Iterable<string>): void {
   }
 }
 export const saveServersToLocalStorage = storage.servers.save;
+
+// A change the browser cannot store lasts only until the next reload, so we tell the user.
+function notifyStorageFull(): void {
+  useStore.getState().addGlobalNotification({
+    type: "warn",
+    command: storage.STORAGE_FULL_COMMAND,
+    code: "",
+    message: storage.STORAGE_FULL_COMMAND,
+    serverId: "",
+  });
+}
 export const loadSavedMetadata = storage.metadata.load;
 const saveMetadataToLocalStorage = storage.metadata.save;
 const loadSavedGlobalSettings = storage.settings.load;
@@ -468,13 +484,7 @@ function loadSelectedServerId(): string | null {
 
 function serverSupportsMetadata(serverId: string): boolean;
 function serverSupportsMetadata(serverId: string): boolean {
-  const state = useStore.getState();
-  const server = state.servers.find((s) => s.id === serverId);
-  const supports =
-    server?.capabilities?.some(
-      (cap) => cap === "draft/metadata-2" || cap.startsWith("draft/metadata"),
-    ) ?? false;
-  return supports;
+  return serverSupportsMetadataIn(useStore.getState(), serverId);
 }
 
 // Check if a server supports multiline
@@ -1024,20 +1034,14 @@ export interface AppState {
     msgid: string,
     reason?: string,
   ) => void;
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => void;
   verifyAccount: (serverId: string, account: string, code: string) => void;
-  // Registers the nick we use. Returns false when we cannot store the password.
+  // Registers the nick we use.
   claimNick: (
     serverId: string,
     account: string,
     email: string,
     password: string,
-  ) => boolean;
+  ) => void;
   verifyNickClaim: (serverId: string, code: string) => void;
   hideNickPrompt: (serverId: string) => void;
   // 2FA actions
@@ -1202,7 +1206,7 @@ export interface AppState {
   ) => void;
   selectChannel: (
     channelId: string | null,
-    options?: { navigate?: boolean },
+    options?: { navigate?: boolean; hasSentJoin?: boolean },
   ) => void;
   selectPrivateChat: (
     privateChatId: string | null,
@@ -1218,7 +1222,7 @@ export interface AppState {
   connectToSavedServers: () => void; // New action to load servers from localStorage
   reconnectServer: (serverId: string) => Promise<void>; // Reconnect to an existing server
   deleteServer: (serverId: string) => void; // New action to delete a server
-  updateServer: (serverId: string, config: Partial<ServerConfig>) => void; // Update server configuration
+  updateServer: (serverId: string, config: Partial<ServerConfig>) => boolean; // Update server configuration; false when storage refused it
   setServerEnabled: (serverId: string, isEnabled: boolean) => void;
   capAck: (serverId: string, key: string, capabilities: string) => void; // Handle CAP ACK
   // UI actions
@@ -1749,7 +1753,10 @@ const useStore = create<AppState>((set, get) => ({
         const idx = pre.findIndex((s) => s.id === existingSavedServer.id);
         if (idx !== -1) {
           pre[idx] = { ...pre[idx], oauth: oauthConfig };
-          saveServersToLocalStorage(pre);
+          if (!saveServersToLocalStorage(pre))
+            throw new Error(
+              t`Storage is full. Remove the chat background or custom CSS.`,
+            );
         }
       }
       const oauthBearerEnabled = !!(
@@ -1779,6 +1786,8 @@ const useStore = create<AppState>((set, get) => ({
       const updatedServers = savedServers.filter((s) => s.id !== server.id);
 
       updatedServers.push({
+        // We keep every saved field this connection does not set, such as the accent colour.
+        ...savedServer,
         id: server.id,
         name: server.name,
         host: urlHost, // Always save as full URL
@@ -1789,19 +1798,13 @@ const useStore = create<AppState>((set, get) => ({
         channels: channelsToJoin,
         saslAccountName,
         saslPassword,
-        // Preserve existing oper credentials and warning preferences
-        operUsername: savedServer?.operUsername,
-        operPassword: savedServer?.operPassword,
-        operOnConnect: savedServer?.operOnConnect,
-        skipLocalhostWarning: savedServer?.skipLocalhostWarning,
-        skipLinkSecurityWarning: savedServer?.skipLinkSecurityWarning,
-        leftChannels: savedServer?.leftChannels,
-        skipNickPrompt: savedServer?.skipNickPrompt,
+        // Connecting a server turns it on.
+        enabled: undefined,
         // Preserve existing addedAt timestamp or set current time for new servers
         addedAt: savedServer?.addedAt || Date.now(),
         oauth: mergedOauth ?? savedServer?.oauth,
       });
-      saveServersToLocalStorage(updatedServers);
+      if (!saveServersToLocalStorage(updatedServers)) notifyStorageFull();
 
       set((state) => {
         const existingServerIndex = state.servers.findIndex(
@@ -1859,12 +1862,12 @@ const useStore = create<AppState>((set, get) => ({
       // }
 
       // Set up pending account registration if requested
-      if (registerAccount && registerEmail && registerPassword) {
+      if (registerAccount && registerPassword) {
         set({
           pendingRegistration: {
             serverId: server.id,
             account: nickname, // Use nickname as account name for now
-            email: registerEmail,
+            email: registerEmail?.trim() || "*",
             password: registerPassword,
           },
         });
@@ -1874,6 +1877,17 @@ const useStore = create<AppState>((set, get) => ({
     } catch (error) {
       if (error instanceof ConnectionClosedError) {
         set({ isConnecting: false });
+        throw error;
+      }
+      // A server that never connected has no saved login to retry with, so
+      // we take its entry back and the form keeps what was typed.
+      if (newServerId && !existingSavedServer) {
+        get().deleteServer(newServerId);
+        set({
+          isConnecting: false,
+          connectionError:
+            error instanceof Error ? error.message : "Unknown error",
+        });
         throw error;
       }
       // Even if connection fails, add the server to the store as disconnected
@@ -2014,6 +2028,8 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   joinChannel: (serverId, channelName, key, options) => {
+    // A bouncer's control connection holds no channels and never answers a JOIN.
+    if (get().servers.find((s) => s.id === serverId)?.isBouncerControl) return;
     const joinedName = ircClient.withChannelPrefix(serverId, channelName);
     // A channel the user was removed from or left stays theirs to rejoin, so a join nobody asked for passes it by, under the name as saved too because the server names its channel prefixes only after it greets us.
     if (
@@ -2253,23 +2269,13 @@ const useStore = create<AppState>((set, get) => ({
     ircClient.sendRedact(serverId, target, msgid, reason);
   },
 
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => {
-    ircClient.registerAccount(serverId, account, email, password);
-  },
-
   verifyAccount: (serverId: string, account: string, code: string) => {
     ircClient.verifyAccount(serverId, account, code);
   },
 
   claimNick: (serverId, account, email, password) => {
-    const storedPassword = encodeStoredSaslPassword(password);
-    if (storedPassword === null) return false;
-    if (!ircClient.isSocketOpen(serverId)) return true;
+    if (!ircClient.isSocketOpen(serverId)) return;
+    const storedPassword = encodeStoredPassword(password);
     set((state) => ({
       servers: state.servers.map((server) =>
         server.id === serverId
@@ -2281,7 +2287,6 @@ const useStore = create<AppState>((set, get) => ({
       ),
     }));
     ircClient.registerAccount(serverId, account, email, password);
-    return true;
   },
 
   verifyNickClaim: (serverId, code) => {
@@ -2869,11 +2874,16 @@ const useStore = create<AppState>((set, get) => ({
         // are commonly orphaned across restarts -- the cost of an
         // extra JOIN line is nothing compared to the 401 the user
         // sees today.
+        // A channel the caller has just sent JOIN for also has no members yet, so we send no second JOIN for it.
         if (
           channelName &&
           server &&
           !ch?.needsKey &&
-          !leftReasonOf(server.id, channelName)
+          !leftReasonOf(server.id, channelName) &&
+          !options?.hasSentJoin &&
+          !ircClient.joinsDuringReady
+            .get(server.id)
+            ?.has(channelName.toLowerCase())
         ) {
           const isVoiceOrStream =
             channelName.startsWith("^") || channelName.startsWith("$");
@@ -2886,6 +2896,10 @@ const useStore = create<AppState>((set, get) => ({
             ircClient.isCapNegotiationComplete(server.id)
           ) {
             ircClient.sendRaw(server.id, `JOIN ${channelName}`);
+            // The client rejoins held channels after registering, so we record this JOIN for it to skip.
+            ircClient.joinsDuringReady
+              .get(server.id)
+              ?.add(channelName.toLowerCase());
           }
         }
 
@@ -3098,11 +3112,18 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
-    if (selectedServer && pcObj)
-      sendNowIfQueued(selectedServer.id, pcObj.username);
+    if (
+      selectedServer?.isConnected &&
+      pcObj &&
+      !sendNowIfQueued(selectedServer.id, pcObj.username) &&
+      pcObj.realname === undefined
+    )
+      // A reconnect empties the queue, so we ask for a waiting chat's WHO when it opens.
+      ircClient.sendRaw(selectedServer.id, `WHO ${pcObj.username} %cuhnfrao`);
   },
 
   openPrivateChat: (serverId, username) => {
+    let requestNewChat: (() => void) | undefined;
     set((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
@@ -3185,17 +3206,7 @@ const useStore = create<AppState>((set, get) => ({
         // Instead, we rely on metadata from shared channels (if user is in a channel with us)
         // or from localStorage if we previously got their metadata.
 
-        // Select existing private chat
-        return {
-          ui: {
-            ...state.ui,
-            perServerSelections: setServerSelection(state, serverId, {
-              selectedChannelId: getCurrentSelection(state).selectedChannelId,
-              selectedPrivateChatId:
-                getCurrentSelection(state).selectedPrivateChatId,
-            }),
-          },
-        };
+        return {};
       }
 
       // Create new private chat
@@ -3248,38 +3259,27 @@ const useStore = create<AppState>((set, get) => ({
       // Add MONITOR for this user (server-specific)
       ircClient.monitorAdd(serverId, [username]);
 
-      // Request chathistory for this new PM (if server supports it)
-      if (server.capabilities?.includes("draft/chathistory")) {
-        setTimeout(() => {
-          ircClient.requestChathistoryLatest(serverId, username);
-        }, 50);
-      }
-
-      // Only request WHO if we don't already have complete user info
-      if (!hasUserInfo) {
-        // Request WHO to get their current status (H=here/green, G=gone/yellow) using WHOX to also get account
-        // Fields: u=username, h=hostname, n=nickname, f=flags, a=account, r=realname
-        setTimeout(() => {
-          ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
-        }, 100);
-      }
+      // Many messages can open many chats at once, so a chat that is not open
+      // waits its turn for its history and WHO, and opening it sends them.
+      const wantsHistory = server.capabilities?.includes("draft/chathistory");
+      // We queue them once the chat exists, so selecting it right away sends them at once.
+      if (wantsHistory || !hasUserInfo)
+        requestNewChat = () =>
+          sendOpenChatFirst(get(), serverId, username, () => {
+            if (wantsHistory)
+              ircClient.requestChathistoryLatest(serverId, username);
+            // WHOX fields: u=username, h=hostname, n=nickname, f=flags (H here, G gone), a=account, r=realname
+            if (!hasUserInfo)
+              ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
+          });
 
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
       // or from localStorage if we previously got their metadata.
 
-      return {
-        servers: updatedServers,
-        ui: {
-          ...state.ui,
-          perServerSelections: setServerSelection(state, serverId, {
-            selectedChannelId: getCurrentSelection(state).selectedChannelId,
-            selectedPrivateChatId:
-              getCurrentSelection(state).selectedPrivateChatId,
-          }),
-        },
-      };
+      return { servers: updatedServers };
     });
+    requestNewChat?.();
   },
 
   deletePrivateChat: (serverId, privateChatId) => {
@@ -3314,6 +3314,7 @@ const useStore = create<AppState>((set, get) => ({
       if (privateChat) {
         storage.closedChats.record(serverId, privateChat.username, new Date());
         setDraft(serverId, privateChat.username, "");
+        dropPacedRequest(serverId, privateChat.username);
       }
 
       // If the deleted private chat was selected, clear the selection
@@ -3599,7 +3600,6 @@ const useStore = create<AppState>((set, get) => ({
         console.error(`No saved configuration found for server ${serverId}`, {
           host: server.host,
           port: server.port,
-          savedServers,
         });
         throw new Error(`No saved configuration found for server ${serverId}`);
       }
@@ -3703,7 +3703,11 @@ const useStore = create<AppState>((set, get) => ({
 
     if (serverIndex !== -1) {
       savedServers[serverIndex] = { ...savedServers[serverIndex], ...config };
-      saveServersToLocalStorage(savedServers);
+      // The connection code reads the server from storage, so we act on no change it does not hold.
+      if (!saveServersToLocalStorage(savedServers)) {
+        notifyStorageFull();
+        return false;
+      }
     }
     // A bouncer network left dialling an address its bouncer no longer has would retry there, so we close it.
     const moved = savedServers[serverIndex];
@@ -3726,6 +3730,7 @@ const useStore = create<AppState>((set, get) => ({
         };
       });
     }
+    return true;
   },
 
   setServerEnabled: (serverId, isEnabled) => {
@@ -4695,63 +4700,33 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   updateGlobalSettings: (settings: Partial<GlobalSettings>) => {
+    let saved = true;
     set((state) => {
       const newGlobalSettings = {
         ...state.globalSettings,
         ...settings,
       };
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
+      saved = saveGlobalSettingsToLocalStorage(newGlobalSettings);
       return {
         globalSettings: newGlobalSettings,
       };
     });
+    if (!saved) notifyStorageFull();
   },
 
   // Ignore list actions
   addToIgnoreList: (pattern: string) => {
-    set((state) => {
-      const trimmedPattern = pattern.trim();
-      if (
-        !trimmedPattern ||
-        state.globalSettings.ignoreList.includes(trimmedPattern)
-      ) {
-        return state;
-      }
-
-      const newIgnoreList = [
-        ...state.globalSettings.ignoreList,
-        trimmedPattern,
-      ];
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    const trimmedPattern = pattern.trim();
+    const { ignoreList } = get().globalSettings;
+    if (!trimmedPattern || ignoreList.includes(trimmedPattern)) return;
+    get().updateGlobalSettings({
+      ignoreList: [...ignoreList, trimmedPattern],
     });
   },
 
   removeFromIgnoreList: (pattern: string) => {
-    set((state) => {
-      const newIgnoreList = state.globalSettings.ignoreList.filter(
-        (p) => p !== pattern,
-      );
-      const newGlobalSettings = {
-        ...state.globalSettings,
-        ignoreList: newIgnoreList,
-      };
-
-      // Save to localStorage
-      saveGlobalSettingsToLocalStorage(newGlobalSettings);
-
-      return {
-        globalSettings: newGlobalSettings,
-      };
+    get().updateGlobalSettings({
+      ignoreList: get().globalSettings.ignoreList.filter((p) => p !== pattern),
     });
   },
 
@@ -4971,7 +4946,7 @@ const useStore = create<AppState>((set, get) => ({
         isBouncerControl: false,
         addedAt: Date.now(),
       });
-      storage.servers.save(savedServers);
+      if (!storage.servers.save(savedServers)) notifyStorageFull();
     }
 
     // Seed an in-memory Server row in "connecting" state so the UI

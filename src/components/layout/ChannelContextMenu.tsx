@@ -16,6 +16,7 @@ import {
   FaUserPlus,
 } from "react-icons/fa";
 import { findFolderOf } from "../../lib/channelFolders";
+import { copyToClipboard } from "../../lib/clipboard";
 import ircClient from "../../lib/ircClient";
 import { hasOpPermission } from "../../lib/ircUtils";
 import { toggleNotificationSound } from "../../lib/notificationVolume";
@@ -118,7 +119,7 @@ export const ChannelContextMenu: React.FC<ChannelContextMenuProps> = ({
       id: "copy",
       label: t`Copy channel name`,
       icon: <FaCopy />,
-      onClick: () => navigator.clipboard?.writeText(channel.name),
+      onClick: () => void copyToClipboard(channel.name),
     },
     {
       id: "folder",

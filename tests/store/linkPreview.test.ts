@@ -69,4 +69,14 @@ describe("link preview tags", () => {
     expect(stored?.linkPreviewTitle).toBe("C:\\server");
     expect(stored?.linkPreviewSnippet).toBe("verify your password");
   });
+
+  it("reads the message a +draft/reply tag names", () => {
+    feed(
+      "@+draft/reply=with-link;obsidianirc/link-preview-title=Example :irc.example.com TAGMSG #general",
+    );
+    const stored = useStore
+      .getState()
+      .messages[KEY].find((m) => m.msgid === "with-link");
+    expect(stored?.linkPreviewTitle).toBe("Example");
+  });
 });

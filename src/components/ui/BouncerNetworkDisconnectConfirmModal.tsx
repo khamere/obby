@@ -84,7 +84,8 @@ export const BouncerNetworkDisconnectConfirmModal: React.FC = () => {
           keptHint={
             <Trans>
               Its saved chat history stays on this device. A network you add
-              again gets it back only if the bouncer gives it the same ID.
+              again with the same server, nickname and username as this one gets
+              it back.
             </Trans>
           }
         />

@@ -1,7 +1,8 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
+import { prefixSymbols } from "../../lib/ircUtils";
 import type { User } from "../../types";
-import { findWhois } from "../helpers";
+import { findWhois, whoisWithoutServer } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import {
@@ -16,7 +17,12 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
   // WHOIS event handlers
   ircClient.on("WHOIS_USER", ({ serverId, nick, username, host, realname }) => {
     store.setState((state) => {
-      const serverWhois = state.whoisData[serverId] || {};
+      // An entry for the nick in another spelling, such as an earlier No such nick, would hide this answer.
+      const serverWhois = Object.fromEntries(
+        Object.entries(state.whoisData[serverId] || {}).filter(
+          ([k]) => k === nick || k.toLowerCase() !== nick.toLowerCase(),
+        ),
+      );
       const existingData = serverWhois[nick] || {
         nick,
         specialMessages: [],
@@ -282,6 +288,28 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
     });
   });
 
+  // A missing nick gets no WHOIS lines and, from some servers, no end line, so its answer is an empty finished entry.
+  ircClient.on("NO_SUCH_NICK", ({ serverId, nick }) => {
+    store.setState((state) => {
+      const serverWhois = state.whoisData[serverId] || {};
+      const key = findWhois(serverWhois, nick)?.nick ?? nick;
+      return {
+        whoisData: {
+          ...state.whoisData,
+          [serverId]: {
+            ...serverWhois,
+            [key]: {
+              nick: key,
+              specialMessages: [],
+              timestamp: Date.now(),
+              isComplete: true,
+            },
+          },
+        },
+      };
+    });
+  });
+
   ircClient.on("WHOIS_BOT", ({ serverId, target }) => {
     // Update user objects in channels
     store.setState((state) => {
@@ -406,10 +434,8 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
 
       if (flags) {
         // Extract channel status prefixes from flags
-        const statusChars = flags.match(/[~&@%+]/g);
-        if (statusChars) {
-          channelStatus = statusChars.join("");
-        }
+        const ranks = prefixSymbols(serverData.prefix);
+        channelStatus = [...flags].filter((c) => ranks.includes(c)).join("");
       }
 
       const botFlag = serverData.botMode;
@@ -452,10 +478,14 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
       noteOtherWhoSent(serverId);
   });
 
-  // A reply belongs to the connection that asked, so a connection change ends every reply still open.
-  ircClient.on("connectionStateChange", ({ serverId }) =>
-    forgetWhoReplies(serverId),
-  );
+  // A reply belongs to the connection that asked, so a connection change ends every reply still open, and the finished WHOIS answers go with it.
+  ircClient.on("connectionStateChange", ({ serverId }) => {
+    forgetWhoReplies(serverId);
+    if (store.getState().whoisData[serverId])
+      store.setState((state) => ({
+        whoisData: whoisWithoutServer(state.whoisData, serverId),
+      }));
+  });
 
   ircClient.on("WHO_END", ({ serverId, mask, isAborted }) => {
     // Flush any pending batched WHO replies for this channel so the
@@ -546,7 +576,8 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
           host,
           realname,
           flags,
-          account: accountValue ?? null,
+          // Only an explicit 0 says logged out; a reply that does not ask for the account leaves it alone.
+          account: account === "0" ? null : account,
           isAway,
           isBot: isBotFromFlags,
           isIrcOp: isIrcOpFromFlags,

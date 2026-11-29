@@ -10,6 +10,7 @@ vi.mock("../../../src/lib/openUrl", () => ({
 }));
 
 const target = { serverId: "server1", username: "alice" };
+const realJoinChannel = useStore.getState().joinChannel;
 
 const setupStore = ({
   isNarrowView,
@@ -181,5 +182,91 @@ describe("ProfilePane", () => {
     fireEvent.click(screen.getByText("Open Link"));
     await waitFor(() => expect(screen.queryByText("Open Link")).toBeNull());
     expect(openExternalUrl).not.toHaveBeenCalled();
+  });
+
+  it("opens a channel we are in under a different case instead of joining it again", () => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    const selectChannel = vi.fn();
+    const joinChannel = vi.fn();
+    useStore.setState({ selectChannel, joinChannel } as never);
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        channels: "@#chan",
+      },
+    });
+    const server = useStore.getState().servers[0];
+    useStore.setState({
+      servers: [
+        { ...server, channels: [{ id: "c1", name: "#Chan", users: [] }] },
+      ],
+    } as never);
+
+    render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getByTitle("Join #chan"));
+
+    expect(selectChannel).toHaveBeenCalledWith("c1", { navigate: true });
+    expect(joinChannel).not.toHaveBeenCalled();
+  });
+
+  it("opens the channel it joins", async () => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    vi.spyOn(ircClient, "joinChannel").mockImplementation(
+      (serverId, channelName) => ({
+        id: "c2",
+        name: channelName,
+        serverId,
+        isPrivate: false,
+        unreadCount: 0,
+        isMentioned: false,
+        messages: [],
+        users: [],
+      }),
+    );
+    const selectChannel = vi.fn();
+    useStore.setState({ selectChannel, joinChannel: realJoinChannel } as never);
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        channels: "@#chan",
+      },
+    });
+
+    render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getByTitle("Join #chan"));
+
+    expect(ircClient.joinChannel).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(selectChannel).toHaveBeenCalledWith("c2", { navigate: true }),
+    );
+  });
+
+  // A web build over plain http from another host has no navigator.clipboard.
+  it.each([
+    ["the browser has no clipboard", undefined, false],
+    ["the browser copies", { writeText: async () => {} }, true],
+  ])("shows the copy tick only when %s", async (_case, clipboard, ticked) => {
+    vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard });
+    setupStore({
+      isNarrowView: false,
+      whoisData: {
+        isComplete: true,
+        timestamp: Date.now(),
+        sessionCount: 1,
+        sessions: [{ ordinal: 1, ip: "192.0.2.1", idle: 5 }],
+      },
+    });
+
+    const { container } = render(<ProfilePane target={target} />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Copy" })[0]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector(".text-green-400") !== null).toBe(ticked);
+    vi.unstubAllGlobals();
   });
 });

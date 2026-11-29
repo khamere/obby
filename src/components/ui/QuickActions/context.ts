@@ -1,3 +1,4 @@
+import { hasOpPermission } from "../../../lib/ircUtils";
 import type { Server, User } from "../../../types";
 import type { QuickActionContext } from "./types";
 
@@ -44,16 +45,11 @@ export function buildQuickActionContext(
       ) || null
     : null;
 
-  const isOperator =
-    selectedChannel && currentUser
-      ? selectedChannel.users
-          .find((u) => u.username === currentUser.username)
-          ?.status?.includes("@") ||
-        selectedChannel.users
-          .find((u) => u.username === currentUser.username)
-          ?.status?.includes("~") ||
-        false
-      : false;
+  const ourNick = currentUser?.username.toLowerCase();
+  const isOperator = hasOpPermission(
+    selectedChannel?.users.find((u) => u.username.toLowerCase() === ourNick)
+      ?.status,
+  );
 
   return {
     selectedChannel,

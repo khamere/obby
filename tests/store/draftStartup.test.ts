@@ -19,7 +19,10 @@ describe("drafts across a page reload", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     installLocalStorageBacking();
-    lsBacking.set("savedServers", JSON.stringify([{ id: serverId }]));
+    lsBacking.set(
+      "savedServers",
+      JSON.stringify([{ id: serverId, host: "irc.example.com" }]),
+    );
   });
   afterEach(() => {
     vi.useRealTimers();

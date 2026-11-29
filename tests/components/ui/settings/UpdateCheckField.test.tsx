@@ -1,12 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const env = vi.hoisted(() => ({ touch: false }));
+const env = vi.hoisted(() => ({ touch: false, canCheck: true }));
 vi.mock("../../../../src/hooks/useIsTouchInput", () => ({
   useIsTouchInput: () => env.touch,
 }));
 vi.mock("../../../../src/lib/releaseCheck", () => ({
   newerRelease: vi.fn(),
+  canCheckForReleases: () => env.canCheck,
 }));
 
 import { UpdateCheckField } from "../../../../src/components/ui/settings/UpdateCheckField";
@@ -50,6 +51,17 @@ describe("UpdateCheckField", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     env.touch = false;
+    env.canCheck = true;
+  });
+
+  it("says a build that cannot check has no update checks", () => {
+    env.canCheck = false;
+    seed({});
+    render(<UpdateCheckField {...props} />);
+    expect(
+      screen.getByText("Update checks are not available in this build."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Check now" })).toBeNull();
   });
 
   it("gives both buttons a finger-sized height on touch input only", () => {

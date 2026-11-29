@@ -179,6 +179,12 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
   ircClient.on(
     "BOUNCER_NETWORK",
     ({ serverId, netid, deleted, attributes, batchTag }) => {
+      // We park the network's history under its upstream address, so it goes
+      // while we still hold that address.
+      if (deleted) {
+        dropNetwork(store, serverId, netid, true);
+        return;
+      }
       store.setState((state) => {
         const existing = state.bouncers[serverId];
         const base: BouncerState = existing ?? {
@@ -188,15 +194,6 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
           networks: {},
           listed: false,
         };
-        if (deleted) {
-          const { [netid]: _, ...rest } = base.networks;
-          return {
-            bouncers: {
-              ...state.bouncers,
-              [serverId]: { ...base, networks: rest },
-            },
-          };
-        }
         // Spec: in notify mode, an attr with an empty value is a deletion
         // for that attr. Merge incoming on top of existing and strip those.
         const prev = base.networks[netid]?.attributes ?? {};
@@ -254,12 +251,13 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
       // when the network is back, and dropping the child would lose its
       // buffers and throw the user onto the bouncer's network list, in the
       // middle of typing. We only forget the auto-bind memory, so a bind is
-      // tried again if the child is ever gone when it reconnects. A network
-      // the bouncer deleted takes its child with it.
+      // tried again if the child is ever gone when it reconnects. Its
+      // finished WHOIS answers stay too: our connection stays registered, so
+      // nothing would ask again and an open profile would wait for ever. A
+      // network the bouncer deleted takes its child with it.
       if (attributes.state === "disconnected")
         autoBindAttempted.delete(generateDeterministicId(serverId, netid));
-      if (deleted) dropNetwork(store, serverId, netid, true);
-      else if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);
+      if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);
     },
   );
 

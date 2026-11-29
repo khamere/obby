@@ -28,7 +28,7 @@ export const CustomMentionsField: React.FC<SettingComponentProps> = ({
     onChange(mentions.filter((m) => m !== mention));
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleAddMention();
@@ -41,7 +41,7 @@ export const CustomMentionsField: React.FC<SettingComponentProps> = ({
         <TextInput
           value={newMention}
           onChange={(e) => setNewMention(e.target.value)}
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={t`Add a word or phrase...`}
           className="flex-1 rounded border border-discord-button-secondary-default bg-discord-dark-400 px-3 py-2 text-discord-text-normal placeholder-discord-text-muted focus:border-discord-text-link focus:outline-none disabled:opacity-50"
@@ -67,6 +67,7 @@ export const CustomMentionsField: React.FC<SettingComponentProps> = ({
                 type="button"
                 onClick={() => handleRemoveMention(mention)}
                 disabled={disabled}
+                aria-label={t`Remove`}
                 className="ml-2 text-discord-text-muted hover:text-discord-text-normal disabled:opacity-50"
               >
                 <XMarkIcon className="w-3 h-3" />

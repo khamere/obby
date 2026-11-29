@@ -10,6 +10,7 @@ import {
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { bestMatches } from "../../lib/fuzzySearch";
 import ircClient from "../../lib/ircClient";
+import { breaksJoinLine } from "../../lib/ircUtils";
 import useStore from "../../store";
 import CompletionList from "../ui/CompletionList";
 import InlineEntryRow from "./InlineEntryRow";
@@ -31,6 +32,7 @@ export const StartPrivateChatRow: React.FC<StartPrivateChatRowProps> = ({
     useState<HTMLDivElement | null>(null);
   const isTouch = useIsTouchInput();
   const listId = useId();
+  const hintId = useId();
 
   const peers = useMemo(() => {
     const ownNick = ircClient.getCurrentUser(serverId)?.username;
@@ -69,6 +71,8 @@ export const StartPrivateChatRow: React.FC<StartPrivateChatRowProps> = ({
   };
 
   const needle = query.trim();
+  // A space or comma in the target would send the message to someone else.
+  const isInvalid = breaksJoinLine(needle);
   const completion = useCompletion({
     providers: [nickProvider],
     text: query,
@@ -79,7 +83,7 @@ export const StartPrivateChatRow: React.FC<StartPrivateChatRowProps> = ({
   });
 
   const submitTyped = () => {
-    if (needle) messageNick(needle);
+    if (needle && !isInvalid) messageNick(needle);
   };
 
   return (
@@ -104,8 +108,19 @@ export const StartPrivateChatRow: React.FC<StartPrivateChatRowProps> = ({
         "aria-activedescendant": needle
           ? `${listId}-${completion.selectedIndex}`
           : undefined,
+        "aria-invalid": isInvalid,
+        "aria-describedby": isInvalid ? hintId : undefined,
       }}
     >
+      {isInvalid && (
+        <p
+          id={hintId}
+          role="alert"
+          className="mt-1 px-2 text-xs text-discord-red"
+        >
+          {t`Use a name without spaces or commas`}
+        </p>
+      )}
       <CompletionList
         completion={completion}
         id={listId}

@@ -321,12 +321,12 @@ export const MiniMediaPlayer: React.FC = () => {
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="text-xs truncate">Connecting…</span>
+              <span className="text-xs truncate">{t`Connecting…`}</span>
             </output>
           ) : isAudioError ? (
             <>
               <span className="flex-1 text-xs text-red-400/80 min-w-0 truncate">
-                Failed to load
+                {t`Failed to load audio`}
               </span>
               <div
                 className="p-1 text-red-400 shrink-0"

@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import exifr from "exifr";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type * as React from "react";
 import { lazy, memo, Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -38,7 +39,7 @@ const LazyDocument = lazy(() =>
   import("react-pdf").then((m) => {
     // Set here on the lazy path, not at startup, to keep pdfjs out of the main bundle.
     if (m.pdfjs?.GlobalWorkerOptions) {
-      m.pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      m.pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     }
     return { default: m.Document };
   }),

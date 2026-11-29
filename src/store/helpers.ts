@@ -41,6 +41,47 @@ export function findWhois<T>(
   return key === undefined ? undefined : byNick[key];
 }
 
+// A finished WHOIS answer would keep showing a user who left as online, so we keep only that the nick is gone, which also makes the profile ask again.
+export function whoisWithNickGone(
+  whoisData: AppState["whoisData"],
+  serverId: string,
+  nick: string,
+): AppState["whoisData"] {
+  const serverWhois = whoisData[serverId];
+  const key = findWhois(serverWhois, nick)?.nick;
+  if (!key) return whoisData;
+  return {
+    ...whoisData,
+    [serverId]: {
+      ...serverWhois,
+      [key]: {
+        nick: key,
+        specialMessages: [],
+        timestamp: Date.now(),
+        isComplete: true,
+      },
+    },
+  };
+}
+
+// A finished WHOIS answer stops being true once the connection to the network changes, since a user who left meanwhile may reach us only in replayed history or not at all.
+export function whoisWithoutServer(
+  whoisData: AppState["whoisData"],
+  serverId: string,
+): AppState["whoisData"] {
+  if (!whoisData[serverId]) return whoisData;
+  const { [serverId]: _dropped, ...rest } = whoisData;
+  return rest;
+}
+
+// The store's currentUser is a copy of one connection's user, so we compare that connection's id before a server's event changes it.
+export function isCurrentUserOf(
+  currentUser: User | null,
+  serverUser: User | null | undefined,
+): boolean {
+  return !!currentUser && !!serverUser && currentUser.id === serverUser.id;
+}
+
 // Our own away state lives on the server and on our channel entries, so we write both together.
 export function setUserAway(
   server: Server,
@@ -116,7 +157,7 @@ export function isServerConnecting(server: Server | undefined): boolean {
 export function normalizeHost(host: string): string {
   if (host.includes("://")) {
     // Extract hostname from URL format
-    const withoutProtocol = host.replace(/^(irc|ircs|wss):\/\//, "");
+    const withoutProtocol = host.replace(/^(irc|ircs|wss|ws):\/\//, "");
     return withoutProtocol.split(":")[0]; // Get just hostname, strip port if present
   }
   return host;
@@ -398,6 +439,8 @@ export function isHistoryEvent(
 }
 
 export function redactedMessage(original: Message, sender: string): Message {
+  // A server can send a deletion again with history, so we keep who the first one credited.
+  if (original.tags?.[REDACTED_BY_TAG]) return original;
   return {
     id: original.id,
     msgid: original.msgid,
@@ -412,7 +455,10 @@ export function redactedMessage(original: Message, sender: string): Message {
     mentioned: [],
     tags: {
       ...original.tags,
-      [REDACTED_BY_TAG]: original.userId === sender ? "sender" : "staff",
+      [REDACTED_BY_TAG]:
+        original.userId.toLowerCase() === sender.toLowerCase()
+          ? "sender"
+          : "staff",
     },
   };
 }
@@ -608,11 +654,14 @@ export function serverSupportsMetadata(
   serverId: string,
 ): boolean {
   const server = state.servers.find((s) => s.id === serverId);
-  const supports =
+  // A server that takes no keys (max-keys=0) fails every request, so we treat it as one without METADATA.
+  const storesNoKeys = (cap: string) =>
+    /(^|,)max-keys=0(,|$)/.test(server?.capabilityValues?.[cap] ?? "");
+  return (
     server?.capabilities?.some(
-      (cap) => cap === "draft/metadata-2" || cap.startsWith("draft/metadata"),
-    ) ?? false;
-  return supports;
+      (cap) => cap.startsWith("draft/metadata") && !storesNoKeys(cap),
+    ) ?? false
+  );
 }
 
 export function serverSupportsChathistory(

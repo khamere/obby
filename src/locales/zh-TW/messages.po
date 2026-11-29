@@ -60,6 +60,11 @@ msgstr "{0, plural, other {# 個項目}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, other {# 個鍵}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, other {# 個網路 — 選擇一個加入}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} 邀請你一起玩。"
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} 閒置"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} 個網路{1} — 選擇一個加入"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -213,6 +212,10 @@ msgstr "{nick} 未回應加密請求。"
 msgid "{nick} ended encryption."
 msgstr "{nick} 已結束加密。"
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} 已離線。你的訊息未送出。"
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} 正在傳送此裝置無法解密的加密訊息。請重新開始加密以閱讀這些訊息。"
@@ -323,6 +326,22 @@ msgstr "*channel*"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*spam*"
 msgstr "*spam*"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "此頻道不接受 /INVITE。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "此頻道已停用 /KICK。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "此頻道不接受 /KNOCK。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "傳到頻道的 /NOTICE 會被拒絕。"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
@@ -490,6 +509,10 @@ msgstr "接受新金鑰"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "存取控制"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "存取控制"
 
 #: src/lib/mediaDevices.ts
@@ -815,6 +838,10 @@ msgstr "Android 拒絕了此更新，因為它由其他人簽署。請從發佈�
 msgid "Anonymous Analytics:"
 msgstr "匿名分析："
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "任何發布 /.well-known/openid-configuration 並簽發 JWT 存取權杖的 IdP。"
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "應用程式"
@@ -890,18 +917,9 @@ msgid "Audio Processing"
 msgstr "音訊處理"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "以 IRC 操作員身分進行管理存取認證"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "立即驗證"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "連線時驗證"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +956,6 @@ msgstr "{secondsLeft} 秒後自動關閉"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "自動調整麥克風音量"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "連線時自動以操作員身分認證"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1089,6 +1103,10 @@ msgstr "上傳圖片前，從 PNG、JPEG 和 WebP 檔案中移除 EXIF、GPS、�
 msgid "Biometric / security key"
 msgstr "生物辨識 / 安全金鑰"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "封鎖色彩代碼"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "封鎖顏色代碼 (+c)"
@@ -1096,6 +1114,10 @@ msgstr "封鎖顏色代碼 (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "封鎖頻道中的 CTCP 指令"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "封鎖 CTCP"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1160,6 +1182,10 @@ msgstr "Bouncer：{networkName}"
 msgid "Bridge rules"
 msgstr "橋接規則"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "橋接使用者"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1181,6 +1207,10 @@ msgstr "瀏覽器未提供 WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "瀏覽器只有在您允許存取麥克風或攝影機後，才會顯示您的喇叭。不會錄製任何內容。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "內建的防洗版設定檔。可用：very-strict、strict、normal、relaxed、very-relaxed。"
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1333,6 +1363,10 @@ msgstr "频道头像预览"
 msgid "Channel behavior"
 msgstr "頻道行為"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "頻道行為"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "頻道機器人，僅在已加入的頻道中生效"
@@ -1346,6 +1380,10 @@ msgstr "頻道半操作員"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "頻道已由 {user} 從 {oldName} 重新命名為 {newName}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "頻道歷史"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "頻道歷史 (+H)"
@@ -1353,6 +1391,10 @@ msgstr "頻道歷史 (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "頻道資訊"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "頻道已標示為私人。"
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1362,6 +1404,10 @@ msgstr "頻道金鑰"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "頻道金鑰 (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "頻道轉址"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1387,8 +1433,16 @@ msgstr "頻道操作員"
 msgid "Channel Owner"
 msgstr "頻道擁有者"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "頻道沒有人時仍會保留（僅 IRC 管理員可設定）。"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "頻道屬性"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "頻道屬性"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1544,6 +1598,10 @@ msgstr "選擇您的攝影機並預覽其畫面"
 msgid "Choose your microphone and preview its input level"
 msgstr "選擇您的麥克風並預覽其輸入音量"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "關閉應用程式時乾淨退出：你會離開所有頻道，伺服器會立即忘記你的工作階段。"
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1602,6 +1660,22 @@ msgstr "客戶端"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Client"
 msgstr "客戶端"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "用戶端 ID"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "用戶端 ID 來自 console.cloud.google.com -> APIs & Services -> Credentials。伺服器端：jwks-file 來自 https://www.googleapis.com/oauth2/v3/certs。"
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "用戶端 ID 來自 github.com/settings/developers。不透明權杖；伺服器需要一個 userinfo-url 為 \"https://api.github.com/user\" 的 oauth-provider。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "必須填寫用戶端 ID。"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
@@ -1755,6 +1829,10 @@ msgstr "設定"
 msgid "Configure notification sounds and highlights"
 msgstr "配置通知声音和高亮提示"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "由網路管理員設定。"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
 msgstr "確認驗證器應用程式"
@@ -1799,6 +1877,14 @@ msgstr "連線到伺服器以管理操作員設定。"
 msgid "Connect to the server to list its channels."
 msgstr "連線到伺服器以列出其頻道。"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "連線到此伺服器以變更工作階段保持。"
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "已連線"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "以訪客身分連線"
@@ -1819,6 +1905,8 @@ msgid "Connecting..."
 msgstr "正在連線..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "連線中…"
 
@@ -1851,6 +1939,10 @@ msgstr "聯絡方式"
 msgid "Content filtering"
 msgstr "內容過濾"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "內容過濾"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "仍然继续"
@@ -1873,9 +1965,13 @@ msgstr "已复制"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "複製"
 
@@ -1910,6 +2006,7 @@ msgid "Copy failed, select to retry"
 msgstr "複製失敗，選擇重試"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "複製失敗，點擊重試"
@@ -2064,9 +2161,21 @@ msgstr "建立時間早於（幾分鐘前）"
 msgid "Creating…"
 msgstr "正在建立…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "目前"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "目前頭像"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "目前已關閉"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "目前已開啟"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -2076,6 +2185,7 @@ msgstr "自訂強調色"
 msgid "Custom chat font name"
 msgstr "自訂聊天字型名稱"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "自訂 CSS"
@@ -2168,6 +2278,14 @@ msgstr "標記為離開時的預設訊息"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default Nickname"
 msgstr "預設暱稱"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "預設：<0>{redirectDefault}</0>。請在你的 IdP 註冊此網址。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "延後顯示加入"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
@@ -2336,6 +2454,15 @@ msgstr "中斷與 {name} 的連線？"
 msgid "Disconnect from soju bouncer?"
 msgstr "從 soju bouncer 中斷連線？"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "已中斷"
+
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer 已與 {0} 中斷連線"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "探索"
@@ -2364,6 +2491,7 @@ msgid "Display all server events in chat"
 msgstr "在聊天中顯示所有伺服器事件"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "顯示名稱"
 
@@ -2445,6 +2573,10 @@ msgstr "拖曳選擇要錄製的範圍。按 Escape 取消。"
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "拖曳以移動"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "丟棄傳到頻道的 ACTION (/me) 以外的 CTCP 訊息。"
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2719,22 +2851,6 @@ msgstr "输入显示名称"
 msgid "Enter nickname..."
 msgstr "輸入暱稱..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "输入 oper 密码"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "輸入 oper 密碼..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "输入 oper 用户名"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "輸入 oper 用戶名..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "以 [rules]:seconds 格式輸入參數，或使用「設定」產生。"
@@ -2890,6 +3006,7 @@ msgstr "失敗"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "音频加载失败"
 
@@ -2926,6 +3043,10 @@ msgstr "檔案未上傳：加密已停止運作。請重新開始加密，或結
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "檔案未上傳：加密金鑰已變更。請查看新金鑰，或結束加密以明文上傳。"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "檔案上傳"
+
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"
 msgstr "檔案託管圖片"
@@ -2943,6 +3064,10 @@ msgstr "files.example.com 或貼上的連結"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Fill in {0}"
 msgstr "請填寫 {0}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "過濾髒話"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
@@ -2981,6 +3106,10 @@ msgstr "要傳送的第一則訊息"
 msgid "Flood parameters (+f)"
 msgstr "洗版參數 (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "防洗版設定檔"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "防洗版設定檔 (+F)"
@@ -2991,6 +3120,11 @@ msgstr "洪水設定檔 (+F)"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
+msgstr "防洗版"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
 msgstr "防洗版"
 
 #: src/components/ui/FloodSettingsModal.tsx
@@ -3060,6 +3194,10 @@ msgstr "格式化頻道主題"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "設定文字格式"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "使用者無法加入時（例如被封鎖、人數上限或密碼）轉到此頻道。"
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3158,6 +3296,10 @@ msgstr "隱藏顏色"
 msgid "Hide comments"
 msgstr "隱藏評論"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "在使用者發言前隱藏其加入。適合在熱鬧的頻道中減少干擾。"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
 msgstr "在 LIST 與 NAMES 中隱藏此頻道。"
@@ -3178,6 +3320,7 @@ msgstr "歷史"
 msgid "History disk limit"
 msgstr "歷史磁碟上限"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3248,6 +3391,10 @@ msgstr "閒置"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "如果 {accountName} 已有驗證過的電子郵件，驗證碼已寄出。"
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "如果樣式表讓 Obby 無法顯示，請在網址後加上 ?nocss，以不套用自訂 CSS 的方式開啟，然後在這裡修正或移除樣式表。"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "忽略清單"
@@ -3299,6 +3446,10 @@ msgstr "資訊："
 #: src/components/message/BotInvocationChip.tsx
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "關於誰執行此指令的資訊由 bot 提供，伺服器無法驗證發送者。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "沿用網路管理員的設定。大多數網路預設讓你保持在線。"
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
@@ -3390,16 +3541,15 @@ msgstr "IRC OP"
 msgid "IRC Operator"
 msgstr "IRC Operator"
 
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "僅限 IRC 管理員"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
 msgstr "僅限 IRC 管理員 (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC 操作員密碼"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC 操作員使用者名稱"
 
@@ -3412,9 +3562,25 @@ msgstr "IRC 伺服器："
 msgid "is now known as **{newNick}**"
 msgstr "現在稱為 **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "簽發者為 https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "簽發者為 https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "簽發者 URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "必須填寫簽發者 URL。"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "已儲存的聊天記錄會保留在此裝置上。重新新增的網路只有在 bouncer 指派相同 ID 時才能取回這些記錄。"
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "已儲存的聊天記錄會保留在此裝置上。使用與此網路相同的伺服器、暱稱和使用者名稱重新新增的網路會取回這些記錄。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3492,6 +3658,10 @@ msgstr "跳至訊息"
 msgid "Jump to the oldest one"
 msgstr "跳到最早的一則"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — 伺服器在本機驗證（Logto / Auth0 / Keycloak / Google id_token）"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
 msgstr "在此裝置上保留聊天歷史"
@@ -3538,6 +3708,7 @@ msgid "Kill User"
 msgstr "踢出用戶"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "语言"
 
@@ -3578,6 +3749,10 @@ msgstr "离开频道"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "頻道留空可建立一般網路邀請。描述僅供您自己記錄使用——只有您能在此清單中看到。"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "中斷時離開"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -3708,6 +3883,8 @@ msgstr "正在載入 WHOIS 資料..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -3734,6 +3911,7 @@ msgstr "登入"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "重新登入"
 
@@ -3895,6 +4073,10 @@ msgstr "成员 — {0}"
 #: src/components/layout/MemberList.tsx
 msgid "Members — {0} of {1}"
 msgstr "成員 — {0} / {1}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "成員在頻道中時不能變更暱稱。"
 
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
@@ -4093,6 +4275,10 @@ msgstr "移動到資料夾"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Multiline on Shift+Enter"
 msgstr "Shift+Enter 換行"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "必須與 IRC 伺服器上的 <0>oauth-provider \"name\"</0> 區塊一致（obbyircd 的 <1>userinfo-url</1> 設定）。"
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4344,6 +4530,10 @@ msgstr "尚無邀請，請於上方新增"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "還沒有邀請，請讓頻道管理員新增"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "禁止邀請"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "禁止邀請 (+V)"
@@ -4352,9 +4542,17 @@ msgstr "禁止邀請 (+V)"
 msgid "No key"
 msgstr "无密钥"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "禁止踢人"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "禁止踢出 (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "禁止 KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4389,9 +4587,17 @@ msgstr "沒有符合的訊息。請搜尋更多聊天或變更篩選條件"
 msgid "No microphone detected."
 msgstr "未偵測到麥克風。"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "禁止改暱稱"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "禁止變更暱稱 (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "禁止 NOTICE"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4445,6 +4651,7 @@ msgstr "未偵測到喇叭。"
 msgid "No topic"
 msgstr "無主題"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "未设置主题"
@@ -4538,6 +4745,10 @@ msgstr "未傳送。請將命令寫在一行內"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "未送出。請重新連線，或在機器人提供此指令的聊天中使用"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "尚未登入"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "注意：修改頻道中繼資料需要管理員（@）或更高權限。變更對所有支援 METADATA 規範的使用者可見。"
@@ -4570,6 +4781,10 @@ msgstr "OAuth 身分"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "OAuth2 / OIDC 登入"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4649,13 +4864,29 @@ msgstr "每天一次，向專案的發佈頁面詢問是否有更新的版本，
 msgid "Online"
 msgstr "在线"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "只有透過 TLS/SSL 連線的用戶端才能加入。"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "僅連線至您選擇的伺服器"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "只有 IRC 管理員才能加入（僅 IRC 管理員可設定）。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "只有已登入（已註冊）的使用者才能加入。"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "仅支持安全的 WebSocket 连接"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "只有使用已註冊暱稱的使用者才能在頻道發言。未註冊的使用者仍可加入。"
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4664,6 +4895,10 @@ msgstr "哎呀！網路分裂！⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "管理员"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "不透明 — 伺服器查詢 userinfo 端點（GitHub / Discord / Slack）"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -4746,6 +4981,8 @@ msgid "Open workflow"
 msgstr "開啟工作流程"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER 憑證"
 
@@ -4753,35 +4990,18 @@ msgstr "OPER 憑證"
 msgid "Oper name"
 msgstr "OPER 名稱"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper 用户名"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "連線時執行 OPER"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "連線時獲取 Oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER 密碼"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper 密码"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "執行 OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper 使用者名稱"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -4872,6 +5092,10 @@ msgstr "在此貼上 CSS 或上傳 .css 檔案"
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "在此貼上規則 JSON 或上傳 .json 檔案"
 
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "貼上你的租戶 URL，例如 https://my-tenant.logto.app/oidc"
+
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
 msgstr "貼上你的 Zipline 權杖"
@@ -4920,9 +5144,17 @@ msgstr "等待中"
 msgid "People"
 msgstr "使用者"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "依頻道設定的防洗版規則。格式：[N1c1[#action[Ntime]],...]:seconds。不確定時請使用舊檢視中的「設定」按鈕。"
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "永久"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "永久頻道"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5044,7 +5276,7 @@ msgstr "將傳統用戶端在狀態視窗中顯示的回覆發布到伺服器通
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "偏好设置"
+msgstr "偏好設定"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5091,6 +5323,10 @@ msgstr "隱私權政策"
 msgid "Privacy warning:"
 msgstr "隱私警告："
 
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "私人頻道"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
 msgstr "私有頻道 (+p)"
@@ -5112,6 +5348,10 @@ msgstr "代词"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Protected topic (+t)"
 msgstr "保護主題 (+t)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "提供者預設"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
@@ -5165,6 +5405,13 @@ msgstr "執行了"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "原始記錄"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "使用 {0} 重新登入"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5266,6 +5513,10 @@ msgstr "正在重新連線。如果持續失敗，請編輯連線"
 msgid "Record Audio"
 msgstr "錄音"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "記錄頻道歷史。格式：max-lines:max-time（例如 100:1d 代表 100 行或 1 天）。"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "以 max-lines:max-minutes 格式記錄歷史。留空則停用。"
@@ -5298,6 +5549,10 @@ msgstr "復原失敗：{0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "紅色"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "覆寫重新導向 URI（選填）"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5338,6 +5593,14 @@ msgstr "已註冊的憑證"
 msgid "Registered nick required (+M)"
 msgstr "需要已註冊暱稱 (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "僅註冊暱稱可發言"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "僅限註冊使用者"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "僅限已註冊使用者 (+R)"
@@ -5345,6 +5608,10 @@ msgstr "僅限已註冊使用者 (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "拒絕"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "拒絕含有 mIRC 色彩代碼的訊息。"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5383,6 +5650,7 @@ msgstr "重新載入以繼續。複製錯誤詳細資料以回報此問題。"
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "移除"
@@ -5478,6 +5746,10 @@ msgstr "取代並重新載入"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "將髒話替換為 <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "將傳到頻道的訊息中已設定的髒話換成 <censored>。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5613,6 +5885,7 @@ msgstr "保存"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "把 Obby 在此瀏覽器中保存的全部內容存成受密碼保護的檔案，或把儲存的檔案放回。"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "儲存失敗：{msg}"
@@ -5664,6 +5937,10 @@ msgstr "用驗證器應用程式掃描此 QR 碼，然後輸入它顯示的 6 �
 #: src/components/ui/PluginsScreen.tsx
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "安排聚會並在開始前提醒頻道。"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "範圍（以空格分隔）"
 
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
@@ -5765,6 +6042,10 @@ msgstr "隱密 (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "安全連線"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "需要安全連線"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -5976,11 +6257,20 @@ msgstr "服务器密码"
 msgid "Server Password (PASS)"
 msgstr "伺服器密碼 (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "伺服器上的提供者名稱"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "伺服器拒絕了請求（{code}）。"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "伺服器回傳了無效的 WebAuthn 質詢。"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "伺服器設定"
@@ -6005,6 +6295,10 @@ msgstr "伺服器"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "工作階段"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "工作階段保持"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6235,9 +6529,22 @@ msgstr "顯示在訊息後方，保存在此瀏覽器中"
 msgid "Sidebar background"
 msgstr "側邊欄背景"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "使用 {0} 登入"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "使用提供者登入，將其連結到你的帳號。之後你可以在以後的連線中使用它登入（SASL OAUTHBEARER 和 IRCV3BEARER）。"
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "登出"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6247,14 +6554,35 @@ msgstr "登入失敗，你目前以訪客身分聊天。請重新登入或修正
 msgid "Sign-in failed. Check the account name and password"
 msgstr "登入失敗。請檢查帳戶名稱與密碼"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "已登入"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "已登入（權杖已過期）"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "已登入（權杖約 {mins} 分鐘後過期）"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "登入時間"
 
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "正在登入…"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 msgstr "將此伺服器上的所有內容靜音（包括提及與私訊），並隱藏其未讀標記。"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "靜默移除訊息中的色彩代碼，而不是丟棄訊息。"
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6373,6 +6701,14 @@ msgstr "状态消息"
 msgid "Stay connected in the background"
 msgstr "在背景保持連線"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "留在頻道中"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "中斷連線後仍留在頻道中。"
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
@@ -6398,6 +6734,11 @@ msgstr "停止直播"
 msgid "Stop video"
 msgstr "關閉視訊"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "儲存空間已滿。請刪除聊天背景或自訂 CSS。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "已儲存的密碼"
@@ -6421,6 +6762,10 @@ msgstr "严格"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "嚴格 – 更強的保護"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "移除色彩代碼"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
@@ -6637,6 +6982,7 @@ msgstr "伺服器拒絕了你的加入。請檢查頻道模式後再試一次。
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "伺服器拒絕了你的登入。請修正帳號名稱或密碼後再連線"
 
@@ -6667,6 +7013,10 @@ msgstr "主題工作室"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空間不足，無法更新。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "此備份太大，此瀏覽器的儲存空間放不下。未做任何變更。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -6838,6 +7188,10 @@ msgstr "切换成员列表"
 msgid "Toggle Notifications"
 msgstr "切换通知"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "權杖類型"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "工具"
@@ -6992,6 +7346,10 @@ msgstr "更新"
 msgid "Update available"
 msgstr "有可用更新"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "此版本無法檢查更新。"
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "更新失敗，請重試。"
@@ -7066,6 +7424,7 @@ msgid "Use /{0}"
 msgstr "使用 /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "請使用不含空格或逗號的名稱"
 
@@ -7089,14 +7448,17 @@ msgstr "請使用較小的樣式表。此樣式表超出了此瀏覽器的儲存
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "請至少使用 {PASSWORD_MIN_LENGTH} 個字元。"
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "密碼中只能使用拉丁字元"
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "使用 OAuth2 登入（SASL IRCV3BEARER）"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "使用照片"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "使用伺服器預設值"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
@@ -7133,6 +7495,10 @@ msgstr "用於按鈕、選取項目和你自己的突顯"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "選取此網路時使用"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "使用者"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
@@ -7410,6 +7776,10 @@ msgstr "用什麼拍打（預設是一條大鱒魚）"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "你正在做什麼"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "中斷連線後，你會以幽靈身分留在頻道中，用同一帳號重新連線時即可從上次離開的地方繼續。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# element} few {# elementy} many {# elementów} other {
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# klucz} few {# klucze} many {# kluczy} other {# klucza}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# sieć — wybierz jedną, do której dołączysz} few {# sieci — wybierz jedną, do której dołączysz} many {# sieci — wybierz jedną, do której dołączysz} other {# sieci — wybierz jedną, do której dołączysz}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} zaprasza Cię do gry."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} bezczynny"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} sieci{1} — wybierz jedną, aby dołączyć"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -213,6 +212,10 @@ msgstr "{nick} nie odpowiedział(a) na prośbę o szyfrowanie."
 msgid "{nick} ended encryption."
 msgstr "{nick} zakończył(a) szyfrowanie."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} jest offline. Twoja wiadomość nie została wysłana."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} wysyła zaszyfrowane wiadomości, których to urządzenie nie może odszyfrować. Rozpocznij szyfrowanie ponownie, aby je odczytać."
@@ -323,6 +326,22 @@ msgstr "*kanał*"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*spam*"
 msgstr "*spam*"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE nie jest akceptowane na tym kanale."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK jest wyłączone na kanale."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK nie jest akceptowane na tym kanale."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE do kanału jest odrzucane."
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
@@ -490,6 +509,10 @@ msgstr "Zaakceptuj nowy klucz"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "Kontrola dostępu"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "Kontrola dostępu"
 
 #: src/lib/mediaDevices.ts
@@ -815,6 +838,10 @@ msgstr "Android odrzucił aktualizację, bo została podpisana przez kogoś inne
 msgid "Anonymous Analytics:"
 msgstr "Anonimowa analityka:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Dowolny IdP, który publikuje /.well-known/openid-configuration i wydaje tokeny dostępu JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Aplikacja"
@@ -890,18 +917,9 @@ msgid "Audio Processing"
 msgstr "Przetwarzanie dźwięku"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Uwierzytelnij się jako operator IRC, aby uzyskać dostęp administracyjny"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Uwierzytelnij teraz"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Uwierzytelniaj przy połączeniu"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +956,6 @@ msgstr "Automatyczne zamknięcie za {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Automatycznie dostosuj głośność mikrofonu"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Automatycznie uwierzytelniaj jako operator przy połączeniu"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1089,6 +1103,10 @@ msgstr "Przed wysłaniem obrazu usuń dane EXIF, GPS, aparatu, komentarze i info
 msgid "Biometric / security key"
 msgstr "Klucz biometryczny / bezpieczeństwa"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Blokuj kody kolorów"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Blokuj kody kolorów (+c)"
@@ -1096,6 +1114,10 @@ msgstr "Blokuj kody kolorów (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Blokuj polecenia CTCP na kanale"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Blokuj CTCP"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1160,6 +1182,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Reguły mostków"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Użytkownicy z mostków"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1181,6 +1207,10 @@ msgstr "Przeglądarka nie udostępnia WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Przeglądarki pokażą twoje głośniki dopiero gdy zezwolisz na dostęp do mikrofonu lub kamery. Nic nie jest nagrywane."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Wbudowany profil antyfloodowy. Użyj jednego z: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1333,6 +1363,10 @@ msgstr "Podgląd awatara kanału"
 msgid "Channel behavior"
 msgstr "Zachowanie kanału"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Zachowanie kanału"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Bot kanału, tylko w dołączonych kanałach"
@@ -1346,6 +1380,10 @@ msgstr "Pół-operator kanału"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Kanał został przemianowany z {oldName} na {newName} przez {user}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Historia kanału"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Historia kanału (+H)"
@@ -1353,6 +1391,10 @@ msgstr "Historia kanału (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Informacje o kanale"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Kanał jest oznaczony jako prywatny."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1362,6 +1404,10 @@ msgstr "Klucz kanału"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Klucz kanału (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Przekierowanie kanału"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1387,8 +1433,16 @@ msgstr "Operator kanału"
 msgid "Channel Owner"
 msgstr "Właściciel kanału"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Kanał istnieje, nawet gdy jest pusty (ustawiają tylko operatorzy IRC)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Właściwości kanału"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Właściwości kanału"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1544,6 +1598,10 @@ msgstr "Wybierz kamerę i zobacz podgląd tego, co widzi"
 msgid "Choose your microphone and preview its input level"
 msgstr "Wybierz mikrofon i sprawdź poziom sygnału wejściowego"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "Czyste wyjście po zamknięciu aplikacji: opuszczasz każdy kanał, a serwer od razu zapomina twoją sesję."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1602,6 +1660,22 @@ msgstr "klient"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Client"
 msgstr "Klient"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID klienta"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID klienta z console.cloud.google.com -> APIs & Services -> Credentials. Po stronie serwera: jwks-file z https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID klienta z github.com/settings/developers. Tokeny nieprzezroczyste; serwer potrzebuje oauth-provider z userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "ID klienta jest wymagane."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
@@ -1755,6 +1829,10 @@ msgstr "Konfiguruj"
 msgid "Configure notification sounds and highlights"
 msgstr "Konfiguruj dźwięki powiadomień i podświetlenia"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Skonfigurowane przez administratora sieci."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
 msgstr "Potwierdź aplikację uwierzytelniającą"
@@ -1799,6 +1877,14 @@ msgstr "Połącz się z serwerem, aby zarządzać ustawieniami operatora."
 msgid "Connect to the server to list its channels."
 msgstr "Połącz się z serwerem, aby wyświetlić jego kanały."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "Połącz się z tym serwerem, aby zmienić trwałość sesji."
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Połączono"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Połączono jako gość"
@@ -1819,6 +1905,8 @@ msgid "Connecting..."
 msgstr "Łączenie..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Łączenie…"
 
@@ -1851,6 +1939,10 @@ msgstr "Kontakt"
 msgid "Content filtering"
 msgstr "Filtrowanie treści"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Filtrowanie treści"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Kontynuuj mimo to"
@@ -1873,9 +1965,13 @@ msgstr "Skopiowano"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Kopiuj"
 
@@ -1910,6 +2006,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopiowanie nie powiodło się, wybierz aby spróbować ponownie"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopiowanie nie powiodło się, dotknij aby spróbować ponownie"
@@ -2064,9 +2161,21 @@ msgstr "Utworzono przed (min temu)"
 msgid "Creating…"
 msgstr "Tworzenie…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "Bieżące"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "Bieżący awatar"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "Obecnie wyłączone"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "Obecnie włączone"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -2076,6 +2185,7 @@ msgstr "Własny kolor akcentu"
 msgid "Custom chat font name"
 msgstr "Nazwa własnej czcionki czatu"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Własny CSS"
@@ -2168,6 +2278,14 @@ msgstr "Domyślna wiadomość przy ustawianiu statusu nieobecności"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default Nickname"
 msgstr "Domyślny nick"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Domyślnie: <0>{redirectDefault}</0>. Zarejestruj ten adres u swojego IdP."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Opóźnij wejścia"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
@@ -2336,6 +2454,15 @@ msgstr "Rozłączyć z {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Rozłączyć z bouncerem soju?"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Rozłączono"
+
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer jest rozłączony z {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Odkryj"
@@ -2364,6 +2491,7 @@ msgid "Display all server events in chat"
 msgstr "Wyświetl wszystkie zdarzenia serwera w czacie"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Wyświetlana nazwa"
 
@@ -2445,6 +2573,10 @@ msgstr "Przeciągnij, aby wybrać, co nagrać. Escape anuluje."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Przeciągnij, aby przenieść"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Odrzucaj wiadomości CTCP inne niż ACTION (/me) wysyłane na kanał."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2719,22 +2851,6 @@ msgstr "Wpisz wyświetlaną nazwę"
 msgid "Enter nickname..."
 msgstr "Wprowadź pseudonim..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Wpisz hasło operatora"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Wprowadź hasło opera..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Wpisz nazwę użytkownika operatora"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Wprowadź nazwę użytkownika opera..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Wpisz parametry w formacie [reguły]:sekundy albo ułóż je w Konfiguruj."
@@ -2890,6 +3006,7 @@ msgstr "nie powiodło się"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Nie udało się załadować audio"
 
@@ -2926,6 +3043,10 @@ msgstr "Plik nie został wysłany: szyfrowanie przestało działać. Uruchom je 
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Plik nie został wysłany: klucz szyfrowania się zmienił. Sprawdź nowy klucz albo zakończ szyfrowanie, aby wysłać bez szyfrowania."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Przesyłanie plików"
+
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"
 msgstr "Obraz z serwera plików"
@@ -2943,6 +3064,10 @@ msgstr "files.example.com lub wklejony link"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Fill in {0}"
 msgstr "Uzupełnij {0}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Filtruj wulgaryzmy"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
@@ -2981,6 +3106,10 @@ msgstr "Pierwsza wiadomość do wysłania"
 msgid "Flood parameters (+f)"
 msgstr "Parametry zalewania (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Profil antyfloodowy"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Profil zalewania (+F)"
@@ -2992,6 +3121,11 @@ msgstr "Profil floodu (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "Ochrona przed zalewaniem"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "Ochrona przed floodem"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3060,6 +3194,10 @@ msgstr "Formatuj tematy kanałów"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Formatuj tekst"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Przekieruj użytkowników na ten kanał, jeśli nie mogą wejść (np. przez bana, limit lub klucz)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3158,6 +3296,10 @@ msgstr "Ukryj kolory"
 msgid "Hide comments"
 msgstr "Ukryj komentarze"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Ukryj wejścia, dopóki użytkownik się nie odezwie. Przydatne na ruchliwych kanałach, by ograniczyć szum."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
 msgstr "Ukryj kanał w LIST i NAMES."
@@ -3178,6 +3320,7 @@ msgstr "Historia"
 msgid "History disk limit"
 msgstr "Limit miejsca na dysku dla historii"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3248,6 +3391,10 @@ msgstr "Bezczynny"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Jeśli {accountName} ma zweryfikowany adres e-mail, wysłano kod."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Jeśli arkusz stylów ukrywa Obby, dodaj ?nocss do adresu, aby otworzyć go bez własnego CSS, a następnie popraw lub usuń arkusz stylów tutaj."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Lista ignorowanych"
@@ -3299,6 +3446,10 @@ msgstr "Info:"
 #: src/components/message/BotInvocationChip.tsx
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "Informacje o tym, kto wywołał to polecenie, są dostarczane przez bota, a nadawca nie może zostać zweryfikowany przez serwer."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "Przejmuje ustawienia operatorów sieci. Większość sieci domyślnie utrzymuje cię online."
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
@@ -3390,16 +3541,15 @@ msgstr "IRC OP"
 msgid "IRC Operator"
 msgstr "Operator IRC"
 
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Tylko operatorzy IRC"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
 msgstr "Tylko operatorzy IRC (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Hasło operatora IRC"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Nazwa użytkownika operatora IRC"
 
@@ -3412,9 +3562,25 @@ msgstr "Serwery IRC:"
 msgid "is now known as **{newNick}**"
 msgstr "jest teraz znany jako **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Wystawca to https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Wystawca to https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL wystawcy"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "URL wystawcy jest wymagany."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Zapisana historia czatu zostaje na tym urządzeniu. Ponownie dodana sieć odzyska ją tylko wtedy, gdy bouncer nada jej ten sam identyfikator."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Zapisana historia czatu zostaje na tym urządzeniu. Ponownie dodana sieć z tym samym serwerem, pseudonimem i nazwą użytkownika co ta ją odzyska."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3492,6 +3658,10 @@ msgstr "Przejdź do wiadomości"
 msgid "Jump to the oldest one"
 msgstr "Przejdź do najstarszej"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — serwer weryfikuje lokalnie (Logto / Auth0 / Keycloak / Google id_token)"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
 msgstr "Przechowuj historię rozmów na tym urządzeniu"
@@ -3538,6 +3708,7 @@ msgid "Kill User"
 msgstr "Rozłącz użytkownika"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Język"
 
@@ -3578,6 +3749,10 @@ msgstr "Opuść kanał"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "Pozostaw kanał pusty, aby utworzyć ogólne zaproszenie do sieci. Opis służy wyłącznie do Twoich notatek — widoczny jest tylko dla Ciebie na tej liście."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "Wyjdź przy rozłączeniu"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -3708,6 +3883,8 @@ msgstr "Wczytywanie danych WHOIS..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -3734,6 +3911,7 @@ msgstr "Zaloguj się"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Zaloguj się ponownie"
 
@@ -3895,6 +4073,10 @@ msgstr "Członkowie — {0}"
 #: src/components/layout/MemberList.tsx
 msgid "Members — {0} of {1}"
 msgstr "Członkowie — {0} z {1}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Członkowie nie mogą zmieniać nicku, będąc na kanale."
 
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
@@ -4093,6 +4275,10 @@ msgstr "Przenieś do folderu"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Multiline on Shift+Enter"
 msgstr "Wieloliniowy przy Shift+Enter"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Musi pasować do bloku <0>oauth-provider \"name\"</0> na serwerze IRC (ustawienie <1>userinfo-url</1> w obbyircd)."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4344,6 +4530,10 @@ msgstr "Brak zaproszeń. Dodaj zaproszenie powyżej"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Brak zaproszeń, poproś operatora kanału o dodanie"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Bez zaproszeń"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Bez zaproszeń (+V)"
@@ -4352,9 +4542,17 @@ msgstr "Bez zaproszeń (+V)"
 msgid "No key"
 msgstr "Brak klucza"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Bez wyrzucania"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Bez wyrzucania (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Bez KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4389,9 +4587,17 @@ msgstr "Brak pasujących wiadomości. Przeszukaj więcej czatów lub zmień filt
 msgid "No microphone detected."
 msgstr "Nie wykryto mikrofonu."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Bez zmian nicku"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Bez zmian pseudonimu (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Bez notice"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4445,6 +4651,7 @@ msgstr "Nie wykryto głośnika."
 msgid "No topic"
 msgstr "Brak tematu"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "Nie ustawiono tematu"
@@ -4538,6 +4745,10 @@ msgstr "Nie wysłano. Wpisz polecenie w jednej linii"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Nie wysłano. Połącz się ponownie lub użyj czatu, w którym bot oferuje to polecenie"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Nie zalogowano"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Uwaga: do zmiany metadanych kanału potrzebne są uprawnienia operatora (@) lub wyższe. Zmiany będą widoczne dla wszystkich użytkowników obsługujących specyfikację METADATA."
@@ -4570,6 +4781,10 @@ msgstr "Tożsamość OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Logowanie OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4649,13 +4864,29 @@ msgstr "Raz dziennie pyta stronę wydań projektu, czy istnieje nowsza wersja, i
 msgid "Online"
 msgstr "Online"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Wejść mogą tylko klienci połączeni przez TLS/SSL."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Łącz się tylko z serwerami, które wybierzesz"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Wejść mogą tylko operatorzy IRC (ustawiają tylko operatorzy IRC)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Wejść mogą tylko zalogowani (zarejestrowani) użytkownicy."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Obsługiwane są tylko bezpieczne WebSocket"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Pisać na kanale mogą tylko użytkownicy z zarejestrowanym nickiem. Niezarejestrowani nadal mogą wejść."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4664,6 +4895,10 @@ msgstr "Ups! Podział sieci! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Nieprzezroczysty — serwer odpytuje endpoint userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -4746,6 +4981,8 @@ msgid "Open workflow"
 msgstr "Otwórz przepływ"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Poświadczenia OPER"
 
@@ -4753,35 +4990,18 @@ msgstr "Poświadczenia OPER"
 msgid "Oper name"
 msgstr "Nazwa OPER"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Nazwa operatora"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER przy połączeniu"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Operator przy połączeniu"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Hasło OPER"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Hasło operatora"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Zaloguj jako OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nazwa użytkownika operatora"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -4872,6 +5092,10 @@ msgstr "Wklej tu CSS lub prześlij plik .css"
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Wklej tutaj JSON z regułami lub prześlij plik .json"
 
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Wklej URL swojego tenanta, np. https://my-tenant.logto.app/oidc"
+
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
 msgstr "Wklej swój token Zipline"
@@ -4920,9 +5144,17 @@ msgstr "oczekuje"
 msgid "People"
 msgstr "Osoby"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Reguły antyfloodowe kanału. Format: [N1c1[#action[Ntime]],...]:seconds. Jeśli nie masz pewności, użyj przycisku Konfiguruj w starym widoku."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Stały"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Kanał stały"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5091,6 +5323,10 @@ msgstr "Polityka prywatności"
 msgid "Privacy warning:"
 msgstr "Ostrzeżenie o prywatności:"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Kanał prywatny"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
 msgstr "Kanał prywatny (+p)"
@@ -5112,6 +5348,10 @@ msgstr "Zaimki"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Protected topic (+t)"
 msgstr "Chroniony temat (+t)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Szablon dostawcy"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
@@ -5165,6 +5405,13 @@ msgstr "uruchomił(a)"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Surowy dziennik"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Zaloguj ponownie przez {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5266,6 +5513,10 @@ msgstr "Ponowne łączenie. Edytuj połączenie, jeśli to nadal się nie udaje"
 msgid "Record Audio"
 msgstr "Nagraj audio"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Zapisuj historię kanału. Format: max-lines:max-time (np. 100:1d to 100 linii lub 1 dzień)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Zapisuj historię jako max-wiersze:max-minuty. Zostaw puste, aby wyłączyć."
@@ -5298,6 +5549,10 @@ msgstr "Odzyskiwanie nie powiodło się: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Czerwony"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Zastąp URI przekierowania (opcjonalnie)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5338,6 +5593,14 @@ msgstr "Zarejestrowane metody"
 msgid "Registered nick required (+M)"
 msgstr "Wymagany zarejestrowany pseudonim (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Piszą tylko zarejestrowane nicki"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Tylko zarejestrowani użytkownicy"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Tylko zarejestrowani użytkownicy (+R)"
@@ -5345,6 +5608,10 @@ msgstr "Tylko zarejestrowani użytkownicy (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Odrzuć"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Odrzucaj wiadomości zawierające kody kolorów mIRC."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5383,6 +5650,7 @@ msgstr "Wczytaj ponownie, aby kontynuować. Skopiuj szczegóły błędu, aby zg�
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Usuń"
@@ -5478,6 +5746,10 @@ msgstr "Zastąp i przeładuj"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Zastąp brzydkie słowa tekstem <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Zastępuj skonfigurowane wulgaryzmy tekstem <censored> w wiadomościach wysyłanych na kanał."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5613,6 +5885,7 @@ msgstr "Zapisz"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Zapisz wszystko, co Obby przechowuje w tej przeglądarce, do pliku chronionego hasłem albo wczytaj zapisany plik."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Zapis nieudany: {msg}"
@@ -5664,6 +5937,10 @@ msgstr "Zeskanuj ten kod QR aplikacją uwierzytelniającą, a następnie potwier
 #: src/components/ui/PluginsScreen.tsx
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Planuj spotkania i przypominaj o nich kanałowi przed startem."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Zakresy (oddzielone spacjami)"
 
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
@@ -5765,6 +6042,10 @@ msgstr "Tajny (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Bezpieczne połączenie"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Wymagane bezpieczne połączenie"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -5976,11 +6257,20 @@ msgstr "Hasło serwera"
 msgid "Server Password (PASS)"
 msgstr "Hasło serwera (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Nazwa dostawcy na serwerze"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "Serwer odrzucił żądanie ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Serwer zwrócił nieprawidłowe wyzwanie WebAuthn."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Ustawienia serwera"
@@ -6005,6 +6295,10 @@ msgstr "Serwery"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "Sesja"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "Trwała sesja"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6235,9 +6529,22 @@ msgstr "Wyświetlany za wiadomościami, przechowywany w tej przeglądarce"
 msgid "Sidebar background"
 msgstr "Tło paska bocznego"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Zaloguj przez {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Zaloguj się u dostawcy, aby połączyć go ze swoim kontem. Potem możesz logować się nim przy kolejnych połączeniach (SASL OAUTHBEARER i IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Wyloguj"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6247,14 +6554,35 @@ msgstr "Logowanie nie powiodło się, czatujesz jako gość. Zaloguj się ponown
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Logowanie nie powiodło się. Sprawdź nazwę konta i hasło"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Zalogowano"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Zalogowano (token wygasł)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Zalogowano (token wygasa za ~{mins} min)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Zalogowano"
 
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Logowanie…"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 msgstr "Wycisza wszystko na tym serwerze, w tym wzmianki i wiadomości prywatne, i ukrywa jego znaczniki nieprzeczytanych."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Po cichu usuwaj kody kolorów z wiadomości zamiast je odrzucać."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6373,6 +6701,14 @@ msgstr "Wiadomości statusu"
 msgid "Stay connected in the background"
 msgstr "Pozostań połączony w tle"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "Zostań na kanałach"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "Zostań na kanałach nawet po rozłączeniu."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
@@ -6398,6 +6734,11 @@ msgstr "Zatrzymaj strumieniowanie"
 msgid "Stop video"
 msgstr "Wyłącz wideo"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Pamięć jest pełna. Usuń tło czatu lub własny CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Zapisane hasła"
@@ -6421,6 +6762,10 @@ msgstr "Rygorystyczny"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Rygorystyczny – bardziej agresywna ochrona"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Usuwaj kody kolorów"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
@@ -6637,6 +6982,7 @@ msgstr "Serwer odrzucił dołączenie. Sprawdź tryby kanału i spróbuj ponowni
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Serwer odrzucił logowanie. Popraw nazwę konta lub hasło, aby się połączyć"
 
@@ -6667,6 +7013,10 @@ msgstr "Studio motywów"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Brakuje wolnego miejsca na aktualizację."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Ta kopia zapasowa jest za duża dla pamięci tej przeglądarki. Nic nie zostało zmienione."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -6838,6 +7188,10 @@ msgstr "Przełącz listę członków"
 msgid "Toggle Notifications"
 msgstr "Przełącz powiadomienia"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Typ tokenu"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "narzędzie"
@@ -6992,6 +7346,10 @@ msgstr "Aktualizuj"
 msgid "Update available"
 msgstr "Dostępna aktualizacja"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Sprawdzanie aktualizacji nie jest dostępne w tej wersji."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Aktualizacja nie powiodła się. Spróbuj ponownie."
@@ -7066,6 +7424,7 @@ msgid "Use /{0}"
 msgstr "Użyj /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Użyj nazwy bez spacji i przecinków"
 
@@ -7089,14 +7448,17 @@ msgstr "Użyj mniejszego arkusza stylów. Ten nie mieści się w pamięci tej pr
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Użyj co najmniej {PASSWORD_MIN_LENGTH} znaków."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Używaj w haśle tylko znaków łacińskich"
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Loguj przez OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Użyj zdjęcia"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "Użyj domyślnego ustawienia serwera"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
@@ -7133,6 +7495,10 @@ msgstr "Używany dla przycisków, zaznaczenia i twoich wyróżnień"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Używany, gdy ta sieć jest wybrana"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "Użytkownik"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
@@ -7410,6 +7776,10 @@ msgstr "Czym go spoliczkować (domyślnie wielkim pstrągiem)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Co robisz"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "Po rozłączeniu pozostajesz na kanałach jako duch, więc po ponownym połączeniu z tym samym kontem możesz kontynuować tam, gdzie skończyłeś."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# položka} few {# položky} many {# položek} other {#
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# klíč} few {# klíče} many {# klíčů} other {# klíčů}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# síť — vyberte jednu, ke které se připojíte} few {# sítě — vyberte jednu, ke které se připojíte} many {# sítě — vyberte jednu, ke které se připojíte} other {# sítí — vyberte jednu, ke které se připojíte}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} vás pozval(a) ke hře."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "nečinný {0}"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} síť{1} — vyberte jednu k připojení"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -213,6 +212,10 @@ msgstr "{nick} neodpověděl(a) na žádost o šifrování."
 msgid "{nick} ended encryption."
 msgstr "{nick} ukončil(a) šifrování."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} je offline. Vaše zpráva nebyla odeslána."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} posílá šifrované zprávy, které toto zařízení nedokáže dešifrovat. Spusťte šifrování znovu, abyste je přečetli."
@@ -323,6 +326,22 @@ msgstr "*kanál*"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*spam*"
 msgstr "*spam*"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE se pro tento kanál nepřijímá."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK je v kanálu vypnutý."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK se na tomto kanálu nepřijímá."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE do kanálu se odmítá."
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
@@ -490,6 +509,10 @@ msgstr "Přijmout nový klíč"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
+msgstr "Řízení přístupu"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
 msgstr "Řízení přístupu"
 
 #: src/lib/mediaDevices.ts
@@ -815,6 +838,10 @@ msgstr "Android aktualizaci odmítl, protože ji podepsal někdo jiný. Nainstal
 msgid "Anonymous Analytics:"
 msgstr "Anonymní analytika:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Libovolný IdP, který zveřejňuje /.well-known/openid-configuration a vydává přístupové tokeny JWT."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Aplikace"
@@ -890,18 +917,9 @@ msgid "Audio Processing"
 msgstr "Zpracování zvuku"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Ověřit jako IRC operátor pro administrativní přístup"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Ověřit nyní"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Ověřit při připojení"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +956,6 @@ msgstr "Automatické zavření za {secondsLeft} s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Automaticky upravit hlasitost mikrofonu"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Automaticky ověřit jako operátor při připojení"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1089,6 +1103,10 @@ msgstr "Před nahráním obrázku odstranit z PNG, JPEG a WebP souborů EXIF, GP
 msgid "Biometric / security key"
 msgstr "Biometrický klíč / bezpečnostní klíč"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Blokovat barevné kódy"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Blokovat barevné kódy (+c)"
@@ -1096,6 +1114,10 @@ msgstr "Blokovat barevné kódy (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Blokovat příkazy CTCP v kanálu"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Blokovat CTCP"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1160,6 +1182,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Pravidla mostů"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Uživatelé z mostů"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1181,6 +1207,10 @@ msgstr "Prohlížeč nepodporuje WebAuthn"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Prohlížeče zobrazí vaše reproduktory, teprve až povolíte přístup k mikrofonu nebo kameře. Nic se nenahrává."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Vestavěný profil ochrany proti floodu. Použijte jeden z: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1333,6 +1363,10 @@ msgstr "Náhled avatara kanálu"
 msgid "Channel behavior"
 msgstr "Chování kanálu"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Chování kanálu"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Kanálový bot, pouze v připojených kanálech"
@@ -1346,6 +1380,10 @@ msgstr "Polooperátor kanálu"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Kanál byl přejmenován z {oldName} na {newName} uživatelem {user}{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Historie kanálu"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Historie kanálu (+H)"
@@ -1353,6 +1391,10 @@ msgstr "Historie kanálu (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Informace o kanálu"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Kanál je označen jako soukromý."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1362,6 +1404,10 @@ msgstr "Klíč kanálu"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Klíč kanálu (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Přesměrování kanálu"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1387,8 +1433,16 @@ msgstr "Operátor kanálu"
 msgid "Channel Owner"
 msgstr "Vlastník kanálu"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Kanál zůstane i prázdný (nastavit mohou jen operátoři IRC)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Vlastnosti kanálu"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Vlastnosti kanálu"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1544,6 +1598,10 @@ msgstr "Vyberte kameru a zobrazte si náhled toho, co vidí"
 msgid "Choose your microphone and preview its input level"
 msgstr "Vyberte mikrofon a zobrazte si náhled úrovně vstupu"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "Čistý odchod při zavření aplikace: opustíte všechny kanály a server vaši relaci okamžitě zapomene."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1602,6 +1660,22 @@ msgstr "klient"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Client"
 msgstr "Klient"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "ID klienta"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "ID klienta z console.cloud.google.com -> APIs & Services -> Credentials. Na serveru: jwks-file z https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "ID klienta z github.com/settings/developers. Neprůhledné tokeny; server potřebuje oauth-provider s userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "ID klienta je povinné."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
@@ -1755,6 +1829,10 @@ msgstr "Nastavit"
 msgid "Configure notification sounds and highlights"
 msgstr "Konfigurovat zvuky upozornění a zvýraznění"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Nastaveno správcem vaší sítě."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
 msgstr "Potvrďte ověřovací aplikaci"
@@ -1799,6 +1877,14 @@ msgstr "Připojte se k serveru a spravujte nastavení operátora."
 msgid "Connect to the server to list its channels."
 msgstr "Připojte se k serveru a zobrazte jeho kanály."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "Pro změnu trvalé relace se připojte k tomuto serveru."
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Připojeno"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Připojeno jako host"
@@ -1819,6 +1905,8 @@ msgid "Connecting..."
 msgstr "Připojování..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Připojování…"
 
@@ -1851,6 +1939,10 @@ msgstr "Kontakt"
 msgid "Content filtering"
 msgstr "Filtrování obsahu"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Filtrování obsahu"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Přesto pokračovat"
@@ -1873,9 +1965,13 @@ msgstr "Zkopírováno"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Kopírovat"
 
@@ -1910,6 +2006,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopírování selhalo, vyberte k novému pokusu"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopírování selhalo, klepněte k novému pokusu"
@@ -2064,9 +2161,21 @@ msgstr "Vytvořeno před (min. zpět)"
 msgid "Creating…"
 msgstr "Vytváření…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "Aktuální"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "Aktuální avatar"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "Nyní vypnuto"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "Nyní zapnuto"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -2076,6 +2185,7 @@ msgstr "Vlastní zvýrazňující barva"
 msgid "Custom chat font name"
 msgstr "Název vlastního písma chatu"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Vlastní CSS"
@@ -2168,6 +2278,14 @@ msgstr "Výchozí zpráva při označení nepřítomnosti"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default Nickname"
 msgstr "Výchozí přezdívka"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Výchozí: <0>{redirectDefault}</0>. Zaregistrujte ji u svého IdP."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Zpozdit příchody"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
@@ -2336,6 +2454,15 @@ msgstr "Odpojit od {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Odpojit od soju bounceru?"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Odpojeno"
+
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer je odpojen od sítě {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Objevovat"
@@ -2364,6 +2491,7 @@ msgid "Display all server events in chat"
 msgstr "Zobrazit všechny události serveru v chatu"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Zobrazované jméno"
 
@@ -2445,6 +2573,10 @@ msgstr "Tažením vyberte, co nahrát. Zrušíte klávesou Escape."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Přetažením přesunout"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Zahazovat zprávy CTCP do kanálu kromě ACTION (/me)."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2719,22 +2851,6 @@ msgstr "Zadejte zobrazované jméno"
 msgid "Enter nickname..."
 msgstr "Zadejte přezdívku..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Zadejte heslo operátora"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Zadejte heslo opera..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Zadejte uživatelské jméno operátora"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Zadejte uživatelské jméno opera..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Zadejte parametry ve tvaru [pravidla]:sekundy, nebo je sestavte pomocí Nastavit."
@@ -2890,6 +3006,7 @@ msgstr "selhalo"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Nepodařilo se načíst zvuk"
 
@@ -2926,6 +3043,10 @@ msgstr "Soubor neodeslán: šifrování přestalo fungovat. Spusťte šifrován�
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Soubor neodeslán: šifrovací klíč se změnil. Zkontrolujte nový klíč, nebo ukončete šifrování a nahrajte nezašifrovaně."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Nahrávání souborů"
+
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"
 msgstr "Obrázek z file hostu"
@@ -2943,6 +3064,10 @@ msgstr "files.example.com nebo vložený odkaz"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Fill in {0}"
 msgstr "Vyplňte {0}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Filtrovat sprostá slova"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
@@ -2981,6 +3106,10 @@ msgstr "První zpráva k odeslání"
 msgid "Flood parameters (+f)"
 msgstr "Parametry záplavy (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Profil ochrany proti floodu"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Profil záplavy (+F)"
@@ -2992,6 +3121,11 @@ msgstr "Profil floodingu (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "Ochrana proti záplavě"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "Ochrana proti floodu"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3060,6 +3194,10 @@ msgstr "Formátovat témata kanálů"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Formátovat text"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Přesměrovat uživatele do tohoto kanálu, pokud se nemohou připojit (např. kvůli banu, limitu nebo klíči)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3158,6 +3296,10 @@ msgstr "Skrýt barvy"
 msgid "Hide comments"
 msgstr "Skrýt komentáře"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Skrýt příchody, dokud uživatel nepromluví. Hodí se v rušných kanálech k omezení šumu."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
 msgstr "Skryjte kanál v LIST a NAMES."
@@ -3178,6 +3320,7 @@ msgstr "Historie"
 msgid "History disk limit"
 msgstr "Limit místa na disku pro historii"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3248,6 +3391,10 @@ msgstr "Nečinný"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Pokud má {accountName} u nás ověřený e-mail, byl odeslán kód."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Pokud styl skryje Obby, přidejte do adresy ?nocss, otevřete jej bez vlastního CSS a styl zde opravte nebo odstraňte."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Seznam ignorovaných"
@@ -3299,6 +3446,10 @@ msgstr "Info:"
 #: src/components/message/BotInvocationChip.tsx
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "Informace o tom, kdo tento příkaz vyvolal, poskytuje bot a odesílatele nelze serverem ověřit."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "Převezme nastavení správců sítě. Většina sítí vás ve výchozím stavu nechává online."
 
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
@@ -3390,16 +3541,15 @@ msgstr "IRC OP"
 msgid "IRC Operator"
 msgstr "IRC operátor"
 
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Jen operátoři IRC"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
 msgstr "Pouze IRC operátoři (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Heslo IRC operátora"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Uživatelské jméno IRC operátora"
 
@@ -3412,9 +3562,25 @@ msgstr "IRC servery:"
 msgid "is now known as **{newNick}**"
 msgstr "je nyní znám jako **{newNick}**"
 
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Vydavatel je https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Vydavatel je https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "URL vydavatele"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "URL vydavatele je povinná."
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť ji získá zpět jen tehdy, když jí bouncer přidělí stejné ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť se stejným serverem, přezdívkou a uživatelským jménem jako tato ji získá zpět."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3492,6 +3658,10 @@ msgstr "Přejít na zprávu"
 msgid "Jump to the oldest one"
 msgstr "Přejít na nejstarší"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — server ověřuje lokálně (Logto / Auth0 / Keycloak / Google id_token)"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
 msgstr "Uchovávat historii chatu v tomto zařízení"
@@ -3538,6 +3708,7 @@ msgid "Kill User"
 msgstr "Odpojit uživatele"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Jazyk"
 
@@ -3578,6 +3749,10 @@ msgstr "Opustit kanál"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "Ponechte pole kanálu prázdné pro obecnou pozvánku do sítě. Popis slouží pouze pro vaše záznamy — viditelný je jen pro vás v tomto seznamu."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "Odejít při odpojení"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -3708,6 +3883,8 @@ msgstr "Načítám data WHOIS..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -3734,6 +3911,7 @@ msgstr "Přihlásit se"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Přihlásit se znovu"
 
@@ -3895,6 +4073,10 @@ msgstr "Členové — {0}"
 #: src/components/layout/MemberList.tsx
 msgid "Members — {0} of {1}"
 msgstr "Členové — {0} z {1}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Členové nemohou v kanálu měnit přezdívku."
 
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
@@ -4093,6 +4275,10 @@ msgstr "Přesunout do složky"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Multiline on Shift+Enter"
 msgstr "Víceřádkové na Shift+Enter"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Musí odpovídat bloku <0>oauth-provider \"name\"</0> na IRC serveru (nastavení <1>userinfo-url</1> v obbyircd)."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4344,6 +4530,10 @@ msgstr "Zatím žádné pozvánky, přidejte je výše"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Zatím žádné pozvánky, požádejte operátora kanálu o přidání"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Bez pozvánek"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Bez pozvánek (+V)"
@@ -4352,9 +4542,17 @@ msgstr "Bez pozvánek (+V)"
 msgid "No key"
 msgstr "Bez klíče"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Bez vyhazování"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Bez vyhazování (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Bez KNOCK"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4389,9 +4587,17 @@ msgstr "Žádné zprávy neodpovídají. Prohledejte více chatů nebo změňte 
 msgid "No microphone detected."
 msgstr "Nebyl zjištěn žádný mikrofon."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Bez změn přezdívky"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Bez změn přezdívek (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Bez notice"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4445,6 +4651,7 @@ msgstr "Nebyl zjištěn žádný reproduktor."
 msgid "No topic"
 msgstr "Bez tématu"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "Téma není nastaveno"
@@ -4538,6 +4745,10 @@ msgstr "Neodesláno. Napište příkaz na jeden řádek"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Neodesláno. Připojte se znovu nebo použijte chat, kde bot tento příkaz nabízí"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Nepřihlášeno"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Poznámka: Úprava metadat kanálu vyžaduje oprávnění operátora (@) nebo vyšší. Změny uvidí všichni uživatelé, kteří podporují specifikaci METADATA."
@@ -4570,6 +4781,10 @@ msgstr "Identita OAuth"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Přihlášení přes OAuth2 / OIDC"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4649,13 +4864,29 @@ msgstr "Jednou denně se zeptá stránky vydání projektu, zda existuje nověj�
 msgid "Online"
 msgstr "Online"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Připojit se mohou jen klienti připojení přes TLS/SSL."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Připojovat se pouze k serverům, které si vyberete"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Připojit se mohou jen operátoři IRC (nastavit mohou jen operátoři IRC)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Jsou podporovány pouze zabezpečené websocket připojení"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Psát do kanálu mohou jen uživatelé s registrovanou přezdívkou. Neregistrovaní se mohou stále připojit."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4664,6 +4895,10 @@ msgstr "Jejda! Síť se rozdělila! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Neprůhledný — server se ptá endpointu userinfo (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -4746,6 +4981,8 @@ msgid "Open workflow"
 msgstr "Otevřít workflow"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Přihlašovací údaje OPER"
 
@@ -4753,35 +4990,18 @@ msgstr "Přihlašovací údaje OPER"
 msgid "Oper name"
 msgstr "Jméno OPER"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Jméno operátora"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER při připojení"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Operátor při připojení"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Heslo OPER"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Heslo operátora"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Přihlásit OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Uživatelské jméno operátora"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -4872,6 +5092,10 @@ msgstr "Vložte sem CSS nebo nahrajte soubor .css"
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Vložte sem JSON s pravidly nebo nahrajte soubor .json"
 
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Vložte URL svého tenanta, např. https://my-tenant.logto.app/oidc"
+
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
 msgstr "Vložte svůj token Zipline"
@@ -4920,9 +5144,17 @@ msgstr "čeká"
 msgid "People"
 msgstr "Lidé"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Pravidla ochrany proti floodu pro kanál. Formát: [N1c1[#action[Ntime]],...]:seconds. Pokud si nejste jisti, použijte tlačítko Nastavit ve starém zobrazení."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Trvalý"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Trvalý kanál"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5091,6 +5323,10 @@ msgstr "Zásady ochrany soukromí"
 msgid "Privacy warning:"
 msgstr "Upozornění na soukromí:"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Soukromý kanál"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
 msgstr "Soukromý kanál (+p)"
@@ -5112,6 +5348,10 @@ msgstr "Zájmena"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Protected topic (+t)"
 msgstr "Chráněné téma (+t)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Šablona poskytovatele"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
@@ -5165,6 +5405,13 @@ msgstr "spustil(a)"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Nezpracovaný log"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Znovu se přihlásit přes {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5266,6 +5513,10 @@ msgstr "Připojování. Pokud to stále selhává, upravte připojení"
 msgid "Record Audio"
 msgstr "Nahrát zvuk"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Ukládat historii kanálu. Formát: max-lines:max-time (např. 100:1d pro 100 řádků nebo 1 den)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Zaznamenávejte historii jako max-lines:max-minutes. Ponechte prázdné pro vypnutí."
@@ -5298,6 +5549,10 @@ msgstr "Obnovení se nezdařilo: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Červená"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Přepsat URI přesměrování (volitelné)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5338,6 +5593,14 @@ msgstr "Registrované údaje"
 msgid "Registered nick required (+M)"
 msgstr "Vyžadována registrovaná přezdívka (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Píší jen registrované přezdívky"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Jen registrovaní uživatelé"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Pouze registrovaní uživatelé (+R)"
@@ -5345,6 +5608,10 @@ msgstr "Pouze registrovaní uživatelé (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Zamítnout"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Odmítat zprávy s barevnými kódy mIRC."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5383,6 +5650,7 @@ msgstr "Pokračujte znovunačtením. Chcete-li problém nahlásit, zkopírujte p
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Odebrat"
@@ -5478,6 +5746,10 @@ msgstr "Nahradit a znovu načíst"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Nahradit sprostá slova za <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Nahrazovat nastavená sprostá slova ve zprávách do kanálu textem <censored>."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5613,6 +5885,7 @@ msgstr "Uložit"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Uložte vše, co Obby v tomto prohlížeči uchovává, do souboru chráněného heslem, nebo uložený soubor vraťte zpět."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Uložení selhalo: {msg}"
@@ -5664,6 +5937,10 @@ msgstr "Naskenujte tento QR kód svou autentizační aplikací a potvrďte 6mís
 #: src/components/ui/PluginsScreen.tsx
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Naplánujte setkání a připomeňte je kanálu předem."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Rozsahy (oddělené mezerou)"
 
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
@@ -5765,6 +6042,10 @@ msgstr "Tajný (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Zabezpečené připojení"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Vyžadováno zabezpečené připojení"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -5976,11 +6257,20 @@ msgstr "Heslo serveru"
 msgid "Server Password (PASS)"
 msgstr "Heslo serveru (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Název poskytovatele na serveru"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "Server žádost odmítl ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Server vrátil neplatnou výzvu WebAuthn."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Nastavení serveru"
@@ -6005,6 +6295,10 @@ msgstr "Servery"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "Relace"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "Trvalá relace"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6235,9 +6529,22 @@ msgstr "Zobrazuje se za zprávami, uloženo v tomto prohlížeči"
 msgid "Sidebar background"
 msgstr "Pozadí postranního panelu"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Přihlásit se přes {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Přihlaste se u poskytovatele a propojte ho se svým účtem. Pak se jím budete moci přihlašovat při dalších připojeních (SASL OAUTHBEARER a IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Odhlásit se"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6247,14 +6554,35 @@ msgstr "Přihlášení se nezdařilo, chatujete jako host. Přihlaste se znovu n
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Přihlášení selhalo. Zkontrolujte název účtu a heslo"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Přihlášeno"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Přihlášeno (token vypršel)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Přihlášeno (token vyprší za ~{mins} min)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Přihlášen"
 
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Přihlašování…"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 msgstr "Ztlumí vše na tomto serveru včetně zmínek a soukromých zpráv a skryje jeho značky nepřečtených."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Tiše odstraňovat barevné kódy ze zpráv místo jejich zahození."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6373,6 +6701,14 @@ msgstr "Stavové zprávy"
 msgid "Stay connected in the background"
 msgstr "Zůstat připojen na pozadí"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "Zůstat v kanálech"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "Zůstaňte v kanálech i po odpojení."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
@@ -6398,6 +6734,11 @@ msgstr "Zastavit streamování"
 msgid "Stop video"
 msgstr "Vypnout video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Úložiště je plné. Odstraňte pozadí chatu nebo vlastní CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Uložená hesla"
@@ -6421,6 +6762,10 @@ msgstr "Přísný"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Přísný - agresivnější ochrana"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Odstraňovat barevné kódy"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
@@ -6637,6 +6982,7 @@ msgstr "Server odmítl vaše připojení. Zkontrolujte režimy kanálu a zkuste 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Server odmítl vaše přihlášení. Opravte název účtu nebo heslo, abyste se připojili"
 
@@ -6667,6 +7013,10 @@ msgstr "Studio motivů"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Pro aktualizaci není dost volného místa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tato záloha je pro úložiště tohoto prohlížeče příliš velká. Nic se nezměnilo."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -6838,6 +7188,10 @@ msgstr "Přepnout seznam členů"
 msgid "Toggle Notifications"
 msgstr "Přepnout oznámení"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Typ tokenu"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "nástroj"
@@ -6992,6 +7346,10 @@ msgstr "Aktualizovat"
 msgid "Update available"
 msgstr "Dostupná aktualizace"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Tato verze neumí kontrolovat aktualizace."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Aktualizace selhala. Zkuste to prosím znovu."
@@ -7066,6 +7424,7 @@ msgid "Use /{0}"
 msgstr "Použít /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Použijte název bez mezer a čárek"
 
@@ -7089,14 +7448,17 @@ msgstr "Použijte menší styl. Tento se do úložiště tohoto prohlížeče ne
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Použijte alespoň {PASSWORD_MIN_LENGTH} znaků."
 
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "V hesle použijte jen latinková písmena"
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Přihlásit se přes OAuth2 (SASL IRCV3BEARER)"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Použít fotku"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "Použít výchozí nastavení serveru"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
@@ -7133,6 +7495,10 @@ msgstr "Používá se pro tlačítka, výběr a vaše zvýraznění"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Použito, když je tato síť vybraná"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "Uživatel"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
@@ -7410,6 +7776,10 @@ msgstr "Čím ho přetáhnout (výchozí je velký pstruh)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Co děláte"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "Po odpojení zůstanete v kanálech jako duch, takže po opětovném připojení se stejným účtem můžete navázat tam, kde jste skončili."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."
