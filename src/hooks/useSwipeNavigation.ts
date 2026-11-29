@@ -184,7 +184,7 @@ export function useSwipeNavigation({
     const container = containerRef.current;
     if (!container) return;
     function onNativeTouchMove(e: TouchEvent) {
-      if (touchState.current.isHorizontal === true) {
+      if (e.cancelable && touchState.current.isHorizontal === true) {
         e.preventDefault();
       }
     }

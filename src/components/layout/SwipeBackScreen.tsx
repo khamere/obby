@@ -36,7 +36,7 @@ export const SwipeBackScreen: React.FC<{
     const top = topRef.current;
     if (!top) return;
     const blockScroll = (e: TouchEvent) => {
-      if (dragRef.current?.isHorizontal) e.preventDefault();
+      if (e.cancelable && dragRef.current?.isHorizontal) e.preventDefault();
     };
     top.addEventListener("touchmove", blockScroll, { passive: false });
     return () => top.removeEventListener("touchmove", blockScroll);

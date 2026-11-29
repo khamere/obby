@@ -1,5 +1,12 @@
-import { act, renderHook } from "@testing-library/react";
-import type React from "react";
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
+import React from "react";
 import {
   afterEach,
   beforeEach,
@@ -10,6 +17,21 @@ import {
   vi,
 } from "vitest";
 import { useSwipeNavigation } from "../../src/hooks/useSwipeNavigation";
+
+function Pager({ onPageChange }: { onPageChange: (page: number) => void }) {
+  const swipe = useSwipeNavigation({
+    currentPage: 1,
+    totalPages: 3,
+    onPageChange,
+  });
+  return React.createElement("div", {
+    ref: swipe.containerRef,
+    "data-testid": "pager",
+    onTouchStart: swipe.handleTouchStart,
+    onTouchMove: swipe.handleTouchMove,
+    onTouchEnd: swipe.handleTouchEnd,
+  });
+}
 
 describe("useSwipeNavigation", () => {
   let onPageChange: Mock<(page: number) => void>;
@@ -445,6 +467,29 @@ describe("useSwipeNavigation", () => {
       });
 
       expect(onPageChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("The native move listener", () => {
+    const point = (clientX: number) => ({
+      touches: [{ clientX, clientY: 100 }],
+    });
+
+    const nativeMove = (el: HTMLElement, x: number, cancelable: boolean) => {
+      const event = createEvent.touchMove(el, { ...point(x), cancelable });
+      const preventDefault = vi.spyOn(event, "preventDefault");
+      fireEvent(el, event);
+      return preventDefault;
+    };
+
+    it("blocks scrolling only through moves the browser lets us cancel", () => {
+      render(React.createElement(Pager, { onPageChange }));
+      const pager = screen.getByTestId("pager");
+      fireEvent.touchStart(pager, point(300));
+      fireEvent.touchMove(pager, point(260));
+
+      expect(nativeMove(pager, 240, false)).not.toHaveBeenCalled();
+      expect(nativeMove(pager, 220, true)).toHaveBeenCalled();
     });
   });
 

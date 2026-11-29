@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SwipeBackScreen from "../../../src/components/layout/SwipeBackScreen";
 
@@ -40,5 +40,23 @@ describe("SwipeBackScreen with a text field focused", () => {
     fireEvent.touchMove(top, point(140, 302));
 
     expect(top.style.transform).toBe("translateX(0px)");
+  });
+});
+
+describe("SwipeBackScreen during a right drag", () => {
+  const nativeMove = (el: HTMLElement, x: number, cancelable: boolean) => {
+    const event = createEvent.touchMove(el, { ...point(x, 302), cancelable });
+    const preventDefault = vi.spyOn(event, "preventDefault");
+    fireEvent(el, event);
+    return preventDefault;
+  };
+
+  it("blocks scrolling only through moves the browser lets us cancel", () => {
+    const top = renderScreen();
+    fireEvent.touchStart(top, point(20, 300));
+    fireEvent.touchMove(top, point(140, 302));
+
+    expect(nativeMove(top, 160, false)).not.toHaveBeenCalled();
+    expect(nativeMove(top, 180, true)).toHaveBeenCalled();
   });
 });
