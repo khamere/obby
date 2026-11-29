@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEmojiItems } from "../../src/components/chat/completionProviders";
 import { ChatArea } from "../../src/components/layout/ChatArea";
-import { resetDraftsForTests } from "../../src/lib/drafts";
+import { resetDraftsForTests, setDraft } from "../../src/lib/drafts";
 import useStore from "../../src/store";
 import type { Channel, Server, User } from "../../src/types";
 import { defaultUIExtensions } from "../fixtures/uiState";
@@ -146,5 +146,24 @@ describe("ChatArea emoji completion", () => {
     fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
 
     expect(input).toHaveValue("hi 12:30 \u{1F600}");
+  });
+
+  it("fetches the emoji list when Tab asks for a shortcode in a restored draft", async () => {
+    setDraft("server1", "#general", "hi :grin");
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+    await waitFor(() => expect(input).toHaveValue("hi :grin"));
+    input.setSelectionRange(8, 8);
+    fireEvent.click(input);
+    expect(emojiData.loads).toBe(0);
+
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+    await waitFor(() => expect(emojiData.loads).toBe(1));
+    await act(async () => {});
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("hi \u{1F600}");
   });
 });
