@@ -511,31 +511,10 @@ export const MemberList: React.FC = () => {
     }
 
     // Calculate user's status in the specific channel
-    console.log("MemberList handleUsernameClick - status check:", {
-      serverId,
-      channelId,
-      currentUser: currentUser
-        ? { username: currentUser.username, status: currentUser.status }
-        : null,
-    });
-
     let userStatusInChannel: string | undefined;
     if (channelId && channelId !== "server-notices") {
       const selectedServer = servers.find((s) => s.id === serverId);
-      console.log("MemberList - server lookup:", {
-        serverId,
-        serverFound: !!selectedServer,
-        serverName: selectedServer?.name,
-      });
-
       const channel = selectedServer?.channels.find((c) => c.id === channelId);
-      console.log("MemberList - channel lookup:", {
-        channelId,
-        channelFound: !!channel,
-        channelName: channel?.name,
-        usersCount: channel?.users?.length,
-      });
-
       if (channel && currentUser) {
         const serverCurrentUser = ircClient.getCurrentUser(serverId);
         const userInChannel = channel.users.find(
@@ -543,26 +522,8 @@ export const MemberList: React.FC = () => {
             u.username.toLowerCase() ===
             serverCurrentUser?.username.toLowerCase(),
         );
-        console.log("MemberList - user lookup in channel:", {
-          currentUsername: serverCurrentUser?.username,
-          userFound: !!userInChannel,
-          userStatus: userInChannel?.status,
-          allUsernames: channel.users.map((u) => u.username),
-        });
-
         userStatusInChannel = userInChannel?.status;
-        console.log("MemberList - final status:", userStatusInChannel);
-      } else {
-        console.log("MemberList - missing data:", {
-          hasChannel: !!channel,
-          hasCurrentUser: !!currentUser,
-        });
       }
-    } else {
-      console.log("MemberList - skipping status check:", {
-        channelId,
-        isServerNotices: channelId === "server-notices",
-      });
     }
 
     setUserContextMenu({
