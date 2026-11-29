@@ -244,111 +244,118 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
 
   return (
     <>
-      {/* biome-ignore lint/a11y/useSemanticElements: This keyboard-accessible row contains separate edit and disconnect buttons. */}
-      <div
-        className={`
+      {/* We keep the network's own buttons beside its tile, since a screen reader cannot reach a button inside another one. */}
+      <div className="obby-server-tile relative group">
+        {/* biome-ignore lint/a11y/useSemanticElements: The tile holds block content, which a button element may not contain. */}
+        <div
+          className={`
           obby-server-row relative ${sizeBox} rounded-full flex items-center justify-center
-          transition-all duration-200 cursor-pointer group shimmer-host
+          transition-all duration-200 cursor-pointer shimmer-host
           ${isShimmering ? "shimmer" : ""}
           ${isTouchDevice ? "no-touch-action no-select" : ""}
         `}
-        style={selectedRingStyle}
-        data-selected={isSelected}
-        data-unread={level === "none" ? undefined : level}
-        data-network-host={host || undefined}
-        title={label}
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        aria-pressed={isSelected}
-        onKeyDown={(e) => {
-          if (
-            e.target === e.currentTarget &&
-            (e.key === "Enter" || e.key === " ")
-          ) {
+          style={selectedRingStyle}
+          data-selected={isSelected}
+          data-unread={level === "none" ? undefined : level}
+          data-network-host={host || undefined}
+          title={label}
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          aria-pressed={isSelected}
+          onKeyDown={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              (e.key === "Enter" || e.key === " ")
+            ) {
+              e.preventDefault();
+              onSelect();
+            }
+          }}
+          onClick={handleClick}
+          onContextMenu={(e) => {
+            if (isTouchDevice) return e.preventDefault();
+            if (!canMarkRead) return;
             e.preventDefault();
-            onSelect();
-          }
-        }}
-        onClick={handleClick}
-        onContextMenu={(e) => {
-          if (isTouchDevice) return e.preventDefault();
-          if (!canMarkRead) return;
-          e.preventDefault();
-          setMenuAnchor(e.currentTarget);
-        }}
-        {...(isTouchDevice
-          ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
-          : {})}
-      >
-        {!server.isDisabled &&
-          (server.connectionState === "disconnected" ||
-            isServerConnecting(server)) && (
-            <div className="absolute inset-0 bg-black/40 rounded-full" />
+            setMenuAnchor(e.currentTarget);
+          }}
+          {...(isTouchDevice
+            ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
+            : {})}
+        >
+          {!server.isDisabled &&
+            (server.connectionState === "disconnected" ||
+              isServerConnecting(server)) && (
+              <div className="absolute inset-0 bg-black/40 rounded-full" />
+            )}
+
+          {isServerConnecting(server) && (
+            <FaRedo className="absolute inset-0 m-auto text-discord-text-strong animate-spin text-sm z-10" />
           )}
 
-        {isServerConnecting(server) && (
-          <FaRedo className="absolute inset-0 m-auto text-discord-text-strong animate-spin text-sm z-10" />
-        )}
-
-        {server.connectionState === "disconnected" && !server.isDisabled && (
-          <FaRedo
-            className="absolute inset-0 m-auto text-discord-text-strong text-sm cursor-pointer hover:text-discord-text-soft transition-colors z-10"
-            onClick={(e) => {
-              e.stopPropagation();
-              onReconnect();
-            }}
-            title={t`Reconnect to server`}
-          />
-        )}
-
-        {showIcon ? (
-          <img
-            src={iconUrl}
-            alt={server.name}
-            className={`${innerImg} rounded-full pointer-events-none object-cover ${dimmed}`}
-            draggable={false}
-          />
-        ) : controlNoIcon ? (
-          <div
-            className={`w-6 h-6 rounded-full flex items-center justify-center border ${dimmed}`}
-            style={{
-              background: `linear-gradient(to bottom right, ${hexWithAlpha(accent, 0.3)}, ${hexWithAlpha(accent, 0.05)})`,
-              borderColor: hexWithAlpha(accent, 0.4),
-            }}
-            title={t`soju bouncer (control)`}
-          >
-            <GiGlassShot
-              className="text-sm"
-              style={{ color: hexWithAlpha(accent, 0.85) }}
+          {server.connectionState === "disconnected" && !server.isDisabled && (
+            <FaRedo
+              className="absolute inset-0 m-auto text-discord-text-strong text-sm cursor-pointer hover:text-discord-text-soft transition-colors z-10"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReconnect();
+              }}
+              title={t`Reconnect to server`}
             />
+          )}
+
+          {showIcon ? (
+            <img
+              src={iconUrl}
+              alt={server.name}
+              className={`${innerImg} rounded-full pointer-events-none object-cover ${dimmed}`}
+              draggable={false}
+            />
+          ) : controlNoIcon ? (
+            <div
+              className={`w-6 h-6 rounded-full flex items-center justify-center border ${dimmed}`}
+              style={{
+                background: `linear-gradient(to bottom right, ${hexWithAlpha(accent, 0.3)}, ${hexWithAlpha(accent, 0.05)})`,
+                borderColor: hexWithAlpha(accent, 0.4),
+              }}
+              title={t`soju bouncer (control)`}
+            >
+              <GiGlassShot
+                className="text-sm"
+                style={{ color: hexWithAlpha(accent, 0.85) }}
+              />
+            </div>
+          ) : (
+            <div
+              className={`w-9 h-9 rounded-full bg-discord-dark-400 flex items-center justify-center text-sm font-semibold text-discord-text-strong ${dimmed}`}
+            >
+              {initial}
+            </div>
+          )}
+
+          <span className="obby-server-name">{serverName}</span>
+
+          {server.loginRefused && (
+            <div
+              className="absolute -top-1 -left-1 z-10 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
+              role="img"
+              aria-label={t`The server refused your login. Fix your account name or password to connect`}
+              title={t`The server refused your login. Fix your account name or password to connect`}
+            />
+          )}
+
+          {hasMentions && !isSelected && (
+            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-red-500 rounded-full border-[1.5px] border-discord-dark-600" />
+          )}
+
+          {level === "unread" && !isSelected && (
+            <div className="obby-server-unread-dot absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600" />
+          )}
+
+          <div className="absolute top-1/2 -translate-y-1/2 left-14 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
+            {displayName}
           </div>
-        ) : (
-          <div
-            className={`w-9 h-9 rounded-full bg-discord-dark-400 flex items-center justify-center text-sm font-semibold text-discord-text-strong ${dimmed}`}
-          >
-            {initial}
-          </div>
-        )}
-
-        <span className="obby-server-name">{serverName}</span>
-
-        {server.loginRefused && (
-          <div
-            className="absolute -top-1 -left-1 z-10 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
-            role="img"
-            aria-label={t`The server refused your login. Fix your account name or password to connect`}
-            title={t`The server refused your login. Fix your account name or password to connect`}
-          />
-        )}
-
-        {hasMentions && !isSelected && (
-          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-red-500 rounded-full border-[1.5px] border-discord-dark-600" />
-        )}
-
-        {level === "unread" && !isSelected && (
-          <div className="obby-server-unread-dot absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600" />
-        )}
+        </div>
 
         {isSelected && !isTouchDevice && (
           <div className="absolute -bottom-1 -right-2 flex space-x-1 group-hover:opacity-100 opacity-0 transition-opacity duration-200 z-20">
@@ -376,10 +383,6 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
             </button>
           </div>
         )}
-
-        <div className="absolute top-1/2 -translate-y-1/2 left-14 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
-          {displayName}
-        </div>
       </div>
 
       {!isTouchDevice && (

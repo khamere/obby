@@ -110,54 +110,126 @@ const ServerIcon: React.FC<ServerIconProps> = ({
 
   return (
     <>
-      {/* biome-ignore lint/a11y/useSemanticElements: This keyboard-accessible row contains separate edit and disconnect buttons. */}
-      <div
-        className={`
+      {/* We keep the server's own buttons beside its tile, since a screen reader cannot reach a button inside another one. */}
+      <div className="obby-server-tile relative group">
+        {/* biome-ignore lint/a11y/useSemanticElements: The tile holds block content, which a button element may not contain. */}
+        <div
+          className={`
           obby-server-row w-12 h-12 rounded-lg flex items-center justify-center
-          transition-all duration-200 cursor-pointer group relative
+          transition-all duration-200 cursor-pointer relative
           ${isSelected ? "bg-discord-primary" : "bg-discord-dark-400 hover:bg-discord-primary"}
           ${isShimmering ? "shimmer" : ""}
           ${isTouchDevice ? "no-touch-action no-select" : ""}
         `}
-        data-selected={isSelected}
-        data-unread={level === "none" ? undefined : level}
-        data-network-host={host || undefined}
-        title={label}
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        aria-pressed={isSelected}
-        onKeyDown={(e) => {
-          if (
-            e.target === e.currentTarget &&
-            (e.key === "Enter" || e.key === " ")
-          ) {
+          data-selected={isSelected}
+          data-unread={level === "none" ? undefined : level}
+          data-network-host={host || undefined}
+          title={label}
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          aria-pressed={isSelected}
+          onKeyDown={(e) => {
+            if (
+              e.target === e.currentTarget &&
+              (e.key === "Enter" || e.key === " ")
+            ) {
+              e.preventDefault();
+              onSelect();
+            }
+          }}
+          onClick={handleClick}
+          onContextMenu={(e) => {
+            if (isTouchDevice) return e.preventDefault();
+            if (!canMarkRead) return;
             e.preventDefault();
-            onSelect();
-          }
-        }}
-        onClick={handleClick}
-        onContextMenu={(e) => {
-          if (isTouchDevice) return e.preventDefault();
-          if (!canMarkRead) return;
-          e.preventDefault();
-          setMenuAnchor(e.currentTarget);
-        }}
-        {...(isTouchDevice
-          ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
-          : {})}
-      >
-        {!server.isDisabled &&
-          (server.connectionState === "disconnected" ||
-            isServerConnecting(server)) && (
-            <div className="absolute inset-0 bg-discord-text-faint bg-opacity-50 rounded-lg" />
+            setMenuAnchor(e.currentTarget);
+          }}
+          {...(isTouchDevice
+            ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
+            : {})}
+        >
+          {!server.isDisabled &&
+            (server.connectionState === "disconnected" ||
+              isServerConnecting(server)) && (
+              <div className="absolute inset-0 bg-discord-text-faint bg-opacity-50 rounded-lg" />
+            )}
+
+          {isServerConnecting(server) && (
+            <span className={CONNECTION_BADGE_CLASS}>
+              <FaRedo className="text-discord-text-strong text-[10px] animate-spin" />
+            </span>
           )}
 
-        {isServerConnecting(server) && (
-          <span className={CONNECTION_BADGE_CLASS}>
-            <FaRedo className="text-discord-text-strong text-[10px] animate-spin" />
-          </span>
-        )}
+          <div
+            className={`
+            absolute left-0 w-1 bg-discord-text-strong rounded-r-full transition-all duration-200
+            ${isSelected ? "h-10" : "h-0 group-hover:h-5"}
+          `}
+          />
+          {showIcon ? (
+            <img
+              src={iconUrl}
+              alt={server.name}
+              className={`w-9 h-9 rounded-full pointer-events-none ${dimmed}`}
+              draggable={false}
+            />
+          ) : (
+            <div
+              className={`text-xl font-semibold text-discord-text-strong ${dimmed}`}
+            >
+              {getServerInitial(server)}
+            </div>
+          )}
+
+          {(server.isBouncerControl || !!server.bouncerNetid) && (
+            <div
+              className="absolute -top-1 -right-1 flex items-center gap-0.5 bg-discord-dark-300 border border-discord-dark-500 rounded-full px-1 py-0.5 shadow"
+              title={
+                server.isBouncerControl
+                  ? t`soju bouncer (control)`
+                  : t`Network bound through soju bouncer`
+              }
+            >
+              <GiGlassShot className="text-amber-300 text-[10px]" />
+              {server.isBouncerControl ? (
+                <FaCrown className="text-yellow-400 text-[8px]" />
+              ) : (
+                <FaPlug className="text-sky-300 text-[8px]" />
+              )}
+            </div>
+          )}
+
+          <span className="obby-server-name">{displayName}</span>
+
+          {server.loginRefused && (
+            <div
+              className="absolute -top-1 -left-1 z-10 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
+              role="img"
+              aria-label={t`The server refused your login. Fix your account name or password to connect`}
+              title={t`The server refused your login. Fix your account name or password to connect`}
+            />
+          )}
+
+          {hasAlerts && !server.loginRefused && (
+            <div
+              className="absolute -top-1 -left-1 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
+              title={t`Open Server Notices to see what went wrong`}
+            />
+          )}
+
+          {hasMentions && !isSelected && (
+            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-discord-dark-600" />
+          )}
+
+          {level === "unread" && !isSelected && (
+            <div className="obby-server-unread-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-blue-500 rounded-full border-2 border-discord-dark-600" />
+          )}
+
+          <div className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
+            {server.name}
+          </div>
+        </div>
 
         {server.connectionState === "disconnected" && !server.isDisabled && (
           <button
@@ -172,71 +244,6 @@ const ServerIcon: React.FC<ServerIconProps> = ({
           >
             <FaRedo className="text-[10px]" />
           </button>
-        )}
-
-        <div
-          className={`
-            absolute left-0 w-1 bg-discord-text-strong rounded-r-full transition-all duration-200
-            ${isSelected ? "h-10" : "h-0 group-hover:h-5"}
-          `}
-        />
-        {showIcon ? (
-          <img
-            src={iconUrl}
-            alt={server.name}
-            className={`w-9 h-9 rounded-full pointer-events-none ${dimmed}`}
-            draggable={false}
-          />
-        ) : (
-          <div
-            className={`text-xl font-semibold text-discord-text-strong ${dimmed}`}
-          >
-            {getServerInitial(server)}
-          </div>
-        )}
-
-        {(server.isBouncerControl || !!server.bouncerNetid) && (
-          <div
-            className="absolute -top-1 -right-1 flex items-center gap-0.5 bg-discord-dark-300 border border-discord-dark-500 rounded-full px-1 py-0.5 shadow"
-            title={
-              server.isBouncerControl
-                ? t`soju bouncer (control)`
-                : t`Network bound through soju bouncer`
-            }
-          >
-            <GiGlassShot className="text-amber-300 text-[10px]" />
-            {server.isBouncerControl ? (
-              <FaCrown className="text-yellow-400 text-[8px]" />
-            ) : (
-              <FaPlug className="text-sky-300 text-[8px]" />
-            )}
-          </div>
-        )}
-
-        <span className="obby-server-name">{displayName}</span>
-
-        {server.loginRefused && (
-          <div
-            className="absolute -top-1 -left-1 z-10 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
-            role="img"
-            aria-label={t`The server refused your login. Fix your account name or password to connect`}
-            title={t`The server refused your login. Fix your account name or password to connect`}
-          />
-        )}
-
-        {hasAlerts && !server.loginRefused && (
-          <div
-            className="absolute -top-1 -left-1 w-3.5 h-3.5 bg-discord-red rounded-full border-2 border-discord-dark-600"
-            title={t`Open Server Notices to see what went wrong`}
-          />
-        )}
-
-        {hasMentions && !isSelected && (
-          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-discord-dark-600" />
-        )}
-
-        {level === "unread" && !isSelected && (
-          <div className="obby-server-unread-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-blue-500 rounded-full border-2 border-discord-dark-600" />
         )}
 
         {isSelected && !isTouchDevice && (
@@ -263,10 +270,6 @@ const ServerIcon: React.FC<ServerIconProps> = ({
             </button>
           </div>
         )}
-
-        <div className="absolute top-0 left-16 bg-black text-white p-2 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-40 pointer-events-none">
-          {server.name}
-        </div>
       </div>
 
       {!isTouchDevice && (
