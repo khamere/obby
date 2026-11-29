@@ -103,3 +103,29 @@ describe("ban, invite and exception lists", () => {
     expect(channel()?.exceptions?.map((e) => e.mask)).toEqual(["good!*@*"]);
   });
 });
+
+describe("metadata", () => {
+  test("a pushed value reaches the channel and member under the server's spelling", () => {
+    seed(["friend"]);
+    receive(`:irc.test METADATA ${SERVER_NAME} display-name * :Case Room`);
+    receive(":irc.test METADATA Friend display-name * :Friendly");
+    expect(channel()?.metadata?.["display-name"]?.value).toBe("Case Room");
+    expect(channel()?.users[0].metadata?.["display-name"]?.value).toBe(
+      "Friendly",
+    );
+  });
+
+  test("an answered value reaches the channel and member under the server's spelling", () => {
+    seed(["friend"]);
+    receive(`:irc.test 761 me ${SERVER_NAME} avatar * :https://img.test/a.png`);
+    receive(":irc.test 761 me Friend avatar * :https://img.test/f.png");
+    expect(channel()?.metadata?.avatar?.value).toBe("https://img.test/a.png");
+    expect(channel()?.users[0].metadata?.avatar?.value).toBe(
+      "https://img.test/f.png",
+    );
+    receive(`:irc.test 766 me ${SERVER_NAME} avatar :Key is not set`);
+    receive(":irc.test 766 me Friend avatar :Key is not set");
+    expect(channel()?.metadata?.avatar).toBeUndefined();
+    expect(channel()?.users[0].metadata?.avatar).toBeUndefined();
+  });
+});

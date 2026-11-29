@@ -4,6 +4,10 @@ import { isCurrentUserOf } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 
+// The server names a channel or nick in its own letter case, which can differ from the one we joined or opened it with.
+const isSameName = (a: string, b: string) =>
+  a.toLowerCase() === b.toLowerCase();
+
 export function registerMetadataHandlers(store: StoreApi<AppState>): void {
   ircClient.on("METADATA", ({ serverId, target, key, visibility, value }) => {
     store.setState((state) => {
@@ -19,7 +23,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
           // Update metadata for users in channels
           const updatedChannels = server.channels.map((channel) => {
             const updatedUsers = channel.users.map((user) => {
-              if (user.username === resolvedTarget) {
+              if (isSameName(user.username, resolvedTarget)) {
                 const metadata = { ...(user.metadata || {}) };
                 if (value) {
                   metadata[key] = { value, visibility };
@@ -33,7 +37,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
 
             // Update metadata for the channel itself if target matches channel name
             const channelMetadata = { ...(channel.metadata || {}) };
-            if (resolvedTarget === channel.name) {
+            if (isSameName(resolvedTarget, channel.name)) {
               if (value) {
                 channelMetadata[key] = { value, visibility };
               } else {
@@ -188,7 +192,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
             // Update metadata for users in channels
             const updatedChannels = server.channels.map((channel) => {
               const updatedUsers = channel.users.map((user) => {
-                if (user.username === resolvedTarget) {
+                if (isSameName(user.username, resolvedTarget)) {
                   const existingValue = user.metadata?.[key]?.value;
                   const existingVisibility = user.metadata?.[key]?.visibility;
 
@@ -218,7 +222,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
 
               // Update metadata for the channel itself if target matches channel name
               let updatedChannelMetadata = channel.metadata || {};
-              if (resolvedTarget === channel.name) {
+              if (isSameName(resolvedTarget, channel.name)) {
                 const existingValue = updatedChannelMetadata[key]?.value;
                 const existingVisibility =
                   updatedChannelMetadata[key]?.visibility;
@@ -417,14 +421,14 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
         const updatedChannels = server.channels.map((channel) => {
           let usersChanged = false;
           const updatedUsers = channel.users.map((user) => {
-            if (user.username !== resolvedTarget) return user;
+            if (!isSameName(user.username, resolvedTarget)) return user;
             if (!user.metadata || !(key in user.metadata)) return user;
             const { [key]: _, ...rest } = user.metadata;
             usersChanged = true;
             return { ...user, metadata: rest };
           });
 
-          const isChannelTarget = resolvedTarget === channel.name;
+          const isChannelTarget = isSameName(resolvedTarget, channel.name);
           const channelHasKey =
             isChannelTarget && channel.metadata && key in channel.metadata;
 
