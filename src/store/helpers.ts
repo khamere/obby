@@ -218,11 +218,26 @@ export function mergeHistoryPage(
     const time = messageTime(m);
     return time < newest || (time === newest && isOlderAtEdge);
   };
+  // A line we hold between two lines the page names stays behind the named line before it.
+  const following = new Map<Message, Message[]>();
+  let lastNamed: Message | undefined;
+  let unnamed: Message[] = [];
+  for (const m of existing) {
+    if (!held.has(m)) {
+      if (lastNamed) unnamed.push(m);
+      continue;
+    }
+    if (lastNamed && unnamed.length) following.set(lastNamed, unnamed);
+    lastNamed = m;
+    unnamed = [];
+  }
+  const between = new Set([...following.values()].flat());
+  const rest = others.filter((m) => !between.has(m));
   return {
     merged: [
-      ...others.filter(isBeforePage),
-      ...run,
-      ...others.filter((m) => !isBeforePage(m)),
+      ...rest.filter(isBeforePage),
+      ...run.flatMap((m) => [m, ...(following.get(m) ?? [])]),
+      ...rest.filter((m) => !isBeforePage(m)),
     ].sort(compareMessageOrder),
     added,
   };

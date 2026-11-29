@@ -270,6 +270,37 @@ describe("mergeHistoryPage", () => {
     expect(order(existing, page)).toEqual(["j0", "m0", "m1", "m2"]);
   });
 
+  it("keeps a join between two lines of one millisecond where it was when the page brings a new line", () => {
+    const joined = { ...said("j", 1000), type: "join" } as Message;
+    const existing = [said("m1", 1000), joined, said("m2", 1000)];
+    const page = [said("m1", 1000), said("m2", 1000), said("m3", 1000)];
+
+    expect(order(existing, page)).toEqual(["m1", "j", "m2", "m3"]);
+  });
+
+  it("keeps a part and a join between two lines where they were when the page also spans an earlier millisecond", () => {
+    const event = (msgid: string, time: number, type: string) =>
+      ({ ...said(msgid, time), type }) as Message;
+    const existing = [
+      event("j0", 400, "join"),
+      said("m1", 500),
+      event("p", 1000, "part"),
+      event("j", 1000, "join"),
+      said("m2", 1000),
+    ];
+    const page = [said("m1", 500), said("m2", 1000), said("m3", 1000)];
+
+    expect(order(existing, page)).toEqual(["j0", "m1", "p", "j", "m2", "m3"]);
+  });
+
+  it("keeps a join behind the last line the page names behind that page", () => {
+    const joined = { ...said("j", 1000), type: "join" } as Message;
+    const existing = [said("m1", 1000), said("m2", 1000), joined];
+    const page = [said("m1", 1000), said("m2", 1000), said("m3", 1000)];
+
+    expect(order(existing, page)).toEqual(["m1", "m2", "m3", "j"]);
+  });
+
   it("keeps two alike lines apart when the server gave them different ids", () => {
     const twin = (msgid: string): Message => ({
       ...said(msgid, 1000),
