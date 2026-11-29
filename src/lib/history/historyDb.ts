@@ -84,6 +84,7 @@ interface Trim {
 let dbPromise: Promise<IDBDatabase> | undefined;
 let chain: Promise<unknown> = Promise.resolve();
 let trim: Trim | undefined;
+let isUnavailable = false;
 
 function createV1(db: IDBDatabase) {
   const rows = db.createObjectStore(ROWS, {
@@ -181,12 +182,32 @@ function openDb(): Promise<IDBDatabase> {
   return opening;
 }
 
+// A browser that refuses the database (site data blocked, a private window)
+// refuses it for the whole session, so we run without saved history then.
+// A blocked upgrade opens later.
+export function isHistoryRefused(): boolean {
+  return isUnavailable;
+}
+
+function openOrGiveUp(): Promise<IDBDatabase | undefined> {
+  return openDb().catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
+    if (!isUnavailable) console.warn("history database is unavailable", error);
+    isUnavailable = true;
+    return undefined;
+  });
+}
+
 function enqueue<T>(
   fallback: T,
   op: (db: IDBDatabase) => Promise<T>,
 ): Promise<T> {
-  if (typeof indexedDB === "undefined") return Promise.resolve(fallback);
-  const result = chain.then(openDb).then(op);
+  if (typeof indexedDB === "undefined" || isUnavailable)
+    return Promise.resolve(fallback);
+  const result = chain
+    .then(openOrGiveUp)
+    .then((db) => (db ? op(db) : fallback));
   chain = result.catch(() => undefined);
   return result;
 }

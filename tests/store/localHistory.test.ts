@@ -1302,6 +1302,43 @@ describe("an older page asked for while the connection is down", () => {
   });
 });
 
+describe("a history database the browser refuses to open", () => {
+  it("shows older messages from the server and saves nothing", async () => {
+    const w = await boot(FULL_CAPS);
+    globalThis.indexedDB = {
+      open: () => {
+        const request = {
+          error: new DOMException("denied", "UnknownError"),
+        } as { error: DOMException; onerror?: () => void };
+        setTimeout(() => request.onerror?.(), 0);
+        return request;
+      },
+    } as unknown as IDBFactory;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const rejections: unknown[] = [];
+    const onRejection = (reason: unknown) => rejections.push(reason);
+    process.on("unhandledRejection", onRejection);
+
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(await w.stored()).toEqual([]);
+    process.off("unhandledRejection", onRejection);
+    expect(rejections).toEqual([]);
+  });
+});
+
 describe("local history without chathistory", () => {
   let w: World;
 

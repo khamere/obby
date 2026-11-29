@@ -18,6 +18,7 @@ import {
   hasParkedHistory,
   hasRowForEach,
   hasServerHistory,
+  isHistoryRefused,
   type NewHistoryRow,
   newestEventRows,
   orderRowsAtPageEdge,
@@ -496,7 +497,9 @@ function recorderFor(
 }
 
 function isEnabled(store: StoreApi<AppState>): boolean {
-  return store.getState().globalSettings.keepHistory !== false;
+  return (
+    store.getState().globalSettings.keepHistory !== false && !isHistoryRefused()
+  );
 }
 
 async function saveRows(store: StoreApi<AppState>, rows: NewHistoryRow[]) {

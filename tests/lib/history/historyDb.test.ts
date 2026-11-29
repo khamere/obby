@@ -57,6 +57,33 @@ describe("appendRows", () => {
   });
 });
 
+// A browser that blocks site data fails the open request itself.
+function refuseDatabase() {
+  const refusal = new DOMException("denied", "UnknownError");
+  globalThis.indexedDB = {
+    open: () => {
+      const request = { error: refusal } as {
+        error: DOMException;
+        onerror?: () => void;
+      };
+      setTimeout(() => request.onerror?.(), 0);
+      return request;
+    },
+  } as unknown as IDBFactory;
+}
+
+describe("a database the browser refuses to open", () => {
+  it("answers every call as if nothing were saved", async () => {
+    refuseDatabase();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(await db.appendRows([row()])).toEqual([false]);
+    expect(await db.newestEventRows("s1", "#a", 10)).toEqual([]);
+    expect(await db.gapsFor("s1", "#a")).toEqual([]);
+    expect(await db.usageBytes()).toBe(0);
+  });
+});
+
 describe("event rows", () => {
   beforeEach(async () => {
     await db.appendRows([
