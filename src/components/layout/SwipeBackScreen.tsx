@@ -95,6 +95,14 @@ export const SwipeBackScreen: React.FC<{
     else slideTo(0);
   };
 
+  // The system took the touch over (an edge gesture, a call), so we stay on this screen.
+  const handleTouchCancel = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (drag?.isHorizontal) slideTo(0);
+  };
+
   const isRevealing = offset > 0 || isSliding;
   const progress = Math.min(1, offset / width());
 
@@ -119,7 +127,7 @@ export const SwipeBackScreen: React.FC<{
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
         style={{
           touchAction: "pan-y",
           transform: `translateX(${offset}px)`,

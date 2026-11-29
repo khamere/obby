@@ -1,4 +1,10 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SwipeBackScreen from "../../../src/components/layout/SwipeBackScreen";
 
@@ -91,5 +97,29 @@ describe("SwipeBackScreen during a right drag", () => {
 
     expect(nativeMove(top, 160, false)).not.toHaveBeenCalled();
     expect(nativeMove(top, 180, true)).toHaveBeenCalled();
+  });
+});
+
+describe("SwipeBackScreen when the system cancels a drag", () => {
+  it("slides back and stays open after a drag past the back threshold", () => {
+    vi.useFakeTimers();
+    const onBack = vi.fn();
+    render(
+      <SwipeBackScreen under={<span>under</span>} onBack={onBack}>
+        <div data-testid="content">top</div>
+      </SwipeBackScreen>,
+    );
+    const top = screen.getByTestId("content").parentElement as HTMLElement;
+
+    fireEvent.touchStart(top, point(20, 300));
+    fireEvent.touchMove(top, point(900, 302));
+    fireEvent.touchCancel(top, { touches: [] });
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    expect(onBack).not.toHaveBeenCalled();
+    expect(top.style.transform).toBe("translateX(0px)");
+    vi.useRealTimers();
   });
 });
