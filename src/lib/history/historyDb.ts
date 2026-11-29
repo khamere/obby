@@ -75,6 +75,11 @@ interface PruneStep {
   ranOutOfRows: boolean;
 }
 
+interface QueuedAppend {
+  rows: NewHistoryRow[];
+  inserted: Promise<boolean[]>;
+}
+
 interface Trim {
   limitBytes: number;
   done: Promise<void>;
@@ -85,6 +90,7 @@ let chain: Promise<unknown> = Promise.resolve();
 let trim: Trim | undefined;
 let isUnavailable = false;
 let isSavingStopped = false;
+let queuedAppend: QueuedAppend | undefined;
 
 function createV1(db: IDBDatabase) {
   const rows = db.createObjectStore(ROWS, {
@@ -207,6 +213,7 @@ function enqueue<T>(
 ): Promise<T> {
   if (typeof indexedDB === "undefined" || isUnavailable)
     return Promise.resolve(fallback);
+  queuedAppend = undefined;
   const result = chain
     .then(openOrGiveUp)
     .then((db) => (db ? op(db) : fallback));
@@ -434,25 +441,51 @@ export const isQuotaError = (error: unknown) =>
 // free about as many old rows as we write, try once more, and stop saving for
 // the session when the browser still refuses. The caller learns of the stop
 // from the quota error, and every later call saves nothing.
+async function insertOrStop(
+  db: IDBDatabase,
+  rows: NewHistoryRow[],
+): Promise<boolean[]> {
+  if (isSavingStopped) return rows.map(() => false);
+  try {
+    return await insertRows(db, rows);
+  } catch (error) {
+    if (!isQuotaError(error)) throw error;
+    try {
+      await pruneDb(db, 0, Math.max(rows.length, PRUNE_STEP_ROWS));
+      return await insertRows(db, rows);
+    } catch {
+      isSavingStopped = true;
+      throw error;
+    }
+  }
+}
+
+// Lines that arrive while other history work runs join the write still
+// waiting at the end of the queue, so a burst of lines costs a few
+// transactions instead of one per line.
 export function appendRows(rows: NewHistoryRow[]): Promise<boolean[]> {
-  return enqueue(
-    rows.map(() => false),
-    async (db) => {
-      if (isSavingStopped) return rows.map(() => false);
-      try {
-        return await insertRows(db, rows);
-      } catch (error) {
-        if (!isQuotaError(error)) throw error;
-        try {
-          await pruneDb(db, 0, Math.max(rows.length, PRUNE_STEP_ROWS));
-          return await insertRows(db, rows);
-        } catch {
-          isSavingStopped = true;
-          throw error;
-        }
-      }
-    },
-  );
+  const ownPart = (at: number) => (inserted: boolean[]) =>
+    rows.map((_, index) => inserted[at + index] ?? false);
+  const waiting = queuedAppend;
+  if (waiting) {
+    const at = waiting.rows.length;
+    waiting.rows.push(...rows);
+    return waiting.inserted.then(ownPart(at));
+  }
+  const append: QueuedAppend = {
+    rows: [...rows],
+    inserted: Promise.resolve([]),
+  };
+  append.inserted = enqueue([], (db) => {
+    if (queuedAppend === append) queuedAppend = undefined;
+    return insertOrStop(db, append.rows);
+  });
+  queuedAppend = append;
+  const forget = () => {
+    if (queuedAppend === append) queuedAppend = undefined;
+  };
+  append.inserted.then(forget, forget);
+  return append.inserted.then(ownPart(0));
 }
 
 export function eventRowsBefore(

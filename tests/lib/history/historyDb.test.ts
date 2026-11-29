@@ -148,6 +148,56 @@ describe("a write the browser refuses for lack of space", () => {
   });
 });
 
+describe("lines saved while other history work runs", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const writes = () => {
+    const transaction = IDBDatabase.prototype.transaction;
+    const counted = { rows: 0 };
+    vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (
+      this: IDBDatabase,
+      stores,
+      mode,
+      ...rest
+    ) {
+      if (mode === "readwrite" && [stores].flat().includes("rows"))
+        counted.rows++;
+      return transaction.call(this, stores, mode, ...rest);
+    });
+    return counted;
+  };
+
+  it("go into one transaction and each learns which of its rows were new", async () => {
+    await db.appendRows([row({ key: "k1", time: 1 })]);
+    // Opening the database queues a check of the search index of its own.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await db.whenHistoryIdle();
+    const counted = writes();
+
+    void db.newestEventRows("s1", "#a", 10);
+    const results = await Promise.all([
+      db.appendRows([row({ key: "k2", time: 2 })]),
+      db.appendRows([row({ key: "k1", time: 1 }), row({ key: "k3", time: 3 })]),
+      db.appendRows([row({ key: "k4", time: 4 })]),
+    ]);
+
+    expect(results).toEqual([[true], [false, true], [true]]);
+    expect(counted.rows).toBe(1);
+    expect(
+      (await db.newestEventRows("s1", "#a", 10)).map((r) => r.key),
+    ).toEqual(["k1", "k2", "k3", "k4"]);
+  });
+
+  it("stay behind a read asked for between them", async () => {
+    const first = db.appendRows([row({ key: "k1" })]);
+    const read = db.newestEventRows("s1", "#a", 10);
+    const second = db.appendRows([row({ key: "k2", time: 2 })]);
+
+    expect((await read).map((r) => r.key)).toEqual(["k1"]);
+    expect(await Promise.all([first, second])).toEqual([[true], [true]]);
+  });
+});
+
 describe("event rows", () => {
   beforeEach(async () => {
     await db.appendRows([
