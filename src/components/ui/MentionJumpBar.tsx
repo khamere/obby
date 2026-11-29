@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useMemo } from "react";
-import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa";
+import { FaAt, FaTimes } from "react-icons/fa";
 import useStore from "../../store";
 import { unseenMentions } from "../../store/mentionLog";
 
@@ -35,7 +35,6 @@ export const MentionJumpBar: React.FC<{ channelKey: string }> = ({
             one: t`1 new mention`,
             other: t`${count} new mentions`,
           })}
-          <FaArrowUp className="w-3 h-3" />
         </button>
         <button
           type="button"
