@@ -169,6 +169,36 @@ describe("IRCClient", () => {
       }
     });
 
+    test("our user keeps its id when the connection comes back", async () => {
+      const first = new MockWebSocket("wss://irc.example/socket");
+      const second = new MockWebSocket("wss://irc.example/socket");
+      MockWebSocketSpy.mockImplementationOnce(returnsSocket(first));
+      MockWebSocketSpy.mockImplementationOnce(returnsSocket(second));
+      const connect = () =>
+        client.connect(
+          "Net",
+          "wss://irc.example/socket",
+          443,
+          "alice",
+          undefined,
+          undefined,
+          undefined,
+          "again",
+        );
+      const firstConnect = connect();
+      first.simulateOpen();
+      await firstConnect;
+      const id = client.getCurrentUser("again")?.id;
+      client.disconnect("again");
+      const secondConnect = connect();
+      second.simulateOpen();
+      await secondConnect;
+
+      expect(id).toBeDefined();
+      expect(client.getCurrentUser("again")?.id).toBe(id);
+      client.removeServer("again");
+    });
+
     test("an open socket still gets QUIT on disconnect", async () => {
       const socket = new MockWebSocket("wss://soju.example/socket");
       MockWebSocketSpy.mockImplementationOnce(returnsSocket(socket));

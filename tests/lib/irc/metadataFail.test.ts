@@ -4,7 +4,10 @@ import type { IRCClientContext } from "../../../src/lib/irc/IRCClientContext";
 
 function failMetadata(params: string[], description: string) {
   const triggerEvent = vi.fn();
-  const ctx = { triggerEvent } as unknown as IRCClientContext;
+  const ctx = {
+    triggerEvent,
+    noteInvalidMetadataKey: vi.fn(),
+  } as unknown as IRCClientContext;
   IRC_DISPATCH.FAIL(
     ctx,
     "srv",
@@ -40,6 +43,17 @@ describe("FAIL METADATA", () => {
       target: "*",
       key: "avatar",
       retryAfter: 5,
+    });
+  });
+
+  test.each([
+    ["INVALID_VALUE", "pronouns", "Value is too long"],
+    ["INVALID_KEY", "bad!key", "Invalid key name"],
+  ])("reads the key of a %s refusal that names no target", (code, key, why) => {
+    expect(failMetadata([code, key], why)[1]).toMatchObject({
+      code,
+      target: undefined,
+      key,
     });
   });
 

@@ -96,7 +96,7 @@ const UserItem: React.FC<{
   refMeasure,
 }) => {
   const { t } = useLingui();
-  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   const statusTitle = (() => {
     switch (getStatusChar(user.status)) {
@@ -145,11 +145,7 @@ const UserItem: React.FC<{
 
   const shouldShowAvatar =
     canShowAvatarUrl(avatarUrl, serverFilehosts(server), mediaSettings) &&
-    !avatarLoadFailed;
-  // Reset avatar load failed state when avatar URL changes
-  useEffect(() => {
-    setAvatarLoadFailed(false);
-  }, []);
+    avatarUrl !== failedAvatarUrl;
 
   const openMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     const avatarElement = e.currentTarget.querySelector(".w-10.h-10");
@@ -172,9 +168,7 @@ const UserItem: React.FC<{
               src={avatarUrl}
               alt={user.username}
               className="w-full h-full object-cover"
-              onError={() => {
-                setAvatarLoadFailed(true);
-              }}
+              onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
             />
           ) : (
             user.username.charAt(0).toUpperCase()

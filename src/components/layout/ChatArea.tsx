@@ -21,7 +21,7 @@ import { insertText, useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
 import { useCommandInvocation } from "../../hooks/useCommandInvocation";
 import { useCompletion } from "../../hooks/useCompletion";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NARROW_VIEW_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useMentionAutocorrectGuard } from "../../hooks/useMentionAutocorrectGuard";
 import {
   recordSentInput,
@@ -527,7 +527,7 @@ export const ChatArea: React.FC<{
   const isProfileOpen = sidePane?.kind === "profile";
   const searchPane = sidePane?.kind === "search" ? sidePane : null;
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery(NARROW_VIEW_QUERY);
   const isCompactInput = useMediaQuery("(max-width: 900px)");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear reply state whenever the active channel/server changes
@@ -1324,11 +1324,12 @@ export const ChatArea: React.FC<{
       selectedPrivateChat?.isOnline === false &&
       selectedServerId
     ) {
+      const nick = selectedPrivateChat.username;
       useStore.getState().addGlobalNotification({
         type: "warn",
         command: "PRIVMSG",
         code: "ERR_OFFLINE",
-        message: `${selectedPrivateChat.username} is offline. Your message was not sent.`,
+        message: t`${nick} is offline. Your message was not sent.`,
         target: selectedPrivateChat.username,
         serverId: selectedServerId,
       });
@@ -2296,19 +2297,10 @@ export const ChatArea: React.FC<{
           const server = currentServers.find((s) => s.id === selectedServerId);
           if (!server) return;
 
-          let target: string | undefined;
-          if (message.channelId) {
-            const channel = server.channels.find(
-              (c) => c.id === message.channelId,
-            );
-            target = channel?.name;
-          } else {
-            // Private message, find by userId
-            const privateChat = server.privateChats?.find(
-              (pc) => pc.username === message.userId,
-            );
-            target = privateChat?.username;
-          }
+          const target =
+            server.channels.find((c) => c.id === message.channelId)?.name ??
+            server.privateChats?.find((pc) => pc.id === message.channelId)
+              ?.username;
 
           if (target) {
             redactMessage(selectedServerId, target, message.msgid);

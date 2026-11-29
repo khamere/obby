@@ -12,10 +12,12 @@ import type { Channel, Message, User } from "../../types";
 import {
   generateDeterministicId,
   getCurrentSelection,
+  isCurrentUserOf,
   isHistoryEvent,
   resolveUserMetadata,
   serverSupportsMetadata,
   setUserAway,
+  whoisWithNickGone,
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
@@ -522,14 +524,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       // Update currentUser only if this nick change is for the currently selected server
       // and it's our own nick that changed
       let updatedCurrentUser = state.currentUser;
-      const isSelectedServer = state.ui.selectedServerId === serverId;
       const serverCurrentUser = ircClient.getCurrentUser(serverId);
       const isOurNick =
         serverCurrentUser?.username === oldNick ||
         serverCurrentUser?.username === newNick;
 
       if (
-        isSelectedServer &&
+        isCurrentUserOf(state.currentUser, serverCurrentUser) &&
         isOurNick &&
         state.currentUser &&
         state.currentUser.username === oldNick
@@ -540,6 +541,11 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       return {
         servers: updatedServers,
         currentUser: updatedCurrentUser,
+        // The profile stays on the old nick, which no one holds now; a change of case only keeps the same nick.
+        whoisData:
+          oldNick.toLowerCase() === newNick.toLowerCase()
+            ? state.whoisData
+            : whoisWithNickGone(state.whoisData, serverId, oldNick),
       };
     });
 
@@ -679,7 +685,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return server;
       });
 
-      return { servers: updatedServers };
+      return {
+        servers: updatedServers,
+        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+      };
     });
 
     if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
@@ -1032,8 +1041,20 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     appendMessage(store, serverId, targetChannelId, inviteMessage);
   });
 
+  // A server can cut a retried nick back to its NICKLEN, so we count our retries on each connection.
+  const nickRetries = new Map<string, number>();
+  ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
+    if (connectionState === "connected") nickRetries.delete(serverId);
+  });
+
   ircClient.on("NICK_ERROR", ({ serverId, code, error, nick, message }) => {
-    if (code === "433" && nick) {
+    // Only registration needs some nick to go on, so a registered user keeps their nick, and we stop after a few tries.
+    const registered = store
+      .getState()
+      .servers.find((s) => s.id === serverId)?.isRegistered;
+    const retries = nickRetries.get(serverId) ?? 0;
+    if (code === "433" && nick && !registered && retries < 3) {
+      nickRetries.set(serverId, retries + 1);
       const newNick = `${nick}_`;
       ircClient.changeNick(serverId, newNick);
 
@@ -1260,9 +1281,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               )
             : state.servers;
         return {
-          currentUser: state.currentUser
-            ? { ...state.currentUser, realname }
-            : state.currentUser,
+          currentUser:
+            isCurrentUserOf(
+              state.currentUser,
+              ircClient.getCurrentUser(serverId),
+            ) && state.currentUser?.username === user
+              ? { ...state.currentUser, realname }
+              : state.currentUser,
           servers: updatedServers,
         };
       }
@@ -1382,7 +1407,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             }
             return pm;
           });
-          return { ...s, privateChats: updatedPrivateChats };
+          // WHO flags tell us only that a member is away, so we take the text from this reply for the member lists too.
+          return setUserAway(
+            { ...s, privateChats: updatedPrivateChats },
+            nick,
+            true,
+            awayMessage || undefined,
+            ircClient.getNick(serverId),
+          );
         }
         return s;
       });
@@ -1407,7 +1439,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       });
 
       let updatedCurrentUser = state.currentUser;
-      if (state.currentUser?.username === username) {
+      if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
+        state.currentUser?.username === username
+      ) {
         const newIsAway = !!awayMessage;
         const newAwayMessage = awayMessage || undefined;
 
@@ -1491,6 +1529,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       let updatedCurrentUser = state.currentUser;
       if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
         state.currentUser?.username === username &&
         state.currentUser.hostname !== newHost
       ) {
@@ -1527,9 +1569,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return s;
       });
 
-      // Update current user if this is the selected server
       let updatedCurrentUser = state.currentUser;
-      if (state.ui.selectedServerId === serverId && state.currentUser) {
+      if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
+        state.currentUser
+      ) {
         updatedCurrentUser = {
           ...state.currentUser,
           isAway: true,
@@ -1558,9 +1605,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return s;
       });
 
-      // Update current user if this is the selected server
       let updatedCurrentUser = state.currentUser;
-      if (state.ui.selectedServerId === serverId && state.currentUser) {
+      if (
+        isCurrentUserOf(
+          state.currentUser,
+          ircClient.getCurrentUser(serverId),
+        ) &&
+        state.currentUser
+      ) {
         updatedCurrentUser = {
           ...state.currentUser,
           isAway: false,

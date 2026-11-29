@@ -14,6 +14,7 @@ import {
   type JumpFailure,
 } from "../../lib/jumpToMessage";
 import useStore from "../../store";
+import { STORAGE_FULL_COMMAND } from "../../store/localStorage";
 
 const TOAST_MS = 5000;
 
@@ -72,7 +73,9 @@ export const GlobalNotifications: React.FC = () => {
               ? t`Press back again to exit`
               : isJumpFailure
                 ? jumpFailureText(latest.code)
-                : latest.message}
+                : latest.command === STORAGE_FULL_COMMAND
+                  ? t`Storage is full. Remove the chat background or custom CSS.`
+                  : latest.message}
             {otherCount > 0 && (
               <span className="row-meta ml-1.5">+{otherCount}</span>
             )}

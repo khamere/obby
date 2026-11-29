@@ -169,6 +169,10 @@ export const Menu: React.FC<MenuProps> = ({
                     openSubmenuFor(item, e.currentTarget);
                     return;
                   }
+                  // We put focus back on the trigger before the action runs, so
+                  // a dialog the action opens hands focus back there on close.
+                  if (!isTouch && anchorElement instanceof HTMLElement)
+                    anchorElement.focus();
                   item.onClick?.();
                   finishPick();
                 }}

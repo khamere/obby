@@ -4,6 +4,19 @@ import { describe, expect, it } from "vitest";
 
 const LOCALES_DIR = join(__dirname, "../../src/locales");
 
+const localeNames = () =>
+  readdirSync(LOCALES_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+
+const translationOf = (locale: string, msgid: string) => {
+  const lines = readFileSync(
+    join(LOCALES_DIR, locale, "messages.po"),
+    "utf8",
+  ).split("\n");
+  return lines[lines.indexOf(`msgid "${msgid}"`) + 1];
+};
+
 // ICU MessageFormat reads an apostrophe before a brace as the start of quoted
 // text, so `'{nick}'` renders the literal "{nick}" instead of the value.
 describe("locale catalogs", () => {
@@ -18,5 +31,16 @@ describe("locale catalogs", () => {
         .map((line) => `${locale}: ${line}`),
     );
     expect(offenders).toEqual([]);
+  });
+
+  // The settings page shows both words at once, as its title and as a section.
+  it("translates Settings and Preferences to different words", () => {
+    const same = localeNames().filter(
+      (locale) =>
+        locale !== "en" &&
+        translationOf(locale, "Settings") ===
+          translationOf(locale, "Preferences"),
+    );
+    expect(same).toEqual([]);
   });
 });

@@ -11,6 +11,7 @@ import {
   hasMsgid,
   mergeHistoryPage,
   redactedMessage,
+  whoisWithNickGone,
   withoutReaction,
   withReaction,
 } from "../helpers";
@@ -195,7 +196,10 @@ function processBatchedNetsplit(
         }
         return server;
       });
-      return { servers: updatedServers };
+      return {
+        servers: updatedServers,
+        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+      };
     });
   });
 
@@ -286,6 +290,9 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
   });
 
   ircClient.on("BATCH_START", ({ serverId, batchId, type, parameters }) => {
+    // A server numbers batches afresh on each connection, so lines left by a batch a drop cut off belong to no batch with this id.
+    chathistoryBuffers.delete(historyBufferKey(serverId, batchId));
+    historyEditBuffers.delete(historyBufferKey(serverId, batchId));
     store.setState((state) => {
       const serverBatches = state.activeBatches[serverId] || {};
       return {

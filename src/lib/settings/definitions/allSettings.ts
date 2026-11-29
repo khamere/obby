@@ -17,6 +17,7 @@ import { ThemeField } from "../../../components/ui/settings/ThemeField";
 import { ThemeLinkField } from "../../../components/ui/settings/ThemeLinkField";
 import { UpdateCheckField } from "../../../components/ui/settings/UpdateCheckField";
 import { UserFilehostField } from "../../../components/ui/settings/UserFilehostField";
+import { isNickWord } from "../../clientCommands";
 import { isTauriAndroid, isTauriIOS } from "../../platformUtils";
 import { FONT_SIZE_MAX, FONT_SIZE_MIN } from "../../typography";
 import settingsRegistry from "../registry";
@@ -46,10 +47,10 @@ const profileSettings: SettingDefinition[] = [
     placeholder: msg`Enter nickname...`,
     searchKeywords: ["nick", "username", "name", "identity"],
     priority: 1,
+    // Servers differ in which characters and lengths they allow, so we reject only what no server takes as one nick.
     validation: {
       required: true,
-      maxLength: 30,
-      pattern: /^[a-zA-Z0-9_\-[\]{}\\`|^]+$/,
+      custom: (value) => isNickWord(String(value)),
     },
   },
   {
@@ -333,6 +334,18 @@ const notificationSettings: SettingDefinition[] = [
  * Preference Settings
  */
 const preferenceSettings: SettingDefinition[] = [
+  // The settings page draws the language picker itself, because a change
+  // reloads the app, so this entry serves search.
+  {
+    id: "preferences.language",
+    key: "language",
+    category: "preferences",
+    title: msg`Language`,
+    type: "custom",
+    defaultValue: null,
+    searchKeywords: ["language", "locale", "translation"],
+    priority: 1,
+  },
   {
     id: "preferences.customTheme",
     key: "customTheme",
@@ -426,6 +439,9 @@ const preferenceSettings: SettingDefinition[] = [
       "colors",
       "colours",
       "dark",
+      "light",
+      "dark mode",
+      "light mode",
       "appearance",
       "dracula",
       "nord",
@@ -1179,52 +1195,16 @@ const accountSettings: SettingDefinition[] = [
     hidden: true,
   },
   {
-    id: "account.operName",
+    id: "account.oper",
     key: "operUsername",
     category: "account",
     subcategory: "Operator",
-    title: msg`Oper Username`,
-    description: msg`IRC operator username`,
-    type: "text",
+    title: msg`Oper credentials`,
+    description: msg`Authenticate as an IRC Operator for administrative access`,
+    type: "custom",
     defaultValue: "",
-    placeholder: msg`Enter oper username...`,
     searchKeywords: ["oper", "operator", "admin"],
     priority: 4,
-  },
-  {
-    id: "account.operPassword",
-    key: "operPassword",
-    category: "account",
-    subcategory: "Operator",
-    title: msg`Oper Password`,
-    description: msg`IRC operator password`,
-    type: "text", // Should be 'password' type when we add it
-    defaultValue: "",
-    placeholder: msg`Enter oper password...`,
-    searchKeywords: ["oper", "operator", "password", "admin"],
-    priority: 5,
-  },
-  {
-    id: "account.operOnConnect",
-    key: "operOnConnect",
-    category: "account",
-    subcategory: "Operator",
-    title: msg`Oper on Connect`,
-    description: msg`Automatically authenticate as operator on connect`,
-    type: "toggle",
-    defaultValue: false,
-    searchKeywords: ["oper", "auto", "connect", "operator"],
-    priority: 6,
-    dependencies: [
-      {
-        settingId: "account.operName",
-        condition: (value) => !!value,
-      },
-      {
-        settingId: "account.operPassword",
-        condition: (value) => !!value,
-      },
-    ],
   },
 ];
 

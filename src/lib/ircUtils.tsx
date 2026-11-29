@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import React from "react";
@@ -5,6 +6,7 @@ import { ChannelLink } from "../components/message/ChannelLink";
 /* eslint-disable no-control-regex */
 import type { Server, User } from "../types";
 import { findChannelMentions } from "./channelMentions";
+import { copyToClipboard } from "./clipboard";
 import { revealHiddenChars } from "./hiddenChars";
 import {
   decodeCharacterReferences,
@@ -153,16 +155,25 @@ export function humanizeNamedMode(name: string): {
   return { vendor, display: display || raw };
 }
 
-export function parseNamesResponse(namesResponse: string): User[] {
+// A server names its member rank symbols in PREFIX, and we fall back to the common ones when it sends none.
+export function prefixSymbols(prefix: string | undefined): string {
+  return prefix === undefined ? "~&@%+" : prefix.replace(/^\([^)]*\)/, "");
+}
+
+export function parseNamesResponse(
+  namesResponse: string,
+  statusPrefixes = "~&@%+",
+): User[] {
   const users: User[] = [];
+  const ranks = `[${statusPrefixes.replace(/[\\\]^-]/g, "\\$&")}]*`;
   for (const name of namesResponse.split(" ")) {
     // Try to match with userhost format first (nick!user@host)
-    let regex = /([~&@%+]*)([^\s!]+)!/;
+    let regex = new RegExp(`(${ranks})([^\\s!]+)!`);
     let match = regex.exec(name);
 
     if (!match) {
       // If no match, try without ! (just nickname)
-      regex = /([~&@%+]*)([^\s!]+)/;
+      regex = new RegExp(`(${ranks})([^\\s!]+)`);
       match = regex.exec(name);
     }
 
@@ -740,7 +751,7 @@ export function renderMarkdown(
       return `<div class="code-block-container">
         <div class="code-block-header">
           <span class="language-label">text</span>
-          <button class="copy-button" data-code-id="${codeId}" title="Copy to clipboard">
+          <button class="copy-button" data-code-id="${codeId}" title="${escapeHtml(t`Copy`)}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -754,7 +765,7 @@ export function renderMarkdown(
     const escapedForHtml = escapeHtml(decodedText);
 
     const codeId = `inline-code-${Math.random().toString(36).substr(2, 9)}`;
-    return `<span class="inline-code-container"><code id="${codeId}" class="inline-code">${escapedForHtml}</code><button class="inline-copy-button" data-code-id="${codeId}" title="Copy to clipboard">
+    return `<span class="inline-code-container"><code id="${codeId}" class="inline-code">${escapedForHtml}</code><button class="inline-copy-button" data-code-id="${codeId}" title="${escapeHtml(t`Copy`)}">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -863,7 +874,7 @@ export function renderMarkdown(
         wordLabel?.[1] ?? (language === "text" ? "plain text" : language);
       const codeAttrs = wordLabel ? attrs.replace(wordLabel[0], "") : attrs;
 
-      return `<div class="code-block-container"><div class="code-block-header">${displayLanguage}<button class="copy-button" data-code-id="${codeId}" title="Copy to clipboard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><pre><code id="${codeId}"${codeAttrs}>${content}</code></pre></div>`;
+      return `<div class="code-block-container"><div class="code-block-header">${displayLanguage}<button class="copy-button" data-code-id="${codeId}" title="${escapeHtml(t`Copy`)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><pre><code id="${codeId}"${codeAttrs}>${content}</code></pre></div>`;
     },
   );
 
@@ -888,9 +899,9 @@ export function renderMarkdown(
             const codeElement = document.getElementById(codeId);
             if (codeElement) {
               const textToCopy = codeElement.textContent || "";
-              navigator.clipboard
-                .writeText(textToCopy)
-                .then(() => {
+              copyToClipboard(textToCopy)
+                .then((isCopied) => {
+                  if (!isCopied) throw new Error("clipboard refused");
                   // Show success feedback
                   const originalText = button.innerHTML;
                   button.innerHTML = `

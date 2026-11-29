@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
-import { fuzzyMatch } from "../fuzzySearch";
+import { fuzzyMatch, wordsAcrossScore } from "../fuzzySearch";
 import type {
   CategoryMetadata,
   SettingCategory,
@@ -227,6 +227,12 @@ class SettingsRegistry {
         ...translatedText(setting.title),
       ]);
       const keywordScore = best(setting.searchKeywords ?? []) * 0.9;
+      const wordsScore =
+        wordsAcrossScore(query, [
+          ...sourceText(setting.title),
+          ...translatedText(setting.title),
+          ...(setting.searchKeywords ?? []),
+        ]) * 0.9;
       // A description only counts when the query starts one of its words,
       // since loose matches inside long sentences rank noise first.
       const descriptionScore = best([
@@ -240,6 +246,7 @@ class SettingsRegistry {
       const score = Math.max(
         titleScore,
         keywordScore,
+        wordsScore,
         usableDescriptionScore,
         categoryScore,
       );

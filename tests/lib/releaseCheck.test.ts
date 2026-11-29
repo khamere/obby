@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  canCheckForReleases,
   compareReleases,
   fetchLatestRelease,
   isNewerRelease,
@@ -177,6 +178,14 @@ describe("fetchLatestRelease", () => {
         ),
       ),
     ).rejects.toBeInstanceOf(ReleaseCheckFailed);
+  });
+});
+
+describe("canCheckForReleases", () => {
+  it("needs a releases repository and a community version", () => {
+    expect(canCheckForReleases("owner/repo", "0.4.0-cf1.2.3")).toBe(true);
+    expect(canCheckForReleases("", "0.4.0-cf1.2.3")).toBe(false);
+    expect(canCheckForReleases("owner/repo", "0.4.2")).toBe(false);
   });
 });
 

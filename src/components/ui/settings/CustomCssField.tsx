@@ -9,6 +9,7 @@ import {
   setCssLink,
   useCustomCssState,
 } from "../../../lib/customCss";
+import { isTauri } from "../../../lib/platformUtils";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 
 const inputClass =
@@ -200,6 +201,15 @@ export const CustomCssField: React.FC<SettingComponentProps> = ({
       </div>
 
       {message && <p className="text-sm text-discord-text-normal">{message}</p>}
+
+      {!isTauri() && (
+        <p className="text-xs text-discord-text-muted">
+          <Trans>
+            If a stylesheet hides Obby, add ?nocss to the address to open it
+            without custom CSS, then fix or remove the stylesheet here.
+          </Trans>
+        </p>
+      )}
     </div>
   );
 };

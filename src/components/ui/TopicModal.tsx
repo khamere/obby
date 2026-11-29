@@ -31,7 +31,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   const formatTopics = useStore((s) => s.globalSettings.formatTopics);
 
   const currentUserInChannel = channel.users.find(
-    (u) => u.username === currentUser?.username,
+    (u) => u.username.toLowerCase() === currentUser?.username.toLowerCase(),
   );
   const canEdit = hasOpPermission(currentUserInChannel?.status);
   const isDirty = editedTopic !== (channel.topic || "");
@@ -70,7 +70,9 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               {channel.topic ? (
                 renderTopic(channel.topic, "topic-", { format: formatTopics })
               ) : (
-                <span className="italic">No topic set</span>
+                <span className="italic">
+                  <Trans>No topic set</Trans>
+                </span>
               )}
             </section>
           </EnhancedLinkWrapper>

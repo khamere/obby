@@ -173,6 +173,14 @@ function remember(entry: Remembered): void {
   }
 }
 
+/** A build without a releases repository or a community version has nothing to ask about. */
+export function canCheckForReleases(
+  repo: string = __APP_RELEASES_REPO__,
+  current: string = APP_VERSION,
+): boolean {
+  return !!repo && parseReleaseVersion(current) !== null;
+}
+
 /**
  * The newer release, if the repository has one, asked at most once a day.
  * Throws ReleaseCheckFailed when the repository could not be asked.
@@ -193,7 +201,7 @@ export async function newerRelease({
   /** Skips the daily cache, for a person who asked to check now. */
   force?: boolean;
 } = {}): Promise<LatestRelease | null> {
-  if (!repo || !parseReleaseVersion(current)) return null;
+  if (!canCheckForReleases(repo, current)) return null;
   const known = remembered();
   let latest: LatestRelease | null;
   // The answer is kept a day, for the repository and the API it came from:

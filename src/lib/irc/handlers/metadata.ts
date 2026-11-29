@@ -157,13 +157,21 @@ export function handleMetadataFail(
   trailing = "",
 ): void {
   const { code, context } = splitStandardReply(parv, trailing);
-  const keyOnly = code === "KEY_INVALID" || code === "TOO_MANY_SUBS";
+  // These refusals carry the key alone, and servers spell the key and value ones either way round.
+  const keyOnly = [
+    "KEY_INVALID",
+    "INVALID_KEY",
+    "INVALID_VALUE",
+    "VALUE_INVALID",
+    "TOO_MANY_SUBS",
+  ].includes(code);
   const target = keyOnly ? undefined : context[0];
   const key = keyOnly ? context[0] : context[1];
   const retryAfter =
     code === "RATE_LIMITED" && context[2]
       ? Number.parseInt(context[2], 10)
       : undefined;
+  if (code === "KEY_INVALID" && key) ctx.noteInvalidMetadataKey(serverId, key);
 
   ctx.triggerEvent("METADATA_FAIL", {
     serverId,

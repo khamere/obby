@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import { voiceDisplayName } from "../../../lib/channelMentions";
-import { fuzzyMatch } from "../../../lib/fuzzySearch";
+import { fuzzyMatch, wordsAcrossScore } from "../../../lib/fuzzySearch";
 import { stripIrcFormatting } from "../../../lib/messageFormatter";
 import { settingsRegistry } from "../../../lib/settings";
 import type { Server } from "../../../types";
@@ -93,6 +93,7 @@ export function buildGotoResults({
     const score = Math.max(
       fuzzyMatch(query, target.title).score,
       ...target.keywords.map((kw) => fuzzyMatch(query, kw).score * 0.9),
+      wordsAcrossScore(query, [target.title, ...target.keywords]) * 0.9,
       fuzzyMatch(query, target.path).score * 0.5,
     );
     if (score <= 0) continue;

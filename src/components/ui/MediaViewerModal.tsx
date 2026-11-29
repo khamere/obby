@@ -6,6 +6,7 @@ import {
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Map as LeafletMap } from "leaflet";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {
   Fragment,
   lazy,
@@ -78,7 +79,7 @@ const LazyDocument = lazy(() =>
   import("react-pdf").then((m) => {
     // Set here on the lazy path, not at startup, to keep pdfjs out of the main bundle.
     if (m.pdfjs?.GlobalWorkerOptions) {
-      m.pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      m.pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     }
     return { default: m.Document };
   }),
@@ -1660,7 +1661,9 @@ export function MediaViewerModal({
               {!isEmptyState && isViewerProbing && (
                 <div className="flex flex-col items-center gap-3 text-discord-text-muted pointer-events-none">
                   <FaSpinner className="animate-spin text-4xl" />
-                  <span className="text-sm">Loading…</span>
+                  <span className="text-sm">
+                    <Trans>Loading…</Trans>
+                  </span>
                 </div>
               )}
               {/* Image */}
