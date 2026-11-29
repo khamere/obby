@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Audioverwerking"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Authenticeren als IRC Operator voor beheerderstoegang"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Nu authenticeren"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Authenticeren bij verbinden"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Automatisch sluiten over {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Volume van je microfoon automatisch aanpassen"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Automatisch als operator authenticeren bij verbinden"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2721,22 +2708,6 @@ msgstr "Weergavenaam invoeren"
 msgid "Enter nickname..."
 msgstr "Voer bijnaam in..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Oper-wachtwoord invoeren"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Voer oper-wachtwoord in..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Oper-gebruikersnaam invoeren"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Voer oper-gebruikersnaam in..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Voer parameters in als [rules]:seconds, of stel ze samen met Configureer."
@@ -3396,12 +3367,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "Alleen IRC-operators (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operator-wachtwoord"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operator-gebruikersnaam"
 
@@ -4748,6 +4714,8 @@ msgid "Open workflow"
 msgstr "Workflow openen"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER-inloggegevens"
 
@@ -4755,35 +4723,18 @@ msgstr "OPER-inloggegevens"
 msgid "Oper name"
 msgstr "OPER-naam"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper-naam"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER bij verbinden"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper bij verbinding"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER-wachtwoord"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper-wachtwoord"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Voer OPER uit"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper-gebruikersnaam"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5984,6 +5935,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Server gaf een ongeldige WebAuthn-challenge terug."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Serverinstellingen"
@@ -7101,11 +7053,6 @@ msgstr "Gebruik een kleiner stylesheet. Dit past niet in de opslag van deze brow
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Gebruik minstens {PASSWORD_MIN_LENGTH} tekens."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Gebruik alleen Latijnse tekens in het wachtwoord"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

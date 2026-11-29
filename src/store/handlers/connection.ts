@@ -5,6 +5,7 @@ import { isLiveChannel } from "../../lib/channelFolders";
 import { maskCredentials } from "../../lib/irc/maskCredentials";
 import ircClient from "../../lib/ircClient";
 import { cannotBeChannelName } from "../../lib/ircUtils";
+import { decodeStoredPassword } from "../../lib/sasl/storedPassword";
 import type { PrivateChat, Server } from "../../types";
 import {
   generateDeterministicId,
@@ -431,7 +432,9 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         savedServer.operPassword
       ) {
         try {
-          const decodedPassword = atob(savedServer.operPassword);
+          const decodedPassword = decodeStoredPassword(
+            savedServer.operPassword,
+          );
           store
             .getState()
             .sendRaw(

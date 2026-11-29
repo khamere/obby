@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Обработка звука"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Аутентифицироваться как IRC-оператор для административного доступа"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Аутентифицироваться сейчас"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Аутентифицироваться при подключении"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Автоматическое закрытие через {secondsLeft}с
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Автоматически регулировать громкость микрофона"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Автоматически аутентифицироваться как оператор при подключении"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2721,22 +2708,6 @@ msgstr "Введите отображаемое имя"
 msgid "Enter nickname..."
 msgstr "Введите ник..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Введите пароль оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Введите пароль опера..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Введите имя пользователя оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Введите имя пользователя опера..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Введите параметры в виде [правила]:секунды или составьте их с помощью кнопки «Настроить»."
@@ -3396,12 +3367,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "Только IRC-операторы (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Пароль IRC-оператора"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Имя пользователя IRC-оператора"
 
@@ -4748,6 +4714,8 @@ msgid "Open workflow"
 msgstr "Открыть процесс"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Учётные данные оператора"
 
@@ -4755,35 +4723,18 @@ msgstr "Учётные данные оператора"
 msgid "Oper name"
 msgstr "Имя оператора"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Имя оператора"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER при подключении"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Войти как оператор при подключении"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
-msgstr "Пароль оператора"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
 msgstr "Пароль оператора"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Войти как оператор"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Имя пользователя оператора"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5984,6 +5935,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Сервер вернул недопустимый запрос WebAuthn."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Настройки сервера"
@@ -7101,11 +7053,6 @@ msgstr "Используйте таблицу стилей поменьше. Э�
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Используйте не менее {PASSWORD_MIN_LENGTH} символов."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Используйте в пароле только латинские символы"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

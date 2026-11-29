@@ -27,7 +27,7 @@ import {
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
 import { forgetServerMutes } from "../lib/mutes";
-import { encodeStoredSaslPassword } from "../lib/sasl/storedPassword";
+import { encodeStoredPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
 import { serializeSearchQuery } from "../lib/search/searchQuery";
 import type { SearchQuery, SearchScope } from "../lib/search/searchTypes";
@@ -1039,20 +1039,14 @@ export interface AppState {
     msgid: string,
     reason?: string,
   ) => void;
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => void;
   verifyAccount: (serverId: string, account: string, code: string) => void;
-  // Registers the nick we use. Returns false when we cannot store the password.
+  // Registers the nick we use.
   claimNick: (
     serverId: string,
     account: string,
     email: string,
     password: string,
-  ) => boolean;
+  ) => void;
   verifyNickClaim: (serverId: string, code: string) => void;
   hideNickPrompt: (serverId: string) => void;
   // 2FA actions
@@ -1873,12 +1867,12 @@ const useStore = create<AppState>((set, get) => ({
       // }
 
       // Set up pending account registration if requested
-      if (registerAccount && registerEmail && registerPassword) {
+      if (registerAccount && registerPassword) {
         set({
           pendingRegistration: {
             serverId: server.id,
             account: nickname, // Use nickname as account name for now
-            email: registerEmail,
+            email: registerEmail?.trim() || "*",
             password: registerPassword,
           },
         });
@@ -2280,23 +2274,13 @@ const useStore = create<AppState>((set, get) => ({
     ircClient.sendRedact(serverId, target, msgid, reason);
   },
 
-  registerAccount: (
-    serverId: string,
-    account: string,
-    email: string,
-    password: string,
-  ) => {
-    ircClient.registerAccount(serverId, account, email, password);
-  },
-
   verifyAccount: (serverId: string, account: string, code: string) => {
     ircClient.verifyAccount(serverId, account, code);
   },
 
   claimNick: (serverId, account, email, password) => {
-    const storedPassword = encodeStoredSaslPassword(password);
-    if (storedPassword === null) return false;
-    if (!ircClient.isSocketOpen(serverId)) return true;
+    if (!ircClient.isSocketOpen(serverId)) return;
+    const storedPassword = encodeStoredPassword(password);
     set((state) => ({
       servers: state.servers.map((server) =>
         server.id === serverId
@@ -2308,7 +2292,6 @@ const useStore = create<AppState>((set, get) => ({
       ),
     }));
     ircClient.registerAccount(serverId, account, email, password);
-    return true;
   },
 
   verifyNickClaim: (serverId, code) => {
