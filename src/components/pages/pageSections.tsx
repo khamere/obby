@@ -120,7 +120,7 @@ export function getSettingsSections(): Array<
   ];
 }
 
-// So ids from stored or linked page state always land on a section that exists.
+// We map unknown section ids to a section that exists so stored or linked page state always opens a real page.
 export function normalizeSettingsSection(
   section: string | undefined,
 ): SettingsSection {

@@ -3429,6 +3429,10 @@ msgstr "Jeśli {accountName} ma zweryfikowany adres e-mail, wysłano kod."
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Jeśli arkusz stylów ukrywa Obby, dodaj ?nocss do adresu, aby otworzyć go bez własnego CSS, a następnie popraw lub usuń arkusz stylów tutaj."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Lista ignorowanych"

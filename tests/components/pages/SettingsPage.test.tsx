@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
 import { settingsRegistry } from "../../../src/lib/settings";
 import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
+import type { SettingsSection } from "../../../src/store/types";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -109,7 +110,7 @@ describe("SettingsPage", () => {
 
   it("draws the language picker once, where search lands", () => {
     const { container } = render(
-      <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+      <SettingsPage page={{ kind: "settings", section: "general" }} />,
     );
     const rows = container.querySelectorAll(
       '[id="setting-preferences.language"]',
@@ -134,27 +135,77 @@ describe("SettingsPage", () => {
     }
   });
 
-  it("translates every group heading on the preferences page", () => {
+  it("translates the group headings and rows of the new sections", () => {
     i18n.load("de", deMessages);
     i18n.activate("de");
     try {
-      render(
-        <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+      const { unmount } = render(
+        <SettingsPage page={{ kind: "settings", section: "bridges" }} />,
       );
-      for (const heading of ["Custom CSS", "Bridged users", "File uploads"]) {
-        expect(screen.queryByText(heading)).toBeNull();
-      }
-      expect(screen.getByText("Gebridgte Benutzer")).toBeTruthy();
+      expect(screen.queryByText("Bridged users")).toBeNull();
+      expect(
+        screen.getByText("Gebrückte Nutzer als sie selbst anzeigen"),
+      ).toBeTruthy();
+      unmount();
+      render(<SettingsPage page={{ kind: "settings", section: "media" }} />);
+      expect(screen.queryByText("File uploads")).toBeNull();
       expect(screen.getByText("Datei-Uploads")).toBeTruthy();
     } finally {
       i18n.activate("en");
     }
   });
 
-  it("shows the single line fallback on when no value is stored", () => {
-    render(
-      <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+  it("opens General for the old preferences section", () => {
+    const { container } = render(
+      <SettingsPage
+        page={{
+          kind: "settings",
+          section: "preferences" as SettingsSection,
+        }}
+      />,
     );
+    expect(
+      container.querySelector('[id="setting-preferences.language"]'),
+    ).toBeTruthy();
+  });
+
+  it("shows the ignore list under the privacy policy", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "privacy" }} />,
+    );
+    expect(screen.getByText("Privacy Policy")).toBeTruthy();
+    expect(
+      container.querySelector('[id="setting-preferences.ignoreList"]'),
+    ).toBeTruthy();
+  });
+
+  it("shows file uploads below the media level", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "media" }} />,
+    );
+    expect(
+      container.querySelector('[id="setting-preferences.userFilehost"]'),
+    ).toBeTruthy();
+  });
+
+  it("shows no heading that repeats the section", () => {
+    const { unmount } = render(
+      <SettingsPage page={{ kind: "settings", section: "appearance" }} />,
+    );
+    // the page title is the only heading with the section name
+    expect(screen.getAllByRole("heading", { name: "Appearance" })).toHaveLength(
+      1,
+    );
+    expect(screen.getByRole("heading", { name: "Custom CSS" })).toBeTruthy();
+    unmount();
+    render(<SettingsPage page={{ kind: "settings", section: "chat" }} />);
+    // the page title is the only heading with the section name
+    expect(screen.getAllByRole("heading", { name: "Chat" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Events" })).toBeTruthy();
+  });
+
+  it("shows the single line fallback on when no value is stored", () => {
+    render(<SettingsPage page={{ kind: "settings", section: "input" }} />);
 
     expect(
       screen.getByRole("switch", { name: "Auto Fallback to Single Line" }),
@@ -166,9 +217,7 @@ describe("SettingsPage", () => {
       enableMultilineInput: false,
       autoFallbackToSingleLine: true,
     };
-    render(
-      <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
-    );
+    render(<SettingsPage page={{ kind: "settings", section: "input" }} />);
 
     expect(
       screen.getByRole("switch", { name: "Auto Fallback to Single Line" }),

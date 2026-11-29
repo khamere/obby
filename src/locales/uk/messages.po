@@ -3429,6 +3429,10 @@ msgstr "Якщо для {accountName} є підтверджена електро
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Якщо таблиця стилів приховує Obby, додайте ?nocss до адреси, щоб відкрити його без власного CSS, а потім виправте або видаліть таблицю стилів тут."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Список ігнорування"

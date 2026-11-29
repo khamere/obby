@@ -72,8 +72,7 @@ describe("settings sections", () => {
   });
 
   it("leaves no setting in the retired preferences section", () => {
-    expect(settingsRegistry.getByCategory("preferences" as never)).toHaveLength(
-      0,
-    );
+    // @ts-expect-error "preferences" is no longer a SettingCategory
+    expect(settingsRegistry.getByCategory("preferences")).toHaveLength(0);
   });
 });

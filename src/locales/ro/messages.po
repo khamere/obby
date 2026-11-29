@@ -3429,6 +3429,10 @@ msgstr "Dacă {accountName} are o adresă de e-mail verificată, a fost trimis u
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Dacă o foaie de stil ascunde Obby, adaugă ?nocss la adresă pentru a-l deschide fără CSS personalizat, apoi corectează sau elimină foaia de stil aici."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Listă de ignorați"

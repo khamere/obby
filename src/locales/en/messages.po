@@ -3428,6 +3428,10 @@ msgstr "If {accountName} has a verified email on file, a code has been sent."
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Ignore list"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Ignore List"

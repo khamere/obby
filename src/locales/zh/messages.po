@@ -3429,6 +3429,10 @@ msgstr "如果 {accountName} 已有验证过的邮箱，验证码已发送。"
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "如果样式表让 Obby 无法显示，请在地址后加上 ?nocss，以不带自定义 CSS 的方式打开，然后在这里修正或移除样式表。"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "忽略列表"

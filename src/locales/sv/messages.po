@@ -3429,6 +3429,10 @@ msgstr "Om {accountName} har en verifierad e-postadress registrerad har en kod s
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Om en formatmall döljer Obby, lägg till ?nocss i adressen för att öppna Obby utan egen CSS, och rätta eller ta sedan bort formatmallen här."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Ignorera-lista"

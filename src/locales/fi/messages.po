@@ -3429,6 +3429,10 @@ msgstr "Jos tilillä {accountName} on vahvistettu sähköposti, koodi on lähete
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Jos tyylitiedosto piilottaa Obbyn, lisää osoitteeseen ?nocss, niin Obby avautuu ilman omaa CSS:ää. Korjaa tai poista tyylitiedosto sitten täällä."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Estolistа"
