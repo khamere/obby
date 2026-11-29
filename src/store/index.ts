@@ -2093,7 +2093,7 @@ const useStore = create<AppState>((set, get) => ({
 
         // Update channelOrder state to include the new channel
         const currentOrder = state.channelOrder[serverId] || [];
-        if (!currentOrder.includes(channel.name)) {
+        if (!currentOrder.some(isSameChannel)) {
           const newChannelOrder = {
             ...state.channelOrder,
             [serverId]: [...currentOrder, channel.name],
@@ -3345,7 +3345,8 @@ const useStore = create<AppState>((set, get) => ({
         const pinnedChats = loadPinnedPrivateChats();
         if (pinnedChats[serverId]) {
           pinnedChats[serverId] = pinnedChats[serverId].filter(
-            (pc) => pc.username !== privateChat.username,
+            (pc) =>
+              pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
           );
           savePinnedPrivateChats(pinnedChats);
         }
@@ -3441,7 +3442,8 @@ const useStore = create<AppState>((set, get) => ({
       const pinnedChats = loadPinnedPrivateChats();
       if (pinnedChats[serverId]) {
         pinnedChats[serverId] = pinnedChats[serverId].filter(
-          (pc) => pc.username !== privateChat.username,
+          (pc) =>
+            pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
         );
         savePinnedPrivateChats(pinnedChats);
       }
@@ -3476,7 +3478,7 @@ const useStore = create<AppState>((set, get) => ({
         // Update order for all pinned chats
         pinnedChats[serverId] = pinnedChats[serverId].map((pc) => {
           const privateChat = server.privateChats?.find(
-            (p) => p.username === pc.username,
+            (p) => p.username.toLowerCase() === pc.username.toLowerCase(),
           );
           if (privateChat) {
             const newOrder = privateChatIds.indexOf(privateChat.id);
