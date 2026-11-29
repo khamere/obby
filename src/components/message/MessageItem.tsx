@@ -1068,6 +1068,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
                     <WorkflowLine
                       serverId={message.serverId}
                       workflowId={workflowId}
+                      senderNick={message.userId}
                       isPending={!!message.botToolsPending}
                     />
                   )}
