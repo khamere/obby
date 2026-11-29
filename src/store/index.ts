@@ -92,6 +92,7 @@ import {
   ensureUrlFormat,
   generateDeterministicId,
   isAppInFront,
+  isSameLine,
   MAX_MESSAGES_PER_CHANNEL,
   newPrivateChatId,
   normalizeHost,
@@ -142,6 +143,26 @@ import type {
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 
 export const NETWORK_DELETE_WAIT_MS = 15_000;
+
+const REPLAYED_STATUS_TYPES: ReadonlySet<string> = new Set([
+  "join",
+  "part",
+  "quit",
+  "nick",
+  "kick",
+]);
+
+// A replayed row about us reads differently once we hold another nick, so a
+// status row matches by kind when one of the two rows has no msgid.
+function isSameReplayedStatusRow(a: Message, b: Message): boolean {
+  return (
+    a.type === b.type &&
+    REPLAYED_STATUS_TYPES.has(b.type) &&
+    a.userId === b.userId &&
+    !(a.msgid && b.msgid) &&
+    new Date(a.timestamp).getTime() === new Date(b.timestamp).getTime()
+  );
+}
 
 const MSG_DEDUP_CAP = 10000;
 const MSG_DEDUP_EVICT_BATCH = 1000;
@@ -1645,6 +1666,8 @@ const useStore = create<AppState>((set, get) => ({
     showJoinsParts: true,
     showQuits: true,
     showKicks: true,
+    showModeChanges: true,
+    collapseEvents: true,
     // Custom mentions
     customMentions: [],
     // Ignore list
@@ -2514,18 +2537,13 @@ const useStore = create<AppState>((set, get) => ({
       const channelKey = `${message.serverId}-${message.channelId}`;
       const currentMessages = state.messages[channelKey] || [];
 
-      // Check for duplicate messages (same id, or same content/timestamp/user)
-      const isDuplicate = currentMessages.some((existingMessage) => {
-        return (
-          existingMessage.id === message.id ||
-          (existingMessage.content === message.content &&
-            new Date(existingMessage.timestamp).getTime() ===
-              new Date(message.timestamp).getTime() &&
-            existingMessage.userId === message.userId)
-        );
-      });
-
-      if (isDuplicate) {
+      if (
+        currentMessages.some(
+          (existing) =>
+            isSameLine(existing, message) ||
+            isSameReplayedStatusRow(existing, message),
+        )
+      ) {
         return state; // Don't add duplicate message
       }
 
@@ -2658,7 +2676,9 @@ const useStore = create<AppState>((set, get) => ({
     const privateChat = server.privateChats?.find(
       (pc) => pc.id === msg.channelId,
     );
-    const wireTarget = channel?.name ?? privateChat?.username;
+    const wireTarget = channel
+      ? `${msg.statusPrefix ?? ""}${channel.name}`
+      : privateChat?.username;
     if (!wireTarget) return;
     if (
       privateChat &&

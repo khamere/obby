@@ -723,6 +723,42 @@ const preferenceSettings: SettingDefinition[] = [
     ],
   },
   {
+    id: "preferences.showModeChanges",
+    key: "showModeChanges",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Show Mode Changes`,
+    description: msg`Display when someone changes a channel mode or a user's status, such as +o or +v`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["mode", "op", "voice", "status"],
+    priority: 8,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
+    id: "preferences.collapseEvents",
+    key: "collapseEvents",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Collapse Status Rows`,
+    description: msg`Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["collapse", "fold", "group", "join", "quit", "netsplit"],
+    priority: 9,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
     id: "preferences.multilineInput",
     key: "enableMultilineInput",
     category: "input",

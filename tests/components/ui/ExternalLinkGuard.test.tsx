@@ -33,7 +33,26 @@ describe("ExternalLinkGuard", () => {
     const clicked = fireEvent.click(screen.getByText("shop.example.com"));
 
     expect(clicked).toBe(false);
-    expect(screen.getByText("https://shop.example.com")).toBeTruthy();
+    expect(screen.getByText("https://shop.example.com/")).toBeTruthy();
+    expect(openExternalUrl).not.toHaveBeenCalled();
+  });
+
+  it("asks before opening a chat link with a middle click", () => {
+    render(
+      <>
+        <ExternalLinkGuard />
+        {link(false)}
+      </>,
+    );
+    const click = new MouseEvent("auxclick", {
+      bubbles: true,
+      cancelable: true,
+      button: 1,
+    });
+    fireEvent(screen.getByText("shop.example.com"), click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(screen.getByText("https://shop.example.com/")).toBeTruthy();
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
 
@@ -70,6 +89,6 @@ describe("ExternalLinkGuard", () => {
     );
     fireEvent.click(screen.getByText("shop.example.com"));
 
-    expect(screen.queryByText("https://shop.example.com")).toBeNull();
+    expect(screen.queryByText("https://shop.example.com/")).toBeNull();
   });
 });
