@@ -12,6 +12,7 @@ vi.mock("../../../src/lib/history/historyDb", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usageBytes: vi.fn(),
   clearHistory: vi.fn(),
+  whenHistoryTrimmed: vi.fn(),
 }));
 
 vi.mock("../../../src/lib/search/recents", async (importOriginal) => ({
@@ -20,7 +21,11 @@ vi.mock("../../../src/lib/search/recents", async (importOriginal) => ({
 }));
 
 import { HistoryUsageField } from "../../../src/components/ui/settings/HistoryUsageField";
-import { clearHistory, usageBytes } from "../../../src/lib/history/historyDb";
+import {
+  clearHistory,
+  usageBytes,
+  whenHistoryTrimmed,
+} from "../../../src/lib/history/historyDb";
 import { clearRecents } from "../../../src/lib/search/recents";
 import useStore from "../../../src/store";
 
@@ -40,6 +45,7 @@ describe("HistoryUsageField", () => {
   beforeEach(() => {
     vi.mocked(usageBytes).mockReset();
     vi.mocked(clearHistory).mockReset();
+    vi.mocked(whenHistoryTrimmed).mockReset().mockResolvedValue();
     setKeepHistory(true);
   });
 
@@ -119,13 +125,23 @@ describe("HistoryUsageField", () => {
       .mockResolvedValueOnce(2_000_000);
     renderField();
     await screen.findByText("15.0 MB used");
+    let finishTrim = () => {};
+    vi.mocked(whenHistoryTrimmed).mockReturnValue(
+      new Promise((resolve) => {
+        finishTrim = resolve;
+      }),
+    );
 
     act(() =>
       useStore.setState((state) => ({
         globalSettings: { ...state.globalSettings, historyLimitMb: 100 },
       })),
     );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(screen.getByText("15.0 MB used")).toBeTruthy();
+    expect(usageBytes).toHaveBeenCalledTimes(1);
 
+    await act(async () => finishTrim());
     expect(await screen.findByText("6.0 MB used")).toBeTruthy();
   });
 });
