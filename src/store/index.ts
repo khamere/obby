@@ -90,6 +90,7 @@ import {
   compareMessageOrder,
   dialsSavedAddress,
   ensureUrlFormat,
+  generateDeterministicId,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   newPrivateChatId,
@@ -3314,6 +3315,19 @@ const useStore = create<AppState>((set, get) => ({
       const newState: Partial<AppState> = {
         servers: updatedServers,
       };
+
+      // A chat whose id its nick no longer gives is out of reach, and the next holder of its first nick would get its lines, so they go with it.
+      if (
+        privateChat &&
+        privateChat.id !==
+          generateDeterministicId(serverId, privateChat.username)
+      ) {
+        const key = `${serverId}-${privateChatId}`;
+        const { [key]: _lines, ...messages } = state.messages;
+        const { [key]: _window, ...historyWindows } = state.historyWindows;
+        newState.messages = messages;
+        newState.historyWindows = historyWindows;
+      }
 
       if (getCurrentSelection(state).selectedPrivateChatId === privateChatId) {
         newState.ui = {

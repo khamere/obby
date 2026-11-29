@@ -6,6 +6,7 @@ import {
   newPrivateChatId,
 } from "../../src/store/helpers";
 import type { Server } from "../../src/types";
+import { installLocalStorageBacking } from "../fixtures/localStorageBacking";
 
 // A chat keeps its id when its peer changes nick. Someone else can then take
 // the old nick and write to us, and that person must get a chat of their own.
@@ -67,6 +68,32 @@ describe("a nick taken over after its holder renamed", () => {
     expect(new Set(chats().map((pc) => pc.id)).size).toBe(2);
     expect(texts("carol")).toEqual(["hello from the first alice"]);
     expect(texts("alice")).toEqual(["hello from the second alice"]);
+  });
+
+  test("a chat reopened under the old nick after both chats close shows none of the first holder's lines", () => {
+    installLocalStorageBacking();
+    feed(":alice!u@one.example PRIVMSG me :hello from the first alice");
+    feed(":alice!u@one.example NICK carol");
+    feed(":alice!u@two.example PRIVMSG me :hello from the second alice");
+    const { deletePrivateChat } = useStore.getState();
+    deletePrivateChat(serverId, chat("carol")?.id ?? "");
+    deletePrivateChat(serverId, chat("alice")?.id ?? "");
+
+    feed(":alice!u@two.example PRIVMSG me :back again");
+
+    expect(texts("alice")).toEqual(["back again"]);
+  });
+
+  test("our line to the old nick from another session stays out of the renamed chat", () => {
+    installLocalStorageBacking();
+    feed(":alice!u@one.example PRIVMSG me :hello from the first alice");
+    feed(":alice!u@one.example NICK carol");
+    feed(":alice!u@two.example PRIVMSG me :hello from the second alice");
+    useStore.getState().deletePrivateChat(serverId, chat("alice")?.id ?? "");
+
+    feed(":me!u@me.example PRIVMSG alice :sent from another session");
+
+    expect(texts("carol")).toEqual(["hello from the first alice"]);
   });
 
   test("a chat with a nick no other chat had keeps the id its nick gives", () => {
