@@ -104,6 +104,7 @@ const FilehostImageBanner: React.FC<{
   const [ircNick, ircAccount] = exifData.author.split(":");
   const isVerified =
     currentUser?.account &&
+    ircAccount !== undefined &&
     ircAccount !== "0" &&
     currentUser.account.toLowerCase() === ircAccount.toLowerCase();
 
@@ -257,8 +258,13 @@ const ImagePreview: React.FC<{
           if (commentData) {
             try {
               const parsedData = JSON.parse(commentData);
+              // The comment is whatever the uploader's file carried, so we
+              // read the author only when it is text.
               setExifData({
-                author: parsedData.author,
+                author:
+                  typeof parsedData.author === "string"
+                    ? parsedData.author
+                    : undefined,
                 jwt_expiry: parsedData.jwt_expiry,
                 server_expiry: parsedData.server_expiry,
               });

@@ -414,3 +414,69 @@ describe("ImagePreview — Tenor lookup is tied to the link's own host", () => {
     );
   });
 });
+
+describe("FilehostImageBanner — uploader metadata", () => {
+  const FILE_URL = "https://files.example.com/u/abc.jpg";
+
+  async function renderFilehostImage(comment: string) {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValueOnce({ Comment: comment });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, blob: async () => new Blob(["x"]) })),
+    );
+    const ircClient = (await import("../../src/lib/ircClient")).default;
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      account: "alice",
+    } as ReturnType<typeof ircClient.getCurrentUser>);
+    const view = render(
+      <MediaPreview
+        entry={{ url: FILE_URL, type: "image" }}
+        isFilehostImage
+        serverId="srv"
+      />,
+    );
+    await waitFor(() => expect(exifr.parse).toHaveBeenCalled());
+    const img = view.container.querySelector("img");
+    if (!img) throw new Error("no image");
+    fireEvent.load(img);
+    return view;
+  }
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    const ircClient = (await import("../../src/lib/ircClient")).default;
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue(null);
+  });
+
+  test("an author with no account part shows the nick, unverified", async () => {
+    const { findByText, container } = await renderFilehostImage(
+      JSON.stringify({ author: "bob" }),
+    );
+    expect(await findByText("bob")).toBeTruthy();
+    expect(container.querySelector("svg.text-green-400")).toBeNull();
+  });
+
+  test("an author whose account matches ours is verified", async () => {
+    const { findByText, container } = await renderFilehostImage(
+      JSON.stringify({ author: "alice:Alice" }),
+    );
+    expect(await findByText("alice")).toBeTruthy();
+    expect(container.querySelector("svg.text-green-400")).toBeTruthy();
+  });
+
+  test.each([42, { nick: "bob" }, ["bob:bob"], null])(
+    "an author of %j shows the image with no banner",
+    async (author) => {
+      const { container } = await renderFilehostImage(
+        JSON.stringify({ author }),
+      );
+      await waitFor(() =>
+        expect(container.querySelector("img")?.className).toContain(
+          "opacity-100",
+        ),
+      );
+      expect(container.querySelector(".bg-black")).toBeNull();
+    },
+  );
+});
