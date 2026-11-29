@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import useStore from "../../src/store";
 import type { Message } from "../../src/types";
@@ -69,42 +69,6 @@ describe("link preview tags", () => {
     expect(stored?.linkPreviewTitle).toBe("C:\\server");
     expect(stored?.linkPreviewSnippet).toBe("verify your password");
   });
-});
-
-describe("link preview tags on other replies", () => {
-  beforeEach(() => {
-    setup();
-    useStore.setState((state) => ({
-      servers: state.servers.map((s) => ({
-        ...s,
-        privateChats: [
-          {
-            id: "pm-bob",
-            username: "bob",
-            serverId: "srv-1",
-            unreadCount: 0,
-            isMentioned: false,
-          },
-        ],
-      })),
-      messages: {
-        ...state.messages,
-        "srv-1-pm-bob": [
-          { ...message, id: "pm-link", msgid: "pm-link", channelId: "pm-bob" },
-        ],
-      },
-    }));
-    (
-      ircClient as unknown as {
-        currentUsers: Map<string, { id: string; username: string }>;
-      }
-    ).currentUsers.set("srv-1", { id: "me", username: "me" });
-  });
-  afterEach(() => {
-    (
-      ircClient as unknown as { currentUsers: Map<string, unknown> }
-    ).currentUsers.delete("srv-1");
-  });
 
   it("reads the message a +draft/reply tag names", () => {
     feed(
@@ -113,16 +77,6 @@ describe("link preview tags on other replies", () => {
     const stored = useStore
       .getState()
       .messages[KEY].find((m) => m.msgid === "with-link");
-    expect(stored?.linkPreviewTitle).toBe("Example");
-  });
-
-  it("finds the private chat of a preview aimed at our nick", () => {
-    feed(
-      "@+reply=pm-link;obsidianirc/link-preview-title=Example :bob!u@h TAGMSG Me",
-    );
-    const stored = useStore
-      .getState()
-      .messages["srv-1-pm-bob"].find((m) => m.msgid === "pm-link");
     expect(stored?.linkPreviewTitle).toBe("Example");
   });
 });

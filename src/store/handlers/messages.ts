@@ -2033,13 +2033,9 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           (c) => c.name.toLowerCase() === channelName.toLowerCase(),
         );
       } else {
-        // A preview of the peer's private message is aimed at our nick.
-        const peer =
-          channelName.toLowerCase() === currentUser?.username.toLowerCase()
-            ? sender
-            : channelName;
+        // Private chat
         channel = server.privateChats?.find(
-          (pc) => pc.username.toLowerCase() === peer.toLowerCase(),
+          (pc) => pc.username.toLowerCase() === channelName.toLowerCase(),
         );
       }
 
