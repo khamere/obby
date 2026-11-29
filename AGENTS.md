@@ -18,6 +18,7 @@ with `git diff --exit-code`, so a hook that rewrites a file fails the job:
 | `npx lefthook run pre-commit --commands i18n --all-files`                  | Lingui catalogs extracted, compiled |
 | `npx lefthook run pre-commit --commands docs-format,docs-lint --all-files` | Prettier and markdownlint on docs   |
 | `npx lefthook run pre-commit --commands rust-fmt,rust-clippy --all-files`  | `src-tauri/` and the plugins        |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                          | Rust unit tests on the host         |
 | `npx tsc --noEmit`                                                         | TypeScript types                    |
 | `npm run test`                                                             | Vitest                              |
 
