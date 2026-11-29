@@ -29,7 +29,7 @@ describe("index.html", () => {
     expect(viewport).not.toMatch(/maximum-scale=1(\.0*)?(,|$)/);
   });
 
-  it("keeps fields at 16px on iOS, so focusing one does not zoom the page", () => {
+  it("keeps fields at 16px or the larger chosen font size on iOS, so focusing one does not zoom the page", () => {
     const css = readFileSync("src/index.css", "utf8");
     const block = css.match(
       /@supports\s*\(-webkit-touch-callout:\s*none\)\s*\{([^{}]*)\{([^{}]*)\}/,
@@ -39,7 +39,7 @@ describe("index.html", () => {
     for (const field of ["input", "textarea", "select"]) {
       expect(selectors.split(",").map((s) => s.trim())).toContain(field);
     }
-    expect(body).toMatch(/font-size:\s*16px\s*!important/);
+    expect(body).toMatch(/font-size:\s*max\(16px,\s*1em\)\s*!important/);
   });
 
   it("declares each icon with the type of the file it points to", () => {
