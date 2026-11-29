@@ -612,8 +612,9 @@ async function deleteWithReactions(
 // meets rows we held inside one of its milliseconds we give new ids to the rows
 // that sit out of the server's order. A page asked from a line we hold at that
 // time lies on that line's side, and `held` places the rows the page leaves out
-// when it was not. Each moved row keeps its search terms, and a failed step
-// undoes the whole move.
+// when it was not. A page with neither starts at the first row it repeats.
+// Each moved row keeps its search terms, and a failed step undoes the whole
+// move.
 export function orderRowsAtPageEdge(
   server: string,
   target: string,
@@ -621,6 +622,7 @@ export function orderRowsAtPageEdge(
   pageMsgids: string[],
   held: "ahead" | "behind" | undefined,
   anchor?: { msgid: string; kind: "before" | "after" },
+  repeated: ReadonlyMap<string, number> = new Map(),
 ): Promise<void> {
   const rank = new Map(pageMsgids.map((msgid, index) => [msgid, index]));
   return enqueue(undefined, (db) =>
@@ -634,20 +636,40 @@ export function orderRowsAtPageEdge(
       const anchorAt = anchor
         ? rows.findIndex((row) => row.msgid === anchor.msgid)
         : -1;
-      if (anchorAt < 0 && !held) return;
-      const firstBehind =
-        anchorAt < 0
-          ? held === "ahead"
-            ? rows.length
-            : 0
-          : anchorAt + (anchor?.kind === "after" ? 1 : 0);
-      const places = new Map(
-        rows.map((row, index) => [
-          row,
-          (row.msgid ? rank.get(row.msgid) : undefined) ??
-            (index < firstBehind ? -1 : pageMsgids.length),
-        ]),
+      const firstRepeated = rows.findIndex(
+        (row) => row.msgid !== undefined && rank.has(row.msgid),
       );
+      if (anchorAt < 0 && !held && firstRepeated < 0) return;
+      const firstBehind =
+        anchorAt >= 0
+          ? anchorAt + (anchor?.kind === "after" ? 1 : 0)
+          : held === "ahead"
+            ? rows.length
+            : held === "behind"
+              ? 0
+              : firstRepeated;
+      // A row the page leaves out between two rows it repeats, in this millisecond or around it, stays behind the repeated row before it, as the chat shows it.
+      const isRepeated = (row: HistoryRow) =>
+        row.msgid !== undefined && repeated.has(row.msgid);
+      const repeatedTimes = [...repeated.values()];
+      const lastRepeatedAt = repeatedTimes.some((at) => at > time)
+        ? rows.length
+        : rows.map(isRepeated).lastIndexOf(true);
+      let repeatedRank = repeatedTimes.some((at) => at < time) ? -1 : undefined;
+      const places = new Map<HistoryRow, number>();
+      rows.forEach((row, index) => {
+        const own = row.msgid ? rank.get(row.msgid) : undefined;
+        if (own !== undefined && isRepeated(row)) repeatedRank = own;
+        places.set(
+          row,
+          own ??
+            (repeatedRank !== undefined && index < lastRepeatedAt
+              ? repeatedRank + 0.5
+              : index < firstBehind
+                ? -1
+                : pageMsgids.length),
+        );
+      });
       const ordered = [...rows].sort(
         (a, b) => (places.get(a) ?? 0) - (places.get(b) ?? 0),
       );

@@ -685,10 +685,26 @@ async function saveHistoryPage(
             askedFrom > newest
           ? "ahead"
           : undefined;
+    // A reaction is never a line on screen, so a reaction the page repeats is not one of the lines it names.
+    const repeated = new Map(
+      rows.flatMap((row, at) =>
+        !inserted[at] && row.msgid && !row.ref
+          ? [[row.msgid, row.time] as const]
+          : [],
+      ),
+    );
     // A move that fails leaves every row as it was saved, so the page goes on to settle its gaps and its request.
     try {
       for (const time of oldest === newest ? [] : [oldest, ...metInside])
-        await orderRowsAtPageEdge(key, target, time, msgids, "ahead", anchor);
+        await orderRowsAtPageEdge(
+          key,
+          target,
+          time,
+          msgids,
+          "ahead",
+          anchor,
+          repeated,
+        );
       await orderRowsAtPageEdge(
         key,
         target,
@@ -696,6 +712,7 @@ async function saveHistoryPage(
         msgids,
         oldest !== newest ? "behind" : heldInOneMs,
         anchor,
+        repeated,
       );
     } catch (error) {
       console.warn("history order failed", error);
