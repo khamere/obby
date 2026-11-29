@@ -896,7 +896,7 @@ const SoundCloudEmbed: React.FC<{
 
     const handleMessage = (e: MessageEvent) => {
       if (e.origin !== "https://w.soundcloud.com") return;
-      if (iframeRef.current && e.source !== iframeRef.current.contentWindow)
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow)
         return;
       let data: { method?: string };
       try {

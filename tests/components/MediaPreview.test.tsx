@@ -480,3 +480,46 @@ describe("FilehostImageBanner — uploader metadata", () => {
     },
   );
 });
+
+describe("SoundCloudEmbed — widget events reach only their own tile", () => {
+  const PLAYING = "https://soundcloud.com/artist/playing-track";
+  const IDLE = "https://soundcloud.com/artist/idle-track";
+
+  beforeEach(() => {
+    mockState.playMedia.mockClear();
+    mockState.pauseActiveMedia.mockClear();
+  });
+
+  function widgetEvent(source: Window | null, method: string) {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://w.soundcloud.com",
+        source,
+        data: JSON.stringify({ method }),
+      }),
+    );
+  }
+
+  test("an idle tile ignores the playing widget's play and pause", async () => {
+    const { container } = render(
+      <>
+        <MediaPreview entry={{ url: PLAYING, type: "embed" }} />
+        <MediaPreview entry={{ url: IDLE, type: "embed" }} />
+      </>,
+    );
+    const [first] = container.querySelectorAll("button");
+    fireEvent.click(first);
+    const iframe = await waitFor(() => {
+      const el = container.querySelector("iframe");
+      if (!el) throw new Error("no widget yet");
+      return el;
+    });
+
+    widgetEvent(iframe.contentWindow, "play");
+    expect(mockState.playMedia).toHaveBeenCalledTimes(1);
+    expect(mockState.playMedia.mock.calls[0][0]).toBe(PLAYING);
+
+    widgetEvent(iframe.contentWindow, "pause");
+    expect(mockState.pauseActiveMedia).toHaveBeenCalledTimes(1);
+  });
+});
