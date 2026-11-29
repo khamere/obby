@@ -846,6 +846,7 @@ msgstr "/.well-known/openid-configuration yayımlayan ve JWT erişim belirteci v
 msgid "App"
 msgstr "Uygulama"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Görünüm"
@@ -1200,6 +1201,10 @@ msgstr "Köprü kuralları"
 msgid "Bridged users"
 msgstr "Köprülenmiş kullanıcılar"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr ""
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1496,6 +1501,7 @@ msgstr "Kanala özel"
 msgid "Channels"
 msgstr "Kanallar"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Sohbet"
@@ -1966,8 +1972,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Ne kadar harici medya yükleneceğini denetleyin. Kapalı / Güvenli / Güvenilir Kaynaklar / Tüm İçerik."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Medya gösterimini ve harici içeriği denetleyin"
+msgid "Control media display, external content and file uploads"
+msgstr ""
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2237,8 +2243,8 @@ msgid "Custom…"
 msgstr "Özel…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "IRC istemci deneyiminizi özelleştirin"
+msgid "Data"
+msgstr ""
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3256,6 +3262,7 @@ msgstr "gateway çevrimiçi"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Genel"
 
@@ -3373,6 +3380,10 @@ msgstr "Ana bilgisayar adı"
 msgid "Hostname:"
 msgstr "Ana makine adı:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3474,6 +3485,7 @@ msgstr "Bu komutu kimin çağırdığına dair bilgi bot tarafından sağlanır 
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Ağ operatörlerinin yapılandırdığı neyse onu kullanır. Çoğu ağ varsayılan olarak seni çevrimiçi tutar."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3739,6 +3751,10 @@ msgstr "Kullanıcıyı at"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Dil"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr ""
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5180,6 +5196,10 @@ msgstr "beklemede"
 msgid "People"
 msgstr "Kişiler"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr ""
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Kanal başına anti-flood kuralları. Biçim: [N1c1[#action[Ntime]],...]:seconds. Emin değilseniz eski görünümdeki Yapılandır düğmesini kullanın."
@@ -5309,10 +5329,6 @@ msgstr "Her sunucunun günün mesajını Sunucu Bildirimleri'nde ve hoş geldin 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Klasik bir istemcinin durum penceresinde gösterdiği yanıtları Sunucu Bildirimlerine gönder: karşılama satırları, kullanıcı sayıları ve Obby'nin özel olarak işlemediği her şey"
-
-#: src/components/pages/pageSections.tsx
-msgid "Preferences"
-msgstr "Tercihler"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5950,6 +5966,10 @@ msgstr "Kaydedildi"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Kayıtlı geçmiş"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr ""
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7044,6 +7064,10 @@ msgstr "Tema adı"
 msgid "Theme Studio"
 msgstr "Tema Stüdyosu"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr ""
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Güncelleme için yeterli boş alan yok."
@@ -7320,6 +7344,10 @@ msgstr "Mesaj yazın..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Mesajlarda aramak için kelime yaz"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr ""
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7668,10 +7696,6 @@ msgstr "Tam Gizlilik Politikasını Görüntüle"
 msgid "View or edit the channel topic"
 msgstr "Kanal konusunu görüntüle veya düzenle"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Gizlilik politikamızı ve veri uygulamalarımızı görüntüleyin"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7998,6 +8022,10 @@ msgstr "Tüm sunucular için varsayılan takma adınız"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Parmak iziniz"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr ""
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

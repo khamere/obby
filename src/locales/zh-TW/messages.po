@@ -846,6 +846,7 @@ msgstr "任何發布 /.well-known/openid-configuration 並簽發 JWT 存取權�
 msgid "App"
 msgstr "應用程式"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "外觀"
@@ -1200,6 +1201,10 @@ msgstr "橋接規則"
 msgid "Bridged users"
 msgstr "橋接使用者"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr ""
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1496,6 +1501,7 @@ msgstr "頻道範圍"
 msgid "Channels"
 msgstr "頻道"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "聊天"
@@ -1966,8 +1972,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "控制載入的外部媒體量。關閉 / 安全 / 可信來源 / 所有內容。"
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "控制媒体显示和外部内容"
+msgid "Control media display, external content and file uploads"
+msgstr ""
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2237,8 +2243,8 @@ msgid "Custom…"
 msgstr "自訂…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "自定义您的 IRC 客户端体验"
+msgid "Data"
+msgstr ""
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3256,6 +3262,7 @@ msgstr "gateway 上線"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "一般"
 
@@ -3373,6 +3380,10 @@ msgstr "主機名稱"
 msgid "Hostname:"
 msgstr "主機名："
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3474,6 +3485,7 @@ msgstr "關於誰執行此指令的資訊由 bot 提供，伺服器無法驗證�
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "沿用網路管理員的設定。大多數網路預設讓你保持在線。"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3739,6 +3751,10 @@ msgstr "踢出用戶"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "语言"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr ""
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5180,6 +5196,10 @@ msgstr "等待中"
 msgid "People"
 msgstr "使用者"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr ""
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "依頻道設定的防洗版規則。格式：[N1c1[#action[Ntime]],...]:seconds。不確定時請使用舊檢視中的「設定」按鈕。"
@@ -5309,10 +5329,6 @@ msgstr "在服務器通知和歡迎頁面中發布每個服務器的每日訊息
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "將傳統用戶端在狀態視窗中顯示的回覆發布到伺服器通知：歡迎列、使用者數以及 Obby 未特別處理的其他內容"
-
-#: src/components/pages/pageSections.tsx
-msgid "Preferences"
-msgstr "偏好設定"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5950,6 +5966,10 @@ msgstr "已儲存"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "已儲存的歷史"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr ""
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7044,6 +7064,10 @@ msgstr "主題名稱"
 msgid "Theme Studio"
 msgstr "主題工作室"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr ""
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空間不足，無法更新。"
@@ -7320,6 +7344,10 @@ msgstr "输入消息..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "輸入關鍵字搜尋訊息"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr ""
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7668,10 +7696,6 @@ msgstr "查看完整隱私權政策"
 msgid "View or edit the channel topic"
 msgstr "查看或编辑频道主题"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "查看我们的隐私政策和数据使用规范"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7998,6 +8022,10 @@ msgstr "所有伺服器的預設暱稱"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "您的指紋"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr ""
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

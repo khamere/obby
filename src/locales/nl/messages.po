@@ -846,6 +846,7 @@ msgstr "Elke IdP die /.well-known/openid-configuration publiceert en JWT-toegang
 msgid "App"
 msgstr "App"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Weergave"
@@ -1200,6 +1201,10 @@ msgstr "Bridge-regels"
 msgid "Bridged users"
 msgstr "Gebridgede gebruikers"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr ""
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1496,6 +1501,7 @@ msgstr "Kanaalgebonden"
 msgid "Channels"
 msgstr "Kanalen"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1966,8 +1972,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Bepaal hoeveel externe media worden geladen. Uit / Veilig / Vertrouwde bronnen / Alle inhoud."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Mediaweergave en externe inhoud beheren"
+msgid "Control media display, external content and file uploads"
+msgstr ""
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2237,8 +2243,8 @@ msgid "Custom…"
 msgstr "Eigen…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Pas je IRC-clientervaring aan"
+msgid "Data"
+msgstr ""
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3256,6 +3262,7 @@ msgstr "gateway online"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Algemeen"
 
@@ -3373,6 +3380,10 @@ msgstr "Hostnaam"
 msgid "Hostname:"
 msgstr "Hostnaam:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr ""
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3474,6 +3485,7 @@ msgstr "Informatie over wie deze opdracht heeft aangeroepen, wordt door de bot v
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Neemt over wat de netwerkbeheerders hebben ingesteld. De meeste netwerken houden je standaard online."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3739,6 +3751,10 @@ msgstr "Gebruiker verbreken"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Taal"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr ""
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5180,6 +5196,10 @@ msgstr "in afwachting"
 msgid "People"
 msgstr "Mensen"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr ""
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Antifloodregels per kanaal. Formaat: [N1c1[#action[Ntime]],...]:seconds. Gebruik de knop Configureren in de oude weergave als je het niet zeker weet."
@@ -5309,10 +5329,6 @@ msgstr "Het bericht van de dag van elke server in Serverberichten en de welkomst
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Plaats in de servermeldingen de antwoorden die een klassieke client in zijn statusvenster toont: welkomstregels, gebruikersaantallen en alles waar Obby geen aparte afhandeling voor heeft"
-
-#: src/components/pages/pageSections.tsx
-msgid "Preferences"
-msgstr "Voorkeuren"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5950,6 +5966,10 @@ msgstr "Opgeslagen"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Opgeslagen geschiedenis"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr ""
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7044,6 +7064,10 @@ msgstr "Themanaam"
 msgid "Theme Studio"
 msgstr "Themastudio"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr ""
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Er is niet genoeg vrije ruimte voor de update."
@@ -7320,6 +7344,10 @@ msgstr "Typ een bericht..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Typ woorden om berichten te doorzoeken"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr ""
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7668,10 +7696,6 @@ msgstr "Volledig privacybeleid bekijken"
 msgid "View or edit the channel topic"
 msgstr "Kanaalonderwerp bekijken of bewerken"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Ons privacybeleid en gegevenspraktijken bekijken"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7998,6 +8022,10 @@ msgstr "Je standaard nickname voor alle servers"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Jouw vingerafdruk"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr ""
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"
