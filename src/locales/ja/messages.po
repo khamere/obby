@@ -200,6 +200,10 @@ msgstr "{inviter} が {target} を {channel} に招待しました"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} があなたを {channel} に招待しました"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} があなたを {channel} に招待しました。参加するにはサーバー通知を開いてください"
+
 #: src/lib/eventGrouping.ts
 msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
 msgstr "{joinCount, plural, other {{joinCount}回 参加した}}"

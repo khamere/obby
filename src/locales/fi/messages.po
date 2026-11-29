@@ -200,6 +200,10 @@ msgstr "{inviter} kutsui {target} liittymään kanavalle {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} kutsui sinut liittymään kanavalle {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} kutsui sinut kanavalle {channel}. Avaa Palvelintiedotteet liittyäksesi"
+
 #: src/lib/eventGrouping.ts
 msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
 msgstr "{joinCount, plural, one {liittyi} other {liittyi {joinCount} kertaa}}"

@@ -200,6 +200,10 @@ msgstr "{inviter} pozval {target} k připojení do {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} vás pozval k připojení do {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} vás pozval do {channel}. Pro připojení otevřete Oznámení serveru"
+
 #: src/lib/eventGrouping.ts
 msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
 msgstr "{joinCount, plural, one {připojil se} few {připojil se {joinCount}×} many {připojil se {joinCount}×} other {připojil se {joinCount}×}}"

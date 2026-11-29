@@ -6,7 +6,8 @@ import { voiceDisplayName } from "../../lib/channelMentions";
 import { moveDraft } from "../../lib/drafts";
 import ircClient from "../../lib/ircClient";
 import { saveLeftReason } from "../../lib/leftChannels";
-import { moveChatMute } from "../../lib/mutes";
+import { isSilenced, moveChatMute } from "../../lib/mutes";
+import { playNotificationSound } from "../../lib/notificationSounds";
 import { releaseVoiceClient } from "../../lib/voice";
 import type { Channel, Message, User } from "../../types";
 import {
@@ -35,7 +36,7 @@ import {
   noteMemberLeft,
   noteMemberRenamed,
 } from "../whoReplyBatcher";
-import { reportServerReply } from "./serverReplies";
+import { reportServerReply, SERVER_NOTICES_ID } from "./serverReplies";
 
 const ERR_BADCHANNELKEY = "475";
 
@@ -1007,37 +1008,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const currentUser = ircClient.getCurrentUser(serverId);
     if (!currentUser) return;
 
-    let targetChannelId: string | null = null;
-    let targetChannelName: string | null = null;
-
-    // Show in the currently selected channel; private chats fall through to channel fallback
-    if (state.ui.selectedServerId === serverId) {
-      const currentSelection = getCurrentSelection(state);
-      if (currentSelection.selectedChannelId) {
-        const selectedChannel = server.channels.find(
-          (c) => c.id === currentSelection.selectedChannelId,
-        );
-        if (selectedChannel) {
-          targetChannelId = selectedChannel.id;
-          targetChannelName = selectedChannel.name;
-        }
-      } else if (currentSelection.selectedPrivateChatId) {
-        targetChannelId = currentSelection.selectedPrivateChatId;
-      }
-    }
-
-    if (!targetChannelId && server.channels.length > 0) {
-      targetChannelId = server.channels[0].id;
-      targetChannelName = server.channels[0].name;
-    }
-
-    if (!targetChannelId) return;
-
     const isForCurrentUser =
       target.toLowerCase() === currentUser.username.toLowerCase();
     const content = isForCurrentUser
       ? t`${inviter} has invited you to join ${channel}`
       : t`${inviter} has invited ${target} to join ${channel}`;
+    // An invite for us waits in Server Notices, which every server has, and one for someone else goes to the channel it names.
+    const namedChannel = server.channels.find(
+      (c) => c.name.toLowerCase() === channel.toLowerCase(),
+    );
+    const targetChannelId =
+      !isForCurrentUser && namedChannel ? namedChannel.id : SERVER_NOTICES_ID;
 
     const inviteMessage: Message = {
       ...makeEventMessage(
@@ -1053,6 +1034,16 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     };
 
     appendMessage(store, serverId, targetChannelId, inviteMessage);
+    if (!isForCurrentUser || isSilenced(serverId, undefined, true)) return;
+    state.addGlobalNotification({
+      type: "note",
+      command: "INVITE",
+      code: "INVITED",
+      message: t`${inviter} invited you to ${channel}. Open Server Notices to join`,
+      target: channel,
+      serverId,
+    });
+    void playNotificationSound(state.globalSettings);
   });
 
   ircClient.on("INVITE_SENT", ({ serverId, target, channel }) => {

@@ -200,6 +200,10 @@ msgstr "{inviter} ha invitato {target} a unirsi a {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} ti ha invitato a unirti a {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} ti ha invitato in {channel}. Apri Avvisi del server per entrare"
+
 #: src/lib/eventGrouping.ts
 msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
 msgstr "{joinCount, plural, one {si è unito} other {si è unito {joinCount} volte}}"

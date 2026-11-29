@@ -200,6 +200,10 @@ msgstr "{inviter} bjöd in {target} att gå med i {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} bjöd in dig att gå med i {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} bjöd in dig till {channel}. Öppna Servermeddelanden för att gå med"
+
 #: src/lib/eventGrouping.ts
 msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
 msgstr "{joinCount, plural, one {gick med} other {gick med {joinCount} gånger}}"
