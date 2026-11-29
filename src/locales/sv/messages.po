@@ -1203,7 +1203,7 @@ msgstr "Bryggade användare"
 
 #: src/components/pages/pageSections.tsx
 msgid "Bridges"
-msgstr ""
+msgstr "Bryggor"
 
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
@@ -1973,7 +1973,7 @@ msgstr "Styr hur mycket externt media som laddas. Av / Säkert / Betrodda källo
 
 #: src/components/pages/pageSections.tsx
 msgid "Control media display, external content and file uploads"
-msgstr ""
+msgstr "Styr visning av media, externt innehåll och filuppladdningar"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2244,7 +2244,7 @@ msgstr "Eget…"
 
 #: src/components/pages/pageSections.tsx
 msgid "Data"
-msgstr ""
+msgstr "Data"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3382,7 +3382,7 @@ msgstr "Värdnamn:"
 
 #: src/components/pages/pageSections.tsx
 msgid "How messages and channel events are shown"
-msgstr ""
+msgstr "Hur meddelanden och kanalhändelser visas"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
@@ -3431,7 +3431,7 @@ msgstr "Om en formatmall döljer Obby, lägg till ?nocss i adressen för att öp
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Ignore list"
-msgstr ""
+msgstr "Ignorera-lista"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3758,7 +3758,7 @@ msgstr "Språk"
 
 #: src/components/pages/pageSections.tsx
 msgid "Language and update checks"
-msgstr ""
+msgstr "Språk och uppdateringskontroll"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5202,7 +5202,7 @@ msgstr "Personer"
 
 #: src/components/pages/pageSections.tsx
 msgid "People relayed by bridge bots"
-msgstr ""
+msgstr "Personer som vidarebefordras av bryggbottar"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
@@ -5973,7 +5973,7 @@ msgstr "Sparad historik"
 
 #: src/components/pages/pageSections.tsx
 msgid "Saved history and backups"
-msgstr ""
+msgstr "Sparad historik och säkerhetskopior"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7070,7 +7070,7 @@ msgstr "Temastudio"
 
 #: src/components/pages/pageSections.tsx
 msgid "Theme, colours, fonts and custom CSS"
-msgstr ""
+msgstr "Tema, färger, typsnitt och egen CSS"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
@@ -7351,7 +7351,7 @@ msgstr "Skriv ord för att söka i meddelanden"
 
 #: src/components/pages/pageSections.tsx
 msgid "Typing, sending and replies"
-msgstr ""
+msgstr "Skriva, skicka och svara"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -8029,7 +8029,7 @@ msgstr "Ditt fingeravtryck"
 
 #: src/components/pages/pageSections.tsx
 msgid "Your ignore list and our privacy policy"
-msgstr ""
+msgstr "Din ignorera-lista och vår integritetspolicy"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

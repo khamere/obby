@@ -1203,7 +1203,7 @@ msgstr "橋接使用者"
 
 #: src/components/pages/pageSections.tsx
 msgid "Bridges"
-msgstr ""
+msgstr "橋接"
 
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
@@ -1973,7 +1973,7 @@ msgstr "控制載入的外部媒體量。關閉 / 安全 / 可信來源 / 所有
 
 #: src/components/pages/pageSections.tsx
 msgid "Control media display, external content and file uploads"
-msgstr ""
+msgstr "控制媒體顯示、外部內容和檔案上傳"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2244,7 +2244,7 @@ msgstr "自訂…"
 
 #: src/components/pages/pageSections.tsx
 msgid "Data"
-msgstr ""
+msgstr "資料"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3382,7 +3382,7 @@ msgstr "主機名："
 
 #: src/components/pages/pageSections.tsx
 msgid "How messages and channel events are shown"
-msgstr ""
+msgstr "訊息和頻道事件的顯示方式"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
@@ -3431,7 +3431,7 @@ msgstr "如果樣式表讓 Obby 無法顯示，請在網址後加上 ?nocss，�
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Ignore list"
-msgstr ""
+msgstr "忽略清單"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3758,7 +3758,7 @@ msgstr "语言"
 
 #: src/components/pages/pageSections.tsx
 msgid "Language and update checks"
-msgstr ""
+msgstr "語言和更新檢查"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5202,7 +5202,7 @@ msgstr "使用者"
 
 #: src/components/pages/pageSections.tsx
 msgid "People relayed by bridge bots"
-msgstr ""
+msgstr "由橋接機器人轉發的使用者"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
@@ -5973,7 +5973,7 @@ msgstr "已儲存的歷史"
 
 #: src/components/pages/pageSections.tsx
 msgid "Saved history and backups"
-msgstr ""
+msgstr "已儲存的歷史和備份"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7070,7 +7070,7 @@ msgstr "主題工作室"
 
 #: src/components/pages/pageSections.tsx
 msgid "Theme, colours, fonts and custom CSS"
-msgstr ""
+msgstr "主題、顏色、字型和自訂 CSS"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
@@ -7351,7 +7351,7 @@ msgstr "輸入關鍵字搜尋訊息"
 
 #: src/components/pages/pageSections.tsx
 msgid "Typing, sending and replies"
-msgstr ""
+msgstr "輸入、傳送和回覆"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -8029,7 +8029,7 @@ msgstr "您的指紋"
 
 #: src/components/pages/pageSections.tsx
 msgid "Your ignore list and our privacy policy"
-msgstr ""
+msgstr "你的忽略清單和我們的隱私權政策"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

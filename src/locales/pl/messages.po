@@ -1203,7 +1203,7 @@ msgstr "Użytkownicy z mostków"
 
 #: src/components/pages/pageSections.tsx
 msgid "Bridges"
-msgstr ""
+msgstr "Mostki"
 
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
@@ -1973,7 +1973,7 @@ msgstr "Kontroluj ilość wczytywanego zewnętrznego medium. Wyłączone / Bezpi
 
 #: src/components/pages/pageSections.tsx
 msgid "Control media display, external content and file uploads"
-msgstr ""
+msgstr "Wyświetlanie multimediów, treści zewnętrzne i przesyłanie plików"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2244,7 +2244,7 @@ msgstr "Własna…"
 
 #: src/components/pages/pageSections.tsx
 msgid "Data"
-msgstr ""
+msgstr "Dane"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3382,7 +3382,7 @@ msgstr "Hostname:"
 
 #: src/components/pages/pageSections.tsx
 msgid "How messages and channel events are shown"
-msgstr ""
+msgstr "Jak wyświetlane są wiadomości i zdarzenia kanału"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
@@ -3431,7 +3431,7 @@ msgstr "Jeśli arkusz stylów ukrywa Obby, dodaj ?nocss do adresu, aby otworzyć
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Ignore list"
-msgstr ""
+msgstr "Lista ignorowanych"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3758,7 +3758,7 @@ msgstr "Język"
 
 #: src/components/pages/pageSections.tsx
 msgid "Language and update checks"
-msgstr ""
+msgstr "Język i sprawdzanie aktualizacji"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5202,7 +5202,7 @@ msgstr "Osoby"
 
 #: src/components/pages/pageSections.tsx
 msgid "People relayed by bridge bots"
-msgstr ""
+msgstr "Osoby przekazywane przez boty mostków"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
@@ -5973,7 +5973,7 @@ msgstr "Zapisana historia"
 
 #: src/components/pages/pageSections.tsx
 msgid "Saved history and backups"
-msgstr ""
+msgstr "Zapisana historia i kopie zapasowe"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7070,7 +7070,7 @@ msgstr "Studio motywów"
 
 #: src/components/pages/pageSections.tsx
 msgid "Theme, colours, fonts and custom CSS"
-msgstr ""
+msgstr "Motyw, kolory, czcionki i własny CSS"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
@@ -7351,7 +7351,7 @@ msgstr "Wpisz słowa, aby przeszukać wiadomości"
 
 #: src/components/pages/pageSections.tsx
 msgid "Typing, sending and replies"
-msgstr ""
+msgstr "Pisanie, wysyłanie i odpowiedzi"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -8029,7 +8029,7 @@ msgstr "Twój odcisk palca"
 
 #: src/components/pages/pageSections.tsx
 msgid "Your ignore list and our privacy policy"
-msgstr ""
+msgstr "Twoja lista ignorowanych i nasza polityka prywatności"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"
