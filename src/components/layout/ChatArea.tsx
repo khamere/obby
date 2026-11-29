@@ -199,6 +199,21 @@ function previewable(file: File): boolean {
 }
 
 // We measure a row from the top of its list, so a bar that opens or closes above the list leaves the value as it is.
+// A file manager puts the names or paths of copied files beside them as text,
+// so we read such text as the files themselves rather than words to paste.
+function onlyNamesFiles(text: string, files: File[]): boolean {
+  return text.split(/\r?\n/).every((line) => {
+    const entry = line.trim();
+    return (
+      !entry ||
+      files.some(
+        (file) =>
+          entry.endsWith(file.name) || entry.endsWith(encodeURI(file.name)),
+      )
+    );
+  });
+}
+
 function topInList(row: HTMLElement): number {
   const list = row.closest(".obby-chat-area");
   return (
@@ -1592,15 +1607,14 @@ export const ChatArea: React.FC<{
           // encrypted attachment is the ciphertext under its own extension.
           // Checking the original would clear a jpeg the host never sees and
           // then fail on the upload it does.
-          let validationError = validateFileAgainstInfo(upload, info);
+          let fileInfo = info;
+          let validationError = validateFileAgainstInfo(upload, fileInfo);
           if (validationError && filehostUrl) {
             // The policy is a server setting that can change while this tab is
             // open, so a refusal is re-checked against a fresh copy before it
             // stops an upload the host would now take.
-            const current = await fetchUploadInfo(filehostUrl, {
-              refresh: true,
-            });
-            validationError = validateFileAgainstInfo(upload, current);
+            fileInfo = await fetchUploadInfo(filehostUrl, { refresh: true });
+            validationError = validateFileAgainstInfo(upload, fileInfo);
           }
           if (validationError) {
             uploadAbortsRef.current.delete(job.id);
@@ -1629,6 +1643,7 @@ export const ChatArea: React.FC<{
                   // biome-ignore lint/style/noNonNullAssertion: filehostUrl is set when neither userHost nor tokenlessEndpoint is (guarded above)
                   filehostUrl: filehostUrl!,
                   bearerToken: tokens[jobIdx],
+                  info: fileInfo,
                   signal: ac.signal,
                   onProgress,
                 });
@@ -1748,8 +1763,34 @@ export const ChatArea: React.FC<{
       })),
     ]);
 
+  // A file with nowhere to go shows in the upload strip, so the user learns
+  // where to add a host rather than seeing the file vanish.
+  const showNoFilehost = (files: File[]) => {
+    const error = t`This network has no file host. Add your own in Settings > Media > File uploads.`;
+    const jobs: UploadJob[] = files.map((file) => ({
+      id: uuidv4(),
+      file,
+      loaded: 0,
+      total: file.size,
+      status: "failed",
+      error,
+    }));
+    setUploadJobs((prev) => [...prev, ...jobs]);
+    setTimeout(
+      () =>
+        setUploadJobs((prev) =>
+          prev.filter((j) => !jobs.some((job) => job.id === j.id)),
+        ),
+      8000,
+    );
+  };
+
   const handleSelectedFiles = (files: File[]) => {
     if (files.length === 0) return;
+    if (!canUpload) {
+      showNoFilehost(files);
+      return;
+    }
     attachFiles(channelKey, files);
     inputRef.current?.focus();
   };
@@ -1770,8 +1811,7 @@ export const ChatArea: React.FC<{
   // Touch has no drag and no clipboard gesture of its own, so this is for
   // pointer devices.
   const isDraggingFile = useWindowFileCapture({
-    enabled:
-      canUpload && !isTouch && !!(selectedChannel || selectedPrivateChat),
+    enabled: !isTouch && !!(selectedChannel || selectedPrivateChat),
     onFiles: handleSelectedFiles,
   });
 
@@ -1779,7 +1819,11 @@ export const ChatArea: React.FC<{
   // file manager carries the name as text too, so the files decide.
   const handlePaste = (e: React.ClipboardEvent) => {
     const files = Array.from(e.clipboardData.files);
-    if (!canUpload || files.length === 0) return;
+    if (files.length === 0) return;
+    // Office apps put a picture of copied text beside the text, so with no
+    // host to take the picture we let the text paste as usual.
+    const text = e.clipboardData.getData?.("text/plain") ?? "";
+    if (!canUpload && !onlyNamesFiles(text, files)) return;
     e.preventDefault();
     handleSelectedFiles(files);
   };
@@ -2387,9 +2431,12 @@ export const ChatArea: React.FC<{
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedChannelId): Only focus when channel changes
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedPrivateChatId): Only focus when private chat changes
   useEffect(() => {
-    if (isTauriMobile()) return;
+    // On touch a focused composer raises the on-screen keyboard, so we wait for a tap on it.
+    if (isTauriMobile() || isTouch) return;
     // Don't steal focus if any modal is open
     if (page || isProfileOpen || isAddServerModalOpen) return;
+    const { ui } = useStore.getState();
+    if (ui.isNarrowView && ui.mobileViewActiveColumn !== "chatView") return;
     inputRef.current?.focus();
   }, [
     selectedChannelId,
@@ -2397,6 +2444,7 @@ export const ChatArea: React.FC<{
     page,
     isProfileOpen,
     isAddServerModalOpen,
+    isTouch,
   ]);
 
   return (
@@ -2589,6 +2637,7 @@ export const ChatArea: React.FC<{
                 />
               )}
               {isDraggingFile &&
+                canUpload &&
                 createPortal(
                   <div className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-discord-dark-100/80 p-6">
                     <div className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-dashed border-discord-primary">

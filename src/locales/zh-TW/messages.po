@@ -7155,6 +7155,10 @@ msgstr "此訊息未加密。它可能來自對方另一個未使用加密的用
 msgid "This network"
 msgstr "此網路"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "此網路沒有檔案主機。請在 設定 > 媒体 > 檔案上傳 中新增你自己的檔案主機。"
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "此表情貼包還沒有表情符號。請在上方新增。"

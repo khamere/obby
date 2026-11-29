@@ -113,7 +113,9 @@ export function formatMessageForIrc(
   // Prepend color code if specified
   const colorCode = color ? getIrcColorCode(color) : "";
   if (colorCode) {
-    formattedText = `${colorCode}${formattedText}`;
+    // Two bold toggles stop IRC parsers reading a leading comma as a background colour.
+    const guard = formattedText.startsWith(",") ? "\x02\x02" : "";
+    formattedText = `${colorCode}${guard}${formattedText}`;
   }
 
   return formattedText;

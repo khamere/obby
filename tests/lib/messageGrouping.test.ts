@@ -85,4 +85,11 @@ describe("shouldShowMessageHeader", () => {
     const b = unprotected({ timestamp: new Date("2026-01-01T12:00:10.000Z") });
     expect(shouldShowMessageHeader(a, b)).toBe(false);
   });
+
+  it("breaks the group on either side of an action", () => {
+    const action = msg({ content: "\u0001ACTION waves\u0001" });
+    expect(shouldShowMessageHeader(action, msg())).toBe(true);
+    expect(shouldShowMessageHeader(msg(), action)).toBe(true);
+    expect(shouldShowMessageHeader(action, action)).toBe(true);
+  });
 });

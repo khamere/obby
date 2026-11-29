@@ -106,7 +106,7 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
         const updatedServers = state.servers.map((server) => {
           if (server.id === serverId) {
             const updatedChannels = server.channels.map((ch) => {
-              if (ch.name === channel) {
+              if (ch.name.toLowerCase() === channel.toLowerCase()) {
                 const bans = ch.bans ?? [];
                 return {
                   ...ch,
@@ -133,7 +133,7 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
         const updatedServers = state.servers.map((server) => {
           if (server.id === serverId) {
             const updatedChannels = server.channels.map((ch) => {
-              if (ch.name === channel) {
+              if (ch.name.toLowerCase() === channel.toLowerCase()) {
                 const invites = ch.invites ?? [];
                 return {
                   ...ch,
@@ -160,7 +160,7 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
         const updatedServers = state.servers.map((server) => {
           if (server.id === serverId) {
             const updatedChannels = server.channels.map((ch) => {
-              if (ch.name === channel) {
+              if (ch.name.toLowerCase() === channel.toLowerCase()) {
                 const exceptions = ch.exceptions ?? [];
                 return {
                   ...ch,

@@ -69,7 +69,7 @@ function deleteGame(set: SetFn, serverId: string, opponent: string) {
   });
 }
 
-function sendTtt(serverId: string, target: string, msg: TttMessage) {
+export function sendTtt(serverId: string, target: string, msg: TttMessage) {
   const tags = formatTags({ [TTT_TAG]: JSON.stringify(msg) });
   ircClient.sendRaw(serverId, `${tags}TAGMSG ${target}`);
 }

@@ -90,8 +90,10 @@ import {
   compareMessageOrder,
   dialsSavedAddress,
   ensureUrlFormat,
+  generateDeterministicId,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
+  newPrivateChatId,
   normalizeHost,
   serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
@@ -108,6 +110,7 @@ import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
 import {
   dropPacedRequest,
+  gapFillKey,
   sendNowIfQueued,
   sendOpenChatFirst,
 } from "./pacedRequests";
@@ -147,14 +150,6 @@ const REPLAYED_STATUS_TYPES: ReadonlySet<string> = new Set([
   "nick",
   "kick",
 ]);
-
-/**
- * Generate a deterministic UUID for a channel or private chat
- * based on the server ID and channel/chat name
- */
-function generateDeterministicId(serverId: string, name: string): string {
-  return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
-}
 
 const MSG_DEDUP_CAP = 10000;
 const MSG_DEDUP_EVICT_BATCH = 1000;
@@ -2102,7 +2097,7 @@ const useStore = create<AppState>((set, get) => ({
 
         // Update channelOrder state to include the new channel
         const currentOrder = state.channelOrder[serverId] || [];
-        if (!currentOrder.includes(channel.name)) {
+        if (!currentOrder.some(isSameChannel)) {
           const newChannelOrder = {
             ...state.channelOrder,
             [serverId]: [...currentOrder, channel.name],
@@ -2221,7 +2216,10 @@ const useStore = create<AppState>((set, get) => ({
       get(),
       serverId,
     ).selectedChannelName;
-    if (nextChannelName) sendNowIfQueued(serverId, nextChannelName);
+    if (nextChannelName) {
+      sendNowIfQueued(serverId, nextChannelName);
+      sendNowIfQueued(serverId, gapFillKey(nextChannelName));
+    }
   },
 
   sendMessage: (serverId, channelId, content) => {
@@ -2777,9 +2775,18 @@ const useStore = create<AppState>((set, get) => ({
         const channelExists =
           selectedChannelId &&
           server.channels.some((c) => c.id === selectedChannelId);
-        const privateChatExists =
-          selectedPrivateChatId &&
-          server.privateChats?.some((pc) => pc.id === selectedPrivateChatId);
+        // A chat keeps the id it got under its peer's first nick, so we find the saved chat by the nick we saved with it.
+        const savedNick =
+          serverSelection.selectedPrivateChatUsername?.toLowerCase();
+        const savedPrivateChat = selectedPrivateChatId
+          ? server.privateChats?.find((pc) =>
+              savedNick
+                ? pc.username.toLowerCase() === savedNick
+                : pc.id === selectedPrivateChatId,
+            )
+          : undefined;
+        if (savedPrivateChat) selectedPrivateChatId = savedPrivateChat.id;
+        const privateChatExists = !!savedPrivateChat;
 
         if (!channelExists && !privateChatExists) {
           selectedChannelId = server.channels[0]?.id || null;
@@ -2986,8 +2993,10 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: null,
       },
     });
-    if (selectedServer && channelObj)
+    if (selectedServer && channelObj) {
       sendNowIfQueued(selectedServer.id, channelObj.name);
+      sendNowIfQueued(selectedServer.id, gapFillKey(channelObj.name));
+    }
   },
 
   markChannelAsRead: (serverId, channelId) => {
@@ -3127,6 +3136,8 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
+    if (selectedServer && pcObj)
+      sendNowIfQueued(selectedServer.id, gapFillKey(pcObj.username));
     if (
       selectedServer?.isConnected &&
       pcObj &&
@@ -3226,7 +3237,7 @@ const useStore = create<AppState>((set, get) => ({
 
       // Create new private chat
       const newPrivateChat: PrivateChat = {
-        id: generateDeterministicId(serverId, username),
+        id: newPrivateChatId(serverId, username, server.privateChats),
         username,
         serverId,
         unreadCount: 0,
@@ -3337,6 +3348,19 @@ const useStore = create<AppState>((set, get) => ({
         servers: updatedServers,
       };
 
+      // A chat whose id its nick no longer gives is out of reach, and the next holder of its first nick would get its lines, so they go with it.
+      if (
+        privateChat &&
+        privateChat.id !==
+          generateDeterministicId(serverId, privateChat.username)
+      ) {
+        const key = `${serverId}-${privateChatId}`;
+        const { [key]: _lines, ...messages } = state.messages;
+        const { [key]: _window, ...historyWindows } = state.historyWindows;
+        newState.messages = messages;
+        newState.historyWindows = historyWindows;
+      }
+
       if (getCurrentSelection(state).selectedPrivateChatId === privateChatId) {
         newState.ui = {
           ...state.ui,
@@ -3352,7 +3376,8 @@ const useStore = create<AppState>((set, get) => ({
         const pinnedChats = loadPinnedPrivateChats();
         if (pinnedChats[serverId]) {
           pinnedChats[serverId] = pinnedChats[serverId].filter(
-            (pc) => pc.username !== privateChat.username,
+            (pc) =>
+              pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
           );
           savePinnedPrivateChats(pinnedChats);
         }
@@ -3448,7 +3473,8 @@ const useStore = create<AppState>((set, get) => ({
       const pinnedChats = loadPinnedPrivateChats();
       if (pinnedChats[serverId]) {
         pinnedChats[serverId] = pinnedChats[serverId].filter(
-          (pc) => pc.username !== privateChat.username,
+          (pc) =>
+            pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
         );
         savePinnedPrivateChats(pinnedChats);
       }
@@ -3483,7 +3509,7 @@ const useStore = create<AppState>((set, get) => ({
         // Update order for all pinned chats
         pinnedChats[serverId] = pinnedChats[serverId].map((pc) => {
           const privateChat = server.privateChats?.find(
-            (p) => p.username === pc.username,
+            (p) => p.username.toLowerCase() === pc.username.toLowerCase(),
           );
           if (privateChat) {
             const newOrder = privateChatIds.indexOf(privateChat.id);
