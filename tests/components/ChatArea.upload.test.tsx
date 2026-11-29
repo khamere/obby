@@ -422,18 +422,27 @@ describe("a file pasted or dropped with no file host", () => {
   });
 
   // Office apps put a picture of copied cells or text beside the text itself.
-  it("pastes the text when the clipboard also carries it", () => {
+  const pasteWithText = (text: string) => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
     const input = screen.getByPlaceholderText(/Message #general/i);
-    const notPrevented = fireEvent.paste(input, {
+    return fireEvent.paste(input, {
       clipboardData: {
-        files: [new File(["x"], "cells.png", { type: "image/png" })],
+        files: [new File(["x"], "shot.png", { type: "image/png" })],
         types: ["text/plain", "Files"],
+        getData: (type: string) => (type === "text/plain" ? text : ""),
       },
     });
+  };
 
-    expect(notPrevented).toBe(true);
+  it("pastes the text when the clipboard also carries it", () => {
+    expect(pasteWithText("cell A1\tcell B1")).toBe(true);
     expect(screen.queryByText(noHostNotice)).toBeNull();
+  });
+
+  // A file manager puts the copied file's path beside the file.
+  it("says where to add a host when the text is only the file's path", () => {
+    expect(pasteWithText("/media/pictures/shot.png")).toBe(false);
+    expect(screen.getByText(noHostNotice)).toBeInTheDocument();
   });
 
   it("keeps a dropped file from replacing the app and says where to add a host", () => {

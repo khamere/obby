@@ -199,6 +199,21 @@ function previewable(file: File): boolean {
 }
 
 // We measure a row from the top of its list, so a bar that opens or closes above the list leaves the value as it is.
+// A file manager puts the names or paths of copied files beside them as text,
+// so we read such text as the files themselves rather than words to paste.
+function onlyNamesFiles(text: string, files: File[]): boolean {
+  return text.split(/\r?\n/).every((line) => {
+    const entry = line.trim();
+    return (
+      !entry ||
+      files.some(
+        (file) =>
+          entry.endsWith(file.name) || entry.endsWith(encodeURI(file.name)),
+      )
+    );
+  });
+}
+
 function topInList(row: HTMLElement): number {
   const list = row.closest(".obby-chat-area");
   return (
@@ -1807,8 +1822,8 @@ export const ChatArea: React.FC<{
     if (files.length === 0) return;
     // Office apps put a picture of copied text beside the text, so with no
     // host to take the picture we let the text paste as usual.
-    const types = Array.from(e.clipboardData.types ?? []);
-    if (!canUpload && types.includes("text/plain")) return;
+    const text = e.clipboardData.getData?.("text/plain") ?? "";
+    if (!canUpload && !onlyNamesFiles(text, files)) return;
     e.preventDefault();
     handleSelectedFiles(files);
   };
