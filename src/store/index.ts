@@ -3789,6 +3789,10 @@ const useStore = create<AppState>((set, get) => ({
           bouncerServerId: parent.id,
           netid: child.bouncerNetid as string,
         },
+        // The edit form lives in the chat column, so a phone has to show that column.
+        mobileViewActiveColumn: s.ui.isNarrowView
+          ? "chatView"
+          : s.ui.mobileViewActiveColumn,
       },
     }));
   },

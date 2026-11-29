@@ -425,8 +425,16 @@ export const ServerList: React.FC<{
             }
           }
           const rendered = new Set<string>();
-          const handleSelect = (id: string) =>
+          const handleSelect = (id: string) => {
             selectServer(id, { clearSelection: true });
+            const { ui, setMobileViewActiveColumn } = useStore.getState();
+            // The bouncer's networks panel lives in the chat column, so on a phone we bring that column into view.
+            if (
+              ui.isNarrowView &&
+              servers.some((s) => s.id === id && s.isBouncerControl)
+            )
+              setMobileViewActiveColumn("chatView");
+          };
           const handleEdit = (id: string) => {
             const target = servers.find((s) => s.id === id);
             if (target?.bouncerNetid) editBouncerNetwork(id);
