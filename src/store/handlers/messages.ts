@@ -163,6 +163,21 @@ function ctcpRequest(message: string): { name: string; arg: string } | null {
   return { name: name.toUpperCase(), arg: rest.join(" ") };
 }
 
+// Our replies share the network's send queue with what the user types, so we
+// take only a few requests per server and drop a flood of them unanswered.
+const CTCP_REPLIES_PER_WINDOW = 3;
+const CTCP_WINDOW_MS = 10_000;
+const ctcpTakenAt = new Map<string, number[]>();
+
+function takeCtcpRequest(serverId: string, now: number): boolean {
+  const recent = (ctcpTakenAt.get(serverId) ?? []).filter(
+    (at) => now - at < CTCP_WINDOW_MS,
+  );
+  if (recent.length >= CTCP_REPLIES_PER_WINDOW) return false;
+  ctcpTakenAt.set(serverId, [...recent, now]);
+  return true;
+}
+
 function answerCtcp(
   serverId: string,
   sender: string,
@@ -171,7 +186,7 @@ function answerCtcp(
   const reply = (body: string) =>
     ircClient.sendRaw(serverId, `NOTICE ${sender} :\u0001${body}\u0001`);
   if (request.name === "VERSION") reply(`VERSION Obby v${ircClient.version}`);
-  else if (request.name === "PING") reply(`PING ${request.arg}`);
+  else if (request.name === "PING") reply(`PING ${request.arg.slice(0, 32)}`);
   else if (request.name === "TIME") reply(`TIME ${new Date().toUTCString()}`);
 }
 
@@ -293,6 +308,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANMSG", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+
+    // A CTCP request to a whole channel is a question for every client in it,
+    // not a line anyone wrote, so we neither show nor answer it.
+    if (ctcpRequest(message)) return;
 
     // Check for duplicate messages based on msgid
     if (
@@ -1024,6 +1043,21 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     const ctcp = ctcpRequest(message);
     if (ctcp) {
       if (replayed || !server) return;
+      // We answer only a request addressed to our nick alone, so neither our
+      // own echoed request nor one sent to a channel's operators gets a reply.
+      const ownNick = ircClient.getNick(server.id)?.toLowerCase();
+      if (
+        sender.toLowerCase() === ownNick ||
+        target.toLowerCase() !== ownNick ||
+        isUserIgnored(
+          sender,
+          undefined,
+          undefined,
+          store.getState().globalSettings.ignoreList,
+        ) ||
+        !takeCtcpRequest(server.id, Date.now())
+      )
+        return;
       answerCtcp(server.id, sender, ctcp);
       store.getState().addMessage({
         id: uuidv4(),
@@ -1766,23 +1800,6 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         return { servers: updatedServers };
       });
     }
-  });
-
-  // CTCPs lol
-  ircClient.on("CHANMSG", (response) => {
-    if (isHistoryEvent(store.getState(), response.serverId, response.mtags))
-      return;
-    const { channelName, message, timestamp } = response;
-
-    // Find the server and channel
-    const server = store
-      .getState()
-      .servers.find((s) => s.id === response.serverId);
-
-    if (!server) return;
-
-    const request = ctcpRequest(message);
-    if (request) answerCtcp(server.id, response.sender, request);
   });
 
   // TAGMSG typing
