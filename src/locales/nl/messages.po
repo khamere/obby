@@ -422,7 +422,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Beveiligingsrisico!</0> Deze verbinding kan kwetsbaar zijn voor onderschepping of man-in-the-middle-aanvallen."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 uur"
 
@@ -430,12 +430,12 @@ msgstr "1 uur"
 msgid "1 new mention"
 msgstr "1 nieuwe vermelding"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 week"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 uur"
 
@@ -2997,6 +2997,10 @@ msgstr "Ledenlijst uitvouwen"
 msgid "Expand workflow"
 msgstr "Werkstroom uitvouwen"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Verloopt"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Exporteren"
@@ -4386,7 +4390,7 @@ msgstr "Netwerknaam"
 msgid "Networks on {0}"
 msgstr "Netwerken op {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Nooit"
 

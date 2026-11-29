@@ -422,7 +422,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>安全風險！</0>此連線可能遭受攔截或中間人攻擊。"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 小時"
 
@@ -430,12 +430,12 @@ msgstr "1 小時"
 msgid "1 new mention"
 msgstr "1 則新提及"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 週"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 小時"
 
@@ -2997,6 +2997,10 @@ msgstr "展开成员列表"
 msgid "Expand workflow"
 msgstr "展開工作流程"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "過期時間"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "匯出"
@@ -4386,7 +4390,7 @@ msgstr "网络名称"
 msgid "Networks on {0}"
 msgstr "{0} 上的網路"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "永不"
 

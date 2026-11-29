@@ -11,6 +11,7 @@ import {
   type UploadExpiry,
   useUserFilehost,
 } from "../../../lib/userFilehost";
+import { uploadExpiryOptions } from "../UploadExpiryPicker";
 
 const inputClass =
   "w-full rounded border border-discord-button-secondary-default bg-discord-dark-100 px-3 py-2 text-discord-text-normal placeholder-discord-text-muted focus:border-discord-text-link focus:outline-none disabled:opacity-50";
@@ -45,13 +46,6 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
     tokenDraft.trim() !== token ||
     effectiveExpiry !== expiry ||
     effectivePerUpload !== perUpload;
-
-  const expiryOptions: { value: UploadExpiry; label: string }[] = [
-    { value: "", label: t`Never` },
-    { value: "1h", label: t`1 hour` },
-    { value: "1d", label: t`24 hours` },
-    { value: "7d", label: t`1 week` },
-  ];
 
   const modeOptions: { value: boolean; label: string }[] = [
     { value: false, label: t`Same for every upload` },
@@ -135,7 +129,7 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
           disabled={disabled || !hasAddress}
           className={`${inputClass} ${isTouch ? "min-h-11" : ""}`}
         >
-          {expiryOptions.map((o) => (
+          {uploadExpiryOptions().map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>

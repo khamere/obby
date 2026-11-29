@@ -422,7 +422,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ризик безпеки!</0> Це з'єднання може бути вразливим до перехоплення або атак типу «людина посередині»."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 година"
 
@@ -430,12 +430,12 @@ msgstr "1 година"
 msgid "1 new mention"
 msgstr "1 нова згадка"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 тиждень"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 години"
 
@@ -2997,6 +2997,10 @@ msgstr "Розгорнути список учасників"
 msgid "Expand workflow"
 msgstr "Розгорнути робочий процес"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Термін зберігання"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Експортувати"
@@ -4386,7 +4390,7 @@ msgstr "Назва мережі"
 msgid "Networks on {0}"
 msgstr "Мережі на {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Ніколи"
 

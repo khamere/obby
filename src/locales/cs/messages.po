@@ -422,7 +422,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Bezpečnostní riziko!</0> Toto připojení může být zranitelné vůči odposlechu nebo útokům typu man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 hodina"
 
@@ -430,12 +430,12 @@ msgstr "1 hodina"
 msgid "1 new mention"
 msgstr "1 nová zmínka"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 týden"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 hodin"
 
@@ -2997,6 +2997,10 @@ msgstr "Rozbalit seznam členů"
 msgid "Expand workflow"
 msgstr "Rozbalit workflow"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Platnost"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Exportovat"
@@ -4386,7 +4390,7 @@ msgstr "Název sítě"
 msgid "Networks on {0}"
 msgstr "Sítě na {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Nikdy"
 

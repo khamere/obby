@@ -422,7 +422,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Güvenlik riski!</0> Bu bağlantı, araya girme (man-in-the-middle) saldırılarına ve dinlenmeye açık olabilir."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 saat"
 
@@ -430,12 +430,12 @@ msgstr "1 saat"
 msgid "1 new mention"
 msgstr "1 yeni bahsetme"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 hafta"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 saat"
 
@@ -2997,6 +2997,10 @@ msgstr "Üye listesini genişlet"
 msgid "Expand workflow"
 msgstr "İş akışını genişlet"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Süre sonu"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Dışa aktar"
@@ -4386,7 +4390,7 @@ msgstr "Ağ Adı"
 msgid "Networks on {0}"
 msgstr "{0} üzerindeki ağlar"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Asla"
 
