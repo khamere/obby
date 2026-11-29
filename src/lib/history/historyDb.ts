@@ -612,8 +612,9 @@ async function deleteWithReactions(
 // meets rows we held inside one of its milliseconds we give new ids to the rows
 // that sit out of the server's order. A page asked from a line we hold at that
 // time lies on that line's side, and `held` places the rows the page leaves out
-// when it was not. Each moved row keeps its search terms, and a failed step
-// undoes the whole move.
+// when it was not. A page with neither starts at the first row it repeats.
+// Each moved row keeps its search terms, and a failed step undoes the whole
+// move.
 export function orderRowsAtPageEdge(
   server: string,
   target: string,
@@ -634,13 +635,18 @@ export function orderRowsAtPageEdge(
       const anchorAt = anchor
         ? rows.findIndex((row) => row.msgid === anchor.msgid)
         : -1;
-      if (anchorAt < 0 && !held) return;
+      const firstRepeated = rows.findIndex(
+        (row) => row.msgid !== undefined && rank.has(row.msgid),
+      );
+      if (anchorAt < 0 && !held && firstRepeated < 0) return;
       const firstBehind =
-        anchorAt < 0
-          ? held === "ahead"
+        anchorAt >= 0
+          ? anchorAt + (anchor?.kind === "after" ? 1 : 0)
+          : held === "ahead"
             ? rows.length
-            : 0
-          : anchorAt + (anchor?.kind === "after" ? 1 : 0);
+            : held === "behind"
+              ? 0
+              : firstRepeated;
       const places = new Map(
         rows.map((row, index) => [
           row,

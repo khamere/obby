@@ -927,6 +927,32 @@ describe("orderRowsAtPageEdge", () => {
     expect(await msgidsAt(1000)).toEqual(["m1", "m2", "m3", "m4", "m5", "m6"]);
   });
 
+  it("puts a page of one millisecond in its own order from the first row it repeats", async () => {
+    await db.appendRows([said("m0"), said("m2"), said("m3")]);
+    await db.appendRows([said("m1"), said("m4")]);
+    expect(await msgidsAt(1000)).toEqual(["m0", "m2", "m3", "m1", "m4"]);
+
+    await db.orderRowsAtPageEdge(
+      "s1",
+      "#a",
+      1000,
+      ["m1", "m2", "m3", "m4"],
+      undefined,
+    );
+
+    expect(await msgidsAt(1000)).toEqual(["m0", "m1", "m2", "m3", "m4"]);
+  });
+
+  it("leaves a page of one millisecond where it landed when it repeats no row we hold", async () => {
+    await db.appendRows([said("m1"), said("m2")]);
+    await db.appendRows([said("m0")]);
+    const before = await db.newestEventRows("s1", "#a", 50);
+
+    await db.orderRowsAtPageEdge("s1", "#a", 1000, ["m0"], undefined);
+
+    expect(await db.newestEventRows("s1", "#a", 50)).toEqual(before);
+  });
+
   it("leaves a page of one millisecond where it landed when we do not hold the line it was asked from", async () => {
     await db.appendRows([said("m5"), said("m6")]);
     await db.appendRows([said("m3"), said("m4")]);

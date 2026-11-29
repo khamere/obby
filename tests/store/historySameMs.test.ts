@@ -758,6 +758,22 @@ describe("history pages that end inside a millisecond", {
       expect(await w.saved()).toEqual(ids(0, 50));
     });
 
+    it("saves a newest page of one millisecond in the server's order where it repeats lines we hold", async () => {
+      const w = await boot("msgid,timestamp");
+      timeOf = () => BASE + 1000;
+      // m0 and m3 never reached us live.
+      w.feed(line(1, "#chan"), line(2, "#chan"), line(4, "#chan"));
+      await vi.waitFor(async () => expect(await w.saved()).toHaveLength(3), {
+        timeout: WRITE_TIMEOUT_MS,
+      });
+      w.world.has = range(0, 5);
+
+      await w.loadLatest();
+
+      expect(w.shown()).toEqual(ids(0, 5));
+      expect(await w.saved()).toEqual(ids(0, 5));
+    });
+
     it("pages a gap by time on a server without msgid references", async () => {
       const w = await boot("timestamp");
       await w.receiveLive(SEEN_LIVE);
