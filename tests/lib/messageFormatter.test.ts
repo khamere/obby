@@ -501,6 +501,36 @@ console.log('test');
       expect(resultString).toContain("color");
     });
 
+    const spanWithText = (container: HTMLElement, text: string) =>
+      Array.from(container.querySelectorAll("span")).find(
+        (span) => span.textContent === text,
+      );
+
+    it("keeps the background when a colour code sets only the foreground", () => {
+      const { container } = render(
+        mircToHtml(
+          "\x0301,04black on red\x0302blue on red\x04000000,00FF00x\x04FF00FFy",
+        ) as ReactElement,
+      );
+
+      const blue = spanWithText(container, "blue on red");
+      expect(blue?.style.color).toBe("rgb(0, 0, 127)");
+      expect(blue?.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      const hex = spanWithText(container, "y");
+      expect(hex?.style.color).toBe("rgb(255, 0, 255)");
+      expect(hex?.style.backgroundColor).toBe("rgb(0, 255, 0)");
+    });
+
+    it("clears both colours on a bare colour code", () => {
+      const { container } = render(
+        mircToHtml("\x0301,04on red\x03plain") as ReactElement,
+      );
+
+      const plain = spanWithText(container, "plain");
+      expect(plain?.style.color).toBe("");
+      expect(plain?.style.backgroundColor).toBe("");
+    });
+
     it("renders links and channels as plain text when not interactive", () => {
       const { container } = render(
         mircToHtml(

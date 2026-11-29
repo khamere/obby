@@ -1075,22 +1075,27 @@ export function mircToHtml(
             hexBg: undefined,
           });
           break;
-        default:
-          if (part.startsWith("\x04")) {
-            const [foreground, background] = part.slice(1).split(",");
-            state.hexFg = foreground ? `#${foreground}` : undefined;
-            state.hexBg = background ? `#${background}` : undefined;
-            state.fg = state.bg = ircColors.length;
-          } else if (part.startsWith("\x03")) {
-            state.hexFg = state.hexBg = undefined;
-            const [fg, bg] =
-              part.length > 1
-                ? part.slice(1).split(",").map(Number)
-                : [ircColors.length, ircColors.length];
-            state.fg = fg >= 0 && fg < ircColors.length ? fg : ircColors.length;
-            state.bg = bg >= 0 && bg < ircColors.length ? bg : ircColors.length;
+        default: {
+          const [foreground, background] = part.slice(1).split(",");
+          const isHex = part.startsWith("\x04");
+          if (!foreground) {
+            Object.assign(state, {
+              fg: ircColors.length,
+              bg: ircColors.length,
+              hexFg: undefined,
+              hexBg: undefined,
+            });
+            break;
+          }
+          state.hexFg = isHex ? `#${foreground}` : undefined;
+          state.fg = isHex ? ircColors.length : Number(foreground);
+          // A code that names only a foreground leaves the background as it was.
+          if (background !== undefined) {
+            state.hexBg = isHex ? `#${background}` : undefined;
+            state.bg = isHex ? ircColors.length : Number(background);
           }
           break;
+        }
       }
 
       // Update the current style
