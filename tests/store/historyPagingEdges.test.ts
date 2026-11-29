@@ -461,6 +461,48 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
     });
   });
 
+  describe("a burst of more than a page missed between the read marker and the newest page", () => {
+    it("is fetched whole when the reader jumps to the present and scrolls up", async () => {
+      const w = await boot({ refs: "timestamp" });
+      // Lines 60 to 159 share one millisecond and lines 160 to 259 the next.
+      timeOf = (index) =>
+        BASE + (index < 60 ? index : index < 160 ? 60 : 61) * 1000;
+      w.world.has = range(0, 25);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 25)));
+      w.useStore.setState({ messages: {} });
+      w.world.has = range(0, 259);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(210, 259)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
+      );
+
+      await w.history.showMessagesFromReadMarker(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(59),
+      );
+      w.history.showPresent(w.useStore, SERVER, "#chan");
+      for (let step = 0; step < 15; step++) {
+        const [oldest] = w.useStore.getState().messages[KEY] ?? [];
+        if (!w.chat()?.hasMoreHistory || !oldest) break;
+        await w.history.loadOlderMessages(
+          w.useStore,
+          SERVER,
+          "#chan",
+          oldest.timestamp.getTime(),
+        );
+        await sleep(100);
+      }
+
+      await vi.waitFor(async () =>
+        expect(await w.saved()).toEqual(ids(0, 259)),
+      );
+    });
+  });
+
   describe("a refused forward fill", () => {
     // The chat opens a window on line 30 with a gap from line 60 to the newest page.
     async function windowBeforeGap(code: string) {
