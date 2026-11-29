@@ -994,7 +994,10 @@ export const ChannelMessageList = forwardRef<
       const wasAboveBottom =
         container.scrollTop + container.clientHeight <
         prevHeight - SCROLL_TOLERANCE;
-      if (wasAboveBottom && prevHeight > 0 && wasPrepend) {
+      // The jump has already put the row it holds back in place in this commit,
+      // and the row last at the top of the view may be one its scroll was passing.
+      if (wasPrepend && isHoldingShownRow()) pendingPrependRef.current = false;
+      else if (wasAboveBottom && prevHeight > 0 && wasPrepend) {
         const grew = newHeight > prevHeight;
         if (grew) container.scrollTop += newHeight - prevHeight;
         // Rows can also leave the bottom in the same commit, so we then put

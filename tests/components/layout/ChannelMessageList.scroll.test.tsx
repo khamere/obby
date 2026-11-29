@@ -308,6 +308,82 @@ describe("an older page at the message cap", () => {
 
     expect(list.scrollTop).toBe(400 + added * ROW);
   });
+
+  it.each([
+    ["drops as many rows below", 2, 2],
+    ["drops fewer rows below", 3, 2],
+    ["drops no rows", 3, 0],
+  ])(
+    "keeps a jump on its row when an older page landing during the scroll toward it %s",
+    (_, added, dropped) => {
+      const rows = Array.from({ length: 60 }, (_, i) => makeMsg(`m-${i}`));
+      useStore.setState({ messages: { [defaultProps.channelKey]: rows } });
+      const { container } = render(
+        <ChannelMessageList
+          {...defaultProps}
+          initialScrollState={{ scrollTop: 800, visibleCount: 100 }}
+        />,
+      );
+      const list = container.querySelector(".obby-chat-area") as HTMLElement;
+      Object.defineProperty(list, "clientHeight", {
+        configurable: true,
+        value: 300,
+      });
+      Object.defineProperty(list, "scrollHeight", {
+        configurable: true,
+        get: () => list.querySelectorAll("[data-message-id]").length * ROW,
+      });
+      layOutRows(list);
+      const offset = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        "offsetTop",
+      );
+      // The jump measures where its row sits from the row's offset in the list.
+      Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+        configurable: true,
+        get(this: HTMLElement) {
+          if (!this.hasAttribute("data-message-id")) return 0;
+          return (
+            [...list.querySelectorAll("[data-message-id]")].indexOf(this) * ROW
+          );
+        },
+      });
+      restore.push(() => {
+        if (offset)
+          Object.defineProperty(HTMLElement.prototype, "offsetTop", offset);
+      });
+      // A smooth scroll moves the list over the next frames, an instant one at once.
+      list.scrollTo = ((options: ScrollToOptions) => {
+        if (options.behavior !== "smooth") list.scrollTop = options.top ?? 0;
+      }) as typeof list.scrollTo;
+      act(() =>
+        useStore.setState({
+          messages: { [defaultProps.channelKey]: [...rows] },
+        }),
+      );
+      list.scrollTop = 800;
+      fireEvent.scroll(list);
+
+      act(() => useStore.getState().revealMessage("m-10"));
+      // The smooth scroll toward the row is still on its way.
+      list.scrollTop = 500;
+      fireEvent.scroll(list);
+
+      act(() =>
+        useStore.setState({
+          messages: {
+            [defaultProps.channelKey]: [
+              ...Array.from({ length: added }, (_, i) => makeMsg(`older-${i}`)),
+              ...rows.slice(0, rows.length - dropped),
+            ],
+          },
+        }),
+      );
+
+      // The row, below the rows added above it, is centred in the 300px list (jsdom gives it no height).
+      expect(list.scrollTop).toBe((10 + added) * ROW - 150);
+    },
+  );
 });
 
 describe("an older page the server refuses", () => {
