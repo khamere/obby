@@ -2083,15 +2083,10 @@ export const ChatArea: React.FC<{
     if (e.key === "Tab") {
       e.preventDefault();
       // A restored draft can end in a shortcode nobody typed, so we also fetch the list on Tab.
-      if (
-        matchEmojiShortcode(messageTextRef.current, cursorPositionRef.current)
-      )
-        loadEmojiItems();
-      completion.cycle(
-        messageTextRef.current,
-        inputRef.current?.selectionStart ?? messageTextRef.current.length,
-        e.shiftKey ? -1 : 1,
-      );
+      const caret =
+        inputRef.current?.selectionStart ?? messageTextRef.current.length;
+      if (matchEmojiShortcode(messageTextRef.current, caret)) loadEmojiItems();
+      completion.cycle(messageTextRef.current, caret, e.shiftKey ? -1 : 1);
       return;
     }
 
