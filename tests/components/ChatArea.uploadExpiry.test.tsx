@@ -33,6 +33,15 @@ vi.mock("../../src/lib/userFilehost", async (original) => ({
   uploadToUserFilehost: vi.fn(async () => "https://files.example/u/a.png"),
 }));
 
+const posture = vi.hoisted(() => ({
+  value: "plain" as "plain" | "unencryptable",
+}));
+vi.mock("../../src/store/handlers/e2eeOutbound", async (original) => ({
+  ...(await original<typeof import("../../src/store/handlers/e2eeOutbound")>()),
+  pmEncryptionPosture: () => posture.value,
+  routeOutgoingPM: () => "none",
+}));
+
 vi.mock("../../src/lib/mediaUpload", async (original) => ({
   ...(await original<typeof import("../../src/lib/mediaUpload")>()),
   fetchUploadInfo: vi.fn(async () => null),
@@ -129,6 +138,7 @@ describe("choosing the expiry beside the waiting files", () => {
     setUserFilehost({ url: "", token: "", expiry: "" });
     resetDraftsForTests();
     input.isTouch = false;
+    posture.value = "plain";
     vi.restoreAllMocks();
   });
 
@@ -236,6 +246,37 @@ describe("choosing the expiry beside the waiting files", () => {
     send();
     await waitFor(() => expect(uploadFileTokenless).toHaveBeenCalledTimes(1));
     expect(uploadToUserFilehost).not.toHaveBeenCalled();
+  });
+
+  it("uploads files held for the unencrypted-upload confirm with the pick", async () => {
+    const bob = {
+      id: "pc1",
+      username: "bob",
+      serverId: "server1",
+      unreadCount: 0,
+      isMentioned: false,
+      isOnline: true,
+    };
+    useStore.setState((state) => ({
+      servers: [{ ...server, privateChats: [bob] } as Server],
+      ui: {
+        ...state.ui,
+        perServerSelections: {
+          server1: { selectedChannelId: null, selectedPrivateChatId: "pc1" },
+        },
+      },
+    }));
+    posture.value = "unencryptable";
+    ownHost("1d", true);
+    renderChat();
+    attach();
+    pick("1h");
+    send();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Send unencrypted" }),
+    );
+    await waitFor(() => expect(uploadToUserFilehost).toHaveBeenCalledTimes(1));
+    expect(uploadedWith(0)).toBe("1h");
   });
 
   it("gives the pick a full touch target on touch input", () => {
