@@ -11,6 +11,7 @@ import { waitForAuthToken } from "../../src/lib/authToken";
 import { getDraft, resetDraftsForTests } from "../../src/lib/drafts";
 import ircClient from "../../src/lib/ircClient";
 import { parseMessageTags } from "../../src/lib/ircUtils";
+import { fetchUploadInfo, uploadFile } from "../../src/lib/mediaUpload";
 import {
   setUserFilehost,
   uploadToUserFilehost,
@@ -34,6 +35,7 @@ vi.mock("../../src/lib/authToken", () => ({ waitForAuthToken: vi.fn() }));
 vi.mock("../../src/lib/mediaUpload", async (original) => ({
   ...(await original<typeof import("../../src/lib/mediaUpload")>()),
   fetchUploadInfo: vi.fn(async () => null),
+  uploadFile: vi.fn(async () => "https://files.example/uploads/note.txt"),
 }));
 
 // Drafts outlive the component, so each test starts without the last one's text.
@@ -482,5 +484,60 @@ describe("a file pasted or dropped with no file host", () => {
     });
 
     expect(screen.queryByText("Drop files to attach")).toBeNull();
+  });
+});
+
+// The upload form depends on whether the host published its policy, so the
+// policy fetched for the batch travels with each file.
+describe("a file sent to the network's token file host", () => {
+  const policy = {
+    max_size: 0,
+    allowed_extensions: [],
+    scanning_enabled: false,
+  };
+
+  beforeEach(() => {
+    setUserFilehost({ url: "", token: "", expiry: "" });
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    vi.spyOn(ircClient, "requestToken").mockImplementation(() => {});
+    vi.mocked(waitForAuthToken).mockResolvedValue("token");
+    vi.mocked(fetchUploadInfo).mockResolvedValue(policy);
+    useStore.setState((state) => ({
+      servers: [{ ...server, filehost: "https://files.example" }],
+      currentUser: { id: "user1", username: "tester", isOnline: true },
+      messages: {},
+      typingUsers: {},
+      ui: {
+        ...state.ui,
+        ...defaultUIExtensions,
+        selectedServerId: "server1",
+        perServerSelections: {
+          server1: {
+            selectedChannelId: "channel1",
+            selectedPrivateChatId: null,
+          },
+        },
+      },
+    }));
+  });
+
+  afterEach(() => {
+    vi.mocked(fetchUploadInfo).mockResolvedValue(null);
+    vi.mocked(uploadFile).mockClear();
+    vi.restoreAllMocks();
+  });
+
+  it("uploads with the host's published policy", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [new File(["hello"], "note.txt", { type: "text/plain" })],
+      },
+    });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    await waitFor(() => expect(uploadFile).toHaveBeenCalled());
+    expect(vi.mocked(uploadFile).mock.calls[0][1].info).toEqual(policy);
   });
 });
