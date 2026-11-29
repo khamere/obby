@@ -10,6 +10,7 @@ import {
   capMergedMessages,
   hasMsgid,
   mergeHistoryPage,
+  messageTime,
   redactedMessage,
   whoisWithNickGone,
   withoutReaction,
@@ -18,7 +19,11 @@ import {
 import { type AppState, rememberMsgIds } from "../index";
 import type { MentionEntry } from "../mentionLog";
 import { noteMemberLeft } from "../whoReplyBatcher";
-import { historyPagePlace, isServerPageComing } from "./history";
+import {
+  askBehindUnshownPage,
+  historyPagePlace,
+  isServerPageComing,
+} from "./history";
 
 // Chathistory messages are buffered here (outside the store) to avoid one
 // store.setState per incoming PRIVMSG.  Only flushed at BATCH_END.
@@ -260,6 +265,34 @@ function processBatchedNetjoin(
   });
 }
 
+type PageEdge = { time: number; msgid?: string };
+type WaitedPage = { target: string; unshownFrom?: PageEdge };
+
+// With local history off the chat waits on each older page the server sends,
+// and `unshownFrom` names the page's oldest line when the page put nothing
+// above the oldest message the chat shows.
+function pageWaitedOnWithoutHistory(
+  state: AppState,
+  batchId: string,
+  target: string,
+  chat: Pick<Channel, "isLoadingHistory">,
+  added: Message[],
+  shown: Message[],
+  pageOldest: PageEdge | undefined,
+): WaitedPage | undefined {
+  if (
+    state.globalSettings.keepHistory !== false ||
+    batchId.startsWith(LOCAL_BATCH_PREFIX) ||
+    !chat.isLoadingHistory
+  )
+    return undefined;
+  const isUnshown =
+    added.length === 0 &&
+    pageOldest !== undefined &&
+    (shown.length === 0 || messageTime(shown[0]) > pageOldest.time);
+  return { target, unshownFrom: isUnshown ? pageOldest : undefined };
+}
+
 export function registerBatchHandlers(store: StoreApi<AppState>): void {
   ircClient.on("BATCH_START", ({ serverId, batchId, type }) => {
     const state = store.getState();
@@ -312,7 +345,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
     });
   });
 
-  ircClient.on("BATCH_END", ({ serverId, batchId }) => {
+  ircClient.on("BATCH_END", ({ serverId, batchId, ...page }) => {
     // Capture chathistory channel name so we can fire the loading event AFTER setState.
     // Calling triggerEvent inside store.setState causes a nested setState race: the inner
     // call sets isLoadingHistory=false, but the outer callback then returns stale servers
@@ -320,6 +353,17 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
     let chathistoryChannelName: string | null = null;
     let isServerPageStillComing = false;
     let historyMentions: MentionEntry[] = [];
+    let waitedPage: WaitedPage | undefined;
+    const lineCount = page.historyMessageCount ?? 0;
+    const pageOldest =
+      page.historyOldestTime === undefined
+        ? undefined
+        : {
+            time: Date.parse(page.historyOldestTime),
+            ...(page.historyOldestMsgid
+              ? { msgid: page.historyOldestMsgid }
+              : {}),
+          };
 
     store.setState((state) => {
       const serverBatches = state.activeBatches[serverId];
@@ -438,6 +482,15 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
             channel,
             newMessages,
           );
+          waitedPage = pageWaitedOnWithoutHistory(
+            state,
+            batchId,
+            channelName,
+            channel,
+            newMessages,
+            finalMessages,
+            pageOldest,
+          );
 
           return {
             activeBatches: {
@@ -459,8 +512,9 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
                   if (ch.id !== channel.id) return ch;
                   return {
                     ...ch,
-                    hasMoreHistory: pending.length > 0,
-                    isLoadingHistory: isServerPageStillComing,
+                    hasMoreHistory: pending.length > 0 || lineCount > 0,
+                    isLoadingHistory:
+                      isServerPageStillComing || !!waitedPage?.unshownFrom,
                   };
                 }),
               };
@@ -505,6 +559,15 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
           const newMsgIds = newMessages
             .filter((m) => m.msgid)
             .map((m) => m.msgid as string);
+          waitedPage = pageWaitedOnWithoutHistory(
+            state,
+            batchId,
+            channelName,
+            privateChat,
+            newMessages,
+            finalMessages,
+            pageOldest,
+          );
 
           return {
             activeBatches: {
@@ -525,7 +588,10 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
                     ...s,
                     privateChats: s.privateChats?.map((pc) =>
                       pc.id === privateChat.id
-                        ? { ...pc, hasMoreHistory: pending.length > 0 }
+                        ? {
+                            ...pc,
+                            hasMoreHistory: pending.length > 0 || lineCount > 0,
+                          }
                         : pc,
                     ),
                   },
@@ -548,9 +614,12 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
 
     for (const entry of historyMentions) store.getState().recordMention(entry);
 
+    const isAskingBehind =
+      waitedPage !== undefined &&
+      askBehindUnshownPage(serverId, waitedPage.target, waitedPage.unshownFrom);
     // Fire after setState so the WHO/metadata side effects run on correct state.
     // isLoadingHistory is already false from the setState above.
-    if (chathistoryChannelName) {
+    if (chathistoryChannelName && !isAskingBehind) {
       ircClient.triggerEvent("CHATHISTORY_LOADING", {
         serverId,
         channelName: chathistoryChannelName,

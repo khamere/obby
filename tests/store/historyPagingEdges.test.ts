@@ -232,6 +232,79 @@ const said = (index: number, chatId = "chan-1"): Message =>
   }) as Message;
 
 describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
+  describe("an older page of joins with saved history turned off", () => {
+    async function scrolledIntoJoins(showEvents: boolean) {
+      const w = await boot({ refs: "msgid,timestamp", keepHistory: false });
+      w.useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, showEvents },
+      }));
+      w.world.has = range(0, 199);
+      w.world.joins = new Set(range(100, 149));
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(150, 199)));
+
+      await w.history.loadOlderMessages(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(150),
+      );
+      await vi.waitFor(() => expect(w.requests("BEFORE")).toHaveLength(1));
+      await sleep(50);
+      return w;
+    }
+
+    it("keeps offering older history behind a page of joins it shows", async () => {
+      const w = await scrolledIntoJoins(true);
+      const messages = w.useStore.getState().messages[KEY] ?? [];
+      expect(messages.filter((m) => m.type === "join")).toHaveLength(50);
+      expect(w.chat()?.hasMoreHistory).toBe(true);
+
+      await w.history.loadOlderMessages(
+        w.useStore,
+        SERVER,
+        "#chan",
+        messages[0].timestamp.getTime(),
+      );
+
+      await vi.waitFor(() =>
+        expect(w.shown()).toEqual([...ids(50, 99), ...ids(150, 199)]),
+      );
+    });
+
+    it("asks for nothing older behind a newest page nobody waits on", async () => {
+      const w = await boot({ refs: "msgid,timestamp", keepHistory: false });
+      w.useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, showEvents: false },
+      }));
+      w.world.has = range(0, 99);
+      w.world.joins = new Set(range(0, 59));
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(60, 99)));
+
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.requests("LATEST")).toHaveLength(2));
+      await sleep(50);
+
+      expect(w.requests("BEFORE")).toEqual([]);
+      expect(w.chat()?.hasMoreHistory).toBe(true);
+    });
+
+    it("asks for the page behind a page of joins it hides", async () => {
+      const w = await scrolledIntoJoins(false);
+
+      await vi.waitFor(() =>
+        expect(w.shown()).toEqual([...ids(50, 99), ...ids(150, 199)]),
+      );
+      expect(w.requests("BEFORE")).toEqual([
+        `CHATHISTORY BEFORE #chan msgid=m150 ${PAGE}`,
+        `CHATHISTORY BEFORE #chan msgid=m100 ${PAGE}`,
+      ]);
+      expect(w.chat()?.hasMoreHistory).toBe(true);
+      expect(w.chat()?.isLoadingHistory).toBe(false);
+    });
+  });
+
   describe("a newest page at the message cap", () => {
     it.each([
       ["#chan", KEY, "chan-1"],

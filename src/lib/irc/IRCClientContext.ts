@@ -90,6 +90,7 @@ export interface IRCClientContext {
         batchTags?: Record<string, string>;
         historyMessageCount?: number;
         historyOldestTime?: string;
+        historyOldestMsgid?: string;
       }
     >
   >;

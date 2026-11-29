@@ -217,6 +217,7 @@ export interface EventMap {
     batchId: string;
     historyMessageCount?: number;
     historyOldestTime?: string;
+    historyOldestMsgid?: string;
   };
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
@@ -814,6 +815,7 @@ export class IRCClient implements IRCClientContext {
         batchTags?: Record<string, string>;
         historyMessageCount?: number;
         historyOldestTime?: string;
+        historyOldestMsgid?: string;
       }
     >
   > = new Map(); // Track active batches per server
@@ -2758,6 +2760,7 @@ export class IRCClient implements IRCClientContext {
         parv.push(trailing);
       }
 
+      this.noteHistoryLine(serverId, mtags, hasServerTime);
       // One frame can carry many lines, so a line we fail on is logged and
       // the lines after it are still handled.
       try {
@@ -2779,6 +2782,29 @@ export class IRCClient implements IRCClientContext {
         console.error(`Failed to record ${command} line:`, error);
       }
     }
+  }
+
+  // Only an empty history page ends the history, and the chat shows some of a
+  // page's lines and not others, so we count every line of the page and keep
+  // its oldest one to ask the page behind it from.
+  private noteHistoryLine(
+    serverId: string,
+    mtags: Record<string, string>,
+    hasServerTime: boolean,
+  ): void {
+    const batch = mtags.batch
+      ? this.activeBatches.get(serverId)?.get(mtags.batch)
+      : undefined;
+    if (batch?.type !== "chathistory") return;
+    batch.historyMessageCount = (batch.historyMessageCount ?? 0) + 1;
+    if (
+      !hasServerTime ||
+      (batch.historyOldestTime !== undefined &&
+        Date.parse(mtags.time) >= Date.parse(batch.historyOldestTime))
+    )
+      return;
+    batch.historyOldestTime = mtags.time;
+    batch.historyOldestMsgid = mtags.msgid;
   }
 
   private dispatchLine(

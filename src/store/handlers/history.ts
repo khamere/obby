@@ -153,6 +153,30 @@ export function historyPagePlace(
     : undefined;
 }
 
+// With local history off the chat asks the server for each older page
+// itself, and a page of lines it never shows (joins it hides) leaves the
+// oldest message where it was, so we ask for the page behind it until
+// something shows or the history ends.
+export function askBehindUnshownPage(
+  serverId: string,
+  target: string,
+  oldest: { time: number; msgid?: string } | undefined,
+): boolean {
+  const key = conversationKey(serverId, target);
+  const hidden = oldest ? (hiddenPagesInARow.get(key) ?? 0) + 1 : 0;
+  hiddenPagesInARow.set(key, hidden);
+  return (
+    !!oldest &&
+    hidden <= MAX_HIDDEN_PAGES_IN_A_ROW &&
+    ircClient.requestChathistoryBefore(
+      serverId,
+      target,
+      new Date(oldest.time).toISOString(),
+      { msgid: oldest.msgid },
+    )
+  );
+}
+
 function requestPageBefore(
   serverId: string,
   target: string,
