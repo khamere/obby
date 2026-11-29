@@ -1385,6 +1385,64 @@ describe("history storage that runs out of space", () => {
       "two",
     ]);
   });
+
+  const failingWrites = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  const reference = (request: string | undefined) =>
+    request?.split(" ").slice(0, 4).join(" ");
+
+  it("asks again for the older page it could not save, to be shown", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+
+    const add = failingWrites();
+    try {
+      expect(await w.loadOlder(BASE + 1000)).toBe(true);
+      w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+
+  it("shows an older page that was on its way when saving stopped", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
 });
 
 describe("the history disk limit", () => {

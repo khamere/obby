@@ -1414,8 +1414,16 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     const target = parameters?.[0];
     if (type !== "chathistory" || !target) return;
     if (batchId.startsWith(LOCAL_BATCH_PREFIX)) return;
-    const [request] =
-      pendingRequests.get(conversationKey(serverId, target)) ?? [];
+    const key = conversationKey(serverId, target);
+    // Nothing records a page while history is off, so the requests sent before it went off end here and the page shows.
+    if (!isEnabled(store)) {
+      const stale = pendingRequests.get(key) ?? [];
+      pendingRequests.delete(key);
+      for (const request of stale)
+        if (request.kind !== "latest") request.fill?.onSettled?.(false);
+      return;
+    }
+    const [request] = pendingRequests.get(key) ?? [];
     if (request && request.kind !== "latest" && request.fill?.isDiskOnly)
       ircClient.markDiskOnlyBatch(serverId, batchId);
   });
@@ -1849,6 +1857,12 @@ function diskFirstFill(
     isDiskOnly: true,
     onSettled: (isSaved, page) => {
       void (async () => {
+        // A page that arrives once saving has stopped never shows from disk, so we ask for it again to be shown.
+        if (page && isHistoryRefused()) {
+          if (!(await loadOlderMessages(store, serverId, target, oldestTime)))
+            setLoading(serverId, target, false);
+          return;
+        }
         if (isSaved && (await replayOlderDiskPage(store, serverId, target)))
           return;
         // The page had lines but none we could save, so the server does not
