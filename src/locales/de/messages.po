@@ -122,7 +122,7 @@ msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
-msgstr "{count, plural, one {{names} hat den Nick geändert} other {{names} haben die Nicks geändert}}"
+msgstr "{count, plural, one {{names} hat den Nick geändert} other {{names} haben ihre Nicks geändert}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} joined} other {{names} joined}}"
@@ -138,11 +138,11 @@ msgstr "{count, plural, one {{names} hat sich abgemeldet} other {{names} haben s
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
-msgstr "{count, plural, one {{names} wurde gekickt} other {{names} wurden gekickt}}"
+msgstr "{count, plural, one {{names} ist gekickt worden} other {{names} sind gekickt worden}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
-msgstr "{count, plural, one {{setter} setzt # Modus} other {{setter} setzt # Modi}}"
+msgstr "{count, plural, one {{setter} hat # Modus gesetzt} other {{setter} hat # Modi gesetzt}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -291,15 +291,15 @@ msgstr "{sessionCount} Sitzungen verbunden. Melde dich mit diesem Konto an oder 
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} gave {mode} to {names}"
-msgstr "{setter} gab {names} {mode}"
+msgstr "{setter} hat {mode} an {names} vergeben"
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} set {modes}"
-msgstr "{setter} setzt {modes}"
+msgstr "{setter} hat {modes} gesetzt"
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} took {mode} from {names}"
-msgstr "{setter} nahm {names} {mode}"
+msgstr "{setter} hat {names} {mode} entzogen"
 
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
