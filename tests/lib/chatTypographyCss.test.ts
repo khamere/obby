@@ -155,3 +155,41 @@ describe("the chat font", () => {
     ).toBe("var(--obby-font-ui)");
   });
 });
+
+// Evaluates a calc() of products and quotients in px, with the size setting
+// written in for its variables and the browser's default 16px for 100%.
+function px(value: string, fontSize: number): number {
+  const expr = value
+    .replace(/var\(--obby-font-size\)/g, `${fontSize}px`)
+    .replace(/var\(--obby-font-scale\)/g, String(fontSize / 14))
+    .replace(/100%/g, "16px")
+    .replace(/^calc\((.*)\)$/, "$1");
+  const [first = "", ...rest] = expr.match(/[\d.]+(?:px)?|[*/]/g) ?? [];
+  let result = Number.parseFloat(first);
+  for (let i = 0; i < rest.length; i += 2) {
+    const n = Number.parseFloat(rest[i + 1] ?? "");
+    result = rest[i] === "*" ? result * n : result / n;
+  }
+  return result;
+}
+
+describe("the font size setting", () => {
+  it.each([12, 14, 16, 18])(
+    "sizes rem text like the body text at %ipx",
+    (size) => {
+      const rem = declared(document.documentElement, "font-size");
+      expect(rem).toBeDefined();
+      // Tailwind's text-sm, used by event rows, is 0.875rem.
+      expect(0.875 * px(rem as string, size)).toBeCloseTo(size, 5);
+      expect(declared(document.body, "font-size")).toBe(
+        "var(--obby-font-size)",
+      );
+    },
+  );
+
+  it("keeps the browser's own rem at the default size", () => {
+    const rem = declared(document.documentElement, "font-size") as string;
+    expect(rem).toContain("100%");
+    expect(px(rem, 14)).toBeCloseTo(16, 5);
+  });
+});

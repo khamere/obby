@@ -307,6 +307,7 @@
   --obby-font-ui: 'Roboto Mono', monospace;
   --obby-font-chat: 'Roboto Mono', monospace;
   --obby-font-size: 14px;
+  --obby-font-scale: 1;
   --obby-line-height: 1.5;
 
   /* Chat look (lib/chatLook) */
@@ -402,6 +403,12 @@ html[data-appearance="light"][data-nick-palette="mono"] {
   --obby-nick-13: #555555;
   --obby-nick-14: #616161;
   --obby-nick-15: #6d6d6d;
+}
+
+/* We scale rem with the font size setting so every text size and spacing grows
+   with it, starting from the browser's own size at the default. */
+html {
+  font-size: calc(var(--obby-font-scale) * 100%);
 }
 
 body {

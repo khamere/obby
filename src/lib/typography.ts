@@ -95,7 +95,12 @@ export function applyTypography(
     "--obby-font-chat",
     resolveFontFamily(t.chatFontFamily, t.chatFontFamilyCustom),
   );
-  root.style.setProperty("--obby-font-size", `${clampFontSize(t.fontSize)}px`);
+  const fontSize = clampFontSize(t.fontSize);
+  root.style.setProperty("--obby-font-size", `${fontSize}px`);
+  root.style.setProperty(
+    "--obby-font-scale",
+    String(fontSize / DEFAULT_TYPOGRAPHY.fontSize),
+  );
   root.style.setProperty(
     "--obby-line-height",
     LINE_HEIGHTS[t.lineSpacing] ?? LINE_HEIGHTS.normal,
