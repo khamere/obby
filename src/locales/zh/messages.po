@@ -4717,6 +4717,10 @@ msgstr "普通 – 标准保护"
 msgid "Not closed. Unpin this conversation first"
 msgstr "未关闭。请先取消置顶此对话"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "尚未确认"
+
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts

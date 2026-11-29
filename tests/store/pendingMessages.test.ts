@@ -305,7 +305,7 @@ describe("pending messages", () => {
     vi.advanceTimersByTime(30_000);
     expect(status()).toBe("pending");
     vi.advanceTimersByTime(30_000);
-    expect(status()).toBe("failed");
+    expect(status()).toBe("unconfirmed");
     vi.restoreAllMocks();
     vi.useRealTimers();
   });

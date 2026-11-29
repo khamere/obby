@@ -4717,6 +4717,10 @@ msgstr "Normaali – tavallinen suojaus"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Ei suljettu. Irrota tämä keskustelu ensin"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Ei vielä vahvistettu"
+
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts

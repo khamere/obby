@@ -4717,6 +4717,10 @@ msgstr "Normal – Protecție standard"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Nu s-a închis. Anulează mai întâi fixarea acestei conversații"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Neconfirmat încă"
+
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts

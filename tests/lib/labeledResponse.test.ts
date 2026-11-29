@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
-import { failWhenUnanswered } from "../../src/lib/labeledResponse";
+import { whenUnanswered } from "../../src/lib/labeledResponse";
 
 // A message that waits behind others has not reached the server, so it gets
 // its full time to answer only once nothing waits any more.
@@ -22,7 +22,7 @@ describe("how long an unanswered message stays pending", () => {
 
   const arm = (waitingAtSend: boolean) => {
     isWaiting = waitingAtSend;
-    failWhenUnanswered("s1", fail);
+    whenUnanswered("s1", fail);
   };
   const elapse = (ms: number, waitingThen: boolean) => {
     vi.advanceTimersByTime(ms - 1);

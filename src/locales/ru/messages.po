@@ -4717,6 +4717,10 @@ msgstr "Обычный — стандартная защита"
 msgid "Not closed. Unpin this conversation first"
 msgstr "Не закрыто. Сначала открепите эту беседу"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "Ещё не подтверждено"
+
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts

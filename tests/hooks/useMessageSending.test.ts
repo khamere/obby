@@ -156,13 +156,15 @@ describe("our own line on a server that echoes it", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows it as pending and marks it failed when no echo arrives", () => {
+  it("shows it as pending and marks it not confirmed when no echo arrives", () => {
     withCaps("labeled-response", "echo-message", "batch");
     runCommand("hello", me);
     expect(ownLines()).toMatchObject([{ content: "hello", status: "pending" }]);
 
     vi.advanceTimersByTime(30_000);
-    expect(ownLines()).toMatchObject([{ content: "hello", status: "failed" }]);
+    expect(ownLines()).toMatchObject([
+      { content: "hello", status: "unconfirmed" },
+    ]);
   });
 
   it("keeps it pending while it waits behind other lines", () => {
@@ -178,7 +180,9 @@ describe("our own line on a server that echoes it", () => {
     vi.advanceTimersByTime(30_000);
     expect(ownLines()).toMatchObject([{ content: "hello", status: "pending" }]);
     vi.advanceTimersByTime(30_000);
-    expect(ownLines()).toMatchObject([{ content: "hello", status: "failed" }]);
+    expect(ownLines()).toMatchObject([
+      { content: "hello", status: "unconfirmed" },
+    ]);
   });
 
   it("asks whether lines wait only once its own line is handed over", () => {
@@ -233,7 +237,7 @@ describe("our own line on a server that echoes it", () => {
     result.current.sendMessage("hello");
     vi.advanceTimersByTime(30_000);
     const [row] = ownLines();
-    expect(row.status).toBe("failed");
+    expect(row.status).toBe("unconfirmed");
 
     useStore.getState().resendFailedMessage(row.id);
 

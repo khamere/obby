@@ -498,11 +498,14 @@ export interface Message {
   // `pendingLabel` is the label tag value we attached on send, set
   // only on the local placeholder until the echo arrives.
   pendingLabel?: string;
+  // The labels of earlier sends of this text, so a late echo of any of them settles the row.
+  retriedLabels?: string[];
   // labeled-response: lifecycle state of an outgoing message.
   // - "pending": placeholder awaiting server echo
-  // - "failed": no echo / FAIL arrived in the timeout window
+  // - "unconfirmed": no answer arrived in the timeout window, so it may still be delivered
+  // - "failed": the server refused it, or it never left
   // undefined => normal received message (no pending lifecycle).
-  status?: "pending" | "failed";
+  status?: "pending" | "unconfirmed" | "failed";
   // The server's own words for refusing a "failed" message (ERR_CANNOTSENDTOCHAN
   // and friends), shown under the line so the user knows why it never arrived.
   failReason?: string;

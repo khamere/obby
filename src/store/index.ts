@@ -15,9 +15,9 @@ import { ConnectionClosedError } from "../lib/irc/IRCClient";
 import ircClient from "../lib/ircClient";
 import { replyTags, serverFilehosts } from "../lib/ircUtils";
 import {
-  failWhenUnanswered,
   makeLabel,
   shouldUseLabeledResponse,
+  whenUnanswered,
   withLabel,
 } from "../lib/labeledResponse";
 import {
@@ -96,6 +96,7 @@ import {
   compareMessageOrder,
   dialsSavedAddress,
   ensureUrlFormat,
+  hasLabel,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
   normalizeHost,
@@ -1195,6 +1196,7 @@ export interface AppState {
     lines: readonly string[];
     userId: string;
     replyMessage: Message | null;
+    retriedLabels?: string[];
   }) => void;
   // Sends a failed message again the way it was first sent, in the parts one
   // line carries, as a reply when it was one.
@@ -1426,7 +1428,7 @@ function withPendingRows(
   const changed = (rows: Message[]) =>
     arrange(
       rows.map((msg) => {
-        if (msg.pendingLabel !== label) return msg;
+        if (!hasLabel(msg, label)) return msg;
         isFound = true;
         return change(msg);
       }),
@@ -2593,6 +2595,7 @@ const useStore = create<AppState>((set, get) => ({
           ...msg,
           ...updates,
           pendingLabel: undefined,
+          retriedLabels: undefined,
           status: undefined,
         }),
         (rows) => rows.sort(compareMessageOrder),
@@ -2639,9 +2642,10 @@ const useStore = create<AppState>((set, get) => ({
     lines,
     userId,
     replyMessage,
+    retriedLabels,
   }) => {
     const tags = replyTags(replyMessage?.msgid);
-    const labels = lines.map((content) => {
+    const labels = lines.map((content, index) => {
       const label = makeLabel();
       get().addMessage({
         id: uuidv4(),
@@ -2655,6 +2659,7 @@ const useStore = create<AppState>((set, get) => ({
         replyMessage,
         mentioned: [],
         pendingLabel: label,
+        retriedLabels: index === 0 ? retriedLabels : undefined,
         status: "pending",
       });
       ircClient.sendRaw(
@@ -2663,9 +2668,17 @@ const useStore = create<AppState>((set, get) => ({
       );
       return label;
     });
+    // A send that is not answered in time may still arrive, so the row says it is not confirmed and keeps its label for a late echo.
     for (const label of labels)
-      failWhenUnanswered(serverId, () =>
-        get().failPendingMessage(serverId, bufferId, label),
+      whenUnanswered(serverId, () =>
+        set(
+          (state) =>
+            withPendingRows(state, `${serverId}-${bufferId}`, label, (msg) =>
+              msg.pendingLabel === label && msg.status === "pending"
+                ? { ...msg, status: "unconfirmed" as const }
+                : msg,
+            ) ?? state,
+        ),
       );
   },
 
@@ -2740,6 +2753,9 @@ const useStore = create<AppState>((set, get) => ({
       lines,
       userId: msg.userId,
       replyMessage: msg.replyMessage,
+      retriedLabels: [msg.pendingLabel, ...(msg.retriedLabels ?? [])].filter(
+        (label): label is string => !!label,
+      ),
     });
   },
 

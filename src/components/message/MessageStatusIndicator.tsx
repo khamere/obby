@@ -8,7 +8,7 @@ import { RefreshIcon, SpinnerIcon } from "./icons";
 const SPINNER_DELAY_MS = 500;
 
 interface MessageStatusIndicatorProps {
-  status: "pending" | "failed";
+  status: "pending" | "unconfirmed" | "failed";
   // The server's words for the refusal, when it gave any.
   reason?: string;
   onRetry?: () => void;
@@ -45,8 +45,20 @@ export function MessageStatusIndicator({
   }
 
   return (
-    <span className="ml-2 inline-flex items-center gap-1.5 align-middle text-xs text-discord-red">
-      <span>{reason ? t`Not delivered: ${reason}` : t`Not delivered`}</span>
+    <span
+      className={`ml-2 inline-flex items-center gap-1.5 align-middle text-xs ${
+        status === "unconfirmed"
+          ? "text-discord-text-muted"
+          : "text-discord-red"
+      }`}
+    >
+      <span>
+        {status === "unconfirmed"
+          ? t`Not confirmed yet`
+          : reason
+            ? t`Not delivered: ${reason}`
+            : t`Not delivered`}
+      </span>
       <button
         type="button"
         onClick={onRetry}

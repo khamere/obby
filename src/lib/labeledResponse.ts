@@ -47,19 +47,19 @@ export function shouldUseLabeledResponse(serverId: string): boolean {
   );
 }
 
-/** How long a sent message may go unanswered before it shows as failed. */
+/** How long a sent message may go unanswered before it shows as not confirmed. */
 export const PENDING_TIMEOUT_MS = 30_000;
 
 // A message that waits behind others has not reached the server yet, so its
 // time to answer starts once nothing waits on that connection.
-export function failWhenUnanswered(
+export function whenUnanswered(
   serverId: string,
-  fail: () => void,
+  onTimeout: () => void,
   sawWaiting = ircClient.hasWaitingLines(serverId),
 ): void {
   setTimeout(() => {
     const isWaiting = ircClient.hasWaitingLines(serverId);
-    if (isWaiting || sawWaiting) failWhenUnanswered(serverId, fail, isWaiting);
-    else fail();
+    if (isWaiting || sawWaiting) whenUnanswered(serverId, onTimeout, isWaiting);
+    else onTimeout();
   }, PENDING_TIMEOUT_MS);
 }
