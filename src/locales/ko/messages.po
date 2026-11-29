@@ -918,19 +918,9 @@ msgid "Audio Processing"
 msgstr "오디오 처리"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "관리 권한을 위해 IRC Operator로 인증"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "지금 인증"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Authenticate on connect"
-msgstr "연결 시 인증"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -967,10 +957,6 @@ msgstr "{secondsLeft}초 후 자동으로 닫힘"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "마이크 볼륨 자동 조절"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "연결 시 자동으로 operator로 인증"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1985,6 +1971,7 @@ msgstr "복사됨"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -2025,6 +2012,7 @@ msgid "Copy failed, select to retry"
 msgstr "복사 실패, 재시도하려면 선택"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "복사 실패, 재시도하려면 탭"
@@ -2476,6 +2464,11 @@ msgstr "soju bouncer 연결을 끊을까요?"
 msgid "Disconnected"
 msgstr "연결 끊김"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer가 {0}에서 연결이 끊겼습니다"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "채널 탐색"
@@ -2863,22 +2856,6 @@ msgstr "표시 이름 입력"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Enter nickname..."
 msgstr "닉네임 입력..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "oper 비밀번호 입력"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "oper 비밀번호 입력..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "oper 사용자 이름 입력"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "oper 사용자 이름 입력..."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
@@ -3588,12 +3565,7 @@ msgstr "IRC 운영자 전용"
 msgid "IRC operator only (+O)"
 msgstr "IRC 운영자 전용 (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operator 비밀번호"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operator 사용자 이름"
 
@@ -3623,8 +3595,8 @@ msgid "Issuer URL is required."
 msgstr "발급자 URL이 필요합니다."
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "저장된 채팅 기록은 이 기기에 남습니다. 다시 추가한 네트워크는 bouncer가 같은 ID를 부여한 경우에만 기록을 되찾습니다."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "저장된 채팅 기록은 이 기기에 남습니다. 이 네트워크와 같은 서버, 닉네임, 사용자 이름으로 다시 추가한 네트워크는 기록을 되찾습니다."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5029,17 +5001,14 @@ msgid "Open workflow"
 msgstr "워크플로 열기"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER 인증 정보"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper name"
 msgstr "OPER 이름"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Name"
-msgstr "Oper 이름"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -5049,11 +5018,6 @@ msgstr "연결 시 OPER"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER 비밀번호"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper 비밀번호"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
@@ -5945,6 +5909,7 @@ msgstr "저장"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby가 이 브라우저에 보관한 모든 내용을 비밀번호로 보호된 파일로 저장하거나, 저장한 파일을 되돌립니다."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "저장 실패: {msg}"
@@ -6333,6 +6298,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "서버가 유효하지 않은 WebAuthn 챌린지를 반환했습니다."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "서버 설정"
@@ -7494,6 +7460,7 @@ msgid "Use /{0}"
 msgstr "/{0} 사용"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "공백이나 쉼표가 없는 이름을 사용하세요"
 
@@ -7520,11 +7487,6 @@ msgstr "최소 {PASSWORD_MIN_LENGTH}자를 사용하세요."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "OAuth2로 로그인(SASL IRCV3BEARER)"
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "비밀번호에는 라틴 문자만 사용하세요"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

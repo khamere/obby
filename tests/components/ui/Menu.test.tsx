@@ -42,6 +42,24 @@ describe("Menu", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("runs an item's action with focus back on the trigger", () => {
+    let focusedDuringAction: Element | null = null;
+    setup([
+      {
+        id: "a",
+        label: "Invite",
+        icon: null,
+        onClick: () => {
+          focusedDuringAction = document.activeElement;
+        },
+      },
+    ]);
+    const item = screen.getByRole("menuitem", { name: "Invite" });
+    item.focus();
+    fireEvent.click(item);
+    expect(focusedDuringAction).toBe(anchor);
+  });
+
   it("renders a danger item", () => {
     setup([
       { id: "a", label: "Delete", icon: null, danger: true, onClick: vi.fn() },

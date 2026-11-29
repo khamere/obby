@@ -2,9 +2,10 @@ import {
   chantypesOf,
   isJoinableChannelName,
   parseNamesResponse,
+  prefixSymbols,
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
-import { getNickFromNuh } from "../utils";
+import { applyUserModeDelta, getNickFromNuh } from "../utils";
 
 export function handleMode(
   ctx: IRCClientContext,
@@ -17,6 +18,19 @@ export function handleMode(
   const target = parv[0];
   const modestring = parv[1] || "";
   const modeargs = parv.slice(2);
+  // Each connection carries its own user modes, so we keep them on that connection's user.
+  const ourUser = ctx.currentUsers.get(serverId);
+  if (
+    ourUser &&
+    target.toLowerCase() === ctx.nicks.get(serverId)?.toLowerCase()
+  ) {
+    const modes = applyUserModeDelta(ourUser.modes || "", modestring);
+    ctx.currentUsers.set(serverId, {
+      ...ourUser,
+      modes,
+      isIrcOp: modes.includes("o"),
+    });
+  }
   ctx.triggerEvent("MODE", {
     serverId,
     mtags,
@@ -135,7 +149,10 @@ export function handleNames(
   const channelName = parv[2];
   const namesStr = parv.slice(3).join(" ").trim();
   const names = namesStr.startsWith(":") ? namesStr.substring(1) : namesStr;
-  const newUsers = parseNamesResponse(names);
+  const newUsers = parseNamesResponse(
+    names,
+    prefixSymbols(ctx.isupportValues.get(serverId)?.get("PREFIX")),
+  );
   ctx.triggerEvent("NAMES", {
     serverId,
     channelName,

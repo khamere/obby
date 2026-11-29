@@ -47,6 +47,30 @@ export function handleCannotSendToChan(
   });
 }
 
+/** ERR_UNKNOWNERROR (400): "<command> [<subcommand>] :<info>" */
+export function handleUnknownError(
+  ctx: IRCClientContext,
+  serverId: string,
+  source: string,
+  parv: string[],
+  mtags: Record<string, string> | undefined,
+): void {
+  if (!mtags?.batch)
+    ctx.triggerEvent("SERVER_REPLY", {
+      serverId,
+      source,
+      numeric: "400",
+      text: parv.slice(1).join(" "),
+    });
+  const label = inheritLabelFromBatch(mtags, ctx, serverId)?.label;
+  if (label)
+    ctx.triggerEvent("SEND_FAILED", {
+      serverId,
+      label,
+      reason: parv[parv.length - 1] ?? "",
+    });
+}
+
 const SEARCH_BATCH = "soju.im/search";
 
 // The label sits on the search batch itself or on the batch that wraps it.

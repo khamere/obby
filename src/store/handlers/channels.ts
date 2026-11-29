@@ -1,32 +1,17 @@
 import { t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { applyUserModeDelta } from "../../lib/irc/utils";
 import ircClient from "../../lib/ircClient";
 import type { Message } from "../../types";
-import { isHistoryEvent, resolveUserMetadata } from "../helpers";
+import {
+  isCurrentUserOf,
+  isHistoryEvent,
+  resolveUserMetadata,
+} from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import { bufferChathistoryMessage } from "./batches";
-
-function applyUserModeDelta(prev: string, delta: string): string {
-  const currentModes = new Set(
-    prev.replace(/[+-]/g, "").split("").filter(Boolean),
-  );
-  let adding = true;
-  for (const char of delta) {
-    if (char === "+") {
-      adding = true;
-      continue;
-    }
-    if (char === "-") {
-      adding = false;
-      continue;
-    }
-    if (adding) currentModes.add(char);
-    else currentModes.delete(char);
-  }
-  return [...currentModes].sort().join("");
-}
 
 export function registerChannelHandlers(store: StoreApi<AppState>): void {
   ircClient.on("MODE", ({ serverId, sender, target, modestring, modeargs }) => {
@@ -34,7 +19,9 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.isChannel(serverId, target)) {
       store.setState((state) => {
         const currentUser = state.currentUser;
+        const ircCurrentUser = ircClient.getCurrentUser(serverId);
         if (
+          isCurrentUserOf(currentUser, ircCurrentUser) &&
           currentUser &&
           currentUser.username.toLowerCase() === target.toLowerCase()
         ) {
@@ -51,8 +38,8 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
           };
         }
 
-        const ircCurrentUser = ircClient.getCurrentUser(serverId);
         if (
+          state.ui.selectedServerId === serverId &&
           !currentUser &&
           ircCurrentUser &&
           ircCurrentUser.username.toLowerCase() === target.toLowerCase()
@@ -419,32 +406,6 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
         }
         return server;
       });
-
-      // Check if current user has operator status in this channel and update their modes
-      const currentUser = state.currentUser;
-      if (currentUser) {
-        const currentUserInChannel = users.find(
-          (user) =>
-            user.username.toLowerCase() === currentUser.username.toLowerCase(),
-        );
-        if (currentUserInChannel?.status) {
-          // Check if user has operator status (contains '@' or other operator prefixes)
-          const hasOperatorStatus =
-            currentUserInChannel.status.includes("@") ||
-            currentUserInChannel.status.includes("~") ||
-            currentUserInChannel.status.includes("&");
-          if (hasOperatorStatus && !currentUser.modes?.includes("o")) {
-            // Update currentUser with operator modes
-            return {
-              servers: updatedServers,
-              currentUser: {
-                ...currentUser,
-                modes: currentUser.modes ? `${currentUser.modes}o` : "o",
-              },
-            };
-          }
-        }
-      }
 
       return { servers: updatedServers };
     });

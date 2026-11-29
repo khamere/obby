@@ -918,19 +918,9 @@ msgid "Audio Processing"
 msgstr "音频处理"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "以 IRC 运营商身份进行管理访问认证"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "立即验证"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Authenticate on connect"
-msgstr "连接时验证"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -967,10 +957,6 @@ msgstr "{secondsLeft} 秒后自动关闭"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "自动调节麦克风音量"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "连接时自动以操作员身份认证"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1985,6 +1971,7 @@ msgstr "已复制"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -2025,6 +2012,7 @@ msgid "Copy failed, select to retry"
 msgstr "复制失败，选择重试"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "复制失败，点击重试"
@@ -2476,6 +2464,11 @@ msgstr "断开与 soju bouncer 的连接？"
 msgid "Disconnected"
 msgstr "已断开"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer 已与 {0} 断开连接"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "发现"
@@ -2863,22 +2856,6 @@ msgstr "输入显示名称"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Enter nickname..."
 msgstr "输入昵称..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "输入 oper 密码"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "输入 oper 密码..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "输入 oper 用户名"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "输入 oper 用户名..."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
@@ -3588,12 +3565,7 @@ msgstr "仅限 IRC 管理员"
 msgid "IRC operator only (+O)"
 msgstr "仅限 IRC 管理员 (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC 运营商密码"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC 运营商用户名"
 
@@ -3623,8 +3595,8 @@ msgid "Issuer URL is required."
 msgstr "必须填写签发者 URL。"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "已保存的聊天记录会保留在此设备上。重新添加的网络只有在 bouncer 分配了相同 ID 时才能取回这些记录。"
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "已保存的聊天记录会保留在此设备上。使用与此网络相同的服务器、昵称和用户名重新添加的网络会取回这些记录。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5029,17 +5001,14 @@ msgid "Open workflow"
 msgstr "打开工作流"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER 凭据"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper name"
 msgstr "OPER 名称"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Name"
-msgstr "Oper 用户名"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -5049,11 +5018,6 @@ msgstr "连接时执行 OPER"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER 密码"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper 密码"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
@@ -5945,6 +5909,7 @@ msgstr "保存"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "把 Obby 在此浏览器中保存的全部内容存为受密码保护的文件，或把保存的文件放回。"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "保存失败：{msg}"
@@ -6333,6 +6298,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "服务器返回了无效的 WebAuthn 质询。"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "服务器设置"
@@ -7494,6 +7460,7 @@ msgid "Use /{0}"
 msgstr "使用 /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "请使用不含空格或逗号的名称"
 
@@ -7520,11 +7487,6 @@ msgstr "请至少使用 {PASSWORD_MIN_LENGTH} 个字符。"
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "使用 OAuth2 登录（SASL IRCV3BEARER）"
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "密码中只能使用拉丁字符"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

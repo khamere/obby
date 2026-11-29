@@ -918,19 +918,9 @@ msgid "Audio Processing"
 msgstr "Обработка звука"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Аутентифицироваться как IRC-оператор для административного доступа"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Аутентифицироваться сейчас"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Authenticate on connect"
-msgstr "Аутентифицироваться при подключении"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -967,10 +957,6 @@ msgstr "Автоматическое закрытие через {secondsLeft}с
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Автоматически регулировать громкость микрофона"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Автоматически аутентифицироваться как оператор при подключении"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1985,6 +1971,7 @@ msgstr "Скопировано"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -2025,6 +2012,7 @@ msgid "Copy failed, select to retry"
 msgstr "Копирование не удалось, выберите для повтора"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Копирование не удалось, коснитесь для повтора"
@@ -2476,6 +2464,11 @@ msgstr "Отключиться от soju bouncer?"
 msgid "Disconnected"
 msgstr "Отключено"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer отключён от {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Обзор"
@@ -2863,22 +2856,6 @@ msgstr "Введите отображаемое имя"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Enter nickname..."
 msgstr "Введите ник..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Введите пароль оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Введите пароль опера..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Введите имя пользователя оператора"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Введите имя пользователя опера..."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
@@ -3588,12 +3565,7 @@ msgstr "Только IRC-операторы"
 msgid "IRC operator only (+O)"
 msgstr "Только IRC-операторы (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Пароль IRC-оператора"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Имя пользователя IRC-оператора"
 
@@ -3623,8 +3595,8 @@ msgid "Issuer URL is required."
 msgstr "Укажите URL издателя."
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Сохранённая история чата останется на этом устройстве. Добавленная заново сеть получит её обратно, только если bouncer присвоит ей тот же ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Сохранённая история чата останется на этом устройстве. Добавленная заново сеть с тем же сервером, ником и именем пользователя, что и у этой, получит её обратно."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5029,16 +5001,13 @@ msgid "Open workflow"
 msgstr "Открыть процесс"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Учётные данные оператора"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper name"
-msgstr "Имя оператора"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Name"
 msgstr "Имя оператора"
 
 #: src/components/pages/ServerSettingsPage.tsx
@@ -5048,11 +5017,6 @@ msgstr "OPER при подключении"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
-msgstr "Пароль оператора"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
 msgstr "Пароль оператора"
 
 #: src/components/pages/ServerSettingsPage.tsx
@@ -5945,6 +5909,7 @@ msgstr "Сохранить"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Сохраните всё, что Obby хранит в этом браузере, в защищённый паролем файл или верните сохранённый файл."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Ошибка сохранения: {msg}"
@@ -6333,6 +6298,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Сервер вернул недопустимый запрос WebAuthn."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Настройки сервера"
@@ -7494,6 +7460,7 @@ msgid "Use /{0}"
 msgstr "Использовать /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Используйте название без пробелов и запятых"
 
@@ -7520,11 +7487,6 @@ msgstr "Используйте не менее {PASSWORD_MIN_LENGTH} симво�
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Входить через OAuth2 (SASL IRCV3BEARER)"
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Используйте в пароле только латинские символы"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

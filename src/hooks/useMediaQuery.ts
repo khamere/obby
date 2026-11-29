@@ -19,7 +19,10 @@ function queryList(query: string): MediaQueryList | null {
   return list;
 }
 
-export function useMediaQuery(query = "(max-width: 768px)"): boolean {
+// Tailwind's md: styles start at 768px, so we end the narrow layout just below it.
+export const NARROW_VIEW_QUERY = "(max-width: 767.98px)";
+
+export function useMediaQuery(query = NARROW_VIEW_QUERY): boolean {
   const subscribe = useCallback(
     (onChange: () => void) => {
       const list = queryList(query);

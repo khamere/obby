@@ -165,11 +165,14 @@ export function getServerSettingsSections(): PageSectionEntry[] {
 }
 
 export function getChannelSettingsAccess(server: Server, channel: Channel) {
-  const nick = ircClient.getCurrentUser(server.id)?.username;
+  const nick = ircClient.getCurrentUser(server.id)?.username.toLowerCase();
   const isOp = hasOpPermission(
-    channel.users.find((u) => u.username === nick)?.status,
+    channel.users.find((u) => u.username.toLowerCase() === nick)?.status,
   );
   return {
+    isOp,
+    // RENAME is unknown to servers without draft/channel-rename, so the field would do nothing there.
+    canRename: isOp && !!server.capabilities?.includes("draft/channel-rename"),
     canEditMetadata: isOp && serverSupportsMetadata(server.id),
     canEditAdvanced:
       isOp && !!(server.namedModes?.supported || server.isUnrealIRCd),
@@ -177,17 +180,23 @@ export function getChannelSettingsAccess(server: Server, channel: Channel) {
 }
 
 export function getChannelSettingsSections(access: {
+  isOp: boolean;
+  canRename: boolean;
   canEditMetadata: boolean;
   canEditAdvanced: boolean;
 }): PageSectionEntry[] {
   return [
-    ...(access.canEditMetadata
+    ...(access.isOp
       ? [
           {
             id: "general",
             label: t`General`,
             icon: <FaSlidersH className={iconClass} />,
-            keywords: ["rename", "topic", "avatar"],
+            keywords: [
+              "topic",
+              ...(access.canRename ? ["rename"] : []),
+              ...(access.canEditMetadata ? ["avatar"] : []),
+            ],
           },
         ]
       : []),
@@ -209,7 +218,7 @@ export function getChannelSettingsSections(access: {
       icon: <FaUserPlus className={iconClass} />,
       keywords: ["invite exception", "invex"],
     },
-    ...(access.canEditMetadata
+    ...(access.isOp
       ? [
           {
             id: "settings",

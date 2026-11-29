@@ -60,6 +60,7 @@ import {
   handlePrivmsg,
   handleRedact,
   handleTagmsg,
+  handleUnknownError,
 } from "./messages";
 import {
   handleMetadata,
@@ -273,6 +274,8 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
         handleJoinRefused(ctx, serverId, parv, code)) satisfies HandlerFn,
     ]),
   ),
+  "400": (ctx, serverId, source, parv, mtags) =>
+    handleUnknownError(ctx, serverId, source, parv, mtags),
   "404": (ctx, serverId, source, parv, mtags) =>
     handleCannotSendToChan(ctx, serverId, source, parv, mtags),
   PART: (ctx, serverId, source, parv, mtags) =>

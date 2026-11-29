@@ -918,19 +918,9 @@ msgid "Audio Processing"
 msgstr "Ses işleme"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Yönetici erişimi için IRC Operatörü olarak kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Şimdi kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Authenticate on connect"
-msgstr "Bağlanırken kimlik doğrula"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -967,10 +957,6 @@ msgstr "{secondsLeft} sn içinde otomatik kapanır"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Mikrofon seviyeni otomatik olarak ayarla"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Bağlanırken otomatik olarak operatör kimliği doğrula"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1985,6 +1971,7 @@ msgstr "Kopyalandı"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -2025,6 +2012,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopya başarısız, yeniden denemek için seç"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopya başarısız, yeniden denemek için dokunun"
@@ -2476,6 +2464,11 @@ msgstr "soju bouncer bağlantısı kesilsin mi?"
 msgid "Disconnected"
 msgstr "Bağlı değil"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer, {0} ağıyla bağlantısını kaybetti"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Keşfet"
@@ -2863,22 +2856,6 @@ msgstr "Görünen adı girin"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Enter nickname..."
 msgstr "Takma adı girin..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Oper şifresini girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Oper şifresini girin..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Oper kullanıcı adını girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Oper kullanıcı adını girin..."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
@@ -3588,12 +3565,7 @@ msgstr "Yalnızca IRC operatörleri"
 msgid "IRC operator only (+O)"
 msgstr "Yalnızca IRC operatörleri (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operatör şifresi"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operatör kullanıcı adı"
 
@@ -3623,8 +3595,8 @@ msgid "Issuer URL is required."
 msgstr "Yayıncı URL'si gerekli."
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Kayıtlı sohbet geçmişi bu cihazda kalır. Yeniden eklediğiniz ağ, geçmişi yalnızca bouncer ona aynı kimliği verirse geri alır."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Kayıtlı sohbet geçmişi bu cihazda kalır. Bununla aynı sunucu, takma ad ve kullanıcı adıyla yeniden eklediğiniz ağ, geçmişi geri alır."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5029,17 +5001,14 @@ msgid "Open workflow"
 msgstr "İş akışını aç"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Operatör kimlik bilgileri"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper name"
 msgstr "Operatör adı"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Name"
-msgstr "Oper Adı"
 
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -5049,11 +5018,6 @@ msgstr "Bağlanınca OPER"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Operatör parolası"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper Şifresi"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
@@ -5945,6 +5909,7 @@ msgstr "Kaydet"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby'nin bu tarayıcıda tuttuğu her şeyi parola korumalı bir dosyaya kaydedin ya da kayıtlı bir dosyayı geri koyun."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Kaydetme başarısız: {msg}"
@@ -6333,6 +6298,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Sunucu geçersiz bir WebAuthn sınaması döndürdü."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Sunucu ayarları"
@@ -7494,6 +7460,7 @@ msgid "Use /{0}"
 msgstr "/{0} kullan"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Boşluk veya virgül içermeyen bir ad kullanın"
 
@@ -7520,11 +7487,6 @@ msgstr "En az {PASSWORD_MIN_LENGTH} karakter kullanın."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "OAuth2 ile oturum aç (SASL IRCV3BEARER)"
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Parolada yalnızca Latin karakterleri kullanın"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

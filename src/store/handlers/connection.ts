@@ -5,10 +5,12 @@ import { isLiveChannel } from "../../lib/channelFolders";
 import { maskCredentials } from "../../lib/irc/maskCredentials";
 import ircClient from "../../lib/ircClient";
 import { cannotBeChannelName } from "../../lib/ircUtils";
+import { decodeStoredPassword } from "../../lib/sasl/storedPassword";
 import type { PrivateChat, Server } from "../../types";
 import {
   generateDeterministicId,
   getServerSelection,
+  isCurrentUserOf,
   newestMessageTime,
   serverSupportsMetadata,
   setServerSelection,
@@ -355,7 +357,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
 
         // Restore current user metadata
         let updatedCurrentUser = state.currentUser;
-        if (state.currentUser && serverMetadata[state.currentUser.username]) {
+        if (
+          isCurrentUserOf(
+            state.currentUser,
+            ircClient.getCurrentUser(serverId),
+          ) &&
+          state.currentUser &&
+          serverMetadata[state.currentUser.username]
+        ) {
           updatedCurrentUser = {
             ...state.currentUser,
             metadata: {
@@ -398,7 +407,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       const ircCurrentUser = ircClient.getCurrentUser(serverId);
       let updatedCurrentUser = state.currentUser;
 
-      if (ircCurrentUser) {
+      // The store holds one currentUser, copied from one connection, so only
+      // the selected server or the connection it came from rebuilds it.
+      if (
+        ircCurrentUser &&
+        (state.ui.selectedServerId === serverId ||
+          !state.currentUser ||
+          isCurrentUserOf(state.currentUser, ircCurrentUser))
+      ) {
         // Get saved metadata for this user on this server
         const savedMeta = storage.metadata.load();
         const serverMeta = savedMeta[serverId];
@@ -407,10 +423,7 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         // Create current user with IRC data and any saved metadata
         updatedCurrentUser = {
           ...ircCurrentUser,
-          metadata: {
-            ...(state.currentUser?.metadata || {}),
-            ...userMetadata,
-          },
+          metadata: { ...userMetadata },
         };
       }
 
@@ -431,7 +444,9 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         savedServer.operPassword
       ) {
         try {
-          const decodedPassword = atob(savedServer.operPassword);
+          const decodedPassword = decodeStoredPassword(
+            savedServer.operPassword,
+          );
           store
             .getState()
             .sendRaw(
@@ -722,10 +737,6 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         return { servers: updatedServers };
       });
 
-      // MONITOR all pinned users
-      const usernames = sortedPinnedChats.map((pc) => pc.username);
-      ircClient.monitorAdd(serverId, usernames);
-
       // Request chathistory for each pinned PM
       setTimeout(() => {
         const state = store.getState();
@@ -791,6 +802,36 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
       // or from localStorage if we previously got their metadata.
+    }
+
+    // Presence from an earlier connection may be stale, so every open private chat starts unknown until the server answers.
+    const openChats =
+      store.getState().servers.find((s) => s.id === serverId)?.privateChats ??
+      [];
+    if (openChats.length > 0) {
+      store.setState((state) => ({
+        servers: state.servers.map((s) =>
+          s.id === serverId
+            ? {
+                ...s,
+                privateChats: s.privateChats?.map((pc) =>
+                  pc.isOnline === undefined && !pc.isAway && !pc.awayMessage
+                    ? pc
+                    : {
+                        ...pc,
+                        isOnline: undefined,
+                        isAway: false,
+                        awayMessage: undefined,
+                      },
+                ),
+              }
+            : s,
+        ),
+      }));
+      ircClient.monitorAdd(
+        serverId,
+        openChats.map((pc) => pc.username),
+      );
     }
 
     // Unpinned private chats only live in memory, so a reload forgets

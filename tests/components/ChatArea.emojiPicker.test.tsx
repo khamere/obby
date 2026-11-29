@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatArea } from "../../src/components/layout/ChatArea";
+import { NARROW_VIEW_QUERY } from "../../src/hooks/useMediaQuery";
 import { getDraft, resetDraftsForTests } from "../../src/lib/drafts";
 import ircClient from "../../src/lib/ircClient";
 import * as platformUtils from "../../src/lib/platformUtils";
@@ -113,7 +114,7 @@ function setMedia({ narrow = false, touch = false }) {
   window.matchMedia = ((query: string) => ({
     media: query,
     matches:
-      (query === "(max-width: 768px)" && narrow) ||
+      (query === NARROW_VIEW_QUERY && narrow) ||
       (query === "(pointer: coarse)" && touch),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),

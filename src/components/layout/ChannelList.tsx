@@ -71,14 +71,17 @@ export function presenceOf(server: Server | undefined): PresenceStatus {
   return server.isAway ? "away" : "online";
 }
 
-// The store keeps one currentUser for whichever server updated it last, so we
-// use it only when it carries our nick on the selected server.
+// The store keeps one currentUser, copied from one connection, so we use it
+// only when it is the selected server's connection and carries our nick there.
 export function panelUser(
   state: AppState,
   serverId: string,
   ircCurrentUser: User,
 ): User {
-  if (state.currentUser?.username === ircCurrentUser.username)
+  if (
+    state.currentUser?.id === ircCurrentUser.id &&
+    state.currentUser.username === ircCurrentUser.username
+  )
     return state.currentUser;
   const server = state.servers.find((s) => s.id === serverId);
   for (const channel of server?.channels ?? []) {
@@ -210,10 +213,14 @@ export const ChannelList: React.FC = () => {
     [selectedServer],
   );
 
-  // Check if current user is an IRC operator
-  // Check both the computed currentUser and the store's currentUser for IRC operator status
-  const storeCurrentUser = useStore((state) => state.currentUser);
-  const isIrcOp = currentUser?.isIrcOp || storeCurrentUser?.isIrcOp || false;
+  // Our channel entries keep the operator flag WHO gave at join, so the
+  // user modes the selected connection has received take precedence.
+  const connectionIsIrcOp = useStore(() =>
+    selectedServerId
+      ? ircClient.getCurrentUser(selectedServerId)?.isIrcOp
+      : undefined,
+  );
+  const isIrcOp = connectionIsIrcOp ?? currentUser?.isIrcOp ?? false;
 
   // Get channel order from store
   const channelOrder = useStore((state) => state.channelOrder);
@@ -532,8 +539,7 @@ export const ChannelList: React.FC = () => {
               </span>
             )}
           </span>
-          {(selectedServer?.connectionState === "connecting" ||
-            selectedServer?.connectionState === "reconnecting") && (
+          {isServerConnecting(selectedServer) && (
             <span
               role="status"
               title={t`Connecting`}
@@ -611,13 +617,15 @@ export const ChannelList: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <AddChannelRow
-                canAddLive={voiceCapEnabled}
-                onAdd={(name) =>
-                  selectedServerId &&
-                  joinAndSelectChannel(selectedServerId, name)
-                }
-              />
+              !selectedServer.isBouncerControl && (
+                <AddChannelRow
+                  canAddLive={voiceCapEnabled}
+                  onAdd={(name) =>
+                    selectedServerId &&
+                    joinAndSelectChannel(selectedServerId, name)
+                  }
+                />
+              )
             )}
 
             {renderChannelEntries()}
@@ -644,7 +652,7 @@ export const ChannelList: React.FC = () => {
 
               {isPrivateChatsOpen && (
                 <div>
-                  {selectedServerId && (
+                  {selectedServerId && !selectedServer.isBouncerControl && (
                     <StartPrivateChatRow serverId={selectedServerId} />
                   )}
                   {sortedPrivateChats.map((privateChat) => (

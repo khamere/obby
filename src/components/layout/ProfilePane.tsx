@@ -24,6 +24,7 @@ import {
   FaVolumeUp,
 } from "react-icons/fa";
 import { getChannelKind } from "../../lib/channelFolders";
+import { copyToClipboard } from "../../lib/clipboard";
 import { e2eeSessionKey } from "../../lib/e2ee/session";
 import { revealHiddenChars } from "../../lib/hiddenChars";
 import {
@@ -127,9 +128,11 @@ const DetailRow: React.FC<{
   const [copied, setCopied] = useState(false);
   const doCopy = () => {
     if (!copy) return;
-    navigator.clipboard?.writeText(copy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1200);
+    copyToClipboard(copy).then((isCopied) => {
+      if (!isCopied) return;
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    });
   };
   return (
     <div className="detail-row">
@@ -409,7 +412,9 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
 
   const handleChannelClick = (name: string) => {
     if (!server) return;
-    const existing = server.channels.find((ch) => ch.name === name);
+    const existing = server.channels.find(
+      (ch) => ch.name.toLowerCase() === name.toLowerCase(),
+    );
     if (existing) {
       selectChannel(existing.id, { navigate: true });
     } else {
@@ -418,7 +423,9 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
         const updated = useStore
           .getState()
           .servers.find((s) => s.id === serverId);
-        const ch = updated?.channels.find((c) => c.name === name);
+        const ch = updated?.channels.find(
+          (c) => c.name.toLowerCase() === name.toLowerCase(),
+        );
         if (ch) selectChannel(ch.id, { navigate: true });
       }, 100);
     }
