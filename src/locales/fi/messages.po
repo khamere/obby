@@ -1524,6 +1524,14 @@ msgstr "Tarkista nyt"
 msgid "Check the code and try again"
 msgstr "Tarkista koodi ja yritä uudelleen"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Tarkista sivuston nimi yllä: siinä on muiden aakkostojen kirjaimia, jotka voivat näyttää tutulta sivustolta."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Tarkista sivuston nimi yllä: osoitteessa ennen merkkiä ”@” oleva teksti ei kuulu siihen."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "Tarkistetaan lataus"

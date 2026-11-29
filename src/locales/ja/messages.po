@@ -1524,6 +1524,14 @@ msgstr "今すぐ確認"
 msgid "Check the code and try again"
 msgstr "コードを確認して、もう一度お試しください"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "上のサイト名を確認してください。よく知られたサイトに見える、他の文字体系の文字が含まれています。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "上のサイト名を確認してください。アドレスの「@」より前の文字はサイト名ではありません。"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "ダウンロードを確認しています"

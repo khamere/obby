@@ -1524,6 +1524,14 @@ msgstr "立即檢查"
 msgid "Check the code and try again"
 msgstr "請檢查驗證碼後重試"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "請檢查上方的網站名稱：其中含有其他字母系統的字母，可能偽裝成熟悉的網站。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "請檢查上方的網站名稱：網址中「@」之前的文字不屬於網站名稱。"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "正在檢查下載內容"

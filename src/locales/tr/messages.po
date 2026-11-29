@@ -1524,6 +1524,14 @@ msgstr "Şimdi denetle"
 msgid "Check the code and try again"
 msgstr "Kodu kontrol et ve tekrar dene"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Yukarıdaki site adını kontrol edin: bilinen bir siteye benzeyebilecek başka alfabelerden harfler içeriyor."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Yukarıdaki site adını kontrol edin: adresteki “@” işaretinden önceki metin site adının parçası değil."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "İndirme denetleniyor"

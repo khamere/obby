@@ -1524,6 +1524,14 @@ msgstr "지금 확인"
 msgid "Check the code and try again"
 msgstr "코드를 확인하고 다시 시도하세요"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "위의 사이트 이름을 확인하세요. 익숙한 사이트처럼 보일 수 있는 다른 문자 체계의 글자가 들어 있습니다."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "위의 사이트 이름을 확인하세요. 주소에서 “@” 앞의 텍스트는 사이트 이름이 아닙니다."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "다운로드 확인 중"

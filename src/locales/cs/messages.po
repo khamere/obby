@@ -1524,6 +1524,14 @@ msgstr "Zkontrolovat"
 msgid "Check the code and try again"
 msgstr "Zkontrolujte kód a zkuste to znovu"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Zkontrolujte název webu výše: obsahuje písmena z jiných abeced, která mohou vypadat jako známý web."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Zkontrolujte název webu výše: text před „@“ v adrese do něj nepatří."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "Kontrola stažení"

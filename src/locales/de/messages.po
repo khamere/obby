@@ -1524,6 +1524,14 @@ msgstr "Jetzt prüfen"
 msgid "Check the code and try again"
 msgstr "Prüfe den Code und versuche es erneut"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Prüfe den Seitennamen oben: Er enthält Buchstaben aus anderen Alphabeten, die wie eine bekannte Seite aussehen können."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Prüfe den Seitennamen oben: Der Text vor „@“ in der Adresse gehört nicht dazu."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "Download wird geprüft"

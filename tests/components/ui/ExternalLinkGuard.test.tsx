@@ -33,7 +33,7 @@ describe("ExternalLinkGuard", () => {
     const clicked = fireEvent.click(screen.getByText("shop.example.com"));
 
     expect(clicked).toBe(false);
-    expect(screen.getByText("https://shop.example.com")).toBeTruthy();
+    expect(screen.getByText("https://shop.example.com/")).toBeTruthy();
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
 
@@ -70,6 +70,6 @@ describe("ExternalLinkGuard", () => {
     );
     fireEvent.click(screen.getByText("shop.example.com"));
 
-    expect(screen.queryByText("https://shop.example.com")).toBeNull();
+    expect(screen.queryByText("https://shop.example.com/")).toBeNull();
   });
 });

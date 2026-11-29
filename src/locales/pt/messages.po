@@ -1524,6 +1524,14 @@ msgstr "Verificar agora"
 msgid "Check the code and try again"
 msgstr "Confira o código e tente novamente"
 
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Verifique o nome do site acima: ele tem letras de outros alfabetos que podem parecer um site conhecido."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Verifique o nome do site acima: o texto antes de “@” no endereço não faz parte dele."
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
 msgstr "A verificar a transferência"
