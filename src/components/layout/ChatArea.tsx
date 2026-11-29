@@ -1,7 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { EmojiClickData } from "emoji-picker-react";
 import type * as React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   FaArrowLeft,
@@ -62,6 +69,7 @@ import {
   emojiPickerShortcutLabel,
   isEmojiPickerShortcut,
 } from "../../lib/emojiPickerShortcut";
+import { isInputMethodKey } from "../../lib/focus";
 import { locationSharingSupported } from "../../lib/geolocation";
 import { findMessageRow } from "../../lib/highlightRow";
 import { stripImageFile } from "../../lib/imageMetadata";
@@ -203,6 +211,21 @@ function previewable(file: File): boolean {
 }
 
 // We measure a row from the top of its list, so a bar that opens or closes above the list leaves the value as it is.
+// A file manager puts the names or paths of copied files beside them as text,
+// so we read such text as the files themselves rather than words to paste.
+function onlyNamesFiles(text: string, files: File[]): boolean {
+  return text.split(/\r?\n/).every((line) => {
+    const entry = line.trim();
+    return (
+      !entry ||
+      files.some(
+        (file) =>
+          entry.endsWith(file.name) || entry.endsWith(encodeURI(file.name)),
+      )
+    );
+  });
+}
+
 function topInList(row: HTMLElement): number {
   const list = row.closest(".obby-chat-area");
   return (
@@ -226,7 +249,6 @@ export const ChatArea: React.FC<{
   topSlot?: React.ReactNode;
 }> = ({ onToggleChanList, isChanListVisible, topSlot }) => {
   const { t } = useLingui();
-  const [localReplyTo, setLocalReplyTo] = useState<MessageType | null>(null);
   const [navHighlightedMsgId, setNavHighlightedMsgId] = useState<string | null>(
     null,
   );
@@ -248,7 +270,6 @@ export const ChatArea: React.FC<{
     FormattingType[]
   >([]);
   const [isFormattingInitialized, setIsFormattingInitialized] = useState(false);
-  const cursorPositionRef = useRef(0);
   const [showMembersDropdown, setShowMembersDropdown] = useState(false);
   const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [isGifSelectorOpen, setIsGifSelectorOpen] = useState(false);
@@ -342,10 +363,6 @@ export const ChatArea: React.FC<{
   });
   const [inviteUserModalOpen, setInviteUserModalOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // Per-channel scroll position. null = was at bottom (restore to bottom).
-  const scrollPositionMapRef = useRef<
-    Map<string, { scrollTop: number; visibleCount: number } | null>
-  >(new Map());
   // messageTextRef is the source of truth for the input value.
   // It is updated imperatively (never from state), so no re-render occurs on each keystroke.
   const messageTextRef = useRef("");
@@ -521,6 +538,19 @@ export const ChatArea: React.FC<{
     selectedPrivateChatId: null,
   };
   const { selectedChannelId, selectedPrivateChatId } = currentSelection;
+
+  // Get messages for current channel or private chat - memoized
+  const channelKey = useMemo(
+    () =>
+      selectedServerId && (selectedChannelId || selectedPrivateChatId)
+        ? `${selectedServerId}-${selectedChannelId || selectedPrivateChatId}`
+        : "",
+    [selectedServerId, selectedChannelId, selectedPrivateChatId],
+  );
+  const localReplyTo =
+    useStore((state) => state.replyTargets[channelKey]) ?? null;
+  const setLocalReplyTo = (message: MessageType | null) =>
+    useStore.getState().setReplyTarget(channelKey, message);
   const {
     isMemberListVisible,
     isAddServerModalOpen,
@@ -534,9 +564,8 @@ export const ChatArea: React.FC<{
   const isMobile = useMediaQuery(NARROW_VIEW_QUERY);
   const isCompactInput = useMediaQuery("(max-width: 900px)");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear reply state whenever the active channel/server changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear keyboard reply navigation whenever the active channel/server changes
   useEffect(() => {
-    setLocalReplyTo(null);
     setNavHighlightedMsgId(null);
     navWasActiveRef.current = false;
     wasAtBottomBeforeNavRef.current = false;
@@ -663,7 +692,8 @@ export const ChatArea: React.FC<{
     // Focus synchronously before the state update so iOS treats it as a
     // direct user-gesture response and opens the keyboard immediately.
     inputRef.current?.focus();
-    setLocalReplyTo(message);
+    const chat = openChatRef.current;
+    if (chat) useStore.getState().setReplyTarget(chat.key, message);
   }, []);
 
   // Load saved settings from local storage on mount
@@ -878,6 +908,13 @@ export const ChatArea: React.FC<{
     [selectedServer, selectedPrivateChatId],
   );
 
+  const typingTarget = selectedChannel?.name ?? selectedPrivateChat?.username;
+  // We stop typing in a chat as we leave it, so it does not show us typing there until the notice runs out.
+  useEffect(() => {
+    if (!typingTarget) return;
+    return () => typingNotification.notifyTypingDone(typingTarget);
+  }, [typingTarget, typingNotification.notifyTypingDone]);
+
   const command = useCommandInvocation({
     serverId: selectedServerId,
     channel: selectedChannel ?? null,
@@ -988,7 +1025,6 @@ export const ChatArea: React.FC<{
       onReplace: (text, caret) => {
         applyText(text);
         setCompletionInput({ text, caret });
-        cursorPositionRef.current = caret;
         setTimeout(() => {
           inputRef.current?.setSelectionRange(caret, caret);
           inputRef.current?.focus();
@@ -1110,15 +1146,6 @@ export const ChatArea: React.FC<{
     [selectedColor, selectedFormatting],
   );
 
-  // Get messages for current channel or private chat - memoized
-  const channelKey = useMemo(
-    () =>
-      selectedServerId && (selectedChannelId || selectedPrivateChatId)
-        ? `${selectedServerId}-${selectedChannelId || selectedPrivateChatId}`
-        : "",
-    [selectedServerId, selectedChannelId, selectedPrivateChatId],
-  );
-
   const openChatName = selectedChannelId
     ? selectedChannel?.name
     : selectedPrivateChat?.username;
@@ -1209,24 +1236,41 @@ export const ChatArea: React.FC<{
     };
   }, [channelKey, command.leave]);
 
+  const saveScrollPosition = useCallback(
+    (key: string, handle: ChannelMessageListHandle | null | undefined) => {
+      if (!key || !handle) return;
+      const { scrollTop, isAtBottom, visibleCount } = handle.getScrollState();
+      useStore
+        .getState()
+        .saveScrollPosition(
+          key,
+          isAtBottom ? null : { scrollTop, visibleCount },
+        );
+    },
+    [],
+  );
+
   // Save outgoing channel's scroll position on cleanup; the key is captured so
-  // the cleanup names the chat we leave.
-  useEffect(() => {
+  // the cleanup names the chat we leave. The chat area itself can unmount, and
+  // a layout cleanup runs while the lists below it still answer.
+  useLayoutEffect(() => {
     const key = channelKey;
-    return () => {
-      if (key) {
-        const handle = channelListRefs.current.get(key);
-        if (handle) {
-          const { scrollTop, isAtBottom, visibleCount } =
-            handle.getScrollState();
-          scrollPositionMapRef.current.set(
-            key,
-            isAtBottom ? null : { scrollTop, visibleCount },
-          );
-        }
-      }
-    };
-  }, [channelKey]);
+    // A list re-rendered by the switch lets go of its handle before this cleanup runs, so we keep the one we saw; it reads the list's refs, which stay current.
+    const seenHandle = channelListRefs.current.get(key);
+    return () =>
+      saveScrollPosition(key, channelListRefs.current.get(key) ?? seenHandle);
+  }, [channelKey, saveScrollPosition]);
+
+  // The narrow and wide layouts are separate trees, and the new chat area's list reads its saved position as it renders, before this one unmounts, so we save it as the layout changes.
+  useEffect(
+    () =>
+      useStore.subscribe((state, previous) => {
+        if (state.ui.isNarrowView === previous.ui.isNarrowView) return;
+        const key = openChatRef.current?.key;
+        if (key) saveScrollPosition(key, channelListRefs.current.get(key));
+      }),
+    [saveScrollPosition],
+  );
 
   // Show the opened chat's draft (empty when it has none). From here on the
   // box holds this chat's text, so edits are recorded under it.
@@ -1390,12 +1434,11 @@ export const ChatArea: React.FC<{
           (outcome) => {
             if (outcome === "failed") {
               updateAttachments(channelKey, () => held);
-              // The words go back to the chat they were written in, which may no longer be the open one.
-              // The reply goes back only into its own chat, since it names a person and a message from there.
-              if (openChatRef.current?.key === sentFrom?.key) {
+              // The words and the reply go back to the chat they were written in, which may no longer be the open one.
+              setLocalReplyTo(replyTo);
+              if (openChatRef.current?.key === sentFrom?.key)
                 applyText(caption);
-                setLocalReplyTo(replyTo);
-              } else if (sentFrom)
+              else if (sentFrom)
                 setDraft(sentFrom.serverId, sentFrom.name, caption);
               return;
             }
@@ -1418,6 +1461,7 @@ export const ChatArea: React.FC<{
       selectedPrivateChat?.username,
     );
     applyText("");
+    if (typingTarget) typingNotification.notifyTypingDone(typingTarget);
     setCompletionInput(NO_COMPLETION_INPUT);
     setLocalReplyTo(null);
     setNavHighlightedMsgId(null);
@@ -1624,15 +1668,14 @@ export const ChatArea: React.FC<{
           // encrypted attachment is the ciphertext under its own extension.
           // Checking the original would clear a jpeg the host never sees and
           // then fail on the upload it does.
-          let validationError = validateFileAgainstInfo(upload, info);
+          let fileInfo = info;
+          let validationError = validateFileAgainstInfo(upload, fileInfo);
           if (validationError && filehostUrl) {
             // The policy is a server setting that can change while this tab is
             // open, so a refusal is re-checked against a fresh copy before it
             // stops an upload the host would now take.
-            const current = await fetchUploadInfo(filehostUrl, {
-              refresh: true,
-            });
-            validationError = validateFileAgainstInfo(upload, current);
+            fileInfo = await fetchUploadInfo(filehostUrl, { refresh: true });
+            validationError = validateFileAgainstInfo(upload, fileInfo);
           }
           if (validationError) {
             uploadAbortsRef.current.delete(job.id);
@@ -1661,6 +1704,7 @@ export const ChatArea: React.FC<{
                   // biome-ignore lint/style/noNonNullAssertion: filehostUrl is set when neither userHost nor tokenlessEndpoint is (guarded above)
                   filehostUrl: filehostUrl!,
                   bearerToken: tokens[jobIdx],
+                  info: fileInfo,
                   signal: ac.signal,
                   onProgress,
                 });
@@ -1780,8 +1824,34 @@ export const ChatArea: React.FC<{
       })),
     ]);
 
+  // A file with nowhere to go shows in the upload strip, so the user learns
+  // where to add a host rather than seeing the file vanish.
+  const showNoFilehost = (files: File[]) => {
+    const error = t`This network has no file host. Add your own in Settings > Media > File uploads.`;
+    const jobs: UploadJob[] = files.map((file) => ({
+      id: uuidv4(),
+      file,
+      loaded: 0,
+      total: file.size,
+      status: "failed",
+      error,
+    }));
+    setUploadJobs((prev) => [...prev, ...jobs]);
+    setTimeout(
+      () =>
+        setUploadJobs((prev) =>
+          prev.filter((j) => !jobs.some((job) => job.id === j.id)),
+        ),
+      8000,
+    );
+  };
+
   const handleSelectedFiles = (files: File[]) => {
     if (files.length === 0) return;
+    if (!canUpload) {
+      showNoFilehost(files);
+      return;
+    }
     attachFiles(channelKey, files);
     inputRef.current?.focus();
   };
@@ -1802,8 +1872,7 @@ export const ChatArea: React.FC<{
   // Touch has no drag and no clipboard gesture of its own, so this is for
   // pointer devices.
   const isDraggingFile = useWindowFileCapture({
-    enabled:
-      canUpload && !isTouch && !!(selectedChannel || selectedPrivateChat),
+    enabled: !isTouch && !!(selectedChannel || selectedPrivateChat),
     onFiles: handleSelectedFiles,
   });
 
@@ -1811,7 +1880,11 @@ export const ChatArea: React.FC<{
   // file manager carries the name as text too, so the files decide.
   const handlePaste = (e: React.ClipboardEvent) => {
     const files = Array.from(e.clipboardData.files);
-    if (!canUpload || files.length === 0) return;
+    if (files.length === 0) return;
+    // Office apps put a picture of copied text beside the text, so with no
+    // host to take the picture we let the text paste as usual.
+    const text = e.clipboardData.getData?.("text/plain") ?? "";
+    if (!canUpload && !onlyNamesFiles(text, files)) return;
     e.preventDefault();
     handleSelectedFiles(files);
   };
@@ -1892,6 +1965,7 @@ export const ChatArea: React.FC<{
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isInputMethodKey(e.nativeEvent)) return;
     const isModKey = isMac ? e.metaKey || e.ctrlKey : e.ctrlKey;
 
     const isHistoryKey = e.key === "ArrowUp" || e.key === "ArrowDown";
@@ -1947,7 +2021,7 @@ export const ChatArea: React.FC<{
       e.preventDefault();
       completion.cycle(
         messageTextRef.current,
-        cursorPositionRef.current,
+        inputRef.current?.selectionStart ?? messageTextRef.current.length,
         e.shiftKey ? -1 : 1,
       );
       return;
@@ -2015,23 +2089,6 @@ export const ChatArea: React.FC<{
       }
 
       handleSendMessage();
-      // Send typing done notification
-      const storeState = useStore.getState();
-      if (storeState.globalSettings.sendTypingNotifications) {
-        if (selectedChannel?.name) {
-          ircClient.sendTyping(
-            selectedServerId ?? "",
-            selectedChannel.name,
-            false,
-          );
-        } else if (selectedPrivateChat?.username) {
-          ircClient.sendTyping(
-            selectedServerId ?? "",
-            selectedPrivateChat.username,
-            false,
-          );
-        }
-      }
       return;
     }
 
@@ -2060,7 +2117,6 @@ export const ChatArea: React.FC<{
       if (isNativeMobile) setHasText(ht);
     }
 
-    cursorPositionRef.current = newCursorPosition;
     handleUpdatedText(newText);
 
     // We re-render on keystrokes only while the user types a slash command
@@ -2092,21 +2148,6 @@ export const ChatArea: React.FC<{
     }
 
     messageHistory.resetHistory();
-  };
-
-  const handleInputClick = (e: React.MouseEvent<HTMLTextAreaElement>) => {
-    const target = e.target as HTMLTextAreaElement;
-    const newCursorPos = target.selectionStart || 0;
-    cursorPositionRef.current = newCursorPos;
-  };
-
-  const handleInputKeyUp = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Skip if it was Tab key (handled by keyDown)
-    if (e.key === "Tab") return;
-
-    const target = e.target as HTMLTextAreaElement;
-    const newCursorPos = target.selectionStart || 0;
-    cursorPositionRef.current = newCursorPos;
   };
 
   const handleUpdatedText = (text: string) => {
@@ -2425,9 +2466,12 @@ export const ChatArea: React.FC<{
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedChannelId): Only focus when channel changes
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedPrivateChatId): Only focus when private chat changes
   useEffect(() => {
-    if (isTauriMobile()) return;
+    // On touch a focused composer raises the on-screen keyboard, so we wait for a tap on it.
+    if (isTauriMobile() || isTouch) return;
     // Don't steal focus if any modal is open
     if (page || isProfileOpen || isAddServerModalOpen) return;
+    const { ui } = useStore.getState();
+    if (ui.isNarrowView && ui.mobileViewActiveColumn !== "chatView") return;
     inputRef.current?.focus();
   }, [
     selectedChannelId,
@@ -2435,6 +2479,7 @@ export const ChatArea: React.FC<{
     page,
     isProfileOpen,
     isAddServerModalOpen,
+    isTouch,
   ]);
 
   return (
@@ -2551,7 +2596,8 @@ export const ChatArea: React.FC<{
                 privateChatId: aPrivateChatId,
               }) => {
                 const isKeyActive = key === channelKey;
-                const savedScrollState = scrollPositionMapRef.current.get(key);
+                const savedScrollState =
+                  useStore.getState().scrollPositions[key];
                 return (
                   <div
                     key={key}
@@ -2627,6 +2673,7 @@ export const ChatArea: React.FC<{
                 />
               )}
               {isDraggingFile &&
+                canUpload &&
                 createPortal(
                   <div className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-discord-dark-100/80 p-6">
                     <div className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-dashed border-discord-primary">
@@ -2706,8 +2753,6 @@ export const ChatArea: React.FC<{
                       ref={inputRef}
                       defaultValue=""
                       onChange={handleInputChange}
-                      onClick={handleInputClick}
-                      onKeyUp={handleInputKeyUp}
                       onKeyDown={handleKeyDown}
                       onPaste={handlePaste}
                       onBeforeInput={onBeforeInputGuard}

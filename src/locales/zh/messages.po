@@ -7133,6 +7133,10 @@ msgstr "此消息未加密。它可能来自对方另一个未使用加密的客
 msgid "This network"
 msgstr "此网络"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "此网络没有文件主机。请在 设置 > 媒体 > 文件上传 中添加你自己的文件主机。"
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "此表情包还没有表情。请在上方添加。"

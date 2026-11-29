@@ -7133,6 +7133,10 @@ msgstr "Tato zpráva nebyla šifrovaná. Může pocházet z jiného klienta tét
 msgid "This network"
 msgstr "Tato síť"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Tato síť nemá úložiště souborů. Přidejte vlastní v Nastavení > Média > Nahrávání souborů."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Tato sada zatím nemá žádné emoji. Přidejte je výše."

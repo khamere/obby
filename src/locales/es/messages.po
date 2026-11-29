@@ -7133,6 +7133,10 @@ msgstr "Este mensaje no estaba cifrado. Puede provenir de otro cliente de esa pe
 msgid "This network"
 msgstr "Esta red"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Esta red no tiene servidor de archivos. Añade el tuyo en Ajustes > Medios > Subida de archivos."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Este paquete aún no tiene emojis. Añade uno arriba."

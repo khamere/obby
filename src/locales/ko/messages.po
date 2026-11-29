@@ -7133,6 +7133,10 @@ msgstr "이 메시지는 암호화되지 않았습니다. 암호화를 사용하
 msgid "This network"
 msgstr "이 네트워크"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "이 네트워크에는 파일 호스트가 없습니다. 설정 > 미디어 > 파일 업로드에서 직접 추가하세요."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "이 팩에는 아직 이모지가 없습니다. 위에서 추가하세요."

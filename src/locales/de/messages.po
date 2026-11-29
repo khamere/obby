@@ -7133,6 +7133,10 @@ msgstr "Diese Nachricht war nicht verschlüsselt. Sie stammt möglicherweise von
 msgid "This network"
 msgstr "Dieses Netzwerk"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Dieses Netzwerk hat keinen Dateihost. Füge deinen eigenen unter Einstellungen > Medien > Datei-Uploads hinzu."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Dieses Paket enthält noch keine Emojis. Füge oben eines hinzu."

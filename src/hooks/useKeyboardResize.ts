@@ -8,6 +8,13 @@ interface IosKeyboardPayload {
   animationDuration: number;
 }
 
+// A smaller drop is browser chrome (the address bar) appearing.
+const KEYBOARD_MIN_HEIGHT = 150;
+
+const isEditable = (el: Element | null) =>
+  el instanceof HTMLElement &&
+  (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+
 // Hook to handle keyboard visibility and viewport resizing on mobile platforms
 export const useKeyboardResize = () => {
   useEffect(() => {
@@ -210,7 +217,7 @@ export const useKeyboardResize = () => {
       }
       const heightDifference = baseHeight - currentHeight;
       const wasVisible = isKeyboardVisible;
-      const nowVisible = heightDifference > 150;
+      const nowVisible = heightDifference > KEYBOARD_MIN_HEIGHT;
 
       if (nowVisible) {
         applyKeyboardOpen();
@@ -243,9 +250,16 @@ export const useKeyboardResize = () => {
     const handleWindowResize = () => {
       // Update base height when window resizes (e.g. browser chrome hides)
       // but only when keyboard is not visible
-      if (!isKeyboardVisible) {
-        baseHeight = window.visualViewport?.height ?? window.innerHeight;
-      }
+      if (isKeyboardVisible) return;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      // A browser that resizes the page for the keyboard fires this before the
+      // visualViewport resize, so we keep the old base for the keyboard to be measured.
+      if (
+        isEditable(document.activeElement) &&
+        baseHeight - height > KEYBOARD_MIN_HEIGHT
+      )
+        return;
+      baseHeight = height;
     };
 
     if (window.visualViewport) {

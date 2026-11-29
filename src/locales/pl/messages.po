@@ -7133,6 +7133,10 @@ msgstr "Ta wiadomość nie była szyfrowana. Może pochodzić od innego klienta 
 msgid "This network"
 msgstr "Ta sieć"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Ta sieć nie ma hosta plików. Dodaj własny w Ustawienia > Media > Przesyłanie plików."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Ten pakiet nie ma jeszcze emoji. Dodaj je powyżej."

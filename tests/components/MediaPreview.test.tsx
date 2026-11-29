@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MediaPreview } from "../../src/components/message/MediaPreview";
@@ -412,5 +412,227 @@ describe("ImagePreview — Tenor lookup is tied to the link's own host", () => {
         "https://tenor.googleapis.com/v2/posts?ids=123&key=test-key",
       ]),
     );
+  });
+});
+
+describe("FilehostImageBanner — uploader metadata", () => {
+  let fileCounter = 0;
+
+  async function renderFilehostImage(comment: string) {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValueOnce({ Comment: comment });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, blob: async () => new Blob(["x"]) })),
+    );
+    const ircClient = (await import("../../src/lib/ircClient")).default;
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      account: "alice",
+    } as ReturnType<typeof ircClient.getCurrentUser>);
+    const view = render(
+      <MediaPreview
+        entry={{
+          url: `https://files.example.com/u/meta${++fileCounter}.jpg`,
+          type: "image",
+        }}
+        isFilehostImage
+        serverId="srv"
+      />,
+    );
+    await waitFor(() => expect(exifr.parse).toHaveBeenCalled());
+    const img = view.container.querySelector("img");
+    if (!img) throw new Error("no image");
+    fireEvent.load(img);
+    return view;
+  }
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    const ircClient = (await import("../../src/lib/ircClient")).default;
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue(null);
+  });
+
+  test("an author with no account part shows the nick, unverified", async () => {
+    const { findByText, container } = await renderFilehostImage(
+      JSON.stringify({ author: "bob" }),
+    );
+    expect(await findByText("bob")).toBeTruthy();
+    expect(container.querySelector("svg.text-green-400")).toBeNull();
+  });
+
+  test("an author whose account matches ours is verified", async () => {
+    const { findByText, container } = await renderFilehostImage(
+      JSON.stringify({ author: "alice:Alice" }),
+    );
+    expect(await findByText("alice")).toBeTruthy();
+    expect(container.querySelector("svg.text-green-400")).toBeTruthy();
+  });
+
+  test.each([42, { nick: "bob" }, ["bob:bob"], null])(
+    "an author of %j shows the image with no banner",
+    async (author) => {
+      const { container } = await renderFilehostImage(
+        JSON.stringify({ author }),
+      );
+      await waitFor(() =>
+        expect(container.querySelector("img")?.className).toContain(
+          "opacity-100",
+        ),
+      );
+      expect(container.querySelector(".bg-black")).toBeNull();
+    },
+  );
+});
+
+describe("SoundCloudEmbed — widget events reach only their own tile", () => {
+  const PLAYING = "https://soundcloud.com/artist/playing-track";
+  const IDLE = "https://soundcloud.com/artist/idle-track";
+
+  beforeEach(() => {
+    mockState.playMedia.mockClear();
+    mockState.pauseActiveMedia.mockClear();
+  });
+
+  function widgetEvent(source: Window | null, method: string) {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://w.soundcloud.com",
+        source,
+        data: JSON.stringify({ method }),
+      }),
+    );
+  }
+
+  test("an idle tile ignores the playing widget's play and pause", async () => {
+    const { container } = render(
+      <>
+        <MediaPreview entry={{ url: PLAYING, type: "embed" }} />
+        <MediaPreview entry={{ url: IDLE, type: "embed" }} />
+      </>,
+    );
+    const [first] = container.querySelectorAll("button");
+    fireEvent.click(first);
+    const iframe = await waitFor(() => {
+      const el = container.querySelector("iframe");
+      if (!el) throw new Error("no widget yet");
+      return el;
+    });
+
+    widgetEvent(iframe.contentWindow, "play");
+    expect(mockState.playMedia).toHaveBeenCalledTimes(1);
+    expect(mockState.playMedia.mock.calls[0][0]).toBe(PLAYING);
+
+    widgetEvent(iframe.contentWindow, "pause");
+    expect(mockState.pauseActiveMedia).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ImagePreview — file host metadata is read once per image", () => {
+  let fileCounter = 0;
+  const nextUrl = () => `https://files.example.com/u/once${++fileCounter}.jpg`;
+
+  function stubFetch(impl?: (input: unknown, init?: RequestInit) => unknown) {
+    const fetchMock = vi.fn(
+      impl ?? (async () => ({ ok: true, blob: async () => new Blob(["x"]) })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  const renderImage = (url: string) =>
+    render(
+      <MediaPreview
+        entry={{ url, type: "image" }}
+        isFilehostImage
+        serverId="srv"
+      />,
+    );
+
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockReset();
+  });
+
+  test("showing the image again reuses what its metadata said", async () => {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValue({
+      Comment: JSON.stringify({ author: "bob:bob" }),
+    });
+    const fetchMock = stubFetch();
+    const url = nextUrl();
+
+    const first = renderImage(url);
+    await waitFor(() => expect(exifr.parse).toHaveBeenCalled());
+    first.unmount();
+
+    const second = renderImage(url);
+    const img = second.container.querySelector("img");
+    if (!img) throw new Error("no image");
+    fireEvent.load(img);
+    expect(await second.findByText("bob")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("leaving before the download ends cancels it", async () => {
+    const fetchMock = stubFetch(() => new Promise(() => {}));
+    const view = renderImage(nextUrl());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const init = fetchMock.mock.calls[0][1] as RequestInit | undefined;
+    expect(init?.signal?.aborted).toBe(false);
+    view.unmount();
+    expect(init?.signal?.aborted).toBe(true);
+  });
+
+  test("a download that failed is tried again next time", async () => {
+    const fetchMock = stubFetch(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const url = nextUrl();
+    const first = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    first.unmount();
+    renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  test("the same image shown twice at once is downloaded once", async () => {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValue({
+      Comment: JSON.stringify({ author: "bob:bob" }),
+    });
+    let finish: () => void = () => {};
+    const fetchMock = stubFetch(
+      () =>
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({ ok: true, blob: async () => new Blob(["x"]) });
+        }),
+    );
+    const url = nextUrl();
+    const first = renderImage(url);
+    const second = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    finish();
+    for (const view of [first, second]) {
+      const img = view.container.querySelector("img");
+      if (!img) throw new Error("no image");
+      fireEvent.load(img);
+      expect(await within(view.container).findByText("bob")).toBeTruthy();
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("a shared download is cancelled only when its last preview leaves", async () => {
+    const fetchMock = stubFetch(() => new Promise(() => {}));
+    const url = nextUrl();
+    const first = renderImage(url);
+    const second = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const init = fetchMock.mock.calls[0][1] as RequestInit | undefined;
+    first.unmount();
+    expect(init?.signal?.aborted).toBe(false);
+    second.unmount();
+    expect(init?.signal?.aborted).toBe(true);
   });
 });
