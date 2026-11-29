@@ -1,5 +1,12 @@
-import { act, renderHook } from "@testing-library/react";
-import type React from "react";
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
+import React from "react";
 import {
   afterEach,
   beforeEach,
@@ -10,6 +17,21 @@ import {
   vi,
 } from "vitest";
 import { useSwipeNavigation } from "../../src/hooks/useSwipeNavigation";
+
+function Pager({ onPageChange }: { onPageChange: (page: number) => void }) {
+  const swipe = useSwipeNavigation({
+    currentPage: 1,
+    totalPages: 3,
+    onPageChange,
+  });
+  return React.createElement("div", {
+    ref: swipe.containerRef,
+    "data-testid": "pager",
+    onTouchStart: swipe.handleTouchStart,
+    onTouchMove: swipe.handleTouchMove,
+    onTouchEnd: swipe.handleTouchEnd,
+  });
+}
 
 describe("useSwipeNavigation", () => {
   let onPageChange: Mock<(page: number) => void>;
@@ -129,6 +151,85 @@ describe("useSwipeNavigation", () => {
     document.body.innerHTML = "";
   });
 
+  describe("With a text field focused", () => {
+    afterEach(() => {
+      delete document.documentElement.dataset.keyboardVisible;
+      delete document.documentElement.dataset.keyboardOpen;
+    });
+
+    const swipeLeft = (result: {
+      current: ReturnType<typeof useSwipeNavigation>;
+    }) => {
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 100, 105));
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 100, 105));
+      });
+    };
+
+    it("still swipes when no keyboard covers the screen", () => {
+      document.documentElement.dataset.keyboardVisible = "true";
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+
+      swipeLeft(result);
+
+      expect(onPageChange).toHaveBeenCalledWith(2);
+    });
+
+    // A tap on a chat row raises the keyboard after its touch start was recorded.
+    it("measures a drag made under the keyboard from its own start", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 150, 163),
+        );
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 150, 163));
+      });
+      document.documentElement.dataset.keyboardVisible = "true";
+      document.documentElement.dataset.keyboardOpen = "true";
+
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 330, 170),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 330, 260));
+      });
+      act(() => {
+        result.current.handleTouchEnd(createTouchEvent("touchend", 330, 260));
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+
+    it("leaves a swipe alone while the keyboard is open", () => {
+      document.documentElement.dataset.keyboardVisible = "true";
+      document.documentElement.dataset.keyboardOpen = "true";
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+
+      swipeLeft(result);
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("Direction locking", () => {
     it("should detect horizontal swipe when horizontal movement is greater", () => {
       const { result } = renderHook(() =>
@@ -202,6 +303,62 @@ describe("useSwipeNavigation", () => {
 
       expect(result.current.offset).not.toBe(firstOffset);
       expect(result.current.offset).toBeGreaterThan(0);
+    });
+  });
+
+  describe("A cancelled touch", () => {
+    it("slides back to the page it started on", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 200, 102));
+      });
+      expect(result.current.offset).toBe(-100);
+
+      act(() => {
+        result.current.handleTouchCancel();
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(result.current.isTransitioning).toBe(true);
+      expect(onPageChange).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(result.current.isTransitioning).toBe(false);
+    });
+
+    it("slides back when a second finger lands mid-drag and the system cancels", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 200, 102));
+      });
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 200, 102),
+        );
+      });
+      expect(result.current.offset).toBe(-100);
+
+      act(() => {
+        result.current.handleTouchCancel();
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
     });
   });
 
@@ -340,6 +497,29 @@ describe("useSwipeNavigation", () => {
     });
   });
 
+  describe("The native move listener", () => {
+    const point = (clientX: number) => ({
+      touches: [{ clientX, clientY: 100 }],
+    });
+
+    const nativeMove = (el: HTMLElement, x: number, cancelable: boolean) => {
+      const event = createEvent.touchMove(el, { ...point(x), cancelable });
+      const preventDefault = vi.spyOn(event, "preventDefault");
+      fireEvent(el, event);
+      return preventDefault;
+    };
+
+    it("blocks scrolling only through moves the browser lets us cancel", () => {
+      render(React.createElement(Pager, { onPageChange }));
+      const pager = screen.getByTestId("pager");
+      fireEvent.touchStart(pager, point(300));
+      fireEvent.touchMove(pager, point(260));
+
+      expect(nativeMove(pager, 240, false)).not.toHaveBeenCalled();
+      expect(nativeMove(pager, 220, true)).toHaveBeenCalled();
+    });
+  });
+
   describe("Rubber-band effect", () => {
     it("should apply rubber-band resistance at first page when swiping right", () => {
       const { result } = renderHook(() =>
@@ -409,6 +589,39 @@ describe("useSwipeNavigation", () => {
 
       expect(result.current.offset).toBe(100);
     });
+  });
+
+  it("swipes back from text that cannot scroll further that way", () => {
+    document.body.innerHTML =
+      '<div id="box" style="overflow-x: auto"><span id="t">art</span></div>';
+    const box = document.getElementById("box") as HTMLElement;
+    Object.defineProperty(box, "scrollWidth", { value: 800 });
+    Object.defineProperty(box, "clientWidth", { value: 360 });
+    const { result } = renderHook(() =>
+      useSwipeNavigation({
+        currentPage: 1,
+        totalPages: 3,
+        onPageChange,
+      }),
+    );
+
+    const start = createTouchEvent("touchstart", 100, 100);
+    (start as unknown as { target: Element }).target = document.getElementById(
+      "t",
+    ) as Element;
+
+    act(() => {
+      result.current.handleTouchStart(start);
+    });
+    act(() => {
+      result.current.handleTouchMove(createTouchEvent("touchmove", 300, 105));
+    });
+    act(() => {
+      result.current.handleTouchEnd(createTouchEvent("touchend", 300, 105));
+    });
+
+    expect(onPageChange).toHaveBeenCalledWith(0);
+    document.body.innerHTML = "";
   });
 
   describe("Transition state", () => {

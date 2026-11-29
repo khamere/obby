@@ -12,7 +12,7 @@ interface Drag {
   startY: number;
   startTime: number;
   isHorizontal: boolean | null;
-  isIgnored: boolean;
+  target: EventTarget | null;
 }
 
 // One level of a phone navigation stack: dragging it right uncovers `under`,
@@ -36,7 +36,7 @@ export const SwipeBackScreen: React.FC<{
     const top = topRef.current;
     if (!top) return;
     const blockScroll = (e: TouchEvent) => {
-      if (dragRef.current?.isHorizontal) e.preventDefault();
+      if (e.cancelable && dragRef.current?.isHorizontal) e.preventDefault();
     };
     top.addEventListener("touchmove", blockScroll, { passive: false });
     return () => top.removeEventListener("touchmove", blockScroll);
@@ -56,27 +56,30 @@ export const SwipeBackScreen: React.FC<{
 
   const handleTouchStart = (e: React.TouchEvent) => {
     e.stopPropagation();
-    if (isSliding || document.documentElement.dataset.keyboardVisible) return;
+    if (isSliding || document.documentElement.dataset.keyboardOpen) return;
     const touch = e.touches[0];
     dragRef.current = {
       startX: touch.clientX,
       startY: touch.clientY,
       startTime: e.timeStamp,
       isHorizontal: null,
-      isIgnored: isGestureClaimed(e.target),
+      target: e.target,
     };
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     e.stopPropagation();
     const drag = dragRef.current;
-    if (!drag || drag.isIgnored) return;
+    if (!drag) return;
     const dx = e.touches[0].clientX - drag.startX;
     const dy = e.touches[0].clientY - drag.startY;
     if (drag.isHorizontal === null) {
       if (Math.abs(dx) < DIRECTION_SLOP && Math.abs(dy) < DIRECTION_SLOP)
         return;
-      drag.isHorizontal = Math.abs(dx) > Math.abs(dy) && dx > 0;
+      drag.isHorizontal =
+        Math.abs(dx) > Math.abs(dy) &&
+        dx > 0 &&
+        !isGestureClaimed(drag.target, dx);
     }
     if (drag.isHorizontal) setOffset(Math.max(0, dx));
   };
@@ -90,6 +93,14 @@ export const SwipeBackScreen: React.FC<{
     if (offset > width() * 0.3 || velocity > FLING_PX_PER_MS)
       slideTo(width(), () => onBackRef.current());
     else slideTo(0);
+  };
+
+  // The system took the touch over (an edge gesture, a call), so we stay on this screen.
+  const handleTouchCancel = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (drag?.isHorizontal) slideTo(0);
   };
 
   const isRevealing = offset > 0 || isSliding;
@@ -116,7 +127,7 @@ export const SwipeBackScreen: React.FC<{
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
         style={{
           touchAction: "pan-y",
           transform: `translateX(${offset}px)`,

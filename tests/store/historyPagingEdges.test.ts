@@ -25,6 +25,8 @@ const ids = (from: number, to: number) =>
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// A reconnect fills the gap of a chat in the background one paced page a second.
+const PACED_FILL = { timeout: 15_000 };
 
 type World = {
   // The line numbers the server keeps, oldest first.
@@ -358,7 +360,10 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
       timeOf = burst(220, 299);
       w.ircClient.requestChathistoryLatest(SERVER, "#chan");
 
-      await vi.waitFor(() => expect(w.shown()).toEqual(ids(50, 299)));
+      await vi.waitFor(
+        () => expect(w.shown()).toEqual(ids(50, 299)),
+        PACED_FILL,
+      );
       expect(await w.saved()).toEqual(ids(50, 299));
     });
 
@@ -454,9 +459,13 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
       w.world.has = range(0, 229);
       w.ircClient.requestChathistoryLatest(SERVER, "#chan");
 
-      await vi.waitFor(() => expect(w.shown()).toEqual(ids(10, 229)));
-      await vi.waitFor(async () =>
-        expect(await w.saved()).toEqual(ids(10, 229)),
+      await vi.waitFor(
+        () => expect(w.shown()).toEqual(ids(10, 229)),
+        PACED_FILL,
+      );
+      await vi.waitFor(
+        async () => expect(await w.saved()).toEqual(ids(10, 229)),
+        PACED_FILL,
       );
     });
   });
@@ -568,9 +577,13 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
 
       w.ircClient.requestChathistoryLatest(SERVER, "#chan");
 
-      await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 300)));
-      await vi.waitFor(async () =>
-        expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([]),
+      await vi.waitFor(
+        () => expect(w.shown()).toEqual(ids(0, 300)),
+        PACED_FILL,
+      );
+      await vi.waitFor(
+        async () => expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([]),
+        PACED_FILL,
       );
     });
   });

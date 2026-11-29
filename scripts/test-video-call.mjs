@@ -20,9 +20,9 @@ import { ArgsError, buildWsUrl, parseArgs, USAGE } from "./lib/cliArgs.mjs";
 import { parseIrcLine, prefixNick } from "./lib/ircLine.mjs";
 import {
   ChunkReassembler,
-  RTC_TAG,
   chunkSignal,
   encodeTagPrefix,
+  RTC_TAG,
 } from "./lib/voiceSignaling.mjs";
 
 const REQUIRED_CAPS = ["message-tags", "obsidianirc/voice"];
@@ -121,9 +121,13 @@ class IrcConn {
       const ws = new WebSocket(this.url);
       this.ws = ws;
       ws.addEventListener("open", () => resolve(), { once: true });
-      ws.addEventListener("error", () => reject(new Error(`could not connect to ${this.url}`)), {
-        once: true,
-      });
+      ws.addEventListener(
+        "error",
+        () => reject(new Error(`could not connect to ${this.url}`)),
+        {
+          once: true,
+        },
+      );
       ws.addEventListener("close", (e) => {
         console.log(
           `connection closed (code ${e.code}${e.reason ? `, ${e.reason}` : ""})`,
@@ -136,7 +140,9 @@ class IrcConn {
         // sends it without the CRLF a TCP stream would carry, so the frame is
         // the delimiter and waiting for a newline waits forever.
         const text =
-          typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data);
+          typeof e.data === "string"
+            ? e.data
+            : new TextDecoder().decode(e.data);
         for (const raw of text.split(/\r?\n/)) {
           if (raw.length === 0) continue;
           if (VERBOSE) console.log("<--", redactSecrets(raw));
@@ -204,7 +210,9 @@ function registerAndJoin(conn, nick, room, delayMs) {
         return;
       }
       if (msg.command === "ERROR") {
-        reject(new Error(`server closed the connection: ${msg.params[0] ?? ""}`));
+        reject(
+          new Error(`server closed the connection: ${msg.params[0] ?? ""}`),
+        );
         return;
       }
       if (msg.command === "CAP") {
@@ -217,7 +225,11 @@ function registerAndJoin(conn, nick, room, delayMs) {
           }
           if (!multiline) endCapNegotiation();
         } else if (sub === "NAK") {
-          reject(new Error(`server rejected capability request: ${msg.params[2] ?? ""}`));
+          reject(
+            new Error(
+              `server rejected capability request: ${msg.params[2] ?? ""}`,
+            ),
+          );
         } else if (sub === "ACK" && !capEnded) {
           capEnded = true;
           conn.send("CAP END");
@@ -240,11 +252,16 @@ function registerAndJoin(conn, nick, room, delayMs) {
       if (msg.command === "JOIN" && welcomed && !signaledJoin) {
         const who = prefixNick(msg.prefix).toLowerCase();
         const chan = msg.params[0] ?? "";
-        if (who === selfNick.toLowerCase() && chan.toLowerCase() === room.toLowerCase()) {
+        if (
+          who === selfNick.toLowerCase() &&
+          chan.toLowerCase() === room.toLowerCase()
+        ) {
           console.log(`joined ${room}`);
-          console.log(`talk and you will hear yourself back after ~${
-            Math.round(delayMs / 1000)
-          }s`);
+          console.log(
+            `talk and you will hear yourself back after ~${Math.round(
+              delayMs / 1000,
+            )}s`,
+          );
           finishJoin();
         }
       }
@@ -255,12 +272,20 @@ function registerAndJoin(conn, nick, room, delayMs) {
     conn.send(`USER ${nick} 0 * :${nick}`);
 
     setTimeout(() => {
-      if (!welcomed) reject(new Error("timed out waiting for server registration"));
+      if (!welcomed)
+        reject(new Error("timed out waiting for server registration"));
     }, 15000);
   });
 }
 
-async function runSession({ conn, selfNick, room, delayMs, testPatternFile, werift }) {
+async function runSession({
+  conn,
+  selfNick,
+  room,
+  delayMs,
+  testPatternFile,
+  werift,
+}) {
   const {
     RTCPeerConnection,
     MediaStreamTrack,
@@ -319,7 +344,10 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
   };
 
   async function preparePublishing() {
-    testPatternPlayer = await getUserMedia({ path: testPatternFile, loop: true });
+    testPatternPlayer = await getUserMedia({
+      path: testPatternFile,
+      loop: true,
+    });
     if (!testPatternPlayer.video) {
       throw new Error("test-pattern file produced no video track");
     }
@@ -341,7 +369,8 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
 
   function attachInboundTrack(track, mid) {
     const nick = (mid && midOwners[mid]) || trackOwners[track.id] || null;
-    if (nick && selfNick && nick.toLowerCase() === selfNick.toLowerCase()) return;
+    if (nick && selfNick && nick.toLowerCase() === selfNick.toLowerCase())
+      return;
     if (track.kind !== "audio") {
       console.log(`receiving video from ${nick ?? "a member"} (not echoed)`);
       return;
@@ -395,8 +424,7 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
         sendSignal({ type: "mic", state: "on" });
         sendSignal({ type: "video", state: "on" });
       }
-    }
-    else if (env.state === "left") console.log(`${env.member} left the room`);
+    } else if (env.state === "left") console.log(`${env.member} left the room`);
     else if (env.state === "on" || env.state === "off") {
       console.log(`${env.member}: ${env.kind} ${env.state}`);
       if (env.kind === "hand" && !isSelf(env.member)) {
@@ -414,7 +442,9 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
     console.log(
       `joined as ${role} in a ${mode === "stream" ? "stream ($)" : "voice (^)"} room`,
     );
-    console.log(`members present: ${(env.members ?? []).join(", ") || "(none)"}`);
+    console.log(
+      `members present: ${(env.members ?? []).join(", ") || "(none)"}`,
+    );
 
     const iceServers = [{ urls: "stun:stun.l.google.com:19302" }];
     if (env.turn) {
@@ -441,7 +471,9 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
       });
     };
     pc.ontrack = (e) => attachInboundTrack(e.track, e.transceiver?.mid);
-    pc.connectionStateChange.subscribe((state) => console.log(`peer connection: ${state}`));
+    pc.connectionStateChange.subscribe((state) =>
+      console.log(`peer connection: ${state}`),
+    );
 
     // A recvonly audio transceiver gives the offer its audio m-line and
     // lets us report who has their mic on.
@@ -512,7 +544,12 @@ async function runSession({ conn, selfNick, room, delayMs, testPatternFile, weri
             sdpMLineIndex: env.mlineidx ?? null,
           };
           if (!pc.remoteDescription) pendingIce.push(cand);
-          else await pc.addIceCandidate(cand).catch((err) => console.warn(`addIceCandidate failed: ${err.message}`));
+          else
+            await pc
+              .addIceCandidate(cand)
+              .catch((err) =>
+                console.warn(`addIceCandidate failed: ${err.message}`),
+              );
         }
         break;
       case "presence":
@@ -593,7 +630,8 @@ async function main() {
   const werift = await loadWerift();
 
   const tmpDir = await mkdtemp(join(tmpdir(), "obby-test-video-"));
-  const cleanupTmp = () => rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+  const cleanupTmp = () =>
+    rm(tmpDir, { recursive: true, force: true }).catch(() => {});
 
   let session;
   let conn;
@@ -622,7 +660,12 @@ async function main() {
     console.log("connected");
 
     const nick = `talk-to-hear-echo-${randomBytes(2).toString("hex")}`;
-    const { selfNick } = await registerAndJoin(conn, nick, args.room, args.delayMs);
+    const { selfNick } = await registerAndJoin(
+      conn,
+      nick,
+      args.room,
+      args.delayMs,
+    );
 
     session = await runSession({
       conn,
