@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
+import { formatMessageTime } from "../../lib/messageTime";
 import { useNickColor } from "../../lib/nickColor";
 import useStore from "../../store";
 import type { Message as MessageType, User } from "../../types";
@@ -37,7 +38,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
   messageUser,
   onUsernameContextMenu,
 }) => {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
 
   const mediaSettings = mediaLevelToSettings(
@@ -51,13 +52,6 @@ export const EventMessage: React.FC<EventMessageProps> = ({
   useEffect(() => {
     setImageLoadFailed(false);
   }, []);
-
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat(i18n.locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
-  };
 
   const handleAvatarClick = (e: React.MouseEvent) => {
     const username = message.userId;
@@ -138,7 +132,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
 
       {/* Timestamp */}
       <div className="shrink-0 whitespace-nowrap opacity-70 transition-opacity text-xs text-discord-text-muted ml-2">
-        {formatTime(new Date(message.timestamp))}
+        {formatMessageTime(new Date(message.timestamp))}
       </div>
     </div>
   );

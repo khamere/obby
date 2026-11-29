@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { FaEnvelope } from "react-icons/fa";
+import { formatMessageTime } from "../../lib/messageTime";
 import { useNickColor } from "../../lib/nickColor";
 import useStore from "../../store";
 import type { Message as MessageType, User } from "../../types";
@@ -26,13 +27,6 @@ export const InviteMessage: React.FC<InviteMessageProps> = ({
 }) => {
   const { t } = useLingui();
   const { servers } = useStore();
-
-  const formatTime = (date: Date) => {
-    return new Intl.DateTimeFormat("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(date);
-  };
 
   const handleAvatarClick = (e: React.MouseEvent) => {
     const username = message.userId;
@@ -86,7 +80,7 @@ export const InviteMessage: React.FC<InviteMessageProps> = ({
             {displayName}
           </span>
           <span className="text-xs text-discord-text-muted">
-            {formatTime(new Date(message.timestamp))}
+            {formatMessageTime(new Date(message.timestamp))}
           </span>
         </div>
         <div className="text-sm text-discord-text-normal mb-2">

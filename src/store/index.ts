@@ -3792,6 +3792,17 @@ const useStore = create<AppState>((set, get) => ({
         ircClient.disconnect(child.id);
       }
     }
+    // A bouncer network takes its name from the bouncer, so only other servers follow the saved name.
+    const { name } = config;
+    if (name !== undefined) {
+      set((state) => ({
+        servers: state.servers.map((s) =>
+          s.id === serverId && !s.bouncerNetid && s.name !== name
+            ? { ...s, name }
+            : s,
+        ),
+      }));
+    }
     if (config.accentColor !== undefined) {
       set((state) => {
         const { [serverId]: _old, ...rest } = state.serverAccents;
@@ -3857,10 +3868,19 @@ const useStore = create<AppState>((set, get) => ({
       ui: {
         ...s.ui,
         selectedServerId: parent.id,
+        // The edit form shows only while the bouncer has no chat open, so we close the one it last showed.
+        perServerSelections: setServerSelection(s, parent.id, {
+          selectedChannelId: null,
+          selectedPrivateChatId: null,
+        }),
         pendingBouncerEdit: {
           bouncerServerId: parent.id,
           netid: child.bouncerNetid as string,
         },
+        // The edit form lives in the chat column, so a phone has to show that column.
+        mobileViewActiveColumn: s.ui.isNarrowView
+          ? "chatView"
+          : s.ui.mobileViewActiveColumn,
       },
     }));
   },

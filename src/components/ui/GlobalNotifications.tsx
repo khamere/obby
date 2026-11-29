@@ -14,6 +14,7 @@ import {
   type JumpFailure,
 } from "../../lib/jumpToMessage";
 import useStore from "../../store";
+import { HISTORY_FULL_COMMAND } from "../../store/handlers/history";
 import { STORAGE_FULL_COMMAND } from "../../store/localStorage";
 
 const TOAST_MS = 5000;
@@ -40,6 +41,7 @@ export const GlobalNotifications: React.FC = () => {
   const { t } = useLingui();
   const notifications = useStore((s) => s.globalNotifications);
   const clearGlobalNotifications = useStore((s) => s.clearGlobalNotifications);
+  const openPage = useStore((s) => s.openPage);
   const latest = notifications[notifications.length - 1];
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: store actions have unstable refs
@@ -54,7 +56,12 @@ export const GlobalNotifications: React.FC = () => {
 
   if (!latest) return null;
   const isJumpFailure = latest.command === JUMP_FAILURE_COMMAND;
+  const isHistoryFull = latest.command === HISTORY_FULL_COMMAND;
   const otherCount = notifications.length - 1;
+  const handleClick = () => {
+    clearGlobalNotifications();
+    if (isHistoryFull) openPage({ kind: "settings", section: "data" });
+  };
 
   return (
     <div
@@ -65,7 +72,7 @@ export const GlobalNotifications: React.FC = () => {
         <span className="shrink-0 text-sm">{ICONS[latest.type]}</span>
         <button
           type="button"
-          onClick={clearGlobalNotifications}
+          onClick={handleClick}
           className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm text-discord-text-normal"
         >
           <span className="line-clamp-2 min-w-0 flex-1">
@@ -75,7 +82,9 @@ export const GlobalNotifications: React.FC = () => {
                 ? jumpFailureText(latest.code)
                 : latest.command === STORAGE_FULL_COMMAND
                   ? t`Storage is full. Remove the chat background or custom CSS.`
-                  : latest.message}
+                  : isHistoryFull
+                    ? t`Chat history is no longer being saved: browser storage is full`
+                    : latest.message}
             {otherCount > 0 && (
               <span className="row-meta ml-1.5">+{otherCount}</span>
             )}

@@ -114,11 +114,25 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} transmit · {1} urmăresc"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Se încarcă 1 fișier} other {Se încarcă # fișiere}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} nu există pe acest server"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} este plin. Încearcă să intri din nou mai târziu"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} este doar pe bază de invitație. Cere unui operator al canalului să te invite"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} nu este un nume de canal valid"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} acceptă doar conexiuni securizate. Conectează-te prin TLS ca să intri"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
@@ -144,6 +158,14 @@ msgstr "{count, plural, =1 {{names} a fost dat afară} other {{names} au fost da
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} a setat # mod} few {{setter} a setat # moduri} other {{setter} a setat # de moduri}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# mențiune} few {# mențiuni} other {# de mențiuni}}"
+
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# mențiune nouă} few {# mențiuni noi} other {# de mențiuni noi}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}"
@@ -151,10 +173,6 @@ msgstr "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Conectat la # rețea} few {Conectat la # rețele} other {Conectat la # de rețele}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} mențiuni noi"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -192,6 +210,10 @@ msgstr "{inviter} l-a invitat pe {target} să se alăture la {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} te-a invitat să te alături la {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} te-a invitat în {channel}. Deschide Notificări server ca să intri"
+
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
 msgstr "{kb} KB folosiți"
@@ -207,6 +229,10 @@ msgstr "{name} · intrare"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · ieșire"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -454,10 +480,6 @@ msgstr "<0>Risc de securitate!</0> Această conexiune poate fi vulnerabilă la i
 msgid "1 hour"
 msgstr "1 oră"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 mențiune nouă"
-
 #: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 săptămână"
@@ -561,12 +583,14 @@ msgid "Account name"
 msgstr "Numele contului"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Nume cont"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Parola contului"
 
@@ -709,6 +733,7 @@ msgstr "Adaugă regulă"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Adăugați reguli care stabilesc ce activitate să urmăriți și ce să faceți când se depășește un prag."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Adaugă server"
@@ -918,6 +943,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Cel puțin {PASSWORD_MIN_LENGTH} caractere"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1040,6 +1066,11 @@ msgstr "Spate"
 msgid "Back to {0}"
 msgstr "Înapoi la {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Înapoi la chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Înapoi la imagine"
@@ -1127,6 +1158,10 @@ msgstr "Înainte de încărcarea unei imagini, elimină datele EXIF, GPS, de cam
 msgid "Biometric / security key"
 msgstr "Cheie biometrică / de securitate"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Negru"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Blochează codurile de culoare"
@@ -1170,6 +1205,14 @@ msgstr "Blochează comanda /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blochează comanda /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Albastru"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Aldin"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1218,6 +1261,10 @@ msgstr "Punți"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Adu această fereastră în față și încearcă din nou."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Maro"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1330,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Schimbă culoarea de accent"
 
@@ -1501,6 +1549,9 @@ msgstr "nume-canal"
 msgid "Channel-scoped"
 msgstr "Specific canalului"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1526,6 +1577,10 @@ msgstr "Imagine de fundal chat"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Chat font"
 msgstr "Fontul chatului"
+
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Istoricul chatului nu mai este salvat: spațiul de stocare al browserului este plin"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
@@ -1583,6 +1638,7 @@ msgstr "Alege o parolă mai lungă"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Alegeți un profil predefinit de protecție împotriva inundării pentru cazurile obișnuite."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Alege o parolă sigură"
@@ -1818,6 +1874,10 @@ msgstr "Culoare și formatare"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Porecle colorate"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Culoarea {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2118,6 +2178,10 @@ msgstr "Nu ți-am putut găsi locația la timp. Încearcă din nou într-un loc 
 msgid "Could not get your location."
 msgstr "Nu s-a putut obține locația."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Nu s-a putut intra în {channelName}"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Nu s-au putut încărca GIF-urile. Caută din nou pentru a reîncerca."
@@ -2269,6 +2333,10 @@ msgstr "Personalizat: {0}"
 msgid "Custom…"
 msgstr "Personalizat…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Cyan"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Date"
@@ -2315,6 +2383,10 @@ msgstr "Implicit"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Implicit (fără profil)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Culoare implicită"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2690,6 +2762,7 @@ msgstr "Editează server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -3322,9 +3395,14 @@ msgstr "Mergi la {name}"
 msgid "Go to reply"
 msgstr "Mergeți la răspuns"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Verde"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Gri"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3641,6 +3719,10 @@ msgstr "URL emitent"
 msgid "Issuer URL is required."
 msgstr "URL-ul emitentului este obligatoriu."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Cursiv"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Istoricul conversațiilor salvat rămâne pe acest dispozitiv. O rețea adăugată din nou cu același server, pseudonim și nume de utilizator ca aceasta îl primește înapoi."
@@ -3709,6 +3791,10 @@ msgstr "s-a alăturat la {channelName}"
 msgid "Joined the channel"
 msgstr "S-a alăturat canalului"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Intri prea repede. Așteaptă puțin, apoi intră din nou în {channelName}"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Sari la mesaj"
@@ -3766,6 +3852,7 @@ msgstr "Kill"
 msgid "Kill User"
 msgstr "Expulzați utilizatorul"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
@@ -3856,6 +3943,22 @@ msgstr "Anunțați ceilalți când scrieți"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Albastru deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Cyan deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Verde deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Gri deschis"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3971,6 +4074,10 @@ msgstr "Autentifică-te"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Conectează-te din nou"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Autentifică-te într-un cont înregistrat ca să intri în {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4108,6 +4215,7 @@ msgid "Media"
 msgstr "Media"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Previzualizări media"
@@ -4162,6 +4270,7 @@ msgstr "Mesaj"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Mesaj {0}"
 
@@ -4180,6 +4289,7 @@ msgid "Message {username}"
 msgstr "Scrie-i lui {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Mesaj @{0}"
@@ -4303,6 +4413,10 @@ msgstr "Moduri:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Monocrom"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Monospațiat"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -4802,6 +4916,10 @@ msgstr "Nu s-a trimis. Scrie comanda pe o singură linie"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Netrimis. Reconectează-te sau folosește un chat în care botul oferă această comandă"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Nu s-a trimis. Scrie /whisper într-un canal"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Neautentificat"
@@ -4933,6 +5051,10 @@ msgstr "Pot intra doar clienții conectați prin TLS/SSL."
 msgid "Only connect to servers you choose"
 msgstr "Conectați-vă doar la serverele pe care le alegeți"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Doar operatorii IRC pot intra în {channelName}"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
@@ -4945,6 +5067,10 @@ msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 #: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Au fost căutate doar mesajele salvate pe acest dispozitiv."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4983,16 +5109,6 @@ msgstr "Deschide un mesaj privat către un utilizator"
 msgid "Open Android settings"
 msgstr "Deschide setările Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Deschide opțiunile canalului"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Deschide opțiunile chatului"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5023,6 +5139,13 @@ msgstr "Deschide harta"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Deschide opțiunile de rețea"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Deschide opțiunile pentru {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5084,6 +5207,10 @@ msgstr "opțional"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Rapoarte opționale de erori pentru îmbunătățirea aplicației"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Portocaliu"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5277,6 +5404,7 @@ msgstr "Fixează conversația privată"
 msgid "Pin this private message conversation"
 msgstr "Fixează această conversație privată"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Roz"
@@ -5426,6 +5554,10 @@ msgstr "Șablon de furnizor"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Furnizorul nu a returnat niciun token bearer."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Mov"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5614,6 +5746,7 @@ msgstr "Înregistrează mesaj vocal"
 msgid "Recovery failed: {0}"
 msgstr "Recuperarea a eșuat: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Roșu"
@@ -6326,6 +6459,7 @@ msgid "Server password"
 msgstr "Parola serverului"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Parolă server"
 
@@ -6364,6 +6498,8 @@ msgstr "La nivel de server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot la nivel de server, accesibil din orice canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servere"
@@ -6386,6 +6522,10 @@ msgstr "Sesiuni"
 msgid "Set a topic…"
 msgstr "Setează un subiect…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Setează aproximativ cât spațiu pe disc poate folosi istoricul salvat. Cele mai vechi mesaje sunt șterse primele când se atinge limita."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Setați ca absent"
@@ -6402,10 +6542,6 @@ msgstr "Setat de:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Setați câte secunde să numărați activitatea de inundare înainte ca contoarele să se reseteze"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Setează cât spațiu pe disc poate folosi istoricul salvat. Cele mai vechi mesaje sunt șterse primele când se atinge limita."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6847,6 +6983,10 @@ msgstr "Strict"
 msgid "Strict - More aggressive protection"
 msgstr "Strict – Protecție mai agresivă"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Tăiat"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Elimină codurile de culoare"
@@ -7244,6 +7384,7 @@ msgstr "timeout"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7377,6 +7518,7 @@ msgid "Type"
 msgstr "Tip"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Scrie un mesaj..."
 
@@ -7391,6 +7533,10 @@ msgstr "Scriere, trimitere și răspunsuri"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Activează sunetul"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Subliniat"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7429,6 +7575,11 @@ msgstr "Anulează fixarea conversației private"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Anulează fixarea acestei conversații private"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Mesaje necitite"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7552,6 +7703,10 @@ msgstr "Folosește cel puțin {PASSWORD_MIN_LENGTH} caractere."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Autentificare cu OAuth2 (SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Folosiți doar litere, cifre, spații, puncte, cratime și caractere de subliniere. Până atunci se afișează fontul implicit."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7894,6 +8049,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "Șoptește unui utilizator în contextul canalului curent"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Alb"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Tot serverul: {serverName}"
@@ -7941,6 +8100,7 @@ msgstr "Cheie greșită, încearcă din nou"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Parolă greșită sau fișierul a fost modificat de când a fost salvat."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Galben"
@@ -7958,6 +8118,14 @@ msgstr "Ești pe cale să deschizi un link extern:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Ești un Operator IRC"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Ești interzis pe {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Ești în prea multe canale ca să intri în {channelName}. Ieși mai întâi din unul"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

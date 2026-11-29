@@ -114,11 +114,25 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} streamt · {1} kijkt mee"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {1 bestand uploaden} other {# bestanden uploaden}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} bestaat niet op deze server"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} is vol. Probeer later opnieuw te joinen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} is alleen op uitnodiging. Vraag een kanaaloperator om je uit te nodigen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} is geen geldige kanaalnaam"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} accepteert alleen beveiligde verbindingen. Verbind met TLS om te joinen"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
@@ -144,6 +158,14 @@ msgstr "{count, plural, one {{names} is gekickt} other {{names} zijn gekickt}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} stelt # modus in} other {{setter} stelt # modi in}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# vermelding} other {# vermeldingen}}"
+
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# nieuwe vermelding} other {# nieuwe vermeldingen}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultaat} other {# resultaten}}"
@@ -151,10 +173,6 @@ msgstr "{count, plural, one {# resultaat} other {# resultaten}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Verbonden met # netwerk} other {Verbonden met # netwerken}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} nieuwe vermeldingen"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -192,6 +210,10 @@ msgstr "{inviter} heeft {target} uitgenodigd om deel te nemen aan {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} heeft je uitgenodigd om deel te nemen aan {channel}"
 
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} heeft je uitgenodigd voor {channel}. Open Serverberichten om te joinen"
+
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
 msgstr "{kb} KB gebruikt"
@@ -207,6 +229,10 @@ msgstr "{name} · invoer"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · uitvoer"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -454,10 +480,6 @@ msgstr "<0>Beveiligingsrisico!</0> Deze verbinding kan kwetsbaar zijn voor onder
 msgid "1 hour"
 msgstr "1 uur"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 nieuwe vermelding"
-
 #: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 week"
@@ -561,12 +583,14 @@ msgid "Account name"
 msgstr "Accountnaam"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Accountnaam"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Accountwachtwoord"
 
@@ -709,6 +733,7 @@ msgstr "Regel toevoegen"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Voeg regels toe die bepalen welke activiteit je bijhoudt en wat er gebeurt als een drempel wordt overschreden."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Server toevoegen"
@@ -918,6 +943,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Minstens {PASSWORD_MIN_LENGTH} tekens"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1040,6 +1066,11 @@ msgstr "Achtercamera"
 msgid "Back to {0}"
 msgstr "Terug naar {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Terug naar de chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Terug naar afbeelding"
@@ -1127,6 +1158,10 @@ msgstr "Verwijder vóór het uploaden EXIF-, GPS-, camera-, opmerking- en scherm
 msgid "Biometric / security key"
 msgstr "Biometrische / beveiligingssleutel"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Zwart"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Kleurcodes blokkeren"
@@ -1170,6 +1205,14 @@ msgstr "Blokkeer het /INVITE-commando."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blokkeer het /KNOCK-commando."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Blauw"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Vet"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1218,6 +1261,10 @@ msgstr "Bridges"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Breng dit venster naar voren en probeer het opnieuw."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Bruin"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1330,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Accentkleur wijzigen"
 
@@ -1501,6 +1549,9 @@ msgstr "kanaalnaam"
 msgid "Channel-scoped"
 msgstr "Kanaalgebonden"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1526,6 +1577,10 @@ msgstr "Achtergrondafbeelding chat"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Chat font"
 msgstr "Chatlettertype"
+
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "De chatgeschiedenis wordt niet meer opgeslagen: de browseropslag is vol"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
@@ -1583,6 +1638,7 @@ msgstr "Kies een langer wachtwoord"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Kies een vooraf ingesteld floodbeveiligingsprofiel voor veelvoorkomende situaties."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Kies een veilig wachtwoord"
@@ -1818,6 +1874,10 @@ msgstr "Kleur en opmaak"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Gekleurde bijnamen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Kleur {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2118,6 +2178,10 @@ msgstr "Je locatie is niet op tijd gevonden. Probeer het opnieuw op een plek met
 msgid "Could not get your location."
 msgstr "Kon je locatie niet bepalen."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Kon {channelName} niet joinen"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Kon GIF's niet laden. Zoek opnieuw om het nogmaals te proberen."
@@ -2269,6 +2333,10 @@ msgstr "Eigen: {0}"
 msgid "Custom…"
 msgstr "Eigen…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Cyaan"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Gegevens"
@@ -2315,6 +2383,10 @@ msgstr "Standaard"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Standaard (geen profiel)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Standaardkleur"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2690,6 +2762,7 @@ msgstr "Server bewerken"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "E-mail"
 
@@ -3322,9 +3395,14 @@ msgstr "Ga naar {name}"
 msgid "Go to reply"
 msgstr "Ga naar antwoord"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Groen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Grijs"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3641,6 +3719,10 @@ msgstr "Issuer-URL"
 msgid "Issuer URL is required."
 msgstr "Issuer-URL is verplicht."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Cursief"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "De opgeslagen chatgeschiedenis blijft op dit apparaat. Een netwerk dat je opnieuw toevoegt met dezelfde server, bijnaam en gebruikersnaam als dit netwerk krijgt die terug."
@@ -3709,6 +3791,10 @@ msgstr "heeft {channelName} betreden"
 msgid "Joined the channel"
 msgstr "Het kanaal betreden"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Je joint te snel. Wacht even en join {channelName} dan opnieuw"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Naar bericht springen"
@@ -3766,6 +3852,7 @@ msgstr "Kill"
 msgid "Kill User"
 msgstr "Gebruiker verbreken"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
@@ -3856,6 +3943,22 @@ msgstr "Laat anderen weten wanneer je typt"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Lichtblauw"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Lichtcyaan"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Lichtgroen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Lichtgrijs"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3971,6 +4074,10 @@ msgstr "Inloggen"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Opnieuw inloggen"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Log in op een geregistreerd account om {channelName} te joinen"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4108,6 +4215,7 @@ msgid "Media"
 msgstr "Media"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Mediavoorbeeldweergaven"
@@ -4162,6 +4270,7 @@ msgstr "Bericht"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Bericht aan {0}"
 
@@ -4180,6 +4289,7 @@ msgid "Message {username}"
 msgstr "{username} een bericht sturen"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Bericht aan @{0}"
@@ -4303,6 +4413,10 @@ msgstr "Modi:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Monochroom"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Vaste breedte"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -4802,6 +4916,10 @@ msgstr "Niet verzonden. Zet het commando op één regel"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Niet verzonden. Maak opnieuw verbinding of gebruik een chat waar de bot deze opdracht aanbiedt"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Niet verzonden. Typ /whisper in een kanaal"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Niet aangemeld"
@@ -4933,6 +5051,10 @@ msgstr "Alleen clients met een TLS/SSL-verbinding mogen binnenkomen."
 msgid "Only connect to servers you choose"
 msgstr "Alleen verbinden met servers die jij kiest"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Alleen IRC-operators kunnen {channelName} joinen"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "Alleen IRC-operators mogen binnenkomen (alleen in te stellen door IRC-operators)."
@@ -4945,6 +5067,10 @@ msgstr "Alleen ingelogde (geregistreerde) gebruikers mogen binnenkomen."
 #: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Alleen leden met deze rang of hoger zien dit bericht"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Alleen berichten die op dit apparaat zijn opgeslagen, zijn doorzocht."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4983,16 +5109,6 @@ msgstr "Open een privébericht naar een gebruiker"
 msgid "Open Android settings"
 msgstr "Android-instellingen openen"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Kanaalopties openen"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Chatopties openen"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -5023,6 +5139,13 @@ msgstr "Kaart openen"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Netwerkopties openen"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Opties voor {chatName} openen"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5084,6 +5207,10 @@ msgstr "optioneel"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Optionele crashrapporten om de app te verbeteren"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Oranje"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5277,6 +5404,7 @@ msgstr "Privégesprek vastmaken"
 msgid "Pin this private message conversation"
 msgstr "Dit privéberichtgesprek vastmaken"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Roze"
@@ -5426,6 +5554,10 @@ msgstr "Providersjabloon"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "De provider heeft geen bearer-token teruggegeven."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Paars"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5614,6 +5746,7 @@ msgstr "Spraakbericht opnemen"
 msgid "Recovery failed: {0}"
 msgstr "Herstel mislukt: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Rood"
@@ -6326,6 +6459,7 @@ msgid "Server password"
 msgstr "Serverwachtwoord"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Serverwachtwoord"
 
@@ -6364,6 +6498,8 @@ msgstr "Serverbreed"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Serverwijd bot, bereikbaar vanuit elk kanaal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servers"
@@ -6386,6 +6522,10 @@ msgstr "Sessies"
 msgid "Set a topic…"
 msgstr "Een onderwerp instellen…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Stel in hoeveel schijfruimte de opgeslagen geschiedenis ongeveer mag gebruiken. Als de limiet is bereikt, worden de oudste berichten eerst verwijderd."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Zet op afwezig"
@@ -6402,10 +6542,6 @@ msgstr "Ingesteld door:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Stel in hoeveel seconden floodactiviteit wordt geteld voordat de tellers worden gereset"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Stel in hoeveel schijfruimte de opgeslagen geschiedenis mag gebruiken. Als de limiet is bereikt, worden de oudste berichten eerst verwijderd."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6847,6 +6983,10 @@ msgstr "Streng"
 msgid "Strict - More aggressive protection"
 msgstr "Streng — Agressievere beveiliging"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Doorhalen"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Kleurcodes verwijderen"
@@ -7244,6 +7384,7 @@ msgstr "time-out"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7377,6 +7518,7 @@ msgid "Type"
 msgstr "Type"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Typ een bericht..."
 
@@ -7391,6 +7533,10 @@ msgstr "Typen, verzenden en antwoorden"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Doof opheffen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Onderstrepen"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7429,6 +7575,11 @@ msgstr "Privégesprek losmaken"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Dit privéberichtgesprek losmaken"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Ongelezen berichten"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7552,6 +7703,10 @@ msgstr "Gebruik minstens {PASSWORD_MIN_LENGTH} tekens."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Aanmelden met OAuth2 (SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Gebruik alleen letters, cijfers, spaties, punten, koppeltekens en underscores. Tot die tijd wordt het standaardlettertype getoond."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7894,6 +8049,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "Fluister naar een gebruiker in de context van het huidige kanaal"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Wit"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Hele server: {serverName}"
@@ -7941,6 +8100,7 @@ msgstr "Verkeerde sleutel, probeer het opnieuw"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Verkeerd wachtwoord, of het bestand is gewijzigd sinds het opslaan."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Geel"
@@ -7958,6 +8118,14 @@ msgstr "Je staat op het punt een externe link te openen:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Je bent een IRC Operator"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Je bent verbannen uit {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Je zit in te veel kanalen om {channelName} te joinen. Verlaat er eerst een"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

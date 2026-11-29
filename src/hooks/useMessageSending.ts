@@ -60,7 +60,10 @@ import { withReplyName } from "../lib/replyName";
 import useStore, { serverSupportsMultiline } from "../store";
 import { routeOutgoingPM } from "../store/handlers/e2eeOutbound";
 import { showPresent } from "../store/handlers/history";
-import { showCommandReply } from "../store/handlers/serverReplies";
+import {
+  showCommandReply,
+  typedCommandTags,
+} from "../store/handlers/serverReplies";
 import type { BotCommand, Channel, Message, PrivateChat, User } from "../types";
 import { canCarryPassword } from "./useMessageHistory";
 
@@ -180,35 +183,61 @@ interface AppCommandContext {
   privateChat: PrivateChat | null;
 }
 
+// Answers a command with a row in the chat where it was typed.
+function answerCommand(
+  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  name: string,
+  type: "fail" | "note",
+  code: string,
+  message: string,
+): void {
+  const chatTarget = channel?.name ?? privateChat?.username;
+  // A chat showing older history keeps new rows aside, so we return to the present first.
+  if (chatTarget) showPresent(useStore, serverId, chatTarget);
+  showCommandReply(
+    useStore,
+    { serverId, type, command: name.toUpperCase(), code, message },
+    chatId,
+  );
+}
+
+// A refused command keeps its draft, so the user can correct it.
+function refuseCommand(
+  context: AppCommandContext,
+  name: string,
+  code: string,
+  message: string,
+): "withheld" {
+  answerCommand(context, name, "fail", code, message);
+  return "withheld";
+}
+
+function refuseUsage(context: AppCommandContext, name: string): "withheld" {
+  return refuseCommand(
+    context,
+    name,
+    "USAGE",
+    t`Not run. Type it as ${clientCommandUsage(name)}`,
+  );
+}
+
 // The commands that open or change something in the app. Each one calls the
 // store action its menu entry calls, and answers with a row in the chat where
 // it was typed, so a refused command never just empties the composer.
 function runAppCommand(
   name: string,
   argumentText: string,
-  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  context: AppCommandContext,
 ): "withheld" | undefined {
+  const { serverId, chatId, channel, privateChat } = context;
   const store = useStore.getState();
-  const chatTarget = channel?.name ?? privateChat?.username;
-  const reply = (type: "fail" | "note", code: string, message: string) => {
-    // A chat showing older history keeps new rows aside, so we return to the present first.
-    if (chatTarget) showPresent(useStore, serverId, chatTarget);
-    showCommandReply(
-      useStore,
-      { serverId, type, command: name.toUpperCase(), code, message },
-      chatId,
-    );
-  };
-  const refuse = (code: string, text: string) => {
-    reply("fail", code, text);
-    return "withheld" as const;
-  };
+  const refuse = (code: string, text: string) =>
+    refuseCommand(context, name, code, text);
   const note = (code: string, text: string) => {
-    reply("note", code, text);
+    answerCommand(context, name, "note", code, text);
     return undefined;
   };
-  const usage = () =>
-    refuse("USAGE", t`Not run. Type it as ${clientCommandUsage(name)}`);
+  const usage = () => refuseUsage(context, name);
 
   const words = argumentText.split(/\s+/).filter(Boolean);
   const ownNick = ircClient.getNick(serverId);
@@ -481,16 +510,16 @@ export function useMessageSending({
    */
   const handleCommand = useCallback(
     (cleanedText: string) => {
-      if (!selectedServerId) return;
-      const typed = typedAppCommand(cleanedText);
       const chatId = selectedChannelId ?? selectedPrivateChatId;
-      if (typed && chatId)
-        return runAppCommand(typed.name, typed.argumentText, {
-          serverId: selectedServerId,
-          chatId,
-          channel: selectedChannel,
-          privateChat: selectedPrivateChat,
-        });
+      if (!selectedServerId || !chatId) return;
+      const context: AppCommandContext = {
+        serverId: selectedServerId,
+        chatId,
+        channel: selectedChannel,
+        privateChat: selectedPrivateChat,
+      };
+      const typed = typedAppCommand(cleanedText);
+      if (typed) return runAppCommand(typed.name, typed.argumentText, context);
 
       const command = cleanedText.substring(1).trim();
       const [commandName, ...args] = command.split(" ");
@@ -508,12 +537,9 @@ export function useMessageSending({
             cleanedText.indexOf(commandName) + commandName.length,
           ),
         );
-        if (targets.length > 0) {
-          for (const { name, key } of targets)
-            useStore.getState().joinChannel(selectedServerId, name, key);
-        } else {
-          console.error("No channel specified for /join command");
-        }
+        if (targets.length === 0) return refuseUsage(context, "join");
+        for (const { name, key } of targets)
+          useStore.getState().joinChannel(selectedServerId, name, key);
       } else if (lowerName === "part") {
         const partTarget = args[0] || selectedChannel?.name;
         if (partTarget) {
@@ -549,14 +575,15 @@ export function useMessageSending({
           );
       } else if (lowerName === "whisper") {
         const [targetUser, ...messageParts] = args;
-        if (!selectedChannel) {
-          console.error("Whispers can only be sent from a channel");
-          return;
-        }
-        if (!targetUser || messageParts.length === 0) {
-          console.error("Usage: /whisper <username> <message>");
-          return;
-        }
+        if (!selectedChannel)
+          return refuseCommand(
+            context,
+            "whisper",
+            "CHANNEL_ONLY",
+            t`Not sent. Type /whisper in a channel`,
+          );
+        if (!targetUser || messageParts.length === 0)
+          return refuseUsage(context, "whisper");
         const message = messageParts.join(" ");
         ircClient.sendWhisper(
           selectedServerId,
@@ -569,7 +596,7 @@ export function useMessageSending({
           lowerName === "slap"
             ? slapAction(args)
             : cleanedText.substring(4).trim();
-        if (actionMessage === null) return;
+        if (actionMessage === null) return refuseUsage(context, "slap");
         const whisperContext = getWhisperContext(localReplyTo, currentUser);
         const target = selectedChannel
           ? `${replyRanks}${selectedChannel.name}`
@@ -619,6 +646,7 @@ export function useMessageSending({
           );
         }
       } else if (lowerName === "topic") {
+        const tags = typedCommandTags(selectedServerId, chatId, commandName);
         // The topic is the trailing parameter, so a topic with spaces reaches
         // the server whole.
         const rest = command.slice(commandName.length).trimStart();
@@ -627,12 +655,13 @@ export function useMessageSending({
         const channelName = named ? first : selectedChannel?.name;
         if (!channelName) {
           // Outside a channel we send the line as typed, so the server tells the reader why it fails.
-          ircClient.sendRaw(selectedServerId, command);
+          ircClient.sendRaw(selectedServerId, `${tags}${command}`);
           return;
         }
         const topic = named ? rest.slice(first.length).trimStart() : rest;
-        if (topic) ircClient.setTopic(selectedServerId, channelName, topic);
-        else ircClient.getTopic(selectedServerId, channelName);
+        if (topic)
+          ircClient.setTopic(selectedServerId, channelName, topic, tags);
+        else ircClient.getTopic(selectedServerId, channelName, tags);
       } else if (lowerName === "away") {
         const message = args.join(" ");
         if (message) {
@@ -654,12 +683,33 @@ export function useMessageSending({
         )
       ) {
         // bot-cmd dispatched, nothing else to do
+      } else if (
+        selectedChannel &&
+        args[0] &&
+        ((lowerName === "kick" &&
+          !ircClient.isChannel(selectedServerId, args[0])) ||
+          (lowerName === "invite" && args.length === 1))
+      ) {
+        // A kick or invite that names no channel is about the channel on screen.
+        const reason = args.slice(1).join(" ").trim();
+        const line =
+          lowerName === "kick"
+            ? `KICK ${selectedChannel.name} ${args[0]}${reason ? ` :${reason}` : ""}`
+            : `INVITE ${args[0]} ${selectedChannel.name}`;
+        ircClient.sendRaw(
+          selectedServerId,
+          `${typedCommandTags(selectedServerId, chatId, commandName)}${line.replace(/[\r\n]+/g, " ")}`,
+        );
       } else {
         const fullCommand =
           args.length > 0 ? `${commandName} ${args.join(" ")}` : commandName;
+        // A line the user starts with tags of their own goes out as typed.
+        const tags = commandName.startsWith("@")
+          ? ""
+          : typedCommandTags(selectedServerId, chatId, commandName);
         ircClient.sendRaw(
           selectedServerId,
-          fullCommand.replace(/[\r\n]+/g, " "),
+          `${tags}${fullCommand.replace(/[\r\n]+/g, " ")}`,
         );
       }
     },
