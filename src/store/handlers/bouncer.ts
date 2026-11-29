@@ -179,6 +179,12 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
   ircClient.on(
     "BOUNCER_NETWORK",
     ({ serverId, netid, deleted, attributes, batchTag }) => {
+      // We park the network's history under its upstream address, so it goes
+      // while we still hold that address.
+      if (deleted) {
+        dropNetwork(store, serverId, netid, true);
+        return;
+      }
       store.setState((state) => {
         const existing = state.bouncers[serverId];
         const base: BouncerState = existing ?? {
@@ -188,15 +194,6 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
           networks: {},
           listed: false,
         };
-        if (deleted) {
-          const { [netid]: _, ...rest } = base.networks;
-          return {
-            bouncers: {
-              ...state.bouncers,
-              [serverId]: { ...base, networks: rest },
-            },
-          };
-        }
         // Spec: in notify mode, an attr with an empty value is a deletion
         // for that attr. Merge incoming on top of existing and strip those.
         const prev = base.networks[netid]?.attributes ?? {};
@@ -260,8 +257,7 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
       // network the bouncer deleted takes its child with it.
       if (attributes.state === "disconnected")
         autoBindAttempted.delete(generateDeterministicId(serverId, netid));
-      if (deleted) dropNetwork(store, serverId, netid, true);
-      else if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);
+      if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);
     },
   );
 

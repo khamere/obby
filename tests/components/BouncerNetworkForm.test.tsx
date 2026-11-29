@@ -165,6 +165,54 @@ describe("<BouncerNetworkForm/>", () => {
     expect(screen.getByText("bad host")).toBeInTheDocument();
   });
 
+  test("keeps typed text when the network's attributes arrive again", () => {
+    const initial = { name: "Libera", host: "irc.libera.chat", tls: "1" };
+    const { rerender } = render(
+      <BouncerNetworkForm
+        initial={initial}
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("bouncer-form-name"), {
+      target: { value: "Typed" },
+    });
+    rerender(
+      <BouncerNetworkForm
+        initial={{ ...initial, state: "connecting" }}
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("bouncer-form-name")).toHaveValue("Typed");
+    expect(screen.getByTestId("bouncer-form-save")).not.toBeDisabled();
+  });
+
+  test("sends only the fields the user edited", () => {
+    const onSave = vi.fn();
+    const initial = { name: "Libera", host: "irc.libera.chat", tls: "1" };
+    const { rerender } = render(
+      <BouncerNetworkForm
+        initial={initial}
+        onSave={onSave}
+        onCancel={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("bouncer-form-name"), {
+      target: { value: "Typed" },
+    });
+    // Another client changes the host while the form is open.
+    rerender(
+      <BouncerNetworkForm
+        initial={{ ...initial, host: "irc.example.net" }}
+        onSave={onSave}
+        onCancel={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("bouncer-form-save"));
+    expect(onSave).toHaveBeenCalledWith({ name: "Typed" });
+  });
+
   test("hands the delete to its caller, which asks for confirmation", () => {
     const onDelete = vi.fn();
     render(

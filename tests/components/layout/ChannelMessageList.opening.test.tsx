@@ -2,6 +2,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelMessageList } from "../../../src/components/layout/ChannelMessageList";
+import ircClient from "../../../src/lib/ircClient";
 import useStore from "../../../src/store";
 import {
   loadNewerMessages,
@@ -18,6 +19,8 @@ vi.mock("../../../src/lib/ircClient", () => ({
     on: vi.fn(),
     getCurrentUser: vi.fn(() => ({ id: "u1", username: "tester" })),
     getNick: vi.fn(() => "tester"),
+    requestChathistoryBefore: vi.fn(() => true),
+    chathistoryPageSize: vi.fn(() => 50),
     version: "1.0.0",
   },
 }));
@@ -255,7 +258,7 @@ describe("ChannelMessageList opening on the read marker", () => {
 });
 
 describe("ChannelMessageList window below a held row", () => {
-  it("loads newer rows while the row is held", () => {
+  it("loads newer rows while the row is held", async () => {
     vi.mocked(loadNewerMessages).mockResolvedValue();
     const rows = Array.from({ length: 20 }, (_, i) => message(`old-${i}`, i));
     useStore.setState((state) => ({
@@ -267,6 +270,8 @@ describe("ChannelMessageList window below a held row", () => {
       ui: { ...state.ui, isAppFocused: true },
     }));
     const { container } = render(<ChannelMessageList {...props} />);
+    // The opening asks for the rows below the window, and we let that request settle first.
+    await act(async () => {});
     act(() => useStore.getState().revealMessage("old-10"));
     vi.mocked(loadNewerMessages).mockClear();
 
@@ -368,6 +373,58 @@ describe("ChannelMessageList late history", () => {
 
     act(() => vi.advanceTimersByTime(4000));
     expect(container.querySelector(".sticky")).toBeNull();
+  });
+
+  it("asks for the rows below a window that ends on read messages", () => {
+    vi.mocked(loadNewerMessages).mockClear();
+    useStore.setState({
+      messages: { [KEY]: readRows(30) },
+      historyWindows: {
+        [KEY]: { until: Date.parse(at(-1)), present: [], jumpId: 1 },
+      },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+
+    expect((container.firstElementChild as HTMLElement).dataset.opening).toBe(
+      "placing",
+    );
+    expect(loadNewerMessages).toHaveBeenCalledWith(useStore, "s1", "alice");
+  });
+
+  it("waits in a window that ends on read messages until the unread ones arrive", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      messages: { [KEY]: readRows(30) },
+      historyWindows: {
+        [KEY]: { until: Date.parse(at(-1)), present: [], jumpId: 1 },
+      },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    setGeometry(list, 400, 3000);
+    expect(list.dataset.opening).toBe("placing");
+
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const top = this.hasAttribute("data-unread-line") ? 1000 : 0;
+        return { top, bottom: top } as DOMRect;
+      });
+    const unread = Array.from({ length: 30 }, (_, i) =>
+      message(`new-${i}`, i + 1),
+    );
+    act(() =>
+      useStore.setState({
+        messages: { [KEY]: [...readRows(30), ...unread] },
+        historyWindows: {
+          [KEY]: { until: Date.parse(at(30)), present: [], jumpId: 1 },
+        },
+      }),
+    );
+    rect.mockRestore();
+
+    expect(list.dataset.opening).toBe("open");
+    expect(list.scrollTop).toBe(1352);
   });
 
   it("keeps the reading position when an older page lands after the wait", () => {
@@ -544,6 +601,119 @@ describe("ChannelMessageList late history", () => {
     expect(line?.nextElementSibling?.textContent).toContain("night-2");
   });
 
+  describe("with history not saved on this device", () => {
+    const missed = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) =>
+        message(`missed-${from + i}`, from + i),
+      );
+    const pageLands = (messages: Message[]) => {
+      act(() => useStore.setState({ servers: [server(true)] }));
+      act(() =>
+        useStore.setState({
+          servers: [server(false)],
+          messages: { [KEY]: messages },
+        }),
+      );
+    };
+    const reconnect = () => {
+      act(() =>
+        useStore.setState({
+          servers: [{ ...server(false), isConnected: false }],
+        }),
+      );
+      act(() => useStore.setState({ servers: [server(false)] }));
+    };
+    const askedBefore = () =>
+      vi
+        .mocked(ircClient.requestChathistoryBefore)
+        .mock.calls.map(([, , , options]) => options?.msgid);
+
+    beforeEach(() => {
+      vi.mocked(ircClient.requestChathistoryBefore).mockClear();
+      // A request shows the chat as loading until its page lands.
+      vi.mocked(ircClient.requestChathistoryBefore).mockImplementation(() => {
+        useStore.setState({ servers: [server(true)] });
+        return true;
+      });
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, keepHistory: false },
+      }));
+    });
+
+    afterEach(() => {
+      vi.mocked(ircClient.requestChathistoryBefore).mockImplementation(
+        () => true,
+      );
+      useStore.setState((state) => ({
+        globalSettings: { ...state.globalSettings, keepHistory: true },
+      }));
+    });
+
+    it("pages back to the first message missed while disconnected and opens on it", () => {
+      const { container } = render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(101, 150)]);
+      expect(askedBefore()).toEqual(["missed-101"]);
+      pageLands([...readRows(30), ...missed(51, 150)]);
+      pageLands([...readRows(30), ...missed(1, 150)]);
+      pageLands([...readRows(30), ...missed(1, 150)]);
+
+      expect(askedBefore()).toEqual(["missed-101", "missed-51", "missed-1"]);
+      const line = container.querySelector("[data-unread-line]");
+      expect(line?.nextElementSibling?.textContent).toContain("missed-1");
+    });
+
+    it("stops paging at the cap and opens on the oldest missed message it holds", () => {
+      const { container } = render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(551, 600)]);
+      expect(askedBefore()).toEqual(["missed-551"]);
+      pageLands([...readRows(30), ...missed(101, 600)]);
+
+      expect(askedBefore()).toEqual(["missed-551"]);
+      const line = container.querySelector("[data-unread-line]");
+      expect(line?.nextElementSibling?.textContent).toContain("missed-101");
+    });
+
+    it("asks for nothing more when the newest page reaches what we held", () => {
+      render(<ChannelMessageList {...props} />);
+      reconnect();
+
+      pageLands([...readRows(30), ...missed(1, 20)]);
+
+      expect(askedBefore()).toEqual([]);
+    });
+  });
+
+  it("leaves a reconnect with saved history to the gap fill", () => {
+    vi.mocked(ircClient.requestChathistoryBefore).mockClear();
+    render(<ChannelMessageList {...props} />);
+    act(() =>
+      useStore.setState({
+        servers: [{ ...server(false), isConnected: false }],
+      }),
+    );
+    act(() => useStore.setState({ servers: [server(false)] }));
+    act(() => useStore.setState({ servers: [server(true)] }));
+    act(() =>
+      useStore.setState({
+        servers: [server(false)],
+        messages: {
+          [KEY]: [
+            ...readRows(30),
+            ...Array.from({ length: 50 }, (_, i) =>
+              message(`missed-${101 + i}`, 101 + i),
+            ),
+          ],
+        },
+      }),
+    );
+
+    expect(ircClient.requestChathistoryBefore).not.toHaveBeenCalled();
+  });
+
   it("stops waiting for a rejoin page that never comes", () => {
     vi.useFakeTimers();
     render(<ChannelMessageList {...props} />);
@@ -580,5 +750,276 @@ describe("ChannelMessageList late history", () => {
     observers[observers.length - 1]([], {} as ResizeObserver);
 
     expect(list.scrollTop).toBe(1150);
+  });
+});
+
+describe("ChannelMessageList opening a chat never read", () => {
+  const neverRead = (hasMoreHistory: boolean): Server => {
+    const base = server(false);
+    return {
+      ...base,
+      privateChats: [
+        { ...base.privateChats[0], readMarker: null, hasMoreHistory },
+      ],
+    };
+  };
+  const unreadRows = (from: number, count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      message(`pm-${from + i}`, from + i),
+    );
+  const geometry: Array<[string, PropertyDescriptor]> = [
+    ["clientHeight", { configurable: true, get: () => 600 }],
+    [
+      "scrollHeight",
+      {
+        configurable: true,
+        // Each row adds its 20px to the list.
+        get(this: HTMLElement) {
+          return 1000 + 20 * this.querySelectorAll("[data-message-id]").length;
+        },
+      },
+    ],
+    [
+      "getBoundingClientRect",
+      {
+        configurable: true,
+        value(this: HTMLElement) {
+          // The line sits at 1000px and the row pm-N at N * 20px down the list.
+          const scrolled =
+            this.closest<HTMLElement>("[data-opening]")?.scrollTop ?? 0;
+          const row = /^pm-(\d+)$/.exec(this.dataset.messageId ?? "");
+          const at = this.hasAttribute("data-unread-line")
+            ? 1000
+            : row
+              ? Number(row[1]) * 20
+              : scrolled;
+          return { top: at - scrolled, bottom: at - scrolled } as DOMRect;
+        },
+      },
+    ],
+  ];
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    for (const [name, descriptor] of geometry)
+      Object.defineProperty(HTMLElement.prototype, name, descriptor);
+    vi.mocked(loadOlderMessages).mockReset();
+    vi.mocked(loadOlderMessages).mockResolvedValue(true);
+    useStore.setState((state) => ({
+      historyWindows: {},
+      ui: { ...state.ui, isAppFocused: true, isChatAwayFromPresent: false },
+    }));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    for (const [name] of geometry)
+      delete (HTMLElement.prototype as unknown as Record<string, unknown>)[
+        name
+      ];
+    vi.unstubAllGlobals();
+  });
+
+  it("pages back to the first message and opens on it", () => {
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(51, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    expect(list.dataset.opening).toBe("placing");
+
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 100) } }));
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
+
+    // The next older page is empty, so the history ends with the first message on screen.
+    act(() => useStore.setState({ servers: [neverRead(false)] }));
+
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-1");
+    expect(list.scrollTop).toBe(952);
+  });
+
+  it("keeps paging back past the placeholder wait while pages keep coming", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(4500));
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(301, 100) } }));
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
+  });
+
+  it("opens on the oldest message it holds when an older page never arrives", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(20_000));
+
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-351");
+  });
+
+  it("keeps waiting past the placeholder wait while the newest page is still loading", () => {
+    vi.useFakeTimers();
+    const base = neverRead(true);
+    useStore.setState({
+      servers: [
+        {
+          ...base,
+          privateChats: [{ ...base.privateChats[0], isLoadingHistory: true }],
+        },
+      ],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+
+    act(() => vi.advanceTimersByTime(4500));
+
+    expect(list.dataset.opening).toBe("placing");
+  });
+
+  it("opens on the oldest message it holds as soon as the server refuses the older page", async () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    // The request goes out before the server can answer it.
+    await act(async () => {});
+
+    const chatWith = (fields: Partial<Server["privateChats"][number]>) => {
+      const base = neverRead(true);
+      return {
+        ...base,
+        privateChats: [{ ...base.privateChats[0], ...fields }],
+      };
+    };
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({
+        servers: [
+          chatWith({ isLoadingHistory: false, historyRefusedAt: Date.now() }),
+        ],
+      }),
+    );
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-351");
+  });
+
+  it("keeps paging back when the loading flag drops before the older page is asked for", async () => {
+    let sendRequest = (_isSent: boolean) => {};
+    vi.mocked(loadOlderMessages).mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          sendRequest = resolve;
+        }),
+    );
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    const chatWith = (fields: Partial<Server["privateChats"][number]>) => {
+      const base = neverRead(true);
+      return {
+        ...base,
+        privateChats: [{ ...base.privateChats[0], ...fields }],
+      };
+    };
+    // Another load of the chat ends while the older page is still being prepared.
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: false })] }),
+    );
+    expect(list.dataset.opening).toBe("placing");
+
+    await act(async () => sendRequest(true));
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({
+        servers: [chatWith({ isLoadingHistory: false })],
+        messages: { [KEY]: unreadRows(301, 100) },
+      }),
+    );
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
+  });
+
+  it("opens a long backlog on the oldest message it holds and leaves it unread", async () => {
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(451, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 500) } }));
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-1");
+    expect(list.scrollTop).toBe(952);
+    // The bottom detection looks again two frames after the line is placed.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(isAwayFromPresent()).toBe(true);
+  });
+
+  it("keeps the line in view when the backlog grows long while the user is away", () => {
+    useStore.setState((state) => ({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(451, 50) },
+      ui: { ...state.ui, isAppFocused: false },
+    }));
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    act(() => useStore.setState({ messages: { [KEY]: unreadRows(1, 500) } }));
+
+    expect(list.dataset.opening).toBe("open");
+    expect(list.scrollTop).toBe(952);
   });
 });

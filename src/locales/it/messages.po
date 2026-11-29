@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Elaborazione audio"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Autenticarsi come operatore IRC per l'accesso amministrativo"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Autenticati ora"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Autenticati alla connessione"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Chiusura automatica tra {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Regola automaticamente il volume del tuo microfono"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Autentica automaticamente come operatore alla connessione"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1873,6 +1860,7 @@ msgstr "Copiato"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Copia non riuscita, seleziona per riprovare"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Copia non riuscita, tocca per riprovare"
@@ -2719,22 +2708,6 @@ msgstr "Inserisci nome visualizzato"
 msgid "Enter nickname..."
 msgstr "Inserisci nickname..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Inserisci password oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Inserisci password oper..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Inserisci nome utente oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Inserisci nome utente oper..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Inserisci i parametri nel formato [regole]:secondi, oppure creali con Configura."
@@ -3248,6 +3221,10 @@ msgstr "Inattivo"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Se {accountName} ha un'email verificata, abbiamo inviato un codice."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Se un foglio di stile nasconde Obby, aggiungi ?nocss all'indirizzo per aprirlo senza CSS personalizzato, poi correggi o rimuovi il foglio di stile qui."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Lista di ignorati"
@@ -3394,12 +3371,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "Solo operatori IRC (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Password operatore IRC"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Nome utente operatore IRC"
 
@@ -3413,8 +3385,8 @@ msgid "is now known as **{newNick}**"
 msgstr "ora è conosciuto come **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "La cronologia delle chat salvata resta su questo dispositivo. Una rete aggiunta di nuovo la recupera solo se il bouncer le assegna lo stesso ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "La cronologia delle chat salvata resta su questo dispositivo. Una rete aggiunta di nuovo con lo stesso server, nickname e nome utente di questa la recupera."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3734,6 +3706,7 @@ msgstr "Accedi"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Accedi di nuovo"
 
@@ -4746,6 +4719,8 @@ msgid "Open workflow"
 msgstr "Apri workflow"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Credenziali da operatore"
 
@@ -4753,35 +4728,18 @@ msgstr "Credenziali da operatore"
 msgid "Oper name"
 msgstr "Nome operatore"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Nome oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Operatore alla connessione"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper alla connessione"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Password operatore"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Password oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Diventa operatore"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nome utente operatore"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5982,6 +5940,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Il server ha restituito una sfida WebAuthn non valida."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Impostazioni del server"
@@ -6399,6 +6358,11 @@ msgstr "Interrompi la trasmissione"
 msgid "Stop video"
 msgstr "Interrompi video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Lo spazio di archiviazione è pieno. Rimuovi lo sfondo della chat o il CSS personalizzato."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Password salvate"
@@ -6638,6 +6602,7 @@ msgstr "Il server ha rifiutato il tuo ingresso. Controlla le modalità del canal
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Il server ha rifiutato l'accesso. Correggi il nome dell'account o la password per connetterti"
 
@@ -6668,6 +6633,10 @@ msgstr "Studio temi"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Non c'è abbastanza spazio libero per l'aggiornamento."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Questo backup è troppo grande per lo spazio di archiviazione di questo browser. Non è stato modificato nulla."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7067,6 +7036,7 @@ msgid "Use /{0}"
 msgstr "Usa /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Usa un nome senza spazi né virgole"
 
@@ -7089,11 +7059,6 @@ msgstr "Usa un foglio di stile più piccolo. Questo non entra nello spazio di ar
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Usa almeno {PASSWORD_MIN_LENGTH} caratteri."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Usa solo caratteri latini nella password"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

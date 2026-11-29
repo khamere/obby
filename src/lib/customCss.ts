@@ -19,7 +19,10 @@ const LINK_KEY = "obby.customCss.link";
 const LINK_CACHE_KEY = "obby.customCss.linkCache";
 const STYLE_ID = "obby-custom-css";
 const LINK_STYLE_ID = "obby-custom-css-link";
-export const MAX_CSS_CHARS = 5_000_000;
+// Browsers keep only a few million characters per site for all of Obby's
+// local data, so we let a stylesheet take a small share of it.
+export const MAX_CSS_CHARS = 1_000_000;
+const MAX_LINKED_CSS_CHARS = 5_000_000;
 
 export type LinkStatus = "none" | "loading" | "ok" | "cached" | "error";
 
@@ -689,6 +692,9 @@ let state: CustomCssState = {
   linkStatus: "none",
 };
 const listeners = new Set<() => void>();
+// With ?nocss in the address we load the stylesheets for editing but apply
+// none, so one that hides the app can still be fixed or removed.
+let suspended = false;
 
 function storageGet(key: string): string {
   try {
@@ -738,8 +744,11 @@ function update(patch: Partial<CustomCssState>): void {
   state = { ...state, ...patch };
   // Each source gets a <style> element of its own, so a block the linked
   // file leaves open ends with that file and the user's own CSS still applies.
-  applyToDocument(LINK_STYLE_ID, state.linkCss);
-  applyToDocument(STYLE_ID, withLinkedPrefixes(state.own, state.linkCss));
+  applyToDocument(LINK_STYLE_ID, suspended ? "" : state.linkCss);
+  applyToDocument(
+    STYLE_ID,
+    suspended ? "" : withLinkedPrefixes(state.own, state.linkCss),
+  );
   for (const l of listeners) l();
 }
 
@@ -751,7 +760,7 @@ async function fetchLink(link: string): Promise<string> {
   });
   if (!res.ok) throw new Error(`http-${res.status}`);
   const text = await res.text();
-  if (text.length > MAX_CSS_CHARS) throw new Error("too-large");
+  if (text.length > MAX_LINKED_CSS_CHARS) throw new Error("too-large");
   // a file host's preview page instead of the raw file
   if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("not-css");
   return sanitizeOrThrow(text);
@@ -767,7 +776,7 @@ async function refreshLink(): Promise<void> {
     const css = await fetchLink(link);
     if (seq !== refreshSeq) return;
     // the copy only bridges the next start, so the stylesheet still applies when storage has no room for it
-    storageSet(LINK_CACHE_KEY, css);
+    storageSet(LINK_CACHE_KEY, css.length > MAX_CSS_CHARS ? "" : css);
     update({ linkCss: css, linkStatus: "ok" });
   } catch {
     if (seq !== refreshSeq) return;
@@ -779,6 +788,10 @@ let loaded = false;
 export function loadCustomCss(): void {
   if (loaded) return;
   loaded = true;
+  // We also take nocss typed after a query or fragment the address already has, as in ?lang=de?nocss.
+  suspended =
+    typeof window !== "undefined" &&
+    /[?&]nocss(?=[=&#]|$)/.test(window.location.search + window.location.hash);
   const link = storageGet(LINK_KEY);
   update({
     own: sanitizeCss(storageGet(OWN_KEY)),
@@ -839,6 +852,7 @@ export function setSecondReadingForTests(
 export function resetCustomCssForTests(): void {
   secondReading = refusedIn;
   loaded = false;
+  suspended = false;
   refreshSeq++;
   state = { own: "", link: "", linkCss: "", linkStatus: "none" };
   applyToDocument(LINK_STYLE_ID, "");

@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { NARROW_VIEW_QUERY } from "../../hooks/useMediaQuery";
 import { useMessageJump } from "../../hooks/useMessageJump";
 import {
   isScrolledToBottom,
@@ -75,6 +76,10 @@ const UNREAD_LINE_MARGIN_PX = 48;
 const READ_LINE_LINGER_MS = 4000;
 // The read messages we show above the "New messages" line.
 const UNREAD_CONTEXT_ROWS = 20;
+// How many messages a chat never read loads to reach its first message.
+const NEVER_READ_PAGE_BACK_ROWS = 500;
+// How many missed messages a reconnect loads at most when history is not saved; the line then marks the oldest one we hold.
+const MISSED_PAGE_BACK_ROWS = 500;
 
 type Opening =
   | { step: "marker" }
@@ -86,6 +91,10 @@ type Opening =
       hasGivenUp?: boolean;
       isRejoin?: boolean;
       awaitsRejoinHistory?: boolean;
+      // The newest message we held when the connection came back.
+      missedAfterId?: string;
+      // The missed message we last asked the page before.
+      pagedBackAt?: string;
     };
 
 // Stable empty array — prevents selector from returning a new [] on every render
@@ -171,6 +180,8 @@ export const ChannelMessageList = forwardRef<
     const [isFetchingMore, setIsFetchingMore] = useState(false);
     const isFetchingMoreRef = useRef(false);
     const oldestAtFetchRef = useRef<string | null>(null);
+    // We note the oldest message whose older page is on its way, so a load of the chat that ends while saved history is still read is not taken for that page.
+    const olderPageSentAtRef = useRef<string | null | undefined>(undefined);
     // We remember the oldest row when an older page added nothing, so we ask
     // the server for each older page once.
     // The oldest message id (null for an empty chat) at which the server last
@@ -594,6 +605,9 @@ export const ChannelMessageList = forwardRef<
     const tracksReadMarker = useStore((state) =>
       serverTracksReadMarker(state, serverId),
     );
+    const keepsHistory = useStore(
+      (state) => state.globalSettings.keepHistory !== false,
+    );
     // We keep the marker as it stood on arrival, so the "New messages" line
     // stays put while the chat is read. This also deliberately survives a
     // keep-alive tab switch: resetting it when a hidden list becomes visible
@@ -724,6 +738,7 @@ export const ChannelMessageList = forwardRef<
           hasFetched: false,
           isRejoin: true,
           awaitsRejoinHistory: true,
+          missedAfterId: channelMessages.at(-1)?.id,
         });
     }
     // The server sends its marker after we rejoin, and another client may
@@ -861,6 +876,41 @@ export const ChannelMessageList = forwardRef<
       if ((isWaitingForHistory && !isOverdue) || needsMarkerPage) return;
       const container = messagesContainerRef.current;
       if (!container) return;
+      // A chat never read starts at its first message, so we page back to it until the give-up wait ends while the backlog is short, and a longer one opens on the oldest message we hold with the rest left unread; a refused or empty page or a closed connection brings nothing, so we wait only while a page is on its way.
+      if (
+        opening.after === Number.NEGATIVE_INFINITY &&
+        serverHasMore &&
+        !hasGivenUp &&
+        channelMessages.length < NEVER_READ_PAGE_BACK_ROWS &&
+        (isFetchingMoreRef.current || isWaitingForHistory || loadOlder(false))
+      )
+        return;
+      // Without saved history a reconnect brings only the newest page, so we page back from the first missed message until a page brings nothing new.
+      const missedAt = opening.missedAfterId
+        ? channelMessages.findIndex((m) => m.id === opening.missedAfterId)
+        : -1;
+      const firstMissed =
+        missedAt >= 0 ? channelMessages[missedAt + 1] : undefined;
+      const missedRows = channelMessages.length - missedAt - 1;
+      if (
+        !keepsHistory &&
+        firstMissed &&
+        firstMissed.id !== opening.pagedBackAt &&
+        !isOverdue &&
+        isServerConnected &&
+        historyTarget &&
+        missedRows >= ircClient.chathistoryPageSize(serverId) &&
+        missedRows < MISSED_PAGE_BACK_ROWS
+      ) {
+        setOpening({ ...opening, pagedBackAt: firstMissed.id });
+        ircClient.requestChathistoryBefore(
+          serverId,
+          historyTarget,
+          new Date(messageTime(firstMissed)).toISOString(),
+          { msgid: firstMissed.msgid },
+        );
+        return;
+      }
       const index = channelMessages.findIndex((m) => m.id === firstUnreadId);
       if (index >= 0 && channelMessages.length - index > visibleMessageCount) {
         setVisibleMessageCount(
@@ -878,14 +928,21 @@ export const ChannelMessageList = forwardRef<
         : 0;
       const isLineAtEnd =
         top >= container.scrollHeight - container.clientHeight;
-      // A window loads the rows below the line next, so we wait for them.
-      if (line && isLineAtEnd && isDetached && !isOverdue) return;
+      // The rows below a window's end bring the line or the messages after it, so we ask for them and wait.
+      if ((!line || isLineAtEnd) && isDetached && !isOverdue) {
+        loadNewer();
+        return;
+      }
       setOpening({
         ...opening,
         step: "open",
         hasGivenUp: hasGivenUp && !firstUnreadId,
       });
       if (!line || isLineAtEnd) return;
+      // The line sets the view now, so a row we kept in place for an earlier change lets go.
+      droppedRowsAnchorRef.current = null;
+      // We measured the line with the rows that just landed above it, so the prepend correction skips them.
+      resetWindowTracking();
       container.scrollTop = Math.max(0, top - UNREAD_LINE_MARGIN_PX);
       resizeObserverPrevSHRef.current = container.scrollHeight;
       holdRow(line, { keepsOffset: true });
@@ -902,6 +959,8 @@ export const ChannelMessageList = forwardRef<
       isActive,
       isLoadingHistory,
       needsMarkerPage,
+      isFetchingMore,
+      serverHasMore,
     ]);
 
     // Scroll to bottom on initial mount, unless a saved position was passed in.
@@ -955,14 +1014,17 @@ export const ChannelMessageList = forwardRef<
     useLayoutEffect(() => {
       if (wasLoadingHistoryRef.current && !isLoadingHistory) {
         if (isFetchingMoreRef.current) {
-          // delta correction for scroll position is handled by useLayoutEffect([displayedMessages])
-          isFetchingMoreRef.current = false;
-          setIsFetchingMore(false);
-          if (
-            (channelMessages[0]?.id ?? null) === oldestAtFetchRef.current &&
-            refusedOlderPageRef.current?.oldestId !== oldestAtFetchRef.current
-          )
-            emptyOlderPageAtRef.current = oldestAtFetchRef.current;
+          // A load that ends before our older page is on its way is another load of the chat, so we keep waiting for the page.
+          if (olderPageSentAtRef.current === oldestAtFetchRef.current) {
+            // delta correction for scroll position is handled by useLayoutEffect([displayedMessages])
+            isFetchingMoreRef.current = false;
+            setIsFetchingMore(false);
+            if (
+              (channelMessages[0]?.id ?? null) === oldestAtFetchRef.current &&
+              refusedOlderPageRef.current?.oldestId !== oldestAtFetchRef.current
+            )
+              emptyOlderPageAtRef.current = oldestAtFetchRef.current;
+          }
         } else if (
           !isDetachedRef.current &&
           !isHoldingRef.current &&
@@ -1186,6 +1248,10 @@ export const ChannelMessageList = forwardRef<
       refusedOlderPageRef.current = null;
       isFetchingMoreRef.current = true;
       oldestAtFetchRef.current = oldest?.id ?? null;
+      // Without saved history the request goes out as we ask, while with it we read the saved rows first.
+      olderPageSentAtRef.current = keepsHistory
+        ? undefined
+        : oldestAtFetchRef.current;
       setIsFetchingMore(true);
       const stopFetching = () => {
         isFetchingMoreRef.current = false;
@@ -1203,7 +1269,8 @@ export const ChannelMessageList = forwardRef<
         oldest?.timestamp ? new Date(oldest.timestamp).getTime() : Date.now(),
       )
         .then((isPageComing) => {
-          if (!isPageComing) stopFetching();
+          if (isPageComing) olderPageSentAtRef.current = oldest?.id ?? null;
+          else stopFetching();
         })
         .catch(stopFetching);
       return true;
@@ -1291,7 +1358,7 @@ export const ChannelMessageList = forwardRef<
     // biome-ignore lint/correctness/useExhaustiveDependencies: only scroll when messages change, not when isActive changes
     useEffect(() => {
       if (!isActive || isDetachedRef.current || isHoldingRef.current) return;
-      const isNarrowView = window.matchMedia("(max-width: 768px)").matches;
+      const isNarrowView = window.matchMedia(NARROW_VIEW_QUERY).matches;
       const isChatVisible =
         !isNarrowView || mobileViewActiveColumn === "chatView";
       if (wasAtBottomRef.current && isChatVisible) followNewMessages();

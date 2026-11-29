@@ -6,6 +6,7 @@ import {
   needsHistoryPoll,
 } from "../../../src/lib/historyPoll/historyPollConfig";
 import { muteChat, resetMutesForTests } from "../../../src/lib/mutes";
+import { encodeStoredPassword } from "../../../src/lib/sasl/storedPassword";
 import useStore from "../../../src/store";
 import type { Server, ServerConfig } from "../../../src/types";
 
@@ -83,6 +84,17 @@ describe("history poll config", () => {
       }),
     ]);
     expect(config?.strings.channelTitle).toBe("{sender} in {target}");
+  });
+
+  it("carries a password in any script as typed", () => {
+    const config = historyPollConfigFor(
+      [server({ persistenceEffective: "ON" })],
+      [saved({ saslPassword: encodeStoredPassword("пароль€") })],
+      settings(),
+      live(),
+      1000,
+    );
+    expect(config?.servers[0].password).toBe("пароль€");
   });
 
   it("carries the mutes by chat name", () => {

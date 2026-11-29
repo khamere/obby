@@ -99,4 +99,19 @@ describe("StartPrivateChatRow", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(openPrivateChat).toHaveBeenCalledWith(SID, "zed");
   });
+
+  it.each([
+    ["a space", "zed hello"],
+    ["a comma", "zed,amy"],
+  ])("opens no chat for a nick with %s and says why", (_, nick) => {
+    const input = open();
+    fireEvent.change(input, { target: { value: nick } });
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(openPrivateChat).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Use a name without spaces or commas",
+    );
+    expect(input).toHaveAttribute("aria-invalid", "true");
+  });
 });

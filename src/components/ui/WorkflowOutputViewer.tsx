@@ -67,7 +67,12 @@ export const WorkflowOutputViewer: React.FC<WorkflowOutputViewerProps> = ({
           )}
           <CopyButton getText={() => raw} label={t`Copy output`} />
         </div>
-        <div className="code-panel p-3 overflow-auto max-h-[60vh]">
+        {/* We make the panel a Tab stop so a keyboard can scroll long output. */}
+        <section
+          aria-label={title}
+          tabIndex={0}
+          className="code-panel p-3 overflow-auto max-h-[60vh]"
+        >
           {isTree ? (
             <JsonTree
               key={isAllOpen ? "all" : "top"}
@@ -79,7 +84,7 @@ export const WorkflowOutputViewer: React.FC<WorkflowOutputViewerProps> = ({
           ) : (
             <StepContentView content={content} />
           )}
-        </div>
+        </section>
       </div>
     </BaseModal>
   );

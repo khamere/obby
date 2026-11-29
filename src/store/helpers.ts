@@ -157,7 +157,7 @@ export function isServerConnecting(server: Server | undefined): boolean {
 export function normalizeHost(host: string): string {
   if (host.includes("://")) {
     // Extract hostname from URL format
-    const withoutProtocol = host.replace(/^(irc|ircs|wss):\/\//, "");
+    const withoutProtocol = host.replace(/^(irc|ircs|wss|ws):\/\//, "");
     return withoutProtocol.split(":")[0]; // Get just hostname, strip port if present
   }
   return host;

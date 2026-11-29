@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { v4 as uuidv4 } from "uuid";
 import type { StoreApi } from "zustand";
+import { base64EncodeUtf8 } from "../../lib/base64";
 import ircClient from "../../lib/ircClient";
 import {
   type ScramState,
@@ -9,6 +10,7 @@ import {
   scramStart,
   scramVerifyServerFinal,
 } from "../../lib/sasl/scram";
+import { decodeStoredPassword } from "../../lib/sasl/storedPassword";
 import {
   b64StdDecode,
   bytesToB64Std,
@@ -126,7 +128,9 @@ function loadCreds(
   const user = serv.saslAccountName?.length
     ? serv.saslAccountName
     : serv.nickname;
-  const pass = serv.saslPassword ? atob(serv.saslPassword) : undefined;
+  const pass = serv.saslPassword
+    ? decodeStoredPassword(serv.saslPassword)
+    : undefined;
   // EXTERNAL has no password -- the TLS cert is the proof.
   if (!user || (serv.saslMechanism !== "EXTERNAL" && !pass)) return null;
   const available = ircClient.getSaslMechanisms(serverId);
@@ -244,7 +248,9 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
     const username = serv.saslAccountName?.length
       ? serv.saslAccountName
       : serv.nickname;
-    const password = serv.saslPassword ? atob(serv.saslPassword) : undefined;
+    const password = serv.saslPassword
+      ? decodeStoredPassword(serv.saslPassword)
+      : undefined;
 
     // Stash OAuth context on the session so the 2FA-REQUIRED handler
     // can autopilot the step-up without us having to re-read storage.
@@ -429,7 +435,10 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
           // a challenge JSON in the next AUTHENTICATE message.
           const hello = JSON.stringify({ username: session.username });
           session.step = 1;
-          ircClient.sendRaw(serverId, `AUTHENTICATE ${btoa(hello)}`);
+          ircClient.sendRaw(
+            serverId,
+            `AUTHENTICATE ${base64EncodeUtf8(hello)}`,
+          );
           return;
         }
         if (session.step === 1) {
@@ -658,25 +667,6 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
       }
     }
 
-    const pendingReg = state.pendingRegistration;
-    if (pendingReg && pendingReg.serverId === serverId) {
-      preventCapEnd = true;
-      if (server?.capabilities?.includes("draft/account-registration")) {
-        store
-          .getState()
-          .registerAccount(
-            serverId,
-            pendingReg.account,
-            pendingReg.email,
-            pendingReg.password,
-          );
-        store.setState({ pendingRegistration: null });
-      } else {
-        store.setState({ pendingRegistration: null });
-        preventCapEnd = false;
-      }
-    }
-
     if (state.ui.linkSecurityWarnings.some((w) => w.serverId === serverId)) {
       preventCapEnd = true;
     }
@@ -739,6 +729,18 @@ export function registerAuthHandlers(store: StoreApi<AppState>): void {
     patchServer(serverId, () => ({
       nickClaim: { ...claim, stage: "verify", failure: undefined },
     }));
+  });
+  // Servers register only the nick a client holds, so we send the account
+  // asked for when adding the server once the server has welcomed us.
+  ircClient.on("ready", ({ serverId }) => {
+    const pending = store.getState().pendingRegistration;
+    if (pending?.serverId !== serverId) return;
+    store.setState({ pendingRegistration: null });
+    if (!ircClient.hasCapability(serverId, "draft/account-registration"))
+      return;
+    store
+      .getState()
+      .claimNick(serverId, pending.account, pending.email, pending.password);
   });
   // The server logs us in after REGISTER or VERIFY succeeds, so we save the
   // login only once it has accepted the account.
