@@ -6,7 +6,13 @@ import { botPriority } from "../../lib/botPriority";
 import { formatOptions, getClientCommands } from "../../lib/clientCommands";
 import type { ResolvedShortcode } from "../../lib/customEmoji";
 import { rankEmojis } from "../../lib/emojiSearch";
-import type { BotCommandOption, Channel, Server, User } from "../../types";
+import type {
+  BotCommandOption,
+  Channel,
+  Message,
+  Server,
+  User,
+} from "../../types";
 
 const MAX_EMOJIS = 10;
 const MAX_SLASH_COMMANDS = 10;
@@ -14,7 +20,67 @@ const CYCLE_KEYS = ["Tab"];
 const SLASH_ACCEPT_KEYS = ["Tab", "Enter"];
 const EMOJI_CLOSE_KEYS = ["Escape", " "];
 
-export function nickProvider(users: readonly User[]): CompletionProvider<User> {
+// Someone who writes through a bridge bot and so has no nick in the channel.
+export interface BridgedSender {
+  name: string;
+  via: string;
+}
+
+export type NickCandidate = User & { bridgedVia?: string };
+
+export const NO_BRIDGED_SENDERS: readonly BridgedSender[] = [];
+const MAX_BRIDGED_SENDERS = 50;
+
+// We read the names off the chat's loaded lines, newest first, so the people
+// talking now are the ones we offer.
+export function bridgedSenders(
+  messages: readonly Message[],
+  limit = MAX_BRIDGED_SENDERS,
+): readonly BridgedSender[] {
+  const found: BridgedSender[] = [];
+  const seen = new Set<string>();
+  for (let i = messages.length - 1; i >= 0 && found.length < limit; i--) {
+    const { userId, bridgedVia, displayNick } = messages[i];
+    // A name that starts with "/" would be sent as a command at the start of a line.
+    if (!bridgedVia || displayNick || userId.startsWith("/")) continue;
+    const key = userId.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    found.push({ name: userId, via: bridgedVia });
+  }
+  return found.length > 0 ? found : NO_BRIDGED_SENDERS;
+}
+
+export function ViaLabel({ via }: { via: string }) {
+  return (
+    <span className="row-meta shrink-0 max-w-[50%] truncate">
+      <Trans>via {via}</Trans>
+    </span>
+  );
+}
+
+function byUsername(a: User, b: User): number {
+  return a.username.toLowerCase().localeCompare(b.username.toLowerCase());
+}
+
+export function nickProvider(
+  users: readonly User[],
+  bridged: readonly BridgedSender[] = NO_BRIDGED_SENDERS,
+): CompletionProvider<NickCandidate> {
+  let webNames: NickCandidate[] = [];
+  if (bridged.length > 0) {
+    // A member's own row stands for a bridged name spelled the same.
+    const memberNicks = new Set(users.map((u) => u.username.toLowerCase()));
+    webNames = bridged
+      .filter(({ name }) => !memberNicks.has(name.toLowerCase()))
+      .map(({ name, via }) => ({
+        id: `bridged:${name.toLowerCase()}`,
+        username: name,
+        isOnline: false,
+        bridgedVia: via,
+      }))
+      .sort(byUsername);
+  }
   return {
     title: <Trans>Members</Trans>,
     manual: true,
@@ -28,14 +94,12 @@ export function nickProvider(users: readonly User[]): CompletionProvider<User> {
     },
     getItems: (query) => {
       const needle = query.toLowerCase();
-      return users
-        .filter((user) => {
-          const name = user.username.toLowerCase();
-          return name.startsWith(needle) && name !== needle;
-        })
-        .sort((a, b) =>
-          a.username.toLowerCase().localeCompare(b.username.toLowerCase()),
-        );
+      const isOffered = (user: User) => {
+        const name = user.username.toLowerCase();
+        return name.startsWith(needle) && name !== needle;
+      };
+      const members: NickCandidate[] = users.filter(isOffered).sort(byUsername);
+      return members.concat(webNames.filter(isOffered));
     },
     getKey: (user) => user.id,
     renderItem: (user) => (
@@ -44,6 +108,7 @@ export function nickProvider(users: readonly User[]): CompletionProvider<User> {
           {user.username.charAt(0).toUpperCase()}
         </span>
         <span className="flex-1 min-w-0 truncate">{user.username}</span>
+        {user.bridgedVia && <ViaLabel via={user.bridgedVia} />}
         {user.isOnline && (
           <span className="w-2 h-2 rounded-full bg-discord-green shrink-0" />
         )}

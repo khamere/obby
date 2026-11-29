@@ -6,14 +6,15 @@ import { GiGlassShot } from "react-icons/gi";
 import { useLongPress } from "../../hooks/useLongPress";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
-import { isServerMuted, useMutes } from "../../lib/mutes";
+import { useMutes } from "../../lib/mutes";
 import { networkHost } from "../../lib/networkHost";
 import { serverDisplayName } from "../../lib/serverDisplayName";
-import { serverHasUnreadMention } from "../../lib/unreadMentions";
+import { serverUnread, unreadLevel } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import { isServerConnecting } from "../../store/helpers";
 import type { Server } from "../../types";
 import ServerBottomSheet from "../mobile/ServerBottomSheet";
+import ServerRowMenu from "./ServerRowMenu";
 
 const DEFAULT_ACCENT = "#fcd34d";
 
@@ -78,15 +79,19 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
     sortedChildren.some((c) => c.id === selectedServerId);
 
   useMutes(); // re-render when mutes change
-  const hasGroupMentions = [control, ...sortedChildren].some(
-    (s) => !isServerMuted(s.id) && serverHasUnreadMention(s),
+  const groupShown = [control, ...sortedChildren].map(serverUnread);
+  const groupLevel = unreadLevel(
+    groupShown.reduce((sum, s) => sum + s.unread, 0),
+    groupShown.reduce((sum, s) => sum + s.mentions, 0),
   );
+  const hasGroupMentions = groupLevel === "mention";
 
   const dividerColor = hexWithAlpha(accent, 0.2);
 
   return (
     <div
       className="obby-bouncer-group relative w-12 rounded-2xl flex flex-col items-center py-2 px-1 gap-1.5 bg-discord-dark-400 transition-all duration-300 group/pill"
+      data-unread={groupLevel === "none" ? undefined : groupLevel}
       style={{
         boxShadow: `inset 3px 0 0 0 ${hexWithAlpha(accent, isAnyMemberSelected ? 1 : 0.55)}`,
       }}
@@ -128,6 +133,10 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
 
       {hasGroupMentions && !isAnyMemberSelected && (
         <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-discord-dark-600 pointer-events-none" />
+      )}
+
+      {groupLevel === "unread" && !isAnyMemberSelected && (
+        <div className="obby-server-unread-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600 pointer-events-none" />
       )}
 
       <button
@@ -178,6 +187,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
 }) => {
   const { t } = useLingui();
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const network = useStore((s) =>
     server.bouncerServerId && server.bouncerNetid
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
@@ -198,8 +208,10 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
   );
 
   useMutes(); // re-render when mutes change
-  const hasMentions =
-    !isServerMuted(server.id) && serverHasUnreadMention(server);
+  const shown = serverUnread(server);
+  const level = unreadLevel(shown.unread, shown.mentions);
+  const hasMentions = level === "mention";
+  const canMarkRead = level !== "none";
 
   const handleLongPress = useCallback(() => {
     if (isSelected) setBottomSheetOpen(true);
@@ -242,6 +254,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
         `}
         style={selectedRingStyle}
         data-selected={isSelected}
+        data-unread={level === "none" ? undefined : level}
         data-network-host={host || undefined}
         title={label}
         role="button"
@@ -258,7 +271,12 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
           }
         }}
         onClick={handleClick}
-        onContextMenu={isTouchDevice ? (e) => e.preventDefault() : undefined}
+        onContextMenu={(e) => {
+          if (isTouchDevice) return e.preventDefault();
+          if (!canMarkRead) return;
+          e.preventDefault();
+          setMenuAnchor(e.currentTarget);
+        }}
         {...(isTouchDevice
           ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }
           : {})}
@@ -328,6 +346,10 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
           <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-red-500 rounded-full border-[1.5px] border-discord-dark-600" />
         )}
 
+        {level === "unread" && !isSelected && (
+          <div className="obby-server-unread-dot absolute bottom-0 right-0 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600" />
+        )}
+
         {isSelected && !isTouchDevice && (
           <div className="absolute -bottom-1 -right-2 flex space-x-1 group-hover:opacity-100 opacity-0 transition-opacity duration-200 z-20">
             <button
@@ -360,11 +382,24 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
         </div>
       </div>
 
+      {!isTouchDevice && (
+        <ServerRowMenu
+          serverId={server.id}
+          anchor={menuAnchor}
+          onClose={() => setMenuAnchor(null)}
+        />
+      )}
+
       {isTouchDevice && (
         <ServerBottomSheet
           isOpen={bottomSheetOpen}
           onClose={() => setBottomSheetOpen(false)}
           serverName={displayName}
+          onMarkRead={
+            canMarkRead
+              ? () => useStore.getState().markAllRead(server.id)
+              : undefined
+          }
           onEdit={onEdit}
           onDisconnect={onDelete}
           isBouncerNetwork={!isControl}
