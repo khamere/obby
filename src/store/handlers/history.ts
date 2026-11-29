@@ -108,6 +108,10 @@ type PendingRequest =
 
 const recorders = new Map<string, HistoryRecorder>();
 const pendingRequests = new Map<string, PendingRequest[]>();
+// A page can settle after a newer reply for the same chat has come, and its
+// offer of older history would undo the newer one's, so each reply takes a
+// number on arrival and only the newest one sets the offer.
+const pageTickets = new Map<string, number>();
 // Servers whose history pages carry no msgids (soju's file store). The
 // recorder cannot match such lines back by msgid, so it saves none of them,
 // and an older channel page fetched for the disk would never show. Those
@@ -764,6 +768,15 @@ async function saveHistoryPage(
   const request = pendingRequests
     .get(conversationKey(serverId, target))
     ?.shift();
+  const isEdgePage =
+    request !== undefined &&
+    request.kind !== "latest" &&
+    request.fill?.isEdgeMillisecond === true;
+  const ticket = isEdgePage
+    ? undefined
+    : (pageTickets.get(conversationKey(serverId, target)) ?? 0) + 1;
+  if (ticket !== undefined)
+    pageTickets.set(conversationKey(serverId, target), ticket);
   if (
     request &&
     request.kind !== "latest" &&
@@ -990,6 +1003,7 @@ async function saveHistoryPage(
     )
       return;
   }
+  if (pageTickets.get(conversationKey(serverId, target)) !== ticket) return;
   await refreshHasMore(store, serverId, target, page.size > 0);
 }
 

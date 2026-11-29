@@ -533,6 +533,33 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
     });
   });
 
+  describe("an empty older page that comes right after a full one", () => {
+    it("keeps the private chat off older history once the empty page lands", async () => {
+      const w = await boot({ refs: "timestamp" });
+      const socket = (
+        w.ircClient as unknown as {
+          sockets: Map<string, { send: (raw: string) => void }>;
+        }
+      ).sockets.get(SERVER);
+      if (socket) socket.send = (raw) => w.sent.push(raw.trim());
+      await w.history.loadOlderMessages(w.useStore, SERVER, "bob", timeOf(90));
+      await w.history.loadOlderMessages(w.useStore, SERVER, "bob", timeOf(40));
+      expect(w.requests("BEFORE")).toHaveLength(2);
+      const offers: (boolean | undefined)[] = [];
+      const stop = w.useStore.subscribe((state) => {
+        const offer = state.servers[0].privateChats?.[0].hasMoreHistory;
+        if (offer !== offers.at(-1)) offers.push(offer);
+      });
+
+      w.feed(...w.page(range(40, 89), "bob"), ...w.page([], "bob"));
+      await sleep(200);
+      stop();
+
+      expect(offers.at(-1)).toBe(false);
+      expect(offers.slice(offers.indexOf(false))).toEqual([false]);
+    });
+  });
+
   describe("a newest page at the message cap", () => {
     it.each([
       ["#chan", KEY, "chan-1"],
