@@ -170,6 +170,8 @@ export function historyPagePlace(
   const [request] =
     pendingRequests.get(conversationKey(serverId, target)) ?? [];
   if (request?.kind === "latest") return "newest";
+  if (request?.kind === "after" && request.fill?.isEdgeMillisecond)
+    return "millisecondStart";
   return request?.kind === "before" && request.msgid
     ? { before: request.msgid }
     : undefined;
@@ -206,18 +208,13 @@ function requestPageBefore(
   fill: GapFill | undefined,
   showLoading = true,
   msgid?: string,
+  limit?: number,
 ): boolean {
   if (fill?.gap && isGapBeingFilled(serverId, target, fill.gap.id))
     return false;
-  const isCut =
-    !fill?.isEdgeMillisecond && cutsMillisecond(serverId, target, before);
-  const edgeFill = (): GapFill => ({
-    isDiskOnly: fill?.isDiskOnly,
-    isEdgeMillisecond: true,
-  });
-  // The lines missing at the edge are the oldest of its millisecond, so the start of it lands before the page is read and its end, which only a long burst reaches, after.
-  if (isCut)
-    requestPageAfter(serverId, target, "AFTER", before - 1, edgeFill());
+  // The lines missing at the edge are the oldest of its millisecond, so in an open chat the start of it lands before the page is read.
+  if (!fill?.isEdgeMillisecond && cutsMillisecond(serverId, target, before))
+    requestMillisecond(serverId, target, before, fill?.isDiskOnly);
   nextGapFill = fill;
   nextMsgidTime = msgid === undefined ? undefined : before;
   nextBefore = before;
@@ -225,13 +222,11 @@ function requestPageBefore(
     serverId,
     target,
     new Date(before).toISOString(),
-    { showLoading, isDiskOnly: fill?.isDiskOnly, msgid },
+    { showLoading, isDiskOnly: fill?.isDiskOnly, msgid, limit },
   );
   nextGapFill = undefined;
   nextMsgidTime = undefined;
   nextBefore = undefined;
-  if (isCut && isSent)
-    requestPageBefore(serverId, target, before + 1, edgeFill(), false);
   return isSent;
 }
 
@@ -242,6 +237,7 @@ function requestPageAfter(
   time: number,
   fill: GapFill | undefined,
   msgid?: string,
+  limit?: number,
 ): boolean {
   nextGapFill = fill;
   nextMsgidTime = msgid === undefined ? undefined : time;
@@ -250,7 +246,7 @@ function requestPageAfter(
     target,
     subcommand,
     new Date(time).toISOString(),
-    { isDiskOnly: subcommand === "AFTER", msgid },
+    { isDiskOnly: subcommand === "AFTER", msgid, limit },
   );
   nextGapFill = undefined;
   nextMsgidTime = undefined;
@@ -273,22 +269,116 @@ function cutsMillisecond(serverId: string, target: string, time: number) {
   );
 }
 
+let edgeRequestCount = 0;
+
+// Servers throttle CHATHISTORY, so a chat in the background asks for the
+// pages of an edge millisecond in the paced queue with its gap fill.
+function sendEdgeRequest(
+  serverId: string,
+  target: string,
+  send: () => boolean,
+  onUnsent: () => void,
+) {
+  const sendOrSettle = () => {
+    if (!send()) onUnsent();
+  };
+  if (
+    !registeredStore ||
+    isOpenChat(registeredStore.getState(), serverId, target)
+  )
+    sendOrSettle();
+  else
+    sendPaced(
+      serverId,
+      `${gapFillKey(target)}\nedge${++edgeRequestCount}`,
+      sendOrSettle,
+    );
+}
+
+const sharesLine = (a: HistoryPage, b: HistoryPage | undefined) =>
+  !!b && a.msgids.some((msgid) => b.msgids.includes(msgid));
+
+// No time names a line inside a millisecond, so we ask for one from its start,
+// and while that page stays inside it from its end for as many lines. Pages
+// that do not meet leave lines between them, which a page of the most lines
+// the server sends may still reach from the start, and lines that none reaches
+// are marked as possibly missing.
 function requestMillisecond(
   serverId: string,
   target: string,
   time: number,
-  fill: () => GapFill,
-): boolean {
-  const fromStart = requestPageAfter(
-    serverId,
-    target,
-    "AFTER",
-    time - 1,
-    fill(),
+  isDiskOnly: boolean | undefined,
+  onDone: () => void = () => {},
+) {
+  const fill = (next: (page: HistoryPage) => void): GapFill => ({
+    isDiskOnly,
+    isEdgeMillisecond: true,
+    onSettled: (isSaved, page) => {
+      if (isSaved && page && page.size > 0) next(page);
+      else onDone();
+    },
+  });
+  const send = (request: () => boolean) =>
+    sendEdgeRequest(serverId, target, request, onDone);
+  const mostLines = ircClient.chathistoryMostLines(serverId);
+  const askMoreOrMark = (limit: number, end: HistoryPage) => {
+    if (limit < mostLines) send(() => fromStart(mostLines, end));
+    else void markMillisecondMissing(serverId, target, time).finally(onDone);
+  };
+  const fromStart = (limit: number, end?: HistoryPage) =>
+    requestPageAfter(
+      serverId,
+      target,
+      "AFTER",
+      time - 1,
+      fill((start) => {
+        if ((start.newest ?? time) > time || sharesLine(start, end)) onDone();
+        else if (!end) send(() => fromEnd(start, limit));
+        else askMoreOrMark(limit, end);
+      }),
+      undefined,
+      limit,
+    );
+  const fromEnd = (start: HistoryPage, limit: number) =>
+    requestPageBefore(
+      serverId,
+      target,
+      time + 1,
+      fill((end) => {
+        if ((end.oldest ?? time) < time || sharesLine(start, end)) onDone();
+        else askMoreOrMark(limit, end);
+      }),
+      false,
+      undefined,
+      start.size,
+    );
+  send(() => fromStart(ircClient.chathistoryPageSize(serverId, true)));
+}
+
+// The lines of a millisecond that no page reaches stay missing, so we record them as lost.
+async function markMillisecondMissing(
+  serverId: string,
+  target: string,
+  time: number,
+) {
+  const lower = target.toLowerCase();
+  await addGap({
+    server: serverId,
+    target: lower,
+    from: time - 1,
+    to: time,
+    lost: true,
+  });
+  const gap = (await gapsFor(serverId, lower)).find(
+    (saved) => saved.lost && saved.from < time && saved.to >= time,
   );
-  return (
-    requestPageBefore(serverId, target, time + 1, fill(), false) && fromStart
-  );
+  const store = registeredStore;
+  const conversation = store && findConversation(store, serverId, target);
+  if (!store || !conversation || !gap) return;
+  // The marker sorts in among the lines of that millisecond, so it shows only where they do.
+  const shown = store.getState().messages[conversation.key] ?? [];
+  if (shown.some((message) => messageTime(message) === time))
+    showMissingMarker(store, serverId, conversation.channelId, gap);
 }
 
 async function heldLinesAt(serverId: string, target: string, time: number) {
@@ -304,24 +394,11 @@ function fetchMillisecond(
   isDiskOnly: boolean | undefined,
 ): Promise<void> {
   return new Promise((resolve) => {
-    let pagesLeft = 2;
-    const done = () => {
+    const timer = window.setTimeout(resolve, SEARCH_FILL_TIMEOUT_MS);
+    requestMillisecond(serverId, target, time, isDiskOnly, () => {
       window.clearTimeout(timer);
       resolve();
-    };
-    const timer = window.setTimeout(done, SEARCH_FILL_TIMEOUT_MS);
-    const settle = () => {
-      pagesLeft -= 1;
-      if (pagesLeft === 0) done();
-    };
-    if (
-      !requestMillisecond(serverId, target, time, () => ({
-        isDiskOnly,
-        isEdgeMillisecond: true,
-        onSettled: settle,
-      }))
-    )
-      done();
+    });
   });
 }
 
@@ -1809,16 +1886,16 @@ function fetchForwardToDisk(
     if (forwardFetches.get(key) !== fetch) return false;
     if (isGapBeingFilled(serverId, target, current.id)) return false;
     const from = Math.max(time, current.from);
-    // A window shows part of the rows we saved, so we count the saved ones in the millisecond the page starts from.
+    // A window shows part of the rows we saved, so we count the saved ones in the millisecond the page starts from, and fetch that millisecond whole before the page after it, which the window reads on from.
     if (
       pagesByTimeWithMsgids(serverId) &&
       (await heldLinesAt(serverId, target, from)) > 1 &&
       forwardFetches.get(key) === fetch
-    )
-      requestMillisecond(serverId, target, from, () => ({
-        isDiskOnly: true,
-        isEdgeMillisecond: true,
-      }));
+    ) {
+      await fetchMillisecond(serverId, target, from, true);
+      if (forwardFetches.get(key) !== fetch) return false;
+      if (isGapBeingFilled(serverId, target, current.id)) return false;
+    }
     const page = fetchPageToDisk(serverId, target, "AFTER", from, current);
     markSent();
     return page;

@@ -40,9 +40,12 @@ type World = {
 async function boot({
   refs,
   keepHistory = true,
+  limit = PAGE,
 }: {
   refs?: string;
   keepHistory?: boolean;
+  // The most lines the server sends in one page.
+  limit?: number;
 } = {}) {
   timeOf = (index) => BASE + index * 1000;
   globalThis.indexedDB = new IDBFactory();
@@ -134,7 +137,7 @@ async function boot({
       .split(" ")
       .filter((ref) => ref !== "*")
       .map((ref) => ref.split("=") as [string, string]);
-    const picked = pick(subcommand, parsed, Number(asked));
+    const picked = pick(subcommand, parsed, Math.min(Number(asked), limit));
     setTimeout(() => feed(...page(picked, target)), 0);
   };
   client.sockets.set(SERVER, {
@@ -185,7 +188,7 @@ async function boot({
       }) as unknown as AppState,
   );
   feed(
-    `:irc.test 005 tester CHATHISTORY=${PAGE}${refs ? ` MSGREFTYPES=${refs}` : ""} :are supported by this server`,
+    `:irc.test 005 tester CHATHISTORY=${limit}${refs ? ` MSGREFTYPES=${refs}` : ""} :are supported by this server`,
   );
 
   const shown = (key = KEY) =>
@@ -200,6 +203,20 @@ async function boot({
     sent.filter((raw) => raw.startsWith(`CHATHISTORY ${subcommand} `));
   const saved = async () =>
     (await db.newestEventRows(SERVER, "#chan", 5000)).map((row) => row.msgid);
+  // The reader opens the chat, which then sends its requests unpaced.
+  const open = (chatId = "chan-1") =>
+    useStore.setState((state) => ({
+      ui: {
+        ...state.ui,
+        perServerSelections: {
+          ...state.ui.perServerSelections,
+          [SERVER]:
+            chatId === "chan-1"
+              ? { selectedChannelId: chatId, selectedPrivateChatId: null }
+              : { selectedChannelId: null, selectedPrivateChatId: chatId },
+        },
+      },
+    }));
 
   return {
     useStore,
@@ -215,6 +232,7 @@ async function boot({
     chat,
     requests,
     saved,
+    open,
   };
 }
 
@@ -487,6 +505,7 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
         expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1),
       );
 
+      w.open();
       await w.history.showMessagesFromReadMarker(
         w.useStore,
         SERVER,
@@ -508,6 +527,87 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
 
       await vi.waitFor(async () =>
         expect(await w.saved()).toEqual(ids(0, 259)),
+      );
+    });
+  });
+
+  describe("a millisecond of more lines than two fill pages hold on a server that pages by time only", () => {
+    // The chat shows lines 0 to 25 and keeps them while the server gets lines up to 599, of which lines from `burstFrom` on share one millisecond, and the newest page fills the gap in the background.
+    async function openedOnMarkerThenPresent(burstFrom: number, limit: number) {
+      const w = await boot({ refs: "timestamp", limit });
+      timeOf = (index) => BASE + Math.min(index, burstFrom) * 1000;
+      w.world.has = range(0, 25);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 25)));
+      w.world.has = range(0, 599);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).not.toEqual([]),
+      );
+      await vi.waitFor(
+        async () =>
+          expect(
+            (await w.db.gapsFor(SERVER, "#chan")).filter((gap) => !gap.lost),
+          ).toEqual([]),
+        PACED_FILL,
+      );
+      await sleep(1500);
+
+      w.open();
+      await w.history.showMessagesFromReadMarker(
+        w.useStore,
+        SERVER,
+        "#chan",
+        timeOf(20),
+      );
+      w.history.showPresent(w.useStore, SERVER, "#chan");
+      for (let step = 0; step < 40; step++) {
+        const [oldest] = w.useStore.getState().messages[KEY] ?? [];
+        if (!w.chat()?.hasMoreHistory || !oldest) break;
+        await w.history.loadOlderMessages(
+          w.useStore,
+          SERVER,
+          "#chan",
+          oldest.timestamp.getTime(),
+        );
+        await sleep(100);
+      }
+      return w;
+    }
+
+    it.each([
+      [314, "both fill pages"],
+      [100, "a page of the most lines the server sends"],
+    ])(
+      "shows and saves every line in order when the burst starts at line %i and needs %s",
+      async (burstFrom) => {
+        const w = await openedOnMarkerThenPresent(burstFrom, 1000);
+
+        await vi.waitFor(async () =>
+          expect(await w.saved()).toEqual(ids(0, 599)),
+        );
+        await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 599)));
+      },
+    );
+
+    it("marks the lines it cannot reach as possibly missing", async () => {
+      const w = await openedOnMarkerThenPresent(314, PAGE);
+
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toContainEqual(
+          expect.objectContaining({
+            from: timeOf(314) - 1,
+            to: timeOf(314),
+            lost: true,
+          }),
+        ),
+      );
+      await vi.waitFor(() =>
+        expect(
+          (w.useStore.getState().messages[KEY] ?? []).some(
+            (message) => message.tags?.["obby-local"] === "gap",
+          ),
+        ).toBe(true),
       );
     });
   });
@@ -655,17 +755,13 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
       const send = socket?.send;
       if (socket && send)
         socket.send = (raw) => {
-          if (raw.startsWith(`CHATHISTORY BEFORE bob timestamp=${iso(0)}`)) {
+          if (!raw.startsWith("CHATHISTORY AFTER bob")) {
             send(raw);
             return;
           }
-          if (!raw.startsWith("CHATHISTORY BEFORE bob")) {
-            send(raw);
-            return;
-          }
-          // The server answers the request from the millisecond's end late.
+          // The server answers the request from the millisecond's start late.
           w.sent.push(raw.trim());
-          setTimeout(() => w.feed(...w.page(range(0, 11), "bob")), 150);
+          setTimeout(() => w.feed(...w.page(range(0, 49), "bob")), 150);
         };
 
       for (let step = 0; step < 3; step++) {
@@ -682,7 +778,8 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
 
       expect(w.shown(PM_KEY)).toEqual(ids(0, 59));
       expect(w.chat(PM_KEY)?.hasMoreHistory).toBe(false);
-      expect(w.requests("BEFORE")).toHaveLength(2);
+      expect(w.requests("BEFORE")).toHaveLength(1);
+      expect(w.requests("AFTER")).toHaveLength(1);
     });
   });
 

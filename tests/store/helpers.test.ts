@@ -394,6 +394,17 @@ describe("mergeHistoryPage", () => {
     ).toEqual(["m0", "m1", "m2", "m3", "m4", "m5", "m6"]);
   });
 
+  it("puts a page that starts its millisecond ahead of the later lines we hold there", () => {
+    const existing = [said("m0", 500), said("m4", 1000), said("m5", 1000)];
+    const page = [said("m1", 1000), said("m2", 1000)];
+
+    expect(
+      mergeHistoryPage(existing, page, "millisecondStart").merged.map(
+        (m) => m.msgid,
+      ),
+    ).toEqual(["m0", "m1", "m2", "m4", "m5"]);
+  });
+
   it("keeps our lines ahead of a page of one millisecond that repeats the lines behind them", () => {
     const existing = ["m0", "m1", "m2", "m3"].map((msgid) => said(msgid, 1000));
     const page = [said("m2", 1000), said("m3", 1000), said("m4", 1000)];

@@ -69,6 +69,8 @@ function generateDeterministicId(serverId: string, name: string): string {
 const CHATHISTORY_PAGE_SIZE = 50;
 // Servers throttle CHATHISTORY, so pages we only save cover several steps each.
 const CHATHISTORY_DISK_PAGE_SIZE = 200;
+// The most lines we ask for in one page, whatever more a server allows.
+const CHATHISTORY_MOST_LINES = 1000;
 // A lone carriage return ends a line for the server too, so text we send is cut at every kind of break.
 export const LINE_BREAK = /\r\n?|\n/;
 const PING_INTERVAL_MS = 30_000;
@@ -1822,7 +1824,13 @@ export class IRCClient implements IRCClientContext {
       showLoading = true,
       isDiskOnly = false,
       msgid,
-    }: { showLoading?: boolean; isDiskOnly?: boolean; msgid?: string } = {},
+      limit,
+    }: {
+      showLoading?: boolean;
+      isDiskOnly?: boolean;
+      msgid?: string;
+      limit?: number;
+    } = {},
   ): boolean {
     const server = this.servers.get(serverId);
     if (!server?.capabilities?.includes("draft/chathistory")) return false;
@@ -1838,7 +1846,7 @@ export class IRCClient implements IRCClientContext {
       });
     this.sendRaw(
       serverId,
-      `CHATHISTORY BEFORE ${channelName} ${this.historyReference(serverId, beforeTimestamp, msgid)} ${this.chathistoryPageSize(serverId, isDiskOnly)}`,
+      `CHATHISTORY BEFORE ${channelName} ${this.historyReference(serverId, beforeTimestamp, msgid)} ${limit ?? this.chathistoryPageSize(serverId, isDiskOnly)}`,
     );
     return true;
   }
@@ -1851,14 +1859,15 @@ export class IRCClient implements IRCClientContext {
     {
       isDiskOnly = false,
       msgid,
-    }: { isDiskOnly?: boolean; msgid?: string } = {},
+      limit,
+    }: { isDiskOnly?: boolean; msgid?: string; limit?: number } = {},
   ): boolean {
     const server = this.servers.get(serverId);
     if (!server?.capabilities?.includes("draft/chathistory")) return false;
     if (server.isBouncerControl) return false;
     this.sendRaw(
       serverId,
-      `CHATHISTORY ${subcommand} ${target} ${this.historyReference(serverId, timestamp, msgid)} ${this.chathistoryPageSize(serverId, isDiskOnly)}`,
+      `CHATHISTORY ${subcommand} ${target} ${this.historyReference(serverId, timestamp, msgid)} ${limit ?? this.chathistoryPageSize(serverId, isDiskOnly)}`,
     );
     return true;
   }
@@ -1947,6 +1956,16 @@ export class IRCClient implements IRCClientContext {
       isDiskOnly ? CHATHISTORY_DISK_PAGE_SIZE : CHATHISTORY_PAGE_SIZE,
       advertised,
     );
+  }
+
+  // The most lines one page of this server can hold.
+  chathistoryMostLines(serverId: string): number {
+    const advertised = Number(
+      this.isupportValues.get(serverId)?.get("CHATHISTORY"),
+    );
+    return advertised > 0
+      ? Math.min(advertised, CHATHISTORY_MOST_LINES)
+      : CHATHISTORY_PAGE_SIZE;
   }
 
   chantypes(serverId: string): string {
