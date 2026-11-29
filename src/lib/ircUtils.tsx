@@ -36,6 +36,15 @@ export function chantypesOf(isupport: Map<string, string> | undefined): string {
   return isupport?.get("CHANTYPES") || KNOWN_CHANTYPES;
 }
 
+// The rank signs servers commonly accept before a channel name. We use them
+// while the server's ISUPPORT is unknown, so a saved `@#chan` line read back
+// before registration or after a disconnect still lands in its channel.
+export const KNOWN_STATUSMSG = "~&@%+";
+
+export function statusmsgOf(isupport: Map<string, string> | undefined): string {
+  return isupport ? (isupport.get("STATUSMSG") ?? "") : KNOWN_STATUSMSG;
+}
+
 /** True when `name` is a channel as opposed to a nick: it starts with one of
  * `chantypes`, the server's CHANTYPES when the caller has it. */
 export function isChannelTarget(

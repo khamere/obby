@@ -5,6 +5,7 @@ import {
   parseMessageTags,
   replyTags,
   splitStatusTarget,
+  statusmsgOf,
   unescapeTagValue,
 } from "../../src/lib/ircUtils";
 
@@ -50,5 +51,11 @@ describe("splitStatusTarget", () => {
 
   it("splits nothing on a server that names no STATUSMSG", () => {
     expect(splitStatusTarget("@#chan", "", "#")).toEqual({ target: "@#chan" });
+  });
+
+  it("reads the common rank signs only while the server's ISUPPORT is unknown", () => {
+    expect(statusmsgOf(undefined)).toBe("~&@%+");
+    expect(statusmsgOf(new Map())).toBe("");
+    expect(statusmsgOf(new Map([["STATUSMSG", "@+"]]))).toBe("@+");
   });
 });

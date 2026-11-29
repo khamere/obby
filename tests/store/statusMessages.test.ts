@@ -141,6 +141,21 @@ describe("a line sent to a channel's ranks", () => {
     expect(rows(`${serverId}-chan-plus`)[0].statusPrefix).toBeUndefined();
   });
 
+  it("files a saved line to the operators under the channel while disconnected", () => {
+    ircClient.isupportValues.delete(serverId);
+    feed(
+      "BATCH +obby-local-1 chathistory #chan",
+      "@batch=obby-local-1;time=2026-01-01T12:00:00.000Z;msgid=s1 :alice!u@h PRIVMSG @#chan :saved ops line",
+      "@batch=obby-local-1;time=2026-01-01T12:00:01.000Z;msgid=s2 :alice!u@h NOTICE @#chan :saved ops notice",
+      "BATCH -obby-local-1",
+    );
+    expect(rows()).toMatchObject([
+      { type: "message", content: "saved ops line", statusPrefix: "@" },
+      { type: "notice", content: "saved ops notice", statusPrefix: "@" },
+    ]);
+    expect(privateChats()).toEqual([]);
+  });
+
   it("reads the rank before a channel when the server names no channel types", () => {
     setIsupport({ STATUSMSG: "@+" });
     feed(":alice!u@h PRIVMSG +#chan :voiced and up");

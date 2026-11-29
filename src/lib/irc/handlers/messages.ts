@@ -3,6 +3,7 @@ import {
   chantypesOf,
   isChannelTarget,
   splitStatusTarget,
+  statusmsgOf,
 } from "../../ircUtils";
 import type { SearchResult } from "../IRCClient";
 import type { IRCClientContext } from "../IRCClientContext";
@@ -22,7 +23,7 @@ const statusTargetOn = (
   const isupport = ctx.isupportValues.get(serverId);
   return splitStatusTarget(
     target,
-    isupport?.get("STATUSMSG") ?? "",
+    statusmsgOf(isupport),
     chantypesOf(isupport),
   );
 };

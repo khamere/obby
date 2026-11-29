@@ -25,6 +25,7 @@ import {
   isJoinableChannelName,
   joinKeyArgument,
   parseMessageTags,
+  statusmsgOf,
 } from "../ircUtils";
 import {
   byteLength,
@@ -1957,7 +1958,7 @@ export class IRCClient implements IRCClientContext {
   }
 
   statusmsg(serverId: string): string {
-    return this.isupportValues.get(serverId)?.get("STATUSMSG") ?? "";
+    return statusmsgOf(this.isupportValues.get(serverId));
   }
 
   // We prefix a bare name with the server's first channel type, so `/join foo` reaches a channel the server allows.
