@@ -233,6 +233,34 @@ describe("useScrollToBottom", () => {
     expect(result.current.isScrolledUp).toBe(true);
   });
 
+  it("reads the newest report when one callback carries several", () => {
+    const { result } = renderHook(() => {
+      const containerRef = useRef(mockContainer);
+      const endElementRef = useRef(mockEndElement);
+      return useScrollToBottom(containerRef, endElementRef);
+    });
+    const entry = (isIntersecting: boolean) =>
+      ({
+        isIntersecting,
+        target: mockEndElement,
+        boundingClientRect: {} as DOMRectReadOnly,
+        intersectionRatio: 0,
+        intersectionRect: {} as DOMRectReadOnly,
+        rootBounds: null,
+        time: 0,
+      }) as IntersectionObserverEntry;
+
+    // The list sat at its end when the first report was taken and moved up before the callback ran.
+    act(() => {
+      observerCallbacks[0](
+        [entry(true), entry(false)],
+        {} as IntersectionObserver,
+      );
+    });
+
+    expect(result.current.isScrolledUp).toBe(true);
+  });
+
   it("should clean up on unmount", () => {
     const intersectionDisconnectSpy = vi.fn();
     function makeUnmountObserver() {

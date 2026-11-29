@@ -88,11 +88,29 @@ const LazyPage = lazy(() =>
 );
 
 const ZOOM_STEP = 0.25;
+const VIEWER_PROBES_AT_ONCE = 4;
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 4;
 
 export function clampZoom(z: number): number {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+}
+
+/** Limits a pan offset on one axis so the zoomed image keeps filling the
+ *  view where it is larger than the view, and stays where the layout put it
+ *  where it is not. `centre` is how far the layout puts the image's centre
+ *  from the view's centre. */
+export function clampPan(
+  offset: number,
+  size: number,
+  zoom: number,
+  view: number,
+  centre = 0,
+): number {
+  const limit = Math.max(0, (size * zoom - view) / 2);
+  return limit === 0
+    ? 0
+    : Math.min(limit - centre, Math.max(-limit - centre, offset));
 }
 
 function formatAudioTime(t: number): string {
@@ -661,13 +679,39 @@ export function MediaViewerModal({
     : 0;
 
   // Apply transform directly to the DOM element — zero React re-renders during gestures.
-  const applyTransform = useCallback((z: number, tx: number, ty: number) => {
-    zoomRef.current = z;
-    translateRef.current = { x: tx, y: ty };
-    if (imgRef.current) {
-      imgRef.current.style.transform = `translate(${tx}px, ${ty}px) scale(${z}) rotate(${rotationRef.current}deg)`;
-    }
-  }, []);
+  const applyTransform = useCallback(
+    (z: number, panX: number, panY: number) => {
+      const img = imgRef.current;
+      const view = img?.parentElement;
+      let tx = panX;
+      let ty = panY;
+      if (img && view) {
+        const turned = rotationRef.current % 180 !== 0;
+        const width = turned ? img.offsetHeight : img.offsetWidth;
+        const height = turned ? img.offsetWidth : img.offsetHeight;
+        tx = clampPan(
+          panX,
+          width,
+          z,
+          view.clientWidth,
+          img.offsetLeft + img.offsetWidth / 2 - view.clientWidth / 2,
+        );
+        ty = clampPan(
+          panY,
+          height,
+          z,
+          view.clientHeight,
+          img.offsetTop + img.offsetHeight / 2 - view.clientHeight / 2,
+        );
+      }
+      zoomRef.current = z;
+      translateRef.current = { x: tx, y: ty };
+      if (img) {
+        img.style.transform = `translate(${tx}px, ${ty}px) scale(${z}) rotate(${rotationRef.current}deg)`;
+      }
+    },
+    [],
+  );
 
   const rotateImage = useCallback(() => {
     rotationRef.current = (rotationRef.current + 90) % 360;
@@ -857,12 +901,30 @@ export function MediaViewerModal({
     // resolve without requiring the user to visit each item individually.
     // probeMediaUrl is already cached at the module level, so previously-visited
     // URLs resolve synchronously on the next tick with no network round-trip.
+    // We probe a few at a time, nearest the opened item first, so the items
+    // in view answer early and no request waits out its timeout in a queue.
     let cancelled = false;
+    const start = Math.max(idx, 0);
     const urlsToProbe = [
-      ...new Set(entries.filter((e) => e.type === null).map((e) => e.url)),
+      ...new Set(
+        entries
+          .map((e, i) => ({ e, distance: Math.abs(i - start) }))
+          .filter(({ e }) => e.type === null)
+          .sort((a, b) => a.distance - b.distance)
+          .map(({ e }) => e.url),
+      ),
     ];
-    for (const probeUrl of urlsToProbe) {
-      probeMediaUrl(probeUrl, serverId).then((result) => {
+    const probeNext = async () => {
+      while (!cancelled) {
+        const probeUrl = urlsToProbe.shift();
+        if (probeUrl === undefined) return;
+        // The server can withdraw its file host while a link waits its turn,
+        // so we ask its rules again right before each request.
+        const liveFilehost = serverFilehosts(
+          useStore.getState().servers.find((s) => s.id === serverId),
+        );
+        if (!canShowMedia(probeUrl, mediaSettings, liveFilehost)) continue;
+        const result = await probeMediaUrl(probeUrl, serverId);
         if (cancelled) return;
         if (result && !result.skipped && result.type !== null) {
           setMediaEntries((prev) =>
@@ -877,8 +939,9 @@ export function MediaViewerModal({
           // navigation. Skipped-trust URLs are left as-is (might still be media).
           setFailedUrls((prev) => new Set([...prev, probeUrl]));
         }
-      });
-    }
+      }
+    };
+    for (let i = 0; i < VIEWER_PROBES_AT_ONCE; i++) void probeNext();
     return () => {
       cancelled = true;
     };
@@ -1387,7 +1450,10 @@ export function MediaViewerModal({
           style={{
             // Only use the URL as background for images — feeding streams or videos
             // into backgroundImage causes the browser to attempt an image fetch.
-            backgroundImage: isImageEntry ? `url(${currentUrl})` : undefined,
+            // The link comes from chat, so we quote it to keep it one image.
+            backgroundImage: isImageEntry
+              ? `url(${JSON.stringify(currentUrl)})`
+              : undefined,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundColor: "black",
