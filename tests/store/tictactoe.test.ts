@@ -121,6 +121,17 @@ describe("tic-tac-toe frames from the peer", () => {
     expect(game()?.statusMessage).toBe("Your turn!");
   });
 
+  it("starts the game when the peer accepts while our invites crossed", () => {
+    putGame({ ...makeGame(serverId, "me", "alice"), invitePending: true });
+    frame("alice", { cmd: "invite" });
+    frame("alice", { cmd: "invite_accepted", startPlayer: "alice" });
+    expect(game()).toMatchObject({
+      active: true,
+      inviteIncoming: false,
+      startPlayer: "alice",
+    });
+  });
+
   it("reports an out-of-sync move with a tag the peer can read", () => {
     putGame(activeGame("alice"));
     frame("alice", { cmd: "action", clicked: [0, 0], turn: 5 });

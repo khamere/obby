@@ -133,8 +133,9 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
         break;
       }
       case "invite_accepted": {
-        // Only an invite we sent can be accepted, and one of us two goes first.
-        if (!game?.invitePending) return;
+        // Only an invite between us two can be accepted, and one of us goes
+        // first. When our invites crossed, the peer's invite replaced ours.
+        if (!game?.invitePending && !game?.inviteIncoming) return;
         const startPlayer = playerNamed(game, data.startPlayer);
         if (!startPlayer) return;
         const next: GameSnapshot = {
