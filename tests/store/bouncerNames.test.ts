@@ -78,6 +78,15 @@ describe("soju child names", () => {
       expect(storage.servers.load()).toEqual([{ ...config, name }]);
     }
   });
+  test("an announcement that keeps a bound network's name leaves the saved list unread", () => {
+    announce({ name: "uplink.example" });
+    const load = vi.spyOn(storage.servers, "load");
+
+    announce({ name: "uplink.example", state: "connected" });
+
+    expect(load).not.toHaveBeenCalled();
+  });
+
   test("a saved child is renamed even before its live connection is restored", () => {
     useStore.setState({ servers: [parent] });
     announce({ name: "Restored name" });

@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 gång} other {{c} gånger}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# anslöt} other {# anslöt}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# lämnade} other {# lämnade}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# kopplade från} other {# kopplade från}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultat} other {# resultat}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Säkerhetsrisk!</0> Den här anslutningen kan vara sårbar för avlyssning eller man-in-the-middle-attacker."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 timme"
 
@@ -398,7 +411,12 @@ msgstr "1 timme"
 msgid "1 new mention"
 msgstr "1 ny omnämning"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 vecka"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 timmar"
 
@@ -425,6 +443,10 @@ msgstr "Ett typsnitt installerat på den här enheten. Används när Chattypsnit
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "För en månad sedan"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Ett svar till en bryggad användare, eller på ett meddelande utan ID att länka till, skickas som ”namn: din text”, så att läsare som inte ser någon svarslänk vet vem du svarar."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1961,6 +1983,10 @@ msgstr "Länken kunde inte läsas in. Den måste peka på den råa .json-filen."
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Kunde inte nå filvärden. Kontrollera anslutningen och försök igen."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Kunde inte nå filvärden. Kontrollera anslutningen eller tillåt rubrikerna expires-at och x-zipline-deletes-at på värden (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Det gick inte att registrera. Försök igen"
@@ -2207,6 +2233,10 @@ msgstr "Ta bort den här inbjudan"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Ta bort det här meddelandet? Det kan inte ångras."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Radera uppladdningar efter"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3747,6 +3777,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Markera som bot – vanligtvis 'on' eller tomt"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Markera som läst"
 
@@ -3754,6 +3787,8 @@ msgstr "Markera som läst"
 msgid "Mark as verified"
 msgstr "Markera som verifierad"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Markera alla chattar i alla nätverk som lästa"
@@ -4107,6 +4142,10 @@ msgstr "Nätverksnamn"
 msgid "Networks on {0}"
 msgstr "Nätverk på {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Aldrig"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Nytt"
@@ -4357,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "Inga snedstreckskommandon ännu"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Inget ljud, ingen avisering och ingen röd prick för meddelanden från den här personen."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Inget ljud, ingen avisering och ingen oläst-markering för meddelanden från den här personen."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Inget ljud, ingen avisering och ingen röd prick från den här kanalen, inte ens när någon nämner dig."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Inget ljud, ingen avisering och ingen oläst-markering från den här kanalen, inte ens när någon nämner dig."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5103,6 +5142,7 @@ msgstr "Reagera"
 msgid "reacted to this message"
 msgstr "reagerade på det här meddelandet"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5815,6 +5855,10 @@ msgstr "Skickar"
 msgid "Sending…"
 msgstr "Skickar…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Skickas som <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Skickades okrypterat eftersom OTR bara krypterar text"
@@ -6063,6 +6107,7 @@ msgstr "Visa utsparkningar"
 msgid "show less"
 msgstr "visa mindre"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6072,6 +6117,7 @@ msgstr "Visa mindre"
 msgid "show more"
 msgstr "visa mer"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Visa mer"
@@ -6159,8 +6205,8 @@ msgid "Signed on"
 msgstr "Inloggad"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Tystar allt på den här servern, även omnämnanden och privata meddelanden, och döljer dess röda prick."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Tystar allt på den här servern, även omnämnanden och privata meddelanden, och döljer dess oläst-markeringar."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6226,6 +6272,10 @@ msgstr "Högtalare {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Val av högtalare stöds inte i den här webbläsaren."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Börja ett svar med personens namn"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7132,6 +7182,7 @@ msgstr "Mycket avslappnat"
 msgid "Very Strict"
 msgstr "Mycket strikt"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

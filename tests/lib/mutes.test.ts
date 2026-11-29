@@ -1,3 +1,4 @@
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   adoptIdKeyedMutes,
@@ -12,8 +13,10 @@ import {
   resetMutesForTests,
   setMuteChatSource,
   silencesFor,
+  subscribeMutes,
   unmuteChat,
   unmuteServer,
+  useMutes,
 } from "../../src/lib/mutes";
 import { shouldPlayNotificationSound } from "../../src/lib/notificationSounds";
 import { generateDeterministicId } from "../../src/store/helpers";
@@ -110,6 +113,72 @@ describe("mutes", () => {
     muteChat("s1", bob, now + HOUR);
     expect(nextMuteExpiry(now)).toBe(now + HOUR);
     expect(nextMuteExpiry(now + HOUR)).toBe(now + 2 * HOUR);
+  });
+
+  describe("a timed mute running out", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime("2026-01-01T00:00:00Z");
+    });
+    afterEach(() => {
+      resetMutesForTests();
+      vi.useRealTimers();
+    });
+
+    it("tells the listeners once it ends, without writing storage", () => {
+      const listener = vi.fn();
+      const unsubscribe = subscribeMutes(listener);
+      muteChat("s1", chan, Date.now() + 60_000);
+      expect(listener).toHaveBeenCalledTimes(1);
+      const { result } = renderHook(() => useMutes());
+      const before = result.current;
+      const writes = vi.mocked(localStorage.setItem).mock.calls.length;
+      act(() => {
+        vi.advanceTimersByTime(60_001);
+      });
+      expect(listener).toHaveBeenCalledTimes(2);
+      expect(chatMute("s1", "chan")).toBeUndefined();
+      expect(result.current).not.toBe(before);
+      expect(vi.mocked(localStorage.setItem).mock.calls.length).toBe(writes);
+      unsubscribe();
+    });
+
+    it("waits through the longest timer for a mute far ahead", () => {
+      const listener = vi.fn();
+      muteChat("s1", chan, Date.now() + 30 * 24 * HOUR);
+      const unsubscribe = subscribeMutes(listener);
+      vi.advanceTimersByTime(0x7fffffff);
+      expect(listener).not.toHaveBeenCalled();
+      expect(chatMute("s1", "chan")).toBeDefined();
+      expect(vi.getTimerCount()).toBe(1);
+      unsubscribe();
+    });
+
+    it("arms no timer for a mute until unmuted", () => {
+      muteChat("s1", chan, null);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("arms the timer for a timed mute read from storage", () => {
+      backing.set(
+        "obby.mutes",
+        JSON.stringify({
+          servers: { s1: { until: Date.now() + 60_000 } },
+          chats: {},
+        }),
+      );
+      expect(isServerMuted("s1")).toBe(true);
+      expect(vi.getTimerCount()).toBe(1);
+      vi.advanceTimersByTime(60_001);
+      expect(isServerMuted("s1")).toBe(false);
+    });
+
+    it("clears a pending timer on reset", () => {
+      muteChat("s1", chan, Date.now() + 60_000);
+      expect(vi.getTimerCount()).toBe(1);
+      resetMutesForTests();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 
   it("unmuting works and mutes survive a reload", () => {

@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 dată} few {{c} ori} other {{c} ori}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# s-a alăturat} few {# s-au alăturat} other {# s-au alăturat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# a plecat} few {# au plecat} other {# au plecat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# s-a deconectat} few {# s-au deconectat} other {# s-au deconectat}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Risc de securitate!</0> Această conexiune poate fi vulnerabilă la interceptare sau atacuri man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 oră"
 
@@ -398,7 +411,12 @@ msgstr "1 oră"
 msgid "1 new mention"
 msgstr "1 mențiune nouă"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 săptămână"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 de ore"
 
@@ -425,6 +443,10 @@ msgstr "Un font instalat pe acest dispozitiv. Folosit când Fontul chatului este
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Acum o lună"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Un răspuns către un utilizator prin punte, sau la un mesaj fără ID spre care să trimită, este trimis ca „nume: textul tău”, ca cititorii care nu văd legătura de răspuns să știe cui răspunzi."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1961,6 +1983,10 @@ msgstr "Acest link nu a putut fi încărcat. Trebuie să indice direct fișierul
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea și încearcă din nou."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea sau permite antetele expires-at și x-zipline-deletes-at pe gazdă (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Înregistrarea a eșuat. Încearcă din nou"
@@ -2207,6 +2233,10 @@ msgstr "Șterge această invitație"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Ștergeți acest mesaj? Această acțiune nu poate fi anulată."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Șterge încărcările după"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3747,6 +3777,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Marcați ca bot, de obicei 'on' sau gol"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Marchează ca citit"
 
@@ -3754,6 +3787,8 @@ msgstr "Marchează ca citit"
 msgid "Mark as verified"
 msgstr "Marchează ca verificat"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Marchează toate conversațiile din toate rețelele ca citite"
@@ -4107,6 +4142,10 @@ msgstr "Nume rețea"
 msgid "Networks on {0}"
 msgstr "Rețele pe {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Niciodată"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Nou"
@@ -4357,12 +4396,12 @@ msgid "No slash commands yet"
 msgstr "Încă nu există comenzi slash"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Fără sunet, notificare sau punct roșu pentru mesajele acestei persoane."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Fără sunet, notificare sau marcaj de necitit pentru mesajele acestei persoane."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Fără sunet, notificare sau punct roșu din acest canal, chiar și atunci când te menționează cineva."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Fără sunet, notificare sau marcaj de necitit din acest canal, chiar și atunci când te menționează cineva."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5103,6 +5142,7 @@ msgstr "Reacționează"
 msgid "reacted to this message"
 msgstr "a reacționat la acest mesaj"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5815,6 +5855,10 @@ msgstr "Se trimite"
 msgid "Sending…"
 msgstr "Se trimite…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Se trimite ca <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Trimis necriptat deoarece OTR criptează doar text"
@@ -6063,6 +6107,7 @@ msgstr "Afișați expulzările"
 msgid "show less"
 msgstr "arată mai puțin"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6072,6 +6117,7 @@ msgstr "Arată mai puțin"
 msgid "show more"
 msgstr "arată mai mult"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Arată mai mult"
@@ -6159,8 +6205,8 @@ msgid "Signed on"
 msgstr "Conectat la"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Dezactivează tot pe acest server, inclusiv mențiunile și mesajele private, și ascunde punctul roșu."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Dezactivează tot pe acest server, inclusiv mențiunile și mesajele private, și ascunde marcajele de necitit."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6226,6 +6272,10 @@ msgstr "Difuzor {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Selectarea difuzorului nu este acceptată în acest browser."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Începe un răspuns cu numele persoanei"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7132,6 +7182,7 @@ msgstr "Foarte relaxat"
 msgid "Very Strict"
 msgstr "Foarte strict"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

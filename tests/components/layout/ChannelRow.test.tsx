@@ -2,6 +2,12 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChannelRow } from "../../../src/components/layout/ChannelRow";
 import { resetDraftsForTests, setDraft } from "../../../src/lib/drafts";
+import {
+  muteChat,
+  muteServer,
+  resetMutesForTests,
+  unmuteChat,
+} from "../../../src/lib/mutes";
 import useStore from "../../../src/store";
 import type { Channel } from "../../../src/types";
 
@@ -90,4 +96,50 @@ describe("ChannelRow draft mark", () => {
       expect(mark()).toBeNull();
     },
   );
+});
+
+describe("ChannelRow unread mark", () => {
+  const ref = { kind: "channel", name: "#general" } as const;
+  const dot = (container: HTMLElement) =>
+    container.querySelector("span.bg-blue-500");
+  const badge = (container: HTMLElement) =>
+    container.querySelector("span.bg-red-500");
+
+  afterEach(() => resetMutesForTests());
+
+  it("shows no dot for a muted channel, until it is unmuted", () => {
+    resetMutesForTests();
+    muteChat("server1", ref, null);
+    const { container } = renderRow({
+      channel: { ...channel, unreadCount: 3 },
+    });
+    expect(dot(container)).toBeNull();
+    act(() => unmuteChat("server1", ref));
+    expect(dot(container)).not.toBeNull();
+  });
+
+  it("shows no badge for a mention in a muted channel, until it is unmuted", () => {
+    resetMutesForTests();
+    muteChat("server1", ref, null);
+    const { container } = renderRow({
+      channel: {
+        ...channel,
+        unreadCount: 1,
+        mentionCount: 1,
+        isMentioned: true,
+      },
+    });
+    expect(badge(container)).toBeNull();
+    act(() => unmuteChat("server1", ref));
+    expect(badge(container)).toHaveTextContent("1");
+  });
+
+  it("shows no dot for a channel on a muted server", () => {
+    resetMutesForTests();
+    muteServer("server1", null);
+    const { container } = renderRow({
+      channel: { ...channel, unreadCount: 3 },
+    });
+    expect(dot(container)).toBeNull();
+  });
 });
