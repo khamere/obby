@@ -5334,6 +5334,10 @@ msgstr "Publicera varje servers meddelande för dagen i Servermeddelanden och p�
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Lägg upp de svar som en klassisk klient visar i sitt statusfönster i servermeddelandena: välkomstrader, användarantal och allt annat Obby inte hanterar särskilt"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Alternativ"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Tryck bakåt igen för att avsluta"

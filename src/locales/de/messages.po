@@ -5334,6 +5334,10 @@ msgstr "Nachricht des Tages jedes Servers in Server-Hinweisen und seiner Willkom
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Die Antworten, die ein klassischer Client im Statusfenster zeigt, in den Server-Hinweisen anzeigen: Begrüßungszeilen, Nutzerzahlen und alles, wofür Obby keine eigene Behandlung hat"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Optionen"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Zum Beenden erneut Zurück drücken"

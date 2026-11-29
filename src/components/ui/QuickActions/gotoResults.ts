@@ -90,11 +90,17 @@ export function buildGotoResults({
   }
 
   for (const target of getPageTargets(context)) {
+    // A description only counts when the query starts one of its words, as
+    // in settings search, so loose matches inside sentences rank low.
+    const descriptionScore = target.description
+      ? fuzzyMatch(query, target.description).score
+      : 0;
     const score = Math.max(
       fuzzyMatch(query, target.title).score,
       ...target.keywords.map((kw) => fuzzyMatch(query, kw).score * 0.9),
       wordsAcrossScore(query, [target.title, ...target.keywords]) * 0.9,
       fuzzyMatch(query, target.path).score * 0.5,
+      descriptionScore >= 70 ? descriptionScore * 0.6 : 0,
     );
     if (score <= 0) continue;
     results.push({

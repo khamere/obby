@@ -5334,6 +5334,10 @@ msgstr "在服務器通知和歡迎頁面中發布每個服務器的每日訊息
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "將傳統用戶端在狀態視窗中顯示的回覆發布到伺服器通知：歡迎列、使用者數以及 Obby 未特別處理的其他內容"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "偏好設定"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "再按一次返回即可退出"

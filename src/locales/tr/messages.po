@@ -5334,6 +5334,10 @@ msgstr "Her sunucunun günün mesajını Sunucu Bildirimleri'nde ve hoş geldin 
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Klasik bir istemcinin durum penceresinde gösterdiği yanıtları Sunucu Bildirimlerine gönder: karşılama satırları, kullanıcı sayıları ve Obby'nin özel olarak işlemediği her şey"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Tercihler"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Çıkmak için tekrar geri basın"

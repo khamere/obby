@@ -15,6 +15,7 @@ export interface PageTarget {
   /** Where the target lives, shown under its title. */
   path: string;
   keywords: string[];
+  description?: string;
   page: AppPage;
 }
 
@@ -31,7 +32,7 @@ export function getPageTargets(ctx: QuickActionContext): PageTarget[] {
       id: "settings",
       title: settings,
       path: t`App`,
-      keywords: ["preferences", "options", "config"],
+      keywords: ["config"],
       page: { kind: "settings" },
     },
     ...getSettingsSections().map((section) => ({
@@ -39,6 +40,7 @@ export function getPageTargets(ctx: QuickActionContext): PageTarget[] {
       title: section.label,
       path: settings,
       keywords: section.keywords ?? [],
+      description: section.description,
       page: { kind: "settings" as const, section: section.id },
     })),
   ];

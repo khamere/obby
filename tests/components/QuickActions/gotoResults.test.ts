@@ -1,8 +1,10 @@
+import { i18n } from "@lingui/core";
 import { describe, expect, it } from "vitest";
 import { buildGotoResults } from "../../../src/components/ui/QuickActions/gotoResults";
 import { settingsSectionTitle } from "../../../src/components/ui/QuickActions/pageTargets";
 import type { QuickActionContext } from "../../../src/components/ui/QuickActions/types";
 import type { SettingSearchResult } from "../../../src/lib/settings/types";
+import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
 import useStore from "../../../src/store";
 import type { Server } from "../../../src/types";
 
@@ -24,6 +26,16 @@ const context = {
   notificationVolume: 1,
 } as QuickActionContext;
 
+const search = (query: string) =>
+  buildGotoResults({
+    query,
+    servers: [server],
+    channelList: {},
+    context,
+    ownNick: "me",
+    translate: (d) => d.message ?? d.id,
+  });
+
 describe("buildGotoResults", () => {
   it("finds a page by words from its title and its keywords", () => {
     useStore.setState({ servers: [server] });
@@ -38,18 +50,30 @@ describe("buildGotoResults", () => {
     expect(ids).toContain("page-raw-log");
   });
 
-  it("finds a settings section by its own keywords", () => {
-    const pages = buildGotoResults({
-      query: "preferences",
-      servers: [server],
-      channelList: {},
-      context,
-      ownNick: "me",
-      translate: (d) => d.message ?? d.id,
-    })
+  it.each(["preferences", "options"])("opens General first for %s", (query) => {
+    const [first] = search(query);
+    expect(first?.data).toEqual({ kind: "settings", section: "general" });
+  });
+
+  it("opens General first for the translated name of Preferences", () => {
+    i18n.load("de", deMessages);
+    i18n.activate("de");
+    try {
+      const [first] = search("Optionen");
+      expect(first?.data).toEqual({ kind: "settings", section: "general" });
+    } finally {
+      i18n.activate("en");
+    }
+  });
+
+  it.each([
+    ["file uploads", "media"],
+    ["saved history", "data"],
+  ])("finds the section whose description says %s", (query, section) => {
+    const pages = search(query)
       .filter((r) => r.type === "page")
       .map((r) => r.data);
-    expect(pages).toContainEqual({ kind: "settings", section: "general" });
+    expect(pages).toContainEqual({ kind: "settings", section });
   });
 
   it.each([

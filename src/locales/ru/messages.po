@@ -5334,6 +5334,10 @@ msgstr "Опубликовать сообщение дня каждого сер
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Выводить в уведомления сервера ответы, которые классический клиент показывает в окне статуса: приветственные строки, число пользователей и всё, что Obby не обрабатывает отдельно"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Параметры"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Нажмите «Назад» ещё раз для выхода"

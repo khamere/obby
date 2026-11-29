@@ -5334,6 +5334,10 @@ msgstr "Zveřejnit zprávu dne každého serveru v Oznámeníích serveru a na j
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Zveřejňovat v oznámeních serveru odpovědi, které klasický klient zobrazuje ve stavovém okně: uvítací řádky, počty uživatelů a vše ostatní, pro co Obby nemá zvláštní zpracování"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Předvolby"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Stiskněte znovu Zpět pro ukončení"

@@ -55,7 +55,13 @@ export function getSettingsSections(): Array<
       label: t`General`,
       icon: <FaCog className={iconClass} />,
       description: t`Language and update checks`,
-      keywords: ["preferences", "options", "language", "updates"],
+      keywords: [
+        "preferences",
+        "options",
+        "language",
+        "updates",
+        t`Preferences`,
+      ],
     },
     {
       id: "appearance",
@@ -120,7 +126,7 @@ export function getSettingsSections(): Array<
   ];
 }
 
-// We map unknown section ids to a section that exists so stored or linked page state always opens a real page.
+// We open a section that exists when a page request names an unknown or retired section.
 export function normalizeSettingsSection(
   section: string | undefined,
 ): SettingsSection {

@@ -5334,6 +5334,10 @@ msgstr "Het bericht van de dag van elke server in Serverberichten en de welkomst
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Plaats in de servermeldingen de antwoorden die een klassieke client in zijn statusvenster toont: welkomstregels, gebruikersaantallen en alles waar Obby geen aparte afhandeling voor heeft"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Voorkeuren"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Druk nogmaals op terug om af te sluiten"

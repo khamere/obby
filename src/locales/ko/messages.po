@@ -5334,6 +5334,10 @@ msgstr "각 서버의 오늘의 메시지를 서버 알림과 환영 페이지�
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "클래식 클라이언트가 상태 창에 표시하는 응답(환영 메시지, 사용자 수, Obby가 특별히 처리하지 않는 모든 것)을 서버 알림에 게시합니다"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "환경설정"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "종료하려면 뒤로를 한 번 더 누르세요"

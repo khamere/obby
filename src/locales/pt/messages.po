@@ -5334,6 +5334,10 @@ msgstr "Publicar a mensagem do dia de cada servidor em Avisos do Servidor e sua 
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Publicar nos avisos do servidor as respostas que um cliente clássico mostra na janela de estado: linhas de boas-vindas, contagens de utilizadores e tudo o que o Obby não trata de forma especial"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Preferências"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Pressione voltar novamente para sair"

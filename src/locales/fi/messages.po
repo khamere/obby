@@ -5334,6 +5334,10 @@ msgstr "Julkaise jokaisen palvelimen päivän viesti palvelintiedotteisiin ja se
 msgid "Post the replies a classic client shows in its status window to Server Notices: the welcome lines, user counts and anything else Obby has no special handling for"
 msgstr "Näytä palvelinilmoituksissa vastaukset, jotka perinteinen asiakasohjelma näyttää tilaikkunassaan: tervetulorivit, käyttäjämäärät ja kaikki muu, jota Obby ei käsittele erikseen"
 
+#: src/components/pages/pageSections.tsx
+msgid "Preferences"
+msgstr "Valinnat"
+
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
 msgstr "Paina takaisin uudelleen poistuaksesi"

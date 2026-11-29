@@ -200,7 +200,7 @@ describe("SettingsPage", () => {
     const { unmount } = render(
       <SettingsPage page={{ kind: "settings", section: "appearance" }} />,
     );
-    // we count headings by name because the page title must be the only one with the section name
+    // We count headings by name because the page title must be the only one with the section name.
     expect(screen.getAllByRole("heading", { name: "Appearance" })).toHaveLength(
       1,
     );
