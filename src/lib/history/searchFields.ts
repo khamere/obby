@@ -141,27 +141,42 @@ export function termsOf(text: string): string[] {
 export interface QueryTerms {
   exact: string[];
   prefix?: string;
+  runs?: string[];
 }
 
-// Every word must match and the last one may still be half typed.
+// Every word must match and the last one may still be half typed. A Chinese
+// or Japanese run must also appear in the text as typed.
 export function queryTermsOf(text: string): QueryTerms {
+  const runs = (text.toLowerCase().match(WORD) ?? []).filter(hasNoSpaceScript);
   const words = wordsOf(text);
   const prefix = words.pop();
   const exact = longEnough(words);
-  return prefix ? { exact, prefix } : { exact };
+  return {
+    exact,
+    ...(prefix ? { prefix } : {}),
+    ...(runs.length ? { runs } : {}),
+  };
 }
 
 // The index holds no word shorter than MIN_TERM, so a shorter half-typed word
-// is only checked on the rows other filters find.
-export const isIndexedPrefix = (prefix: string) => prefix.length >= MIN_TERM;
+// is only checked on the rows other filters find. A Chinese or Japanese word
+// still being typed splits differently from the whole word, so it drives the
+// lookup only when the query has no other word.
+export function isIndexedPrefix({ exact, prefix }: QueryTerms): boolean {
+  if (!prefix || prefix.length < MIN_TERM) return false;
+  return exact.length === 0 || !hasNoSpaceScript(prefix);
+}
 
 export function matchesTerms(text: string, query: QueryTerms): boolean {
   if (!query.prefix) return true;
   const words = wordsOf(text);
   const prefix = query.prefix;
+  const lower = text.toLowerCase();
+  const isRunChecked = hasNoSpaceScript(prefix) && !isIndexedPrefix(query);
   return (
     query.exact.every((term) => words.includes(term)) &&
-    words.some((word) => word.startsWith(prefix))
+    (isRunChecked || words.some((word) => word.startsWith(prefix))) &&
+    (query.runs ?? []).every((run) => lower.includes(run))
   );
 }
 

@@ -186,6 +186,16 @@ describe("text", () => {
     expect(await ids({ text: "上海" })).toEqual(["z2"]);
   });
 
+  it("finds a Chinese or Japanese word still being typed", async () => {
+    await db.appendRows([
+      message({ id: "j1", time: 5, text: "おはようございます" }),
+      message({ id: "z1", time: 6, text: "今天天气很好" }),
+    ]);
+    expect(await ids({ text: "おはよ" })).toEqual(["j1"]);
+    expect(await ids({ text: "おはようございま" })).toEqual(["j1"]);
+    expect(await ids({ text: "今天的天气" })).toEqual([]);
+  });
+
   it("returns the hit with its plain text and display nick", async () => {
     const [hit] = (await find({ text: "nothing" })).hits;
     expect(hit).toEqual({

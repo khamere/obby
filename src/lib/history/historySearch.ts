@@ -431,7 +431,7 @@ async function planSearch(
 ): Promise<{ driver: Driver; keep: (id: number) => boolean }> {
   const text = [
     ...filter.terms.exact.map((term) => exactTerm(terms, term, filter)),
-    ...(filter.terms.prefix && isIndexedPrefix(filter.terms.prefix)
+    ...(filter.terms.prefix && isIndexedPrefix(filter.terms)
       ? [prefixTerm(terms, filter.terms.prefix, filter)]
       : []),
   ];

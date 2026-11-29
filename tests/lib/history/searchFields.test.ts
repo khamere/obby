@@ -102,6 +102,22 @@ describe("Chinese and Japanese text", () => {
     expect(matchesTerms(ja, queryTermsOf("大阪"))).toBe(false);
   });
 
+  it("finds a word still being typed", () => {
+    const ja = "おはようございます";
+    expect(matchesTerms(ja, queryTermsOf("おはよ"))).toBe(true);
+    expect(matchesTerms(ja, queryTermsOf("おはようございま"))).toBe(true);
+    expect(matchesTerms(ja, queryTermsOf("おはよお"))).toBe(false);
+  });
+
+  it("needs the words of a run in the order typed", () => {
+    expect(matchesTerms("今天天气很好", queryTermsOf("今天的天气"))).toBe(
+      false,
+    );
+    expect(matchesTerms("今天的天气很好", queryTermsOf("今天的天气"))).toBe(
+      true,
+    );
+  });
+
   it("indexes every word of a long sentence", () => {
     const long = `${"我们明天去北京开会".repeat(4)}上海`;
     expect(termsOf(long)).toContain("上海");
