@@ -184,3 +184,31 @@ describe("topic changes", () => {
     expect(row.actor).toBeUndefined();
   });
 });
+
+describe("a kick of our nick", () => {
+  beforeEach(() => useStore.setState({ globalNotifications: [] }));
+
+  function notes() {
+    return useStore.getState().globalNotifications.map((n) => n.message);
+  }
+
+  test("raises a notification naming who kicked us and why", () => {
+    handle(`@time=${TIME} :op!~u@host KICK #help me :out you go`);
+    expect(notes()).toEqual(["op kicked you from #help: out you go"]);
+  });
+
+  test("raises a notification without a reason too", () => {
+    handle(`@time=${TIME} :op!~u@host KICK #help me`);
+    expect(notes()).toEqual(["op kicked you from #help"]);
+  });
+
+  test("raises none for a kick replayed from history", () => {
+    handle(`@batch=hist1;time=${TIME} :op!~u@host KICK #help me :old`);
+    expect(notes()).toEqual([]);
+  });
+
+  test("raises none when someone else is kicked", () => {
+    handle(`@time=${TIME} :me!~u@host KICK #help op :bye`);
+    expect(notes()).toEqual([]);
+  });
+});

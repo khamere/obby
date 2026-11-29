@@ -946,8 +946,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
           return { servers: updatedServers };
         });
       }
-      if (!historical && isOwnNick(serverId, target))
+      if (!historical && isOwnNick(serverId, target)) {
         setLeftReason(store, serverId, channelName, "kicked");
+        // A kick can land while another chat is open or the app is in the background, so we tell the user wherever they are.
+        if (!isOwnNick(serverId, username)) {
+          const channel = voiceDisplayName(channelName);
+          store.getState().addGlobalNotification({
+            type: "warn",
+            command: "KICK",
+            code: "KICKED",
+            message: reason
+              ? t`${username} kicked you from ${channel}: ${reason}`
+              : t`${username} kicked you from ${channel}`,
+            target: channelName,
+            serverId,
+          });
+        }
+      }
 
       const state = store.getState();
       if (state.globalSettings.showEvents && state.globalSettings.showKicks) {

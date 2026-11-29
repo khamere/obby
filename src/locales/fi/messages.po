@@ -319,6 +319,14 @@ msgstr "{userCount} käyttäjää"
 msgid "{userCount} watching"
 msgstr "{userCount} katsojaa"
 
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} potkaisi sinut kanavalta {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} potkaisi sinut kanavalta {channel}: {reason}"
+
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
 msgstr "*kanava*"

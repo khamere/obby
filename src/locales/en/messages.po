@@ -318,6 +318,14 @@ msgstr "{userCount} users"
 msgid "{userCount} watching"
 msgstr "{userCount} watching"
 
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} kicked you from {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} kicked you from {channel}: {reason}"
+
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
 msgstr "*channel*"

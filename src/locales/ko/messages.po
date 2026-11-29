@@ -319,6 +319,14 @@ msgstr "사용자 {userCount}명"
 msgid "{userCount} watching"
 msgstr "시청 중 {userCount}명"
 
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username}님이 {channel}에서 나를 추방했습니다"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username}님이 {channel}에서 나를 추방했습니다: {reason}"
+
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
 msgstr "*channel*"

@@ -319,6 +319,14 @@ msgstr "{userCount} uživatelů"
 msgid "{userCount} watching"
 msgstr "{userCount} diváků"
 
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} vás vyhodil z {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} vás vyhodil z {channel}: {reason}"
+
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
 msgstr "*kanál*"
