@@ -735,6 +735,18 @@ function splitCapToken(token: string): { cap: string; value?: string } {
     : { cap: token.slice(0, eq), value: token.slice(eq + 1) };
 }
 
+const LINE_TAGS = /^(@\S+) /;
+
+// The 512-byte limit counts the line after its tags, with its CR LF.
+function exceedsLineLimit(line: string): boolean {
+  return byteLength(line.replace(LINE_TAGS, "")) + 2 > 512;
+}
+
+function lineLabel(line: string): string | undefined {
+  const tags = LINE_TAGS.exec(line)?.[1];
+  return tags ? parseMessageTags(tags).label : undefined;
+}
+
 /** A connect that we closed on purpose before its socket opened. */
 export class ConnectionClosedError extends Error {
   constructor(address: string) {
@@ -755,6 +767,10 @@ interface SendLane {
 export class IRCClient implements IRCClientContext {
   private sockets: Map<string, ISocket> = new Map();
   private sendLanes = new WeakMap<ISocket, SendLane>();
+  private overlongLines = new WeakMap<
+    ISocket,
+    { label?: string; at: number }[]
+  >();
   private memberRequestNumbers = new WeakMap<ISocket, number>();
   servers: Map<string, Server> = new Map();
   nicks: Map<string, string> = new Map();
@@ -1461,6 +1477,7 @@ export class IRCClient implements IRCClientContext {
   // reaction to the same channel.
   private recentSends = new Map<string, Map<string, number>>();
   private static readonly RECENT_SEND_MS = 10_000;
+  private static readonly OVERLONG_ANSWER_MS = 30_000;
 
   takeRecentSend(serverId: string, target: string): boolean {
     const byTarget = this.recentSends.get(serverId);
@@ -1562,12 +1579,30 @@ export class IRCClient implements IRCClientContext {
       this.recentSends.set(serverId, byTarget);
     }
     socket.send(line);
+    if (exceedsLineLimit(line)) {
+      const sent = this.overlongLines.get(socket) ?? [];
+      sent.push({ label: lineLabel(line), at: Date.now() });
+      this.overlongLines.set(socket, sent);
+    }
     this.triggerEvent("rawLine", {
       serverId,
       direction: "tx",
       line,
       ...(afterWaiting && { afterWaiting }),
     });
+  }
+
+  // A server refuses a line over the limit with 417, which names neither the line nor its label, so we pair each 417 with the over-long lines in the order they left.
+  takeOverlongLine(serverId: string): { label?: string } | undefined {
+    const socket = this.sockets.get(serverId);
+    const sent = socket && this.overlongLines.get(socket);
+    const now = Date.now();
+    while (sent?.length) {
+      const oldest = sent.shift();
+      if (oldest && now - oldest.at <= IRCClient.OVERLONG_ANSWER_MS)
+        return oldest;
+    }
+    return undefined;
   }
 
   // A listener or a socket that throws on one line still leaves the timer armed for the lines behind it.

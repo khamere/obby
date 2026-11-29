@@ -211,6 +211,34 @@ describe("a refused send", () => {
     });
   });
 
+  it("fails the line the server refuses as too long, which the refusal does not name", () => {
+    const sockets = (ircClient as unknown as { sockets: Map<string, unknown> })
+      .sockets;
+    sockets.set("s1", {
+      readyState: WebSocket.OPEN,
+      send: () => {},
+      close: () => {},
+    });
+    try {
+      useStore.getState().addMessage(pending("short", "l1"));
+      useStore.getState().addMessage(pending("long", "l2"));
+      ircClient.sendRaw("s1", "@label=l1 PRIVMSG #Chan :short");
+      ircClient.sendRaw("s1", `@label=l2 PRIVMSG #Chan :${"x".repeat(600)}`);
+      (
+        ircClient as unknown as {
+          handleMessage(data: string, serverId: string): void;
+        }
+      ).handleMessage(":irc.test 417 me :Input line too long", "s1");
+      expect(lines().map((m) => [m.content, m.status, m.failReason])).toEqual([
+        ["short", "pending", undefined],
+        ["long", "failed", "Input line too long"],
+      ]);
+    } finally {
+      sockets.delete("s1");
+      ircClient.takeRecentSend("s1", "#chan");
+    }
+  });
+
   it("ignores a refusal of something that was not a message, such as a typing notice", () => {
     ircClient.triggerEvent("SEND_REFUSED", {
       serverId: "s1",
