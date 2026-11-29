@@ -145,7 +145,7 @@ jobs:
           workspaces: "./src-tauri -> target"
 
       - name: install frontend dependencies
-        run: npm install
+        run: npm ci
 
       - name: Point the updater at this repository
         shell: bash
@@ -206,7 +206,7 @@ jobs:
           workspaces: "./src-tauri -> target"
 
       - name: install frontend dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build app
         env:
@@ -275,7 +275,7 @@ jobs:
           shared-key: "android-builds"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build app bundle
         run: |
