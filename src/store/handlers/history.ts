@@ -275,12 +275,21 @@ let replayCounter = 0;
 let registeredStore: StoreApi<AppState> | undefined;
 
 // Removed and re-added servers find their parked history by this address.
-// Bouncer networks share the bouncer's host and port, so theirs adds the netid.
+// Bouncer networks share the bouncer's host and port and get a new netid when
+// created again, so theirs adds the upstream server, nick and username they use.
 function serverAddress(
-  server: Pick<Server, "host" | "port" | "bouncerNetid">,
+  server: Pick<Server, "host" | "port" | "bouncerNetid" | "bouncerServerId">,
 ): string {
   const address = `${normalizeHost(server.host).toLowerCase()}:${server.port}`;
-  return server.bouncerNetid ? `${address}/${server.bouncerNetid}` : address;
+  if (!server.bouncerNetid) return address;
+  const upstream = server.bouncerServerId
+    ? registeredStore?.getState().bouncers[server.bouncerServerId]?.networks[
+        server.bouncerNetid
+      ]?.attributes
+    : undefined;
+  if (!upstream?.host) return `${address}/${server.bouncerNetid}`;
+  const username = upstream.username ? `/${upstream.username}` : "";
+  return `${address}/${upstream.host}:${upstream.port ?? ""}/${upstream.nickname ?? ""}${username}`.toLowerCase();
 }
 
 // We add the login to the address, so two accounts on one network never take each other's history.
@@ -289,6 +298,7 @@ function serverLoginAddress(
     Server,
     "id" | "host" | "port" | "bouncerNetid" | "bouncerServerId"
   >,
+  address = serverAddress(server),
 ): string {
   const configId = server.bouncerServerId ?? server.id;
   const config = storage.servers.load().find((c) => c.id === configId);
@@ -297,13 +307,24 @@ function serverLoginAddress(
     config?.nickname ||
     ""
   ).toLowerCase();
-  return `${serverAddress(server)}#${login}`;
+  return `${address}#${login}`;
 }
 
-// We fall back to the bare address for history parked before logins were part of it.
+// We fall back to the bare address for history parked before logins were part
+// of it, and to the netid for bouncer networks parked before their upstream was.
 async function adoptHistoryForServer(server: Server): Promise<void> {
-  if (await adoptParkedHistory(serverLoginAddress(server), server.id)) return;
-  await adoptParkedHistory(serverAddress(server), server.id);
+  const addresses = new Set([serverAddress(server)]);
+  if (server.bouncerNetid)
+    addresses.add(
+      `${normalizeHost(server.host).toLowerCase()}:${server.port}/${server.bouncerNetid}`,
+    );
+  for (const address of addresses) {
+    if (
+      await adoptParkedHistory(serverLoginAddress(server, address), server.id)
+    )
+      return;
+    if (await adoptParkedHistory(address, server.id)) return;
+  }
 }
 
 function loadedCandidates(
@@ -1382,14 +1403,17 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     onRefusal(serverId, "UNKNOWN_COMMAND", []),
   );
 
+  // A server added in this session has its login saved only once its socket
+  // is open, so we look for its parked history after the welcome.
+  ircClient.on("ready", ({ serverId }) => {
+    const server =
+      store.getState().servers.find((s) => s.id === serverId) ??
+      ircClient.servers.get(serverId);
+    if (server) void adoptHistoryForServer(server);
+  });
+
   ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
-    if (connectionState === "connected") {
-      const server =
-        store.getState().servers.find((s) => s.id === serverId) ??
-        ircClient.servers.get(serverId);
-      if (server) void adoptHistoryForServer(server);
-      return;
-    }
+    if (connectionState === "connected") return;
     ircClient.clearDiskOnlyBatches(serverId);
     // A request the closed socket dropped never answers, so the next page after a reconnect starts its own.
     for (const key of forwardFetches.keys())

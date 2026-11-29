@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "音声処理"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "管理者アクセスのためにIRC Operatorとして認証する"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "今すぐ認証"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "接続時に認証"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "{secondsLeft}秒後に自動的に閉じます"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "マイクの音量を自動調整"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "接続時に自動的にOperatorとして認証する"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1873,6 +1860,7 @@ msgstr "コピーしました"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "コピー失敗、再試行するには選択"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "コピー失敗、再試行するにはタップ"
@@ -2719,22 +2708,6 @@ msgstr "表示名を入力"
 msgid "Enter nickname..."
 msgstr "ニックネームを入力..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Operパスワードを入力"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "oper パスワードを入力..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Operユーザー名を入力"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "oper ユーザー名を入力..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "パラメータは [rules]:seconds の形式で入力するか、設定で作成してください。"
@@ -3394,12 +3367,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "IRC オペレーターのみ (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC Operatorパスワード"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC Operatorユーザー名"
 
@@ -3413,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "は現在 **{newNick}** として知られています"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "保存済みのチャット履歴はこの端末に残ります。ネットワークを追加し直しても、bouncer が同じ ID を割り当てた場合にのみ履歴が戻ります。"
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "保存済みのチャット履歴はこの端末に残ります。このネットワークと同じサーバー、ニックネーム、ユーザー名でネットワークを追加し直すと、履歴が戻ります。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3734,6 +3702,7 @@ msgstr "ログイン"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "再度ログイン"
 
@@ -4746,6 +4715,8 @@ msgid "Open workflow"
 msgstr "ワークフローを開く"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER の認証情報"
 
@@ -4753,35 +4724,18 @@ msgstr "OPER の認証情報"
 msgid "Oper name"
 msgstr "OPER 名"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper名"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "接続時に OPER"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "接続時にOperになる"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER パスワード"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Operパスワード"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "OPER を実行"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Operユーザー名"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5613,6 +5567,7 @@ msgstr "保存"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby がこのブラウザーに保存しているすべてをパスワード保護されたファイルに保存するか、保存したファイルを戻します。"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "保存失敗：{msg}"
@@ -5981,6 +5936,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "サーバーが無効な WebAuthn チャレンジを返しました。"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "サーバー設定"
@@ -6398,6 +6354,11 @@ msgstr "配信を停止"
 msgid "Stop video"
 msgstr "ビデオを停止"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "ストレージがいっぱいです。チャットの背景かカスタム CSS を削除してください。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "保存されたパスワード"
@@ -6637,6 +6598,7 @@ msgstr "サーバーが参加を拒否しました。チャンネルモードを
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "サーバーがログインを拒否しました。接続するにはアカウント名またはパスワードを修正してください"
 
@@ -6667,6 +6629,10 @@ msgstr "テーマスタジオ"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "アップデートに必要な空き容量が足りません。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "このバックアップはこのブラウザーのストレージには大きすぎます。何も変更されていません。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7032,7 @@ msgid "Use /{0}"
 msgstr "/{0} を使う"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "スペースやカンマを含まない名前を使ってください"
 
@@ -7088,11 +7055,6 @@ msgstr "より小さいスタイルシートを使用してください。この
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "{PASSWORD_MIN_LENGTH}文字以上にしてください。"
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "パスワードにはラテン文字のみを使用してください"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

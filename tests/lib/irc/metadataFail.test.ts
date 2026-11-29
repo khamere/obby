@@ -43,6 +43,17 @@ describe("FAIL METADATA", () => {
     });
   });
 
+  test.each([
+    ["INVALID_VALUE", "pronouns", "Value is too long"],
+    ["INVALID_KEY", "bad!key", "Invalid key name"],
+  ])("reads the key of a %s refusal that names no target", (code, key, why) => {
+    expect(failMetadata([code, key], why)[1]).toMatchObject({
+      code,
+      target: undefined,
+      key,
+    });
+  });
+
   test("reads the key of a key-only failure", () => {
     expect(
       failMetadata(["KEY_INVALID", "bad!key"], "invalid key")[1],

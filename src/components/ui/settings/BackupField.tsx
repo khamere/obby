@@ -89,7 +89,15 @@ export const BackupField: React.FC<SettingComponentProps> = ({ disabled }) => {
 
   const replace = () => {
     if (!pending) return;
-    restoreStorage(pending);
+    try {
+      restoreStorage(pending);
+    } catch {
+      setPending(null);
+      setMessage(
+        t`This backup is too large for this browser's storage. Nothing was changed.`,
+      );
+      return;
+    }
     window.location.reload();
   };
 

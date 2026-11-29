@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Audioverwerking"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Authenticeren als IRC Operator voor beheerderstoegang"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Nu authenticeren"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Authenticeren bij verbinden"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Automatisch sluiten over {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Volume van je microfoon automatisch aanpassen"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Automatisch als operator authenticeren bij verbinden"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1873,6 +1860,7 @@ msgstr "Gekopieerd"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopie mislukt, selecteer om opnieuw te proberen"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopie mislukt, tik om opnieuw te proberen"
@@ -2719,22 +2708,6 @@ msgstr "Weergavenaam invoeren"
 msgid "Enter nickname..."
 msgstr "Voer bijnaam in..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Oper-wachtwoord invoeren"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Voer oper-wachtwoord in..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Oper-gebruikersnaam invoeren"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Voer oper-gebruikersnaam in..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Voer parameters in als [rules]:seconds, of stel ze samen met Configureer."
@@ -3394,12 +3367,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "Alleen IRC-operators (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operator-wachtwoord"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operator-gebruikersnaam"
 
@@ -3413,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "is nu bekend als **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "De opgeslagen chatgeschiedenis blijft op dit apparaat. Een netwerk dat je opnieuw toevoegt krijgt die alleen terug als de bouncer het dezelfde ID geeft."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "De opgeslagen chatgeschiedenis blijft op dit apparaat. Een netwerk dat je opnieuw toevoegt met dezelfde server, bijnaam en gebruikersnaam als dit netwerk krijgt die terug."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3734,6 +3702,7 @@ msgstr "Inloggen"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Opnieuw inloggen"
 
@@ -4746,6 +4715,8 @@ msgid "Open workflow"
 msgstr "Workflow openen"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "OPER-inloggegevens"
 
@@ -4753,35 +4724,18 @@ msgstr "OPER-inloggegevens"
 msgid "Oper name"
 msgstr "OPER-naam"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper-naam"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER bij verbinden"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper bij verbinding"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "OPER-wachtwoord"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper-wachtwoord"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Voer OPER uit"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper-gebruikersnaam"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5613,6 +5567,7 @@ msgstr "Opslaan"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Sla alles wat Obby in deze browser bewaart op in een met wachtwoord beveiligd bestand, of zet een opgeslagen bestand terug."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Opslaan mislukt: {msg}"
@@ -5981,6 +5936,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Server gaf een ongeldige WebAuthn-challenge terug."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Serverinstellingen"
@@ -6398,6 +6354,11 @@ msgstr "Stop met streamen"
 msgid "Stop video"
 msgstr "Video stoppen"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "De opslag is vol. Verwijder de chatachtergrond of eigen CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Opgeslagen wachtwoorden"
@@ -6637,6 +6598,7 @@ msgstr "De server heeft je deelname geweigerd. Controleer de kanaalmodi en probe
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "De server heeft je login geweigerd. Herstel je accountnaam of wachtwoord om te verbinden"
 
@@ -6667,6 +6629,10 @@ msgstr "Themastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Er is niet genoeg vrije ruimte voor de update."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Deze back-up is te groot voor de opslag van deze browser. Er is niets gewijzigd."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7032,7 @@ msgid "Use /{0}"
 msgstr "/{0} gebruiken"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Gebruik een naam zonder spaties of komma's"
 
@@ -7088,11 +7055,6 @@ msgstr "Gebruik een kleiner stylesheet. Dit past niet in de opslag van deze brow
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Gebruik minstens {PASSWORD_MIN_LENGTH} tekens."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Gebruik alleen Latijnse tekens in het wachtwoord"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

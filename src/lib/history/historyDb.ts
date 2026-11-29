@@ -953,6 +953,12 @@ export function adoptParkedHistory(
   return enqueue(false, (db) =>
     inTx(db, [ROWS, GAPS, META, TERMS], "readwrite", async (tx) => {
       const meta = tx.objectStore(META);
+      // A bouncer can give a removed network's id to the next network it
+      // creates, whose rows those are from then on, whatever its address.
+      if (await awaitRequest(meta.getKey(parkedName(server)))) {
+        await awaitRequest(meta.delete(parkedName(server)));
+        return true;
+      }
       const parked = (
         await awaitRequest<ParkedHistory[]>(
           meta.getAll(
