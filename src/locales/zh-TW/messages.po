@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "清除搜尋"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "清空此檢視並保留已儲存的歷史"
+msgid "Clear this view until history loads again"
+msgstr "清空此檢視，直到歷史再次載入"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "未傳送。請將命令寫在一行內"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "未送出。請重新連線，或在機器人提供此指令的聊天中使用"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "未傳送。請將主題縮短到 {limit} 位元組以內"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

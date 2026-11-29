@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "Vymazat hledání"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Vymazat toto zobrazení a ponechat uloženou historii"
+msgid "Clear this view until history loads again"
+msgstr "Vymazat toto zobrazení, dokud se historie znovu nenačte"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "Neodesláno. Napište příkaz na jeden řádek"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Neodesláno. Připojte se znovu nebo použijte chat, kde bot tento příkaz nabízí"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Neodesláno. Zkraťte téma na {limit} bajtů"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

@@ -32,6 +32,7 @@ import {
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
+  type OwnPrefix,
   splitToBytes,
 } from "../messageProtocol";
 import { createSocket, type ISocket } from "../socket";
@@ -1500,6 +1501,8 @@ export class IRCClient implements IRCClientContext {
   }
 
   sendRaw(serverId: string, command: string): void {
+    // A bouncer closes the connection on a line with no command, so we never send one.
+    if (!command.trim()) return;
     if (/[\r\n\0]/.test(command)) {
       console.warn(`Dropped a line with CR, LF or NUL for ${serverId}`);
       this.triggerEvent("rawLine", {
@@ -1975,9 +1978,12 @@ export class IRCClient implements IRCClientContext {
     return `${this.chantypes(serverId)[0]}${name}`;
   }
 
-  leaveChannel(serverId: string, channelName: string): void {
+  leaveChannel(serverId: string, channelName: string, reason?: string): void {
     if (this.servers.has(serverId))
-      this.sendRaw(serverId, `PART ${channelName}`);
+      this.sendRaw(
+        serverId,
+        reason ? `PART ${channelName} :${reason}` : `PART ${channelName}`,
+      );
   }
 
   forgetChannel(serverId: string, channelName: string): void {
@@ -2064,6 +2070,15 @@ export class IRCClient implements IRCClientContext {
     );
   }
 
+  // A server cuts a topic past TOPICLEN or past the line limit, so we tell the reader before it goes out.
+  maxTopicBytes(serverId: string, channelName: string): number {
+    const lineRoom = 512 - byteLength(`TOPIC ${channelName} :\r\n`);
+    const topicLength = Number(
+      this.isupportValues.get(serverId)?.get("TOPICLEN"),
+    );
+    return topicLength > 0 ? Math.min(topicLength, lineRoom) : lineRoom;
+  }
+
   getTopic(serverId: string, channelName: string, tags = ""): void {
     // Send TOPIC command without parameters to get current topic
     // Format: TOPIC #channel
@@ -2109,7 +2124,7 @@ export class IRCClient implements IRCClientContext {
     split: LineSplitter = splitToBytes,
   ): void {
     const limits = this.multilineLimits(serverId);
-    const lineBytes = maxMessageBytes(target);
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
     let batchable: string[][] = [];
     const sendBatches = () => {
       for (const batch of chunkForMultiline(batchable, limits))
@@ -2136,7 +2151,8 @@ export class IRCClient implements IRCClientContext {
     tags: string,
     split: LineSplitter,
   ): void {
-    for (const part of split(line, maxMessageBytes(target), false))
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
+    for (const part of split(line, lineBytes, false))
       if (part) this.sendRaw(serverId, `${tags}PRIVMSG ${target} :${part}`);
   }
 
@@ -2689,6 +2705,14 @@ export class IRCClient implements IRCClientContext {
 
   getMyHost(serverId: string): string | undefined {
     return this.myHosts.get(serverId);
+  }
+
+  ownPrefix(serverId: string): OwnPrefix {
+    return {
+      nick: this.nicks.get(serverId),
+      user: this.myIdents.get(serverId),
+      host: this.myHosts.get(serverId),
+    };
   }
 
   userOnConnect(serverId: string) {

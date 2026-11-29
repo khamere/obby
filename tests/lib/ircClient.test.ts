@@ -647,6 +647,8 @@ describe("IRCClient", () => {
       ["a carriage return", "PRIVMSG #a :one\rPRIVMSG #b :two"],
       ["a NUL", "PRIVMSG #a :one\u0000PRIVMSG #b :two"],
       ["a trailing line end", "PRIVMSG #a :one\r\n"],
+      ["no text", ""],
+      ["only spaces", "   "],
     ])("sends nothing when a command holds %s", (_, command) => {
       const lines: string[] = [];
       client.on("rawLine", ({ direction, line }) => {
@@ -659,6 +661,36 @@ describe("IRCClient", () => {
 
       expect(mockSocket.sentMessages).toHaveLength(before);
       expect(lines).toEqual([]);
+    });
+
+    test("sizes each part so the line the server relays with our prefix fits", () => {
+      const host = `${"h".repeat(110)}.example`;
+      mockSocket.simulateMessage(`:testuser!~ident@${host} JOIN #a\r\n`);
+      const prefix = `:testuser!~ident@${host} `;
+      const before = mockSocket.sentMessages.length;
+
+      client.sendPrivmsgLines(server.id, "#a", "word ".repeat(200).trim());
+
+      const sent = mockSocket.sentMessages.slice(before);
+      expect(sent.length).toBeGreaterThan(1);
+      for (const line of sent)
+        expect(
+          new TextEncoder().encode(`${prefix}${line}\r\n`).length,
+        ).toBeLessThanOrEqual(512);
+    });
+
+    test("learns our user and host from our own join only", () => {
+      mockSocket.simulateMessage(":bob!~b@bob.example JOIN #a\r\n");
+      expect(client.getMyHost(server.id)).toBeUndefined();
+
+      mockSocket.simulateMessage(":TestUser!~me@me.example JOIN #a\r\n");
+      expect(client.getMyIdent(server.id)).toBe("~me");
+      expect(client.getMyHost(server.id)).toBe("me.example");
+
+      mockSocket.simulateMessage(
+        "@batch=h :testuser!~old@old.example JOIN #a\r\n",
+      );
+      expect(client.getMyHost(server.id)).toBe("me.example");
     });
 
     test("keeps a channel name inside the whisper tags", () => {

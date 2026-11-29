@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "검색 지우기"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "이 보기를 지우고 저장된 기록은 유지"
+msgid "Clear this view until history loads again"
+msgstr "기록을 다시 불러올 때까지 이 보기를 지우기"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "전송되지 않았습니다. 명령어를 한 줄로 입력하세요"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "전송되지 않았습니다. 다시 연결하거나 봇이 이 명령을 제공하는 채팅에서 사용하세요"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "전송되지 않았습니다. 주제를 {limit}바이트 이하로 줄이세요"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

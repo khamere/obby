@@ -1721,8 +1721,8 @@ msgid "Clear search"
 msgstr "Clear search"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Clear this view and keep saved history"
+msgid "Clear this view until history loads again"
+msgstr "Clear this view until history loads again"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4918,6 +4918,10 @@ msgstr "Not sent. Put the command on one line"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Not sent. Reconnect, or use a chat where the bot offers this command"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Not sent. Shorten the topic to {limit} bytes"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

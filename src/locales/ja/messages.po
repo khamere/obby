@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "検索をクリア"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "この表示を消去し、保存された履歴は残す"
+msgid "Clear this view until history loads again"
+msgstr "履歴が再び読み込まれるまで、この表示を消去する"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "送信されませんでした。コマンドは1行で入力してく�
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "送信されませんでした。再接続するか、ボットがこのコマンドを提供しているチャットで使ってください"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "送信されませんでした。トピックを{limit}バイト以内に短くしてください"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

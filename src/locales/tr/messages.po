@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "Aramayı temizle"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Bu görünümü temizle ve kayıtlı geçmişi koru"
+msgid "Clear this view until history loads again"
+msgstr "Geçmiş yeniden yüklenene kadar bu görünümü temizle"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "Gönderilmedi. Komutu tek satıra yazın"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Gönderilmedi. Yeniden bağlanın veya botun bu komutu sunduğu bir sohbeti kullanın"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Gönderilmedi. Konuyu {limit} bayta kısaltın"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"

@@ -20,7 +20,7 @@ describe("the client command list", () => {
   });
 
   it("ends with the app commands, clear before close", () => {
-    expect(names.slice(-8)).toEqual([
+    expect(names.slice(-9)).toEqual([
       "query",
       "whois",
       "ignore",
@@ -29,7 +29,14 @@ describe("the client command list", () => {
       "clear",
       "close",
       "raw",
+      "quote",
     ]);
+  });
+
+  it("says that a cleared view fills again once history loads", () => {
+    expect(
+      getClientCommands().find((c) => c.name === "clear")?.description,
+    ).toBe("Clear this view until history loads again");
   });
 
   it("describes close by what it closes", () => {
@@ -72,6 +79,8 @@ describe("clientCommandUsage", () => {
     ["ignore", "/ignore [user]"],
     ["close", "/close"],
     ["raw", "/raw <line>"],
+    ["quote", "/quote <line>"],
+    ["part", "/part [channel] [reason]"],
   ])("writes %s as %s", (name, usage) => {
     expect(clientCommandUsage(name)).toBe(usage);
   });

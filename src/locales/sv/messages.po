@@ -1722,8 +1722,8 @@ msgid "Clear search"
 msgstr "Rensa sökning"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Rensa den här vyn och behåll sparad historik"
+msgid "Clear this view until history loads again"
+msgstr "Rensa den här vyn tills historiken laddas igen"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -4919,6 +4919,10 @@ msgstr "Skickades inte. Skriv kommandot på en rad"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Inte skickat. Anslut igen eller använd en chatt där boten erbjuder kommandot"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Skickades inte. Korta ner ämnet till {limit} byte"
 
 #: src/hooks/useMessageSending.ts
 msgid "Not sent. Type /whisper in a channel"
