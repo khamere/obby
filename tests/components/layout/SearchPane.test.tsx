@@ -130,6 +130,13 @@ describe("SearchPane", () => {
     expect(screen.getByText("1 result in #general")).toBeTruthy();
   });
 
+  it("highlights a Chinese word inside a sentence", async () => {
+    search.mockResolvedValue({ hits: [hit({ text: "今天天气很好" })] });
+    openPane({ text: "天气" });
+
+    expect((await screen.findByText("天气")).tagName).toBe("MARK");
+  });
+
   it("holds a place for missed messages while fetching them and searches again once they arrive", async () => {
     search.mockResolvedValue({ hits: [] });
     let report: Parameters<typeof fillGapsForSearch>[2] = () => {};

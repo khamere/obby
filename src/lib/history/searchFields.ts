@@ -6,6 +6,12 @@ export const OWN_LINE_TAG = "obby-own";
 const MIN_TERM = 2;
 const MAX_TERM = 32;
 const WORD = /[\p{L}\p{N}]+/gu;
+const NO_SPACE_SCRIPTS = "\\p{scx=Han}\\p{scx=Hiragana}\\p{scx=Katakana}";
+const NO_SPACE_CHAR = new RegExp(`[${NO_SPACE_SCRIPTS}]`, "u");
+const NO_SPACE_PART = new RegExp(
+  `[${NO_SPACE_SCRIPTS}]+|[^${NO_SPACE_SCRIPTS}]+`,
+  "gu",
+);
 const LINK = /https?:\/\/\S/i;
 const NICK_CHAR = "[\\p{L}\\p{N}_\\-\\[\\]\\\\^{}|`]";
 const CTCP_ACTION = "\x01ACTION";
@@ -80,8 +86,45 @@ export function searchFieldsOf(raw: string): SearchFields {
   };
 }
 
+export const hasNoSpaceScript = (text: string) => NO_SPACE_CHAR.test(text);
+
+let segmenter: Intl.Segmenter | null | undefined;
+
+function wordSegmenter(): Intl.Segmenter | null {
+  if (segmenter === undefined)
+    segmenter =
+      typeof Intl.Segmenter === "function"
+        ? new Intl.Segmenter(undefined, { granularity: "word" })
+        : null;
+  return segmenter;
+}
+
+// Each character pair, plus the last character so a search for it alone
+// still finds the run.
+function charPairsOf(part: string): string[] {
+  const chars = [...part];
+  if (chars.length < 2) return chars;
+  const pairs = chars.slice(1).map((char, index) => chars[index] + char);
+  return [...pairs, chars[chars.length - 1]];
+}
+
+// Chinese and Japanese write words without spaces between them, so we split
+// such runs into dictionary words, or into character pairs where the browser
+// has no word segmenter.
+function splitRun(run: string): string[] {
+  if (!hasNoSpaceScript(run)) return [run];
+  const words = wordSegmenter();
+  if (words)
+    return [...words.segment(run)]
+      .filter((part) => part.isWordLike)
+      .map((part) => part.segment);
+  return (run.match(NO_SPACE_PART) ?? []).flatMap((part) =>
+    hasNoSpaceScript(part) ? charPairsOf(part) : [part],
+  );
+}
+
 const wordsOf = (text: string): string[] =>
-  text.toLowerCase().match(WORD) ?? [];
+  (text.toLowerCase().match(WORD) ?? []).flatMap(splitRun);
 
 const longEnough = (words: string[]) => [
   ...new Set(words.filter((word) => word.length >= MIN_TERM)),

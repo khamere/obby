@@ -14,6 +14,7 @@ import { FaChevronLeft, FaTimes } from "react-icons/fa";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { escapeRegExp } from "../../lib/escapeRegExp";
 import type { HistoryGap } from "../../lib/history/historyDb";
+import { hasNoSpaceScript } from "../../lib/history/searchFields";
 import ircClient from "../../lib/ircClient";
 import { isChannelTarget } from "../../lib/ircUtils";
 import {
@@ -58,11 +59,15 @@ const LOAD_MORE_MARGIN_PX = 200;
 
 type AboutTab = "all" | "mention" | "reply";
 
+// A Chinese or Japanese word can start anywhere inside a run of letters.
+const termStart = (term: string) =>
+  hasNoSpaceScript(term) ? "" : "(?<![\\p{L}\\p{N}])";
+
 function termPattern(text: string): RegExp | null {
   const terms = text.match(/[\p{L}\p{N}]+/gu);
   if (!terms) return null;
   return new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${terms.map(escapeRegExp).join("|")})`,
+    terms.map((term) => `${termStart(term)}${escapeRegExp(term)}`).join("|"),
     "giu",
   );
 }

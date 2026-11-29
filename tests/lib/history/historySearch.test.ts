@@ -169,6 +169,23 @@ describe("text", () => {
     );
   });
 
+  it("finds a word inside Chinese and Japanese sentences", async () => {
+    await db.appendRows([
+      message({ id: "z1", time: 5, text: "今天天气很好" }),
+      message({ id: "j1", time: 6, text: "東京は今日も雨です" }),
+      message({
+        id: "z2",
+        time: 7,
+        text: `${"我们明天去北京开会".repeat(4)}上海`,
+      }),
+    ]);
+    expect(await ids({ text: "天气" })).toEqual(["z1"]);
+    expect(await ids({ text: "很好" })).toEqual(["z1"]);
+    expect(await ids({ text: "今日" })).toEqual(["j1"]);
+    expect(await ids({ text: "雨" })).toEqual(["j1"]);
+    expect(await ids({ text: "上海" })).toEqual(["z2"]);
+  });
+
   it("returns the hit with its plain text and display nick", async () => {
     const [hit] = (await find({ text: "nothing" })).hits;
     expect(hit).toEqual({

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   matchesTerms,
   mentionsNick,
@@ -81,6 +81,63 @@ describe("termsOf", () => {
     expect(
       termsOf(`Hello, hello! a ünïcode 日本語 x2 ${"z".repeat(33)}`),
     ).toEqual(["hello", "ünïcode", "日本語", "x2", "z".repeat(32)]);
+  });
+});
+
+describe("Chinese and Japanese text", () => {
+  it("splits runs without spaces into words for the index", () => {
+    expect(termsOf("今天天气很好")).toEqual(["今天", "天气", "很好"]);
+    expect(termsOf("東京は今日も雨です")).toEqual(["東京", "今日", "です"]);
+    expect(termsOf("Ｔｅｓｔ全角")).toEqual(["ｔｅｓｔ", "全角"]);
+  });
+
+  it("finds a word in the middle of a sentence", () => {
+    const zh = "今天天气很好";
+    const ja = "東京は今日も雨です";
+    expect(matchesTerms(zh, queryTermsOf("天气"))).toBe(true);
+    expect(matchesTerms(zh, queryTermsOf("天气很好"))).toBe(true);
+    expect(matchesTerms(zh, queryTermsOf("下雨"))).toBe(false);
+    expect(matchesTerms(ja, queryTermsOf("今日"))).toBe(true);
+    expect(matchesTerms(ja, queryTermsOf("雨"))).toBe(true);
+    expect(matchesTerms(ja, queryTermsOf("大阪"))).toBe(false);
+  });
+
+  it("indexes every word of a long sentence", () => {
+    const long = `${"我们明天去北京开会".repeat(4)}上海`;
+    expect(termsOf(long)).toContain("上海");
+  });
+
+  it("falls back to character pairs without a word segmenter", async () => {
+    const segmenter = Intl.Segmenter;
+    vi.resetModules();
+    Object.defineProperty(Intl, "Segmenter", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const fields = await import("../../../src/lib/history/searchFields");
+      expect(fields.termsOf("今天天气 ok3日本")).toEqual([
+        "今天",
+        "天天",
+        "天气",
+        "ok3",
+        "日本",
+      ]);
+      const text = "東京は今日も雨です";
+      expect(fields.matchesTerms(text, fields.queryTermsOf("今日"))).toBe(true);
+      expect(fields.matchesTerms(text, fields.queryTermsOf("す"))).toBe(true);
+      expect(fields.matchesTerms(text, fields.queryTermsOf("大阪"))).toBe(
+        false,
+      );
+    } finally {
+      Object.defineProperty(Intl, "Segmenter", {
+        value: segmenter,
+        configurable: true,
+        writable: true,
+      });
+      vi.resetModules();
+    }
   });
 });
 
