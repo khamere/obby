@@ -954,7 +954,10 @@ describe("orderRowsAtPageEdge", () => {
       ["m1", "m2", "m3"],
       undefined,
       undefined,
-      new Set(["m1", "m2"]),
+      new Map([
+        ["m1", 1000],
+        ["m2", 1000],
+      ]),
     );
 
     expect(await msgidsAt(1000)).toEqual(["m1", "j", "m2", "m3"]);
@@ -971,7 +974,10 @@ describe("orderRowsAtPageEdge", () => {
       ["m1", "m2", "m3"],
       undefined,
       undefined,
-      new Set(["m1", "m2"]),
+      new Map([
+        ["m1", 1000],
+        ["m2", 1000],
+      ]),
     );
 
     expect(await msgidsAt(1000)).toEqual(["m1", "m2", "j", "m3"]);
@@ -988,10 +994,53 @@ describe("orderRowsAtPageEdge", () => {
       ["m1", "m2", "m3", "m4"],
       "ahead",
       undefined,
-      new Set(["m1", "m2"]),
+      new Map([
+        ["m1", 1000],
+        ["m2", 1000],
+      ]),
     );
 
     expect(await msgidsAt(1000)).toEqual(["m1", "j", "m2", "m3"]);
+  });
+
+  it("keeps a row the page leaves out ahead of the newer edge when the row it follows is a millisecond earlier", async () => {
+    await db.appendRows([said("m1", 500), said("j"), said("m2")]);
+    await db.appendRows([said("m0", 500), said("m3")]);
+
+    await db.orderRowsAtPageEdge(
+      "s1",
+      "#a",
+      1000,
+      ["m0", "m1", "m2", "m3"],
+      "behind",
+      undefined,
+      new Map([
+        ["m1", 500],
+        ["m2", 1000],
+      ]),
+    );
+
+    expect(await msgidsAt(1000)).toEqual(["j", "m2", "m3"]);
+  });
+
+  it("keeps a row the page leaves out behind the row it follows at the older edge when the next repeated row is a millisecond later", async () => {
+    await db.appendRows([said("m1"), said("j"), said("m2", 2000)]);
+    await db.appendRows([said("m0"), said("m3", 2000)]);
+
+    await db.orderRowsAtPageEdge(
+      "s1",
+      "#a",
+      1000,
+      ["m0", "m1", "m2", "m3"],
+      "ahead",
+      undefined,
+      new Map([
+        ["m1", 1000],
+        ["m2", 2000],
+      ]),
+    );
+
+    expect(await msgidsAt(1000)).toEqual(["m0", "m1", "j"]);
   });
 
   it("moves a row the page leaves out after the last row it repeats behind the page", async () => {
@@ -1005,7 +1054,10 @@ describe("orderRowsAtPageEdge", () => {
       ["m1", "m2", "m3"],
       undefined,
       undefined,
-      new Set(["m1", "m2"]),
+      new Map([
+        ["m1", 1000],
+        ["m2", 1000],
+      ]),
     );
 
     expect(await msgidsAt(1000)).toEqual(["m1", "m2", "m3", "j"]);

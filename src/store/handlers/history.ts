@@ -641,9 +641,9 @@ async function saveHistoryPage(
             askedFrom > newest
           ? "ahead"
           : undefined;
-    const repeated = new Set(
+    const repeated = new Map(
       rows.flatMap((row, at) =>
-        !inserted[at] && row.msgid ? [row.msgid] : [],
+        !inserted[at] && row.msgid ? [[row.msgid, row.time] as const] : [],
       ),
     );
     // A move that fails leaves every row as it was saved, so the page goes on to settle its gaps and its request.

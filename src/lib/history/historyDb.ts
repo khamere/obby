@@ -622,7 +622,7 @@ export function orderRowsAtPageEdge(
   pageMsgids: string[],
   held: "ahead" | "behind" | undefined,
   anchor?: { msgid: string; kind: "before" | "after" },
-  repeated: ReadonlySet<string> = new Set(),
+  repeated: ReadonlyMap<string, number> = new Map(),
 ): Promise<void> {
   const rank = new Map(pageMsgids.map((msgid, index) => [msgid, index]));
   return enqueue(undefined, (db) =>
@@ -648,11 +648,14 @@ export function orderRowsAtPageEdge(
             : held === "behind"
               ? 0
               : firstRepeated;
-      // A row the page leaves out between two rows it repeats stays behind the repeated row before it, as the chat shows it.
+      // A row the page leaves out between two rows it repeats, in this millisecond or around it, stays behind the repeated row before it, as the chat shows it.
       const isRepeated = (row: HistoryRow) =>
         row.msgid !== undefined && repeated.has(row.msgid);
-      const lastRepeatedAt = rows.map(isRepeated).lastIndexOf(true);
-      let repeatedRank: number | undefined;
+      const repeatedTimes = [...repeated.values()];
+      const lastRepeatedAt = repeatedTimes.some((at) => at > time)
+        ? rows.length
+        : rows.map(isRepeated).lastIndexOf(true);
+      let repeatedRank = repeatedTimes.some((at) => at < time) ? -1 : undefined;
       const places = new Map<HistoryRow, number>();
       rows.forEach((row, index) => {
         const own = row.msgid ? rank.get(row.msgid) : undefined;
