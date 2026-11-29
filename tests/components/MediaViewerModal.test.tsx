@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import React from "react";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
@@ -718,6 +719,35 @@ describe("MediaViewerModal", () => {
       fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       expect(screen.getByText("3 / 3")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
+    });
+
+    // The worker must come from the installed pdfjs-dist, in the build's
+    // asset folder, so it always matches the library version that loads it.
+    test("PDF viewer loads the pdf.js worker bundled with pdfjs-dist", async () => {
+      vi.mocked(store.getChannelMessages).mockReturnValue([]);
+      const { probeMediaUrl, getCachedProbeResult } = await import(
+        "../../src/lib/mediaProbe"
+      );
+      const pdf = { type: "pdf", streamable: false, skipped: false } as const;
+      vi.mocked(getCachedProbeResult).mockReturnValue(pdf);
+      vi.mocked(probeMediaUrl).mockResolvedValue(pdf);
+
+      render(
+        <MediaViewerModal
+          isOpen={true}
+          url="https://example.com/doc.pdf"
+          onClose={vi.fn()}
+          serverId="s1"
+          channelId="c1"
+        />,
+      );
+
+      await waitFor(() =>
+        expect(screen.getByTestId("pdf-document")).toBeInTheDocument(),
+      );
+      const { pdfjs } = await import("react-pdf");
+      expect(pdfWorkerUrl).toContain("pdfjs-dist/build/pdf.worker.min.mjs");
+      expect(pdfjs.GlobalWorkerOptions.workerSrc).toBe(pdfWorkerUrl);
     });
 
     test("same URL in multi-image message and another message are distinct entries", () => {

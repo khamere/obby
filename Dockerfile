@@ -1,6 +1,6 @@
 # The web bundle is the same for every architecture, so it is built once on
 # the machine doing the build; only the nginx stage is made per platform.
-FROM --platform=$BUILDPLATFORM node:23-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 
 ARG OBBY_COMMIT
 ARG OBBY_RELEASE
@@ -19,6 +19,8 @@ ARG VITE_DEFAULT_OAUTH_TOKEN_KIND
 ARG VITE_DEFAULT_OAUTH_SERVER_PROVIDER
 ARG VITE_DEFAULT_OAUTH_AUTHORIZE_URL
 ARG VITE_DEFAULT_OAUTH_TOKEN_URL
+ARG VITE_GIPHY_API_KEY
+ARG VITE_TENOR_API_KEY
 
 ENV OBBY_COMMIT=$OBBY_COMMIT
 ENV OBBY_RELEASE=$OBBY_RELEASE
@@ -37,6 +39,8 @@ ENV VITE_DEFAULT_OAUTH_TOKEN_KIND=$VITE_DEFAULT_OAUTH_TOKEN_KIND
 ENV VITE_DEFAULT_OAUTH_SERVER_PROVIDER=$VITE_DEFAULT_OAUTH_SERVER_PROVIDER
 ENV VITE_DEFAULT_OAUTH_AUTHORIZE_URL=$VITE_DEFAULT_OAUTH_AUTHORIZE_URL
 ENV VITE_DEFAULT_OAUTH_TOKEN_URL=$VITE_DEFAULT_OAUTH_TOKEN_URL
+ENV VITE_GIPHY_API_KEY=$VITE_GIPHY_API_KEY
+ENV VITE_TENOR_API_KEY=$VITE_TENOR_API_KEY
 
 WORKDIR /app
 COPY package*.json ./
@@ -44,7 +48,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:alpine
+FROM nginx:1.31.10-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/pwa /etc/obby/pwa
 COPY --chmod=755 docker/40-obby-config.sh /docker-entrypoint.d/
