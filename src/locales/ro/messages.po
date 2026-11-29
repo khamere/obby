@@ -1568,6 +1568,10 @@ msgstr "Alege fișierul copiei"
 msgid "Choose file"
 msgstr "Alege fișier"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Alege pentru fiecare încărcare"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "Alegeți câte media externe se încarcă în chat."
@@ -5885,6 +5889,10 @@ msgstr "în curs de execuție · {elapsed}"
 msgid "Safe"
 msgstr "Sigur"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "La fel pentru fiecare încărcare"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Mesaj de exemplu"
@@ -7812,6 +7820,10 @@ msgstr "Cu ce să-l plesnești (implicit, un păstrăv mare)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Ce faci"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Când se alege durata"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

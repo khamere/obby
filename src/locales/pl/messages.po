@@ -1568,6 +1568,10 @@ msgstr "Wybierz plik kopii"
 msgid "Choose file"
 msgstr "Wybierz plik"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Wybieraj przy każdym przesłaniu"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "Wybierz, ile zewnętrznych mediów ma się ładować w czacie."
@@ -5885,6 +5889,10 @@ msgstr "uruchomiony · {elapsed}"
 msgid "Safe"
 msgstr "Bezpieczne"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Tak samo dla każdego przesłania"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Przykładowa wiadomość"
@@ -7812,6 +7820,10 @@ msgstr "Czym go spoliczkować (domyślnie wielkim pstrągiem)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Co robisz"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Kiedy wybierać czas"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

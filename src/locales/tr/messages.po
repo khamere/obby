@@ -1568,6 +1568,10 @@ msgstr "Yedek dosyasını seç"
 msgid "Choose file"
 msgstr "Dosya seç"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Her yüklemede seç"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "Sohbette ne kadar dış medyanın yükleneceğini seçin."
@@ -5885,6 +5889,10 @@ msgstr "çalışıyor · {elapsed}"
 msgid "Safe"
 msgstr "Güvenli"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Her yükleme için aynı"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Örnek mesaj"
@@ -7812,6 +7820,10 @@ msgstr "Neyle tokatlanacağı (varsayılan: kocaman bir alabalık)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Ne yapıyorsunuz"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Sürenin ne zaman seçileceği"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

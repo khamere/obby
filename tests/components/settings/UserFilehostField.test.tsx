@@ -84,7 +84,12 @@ describe("UserFilehostField", () => {
     saveHost("7d");
     renderField();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+    expect(getUserFilehost()).toEqual({
+      url: "",
+      token: "",
+      expiry: "",
+      perUpload: false,
+    });
   });
 
   it("disables the select while the address is empty", () => {
@@ -113,8 +118,66 @@ describe("UserFilehostField", () => {
         "Enter the http(s) address of your Zipline, like https://img.example.com",
       ),
     ).toBeInTheDocument();
-    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+    expect(getUserFilehost()).toEqual({
+      url: "",
+      token: "",
+      expiry: "",
+      perUpload: false,
+    });
     expect(store.size).toBe(0);
+  });
+
+  const sameForEvery = () =>
+    screen.getByRole("radio", { name: "Same for every upload" });
+  const chooseEach = () =>
+    screen.getByRole("radio", { name: "Choose for each upload" });
+
+  it("offers the expiry mode only once an address is filled in", () => {
+    renderField();
+    expect(screen.queryByRole("radio")).toBeNull();
+    fireEvent.change(address(), {
+      target: { value: "https://img.example.com" },
+    });
+    expect(sameForEvery()).toBeChecked();
+    expect(chooseEach()).not.toBeChecked();
+  });
+
+  it("saves choosing the expiry for each upload and keeps the select as its default", () => {
+    saveHost("1d");
+    renderField();
+    expect(sameForEvery()).toBeChecked();
+    fireEvent.click(chooseEach());
+    expect(saveButton()).toBeEnabled();
+    expect(select()).toBeEnabled();
+    fireEvent.click(saveButton());
+    expect(getUserFilehost()).toMatchObject({ expiry: "1d", perUpload: true });
+    expect(chooseEach()).toBeChecked();
+    expect(saveButton()).toBeDisabled();
+    fireEvent.click(sameForEvery());
+    fireEvent.click(saveButton());
+    expect(getUserFilehost().perUpload).toBe(false);
+  });
+
+  it("drops the per-upload choice with the host", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+      perUpload: true,
+    });
+    renderField();
+    expect(chooseEach()).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(getUserFilehost().perUpload).toBe(false);
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("gives the mode choices a full touch target on touch input", () => {
+    input.isTouch = true;
+    saveHost("");
+    renderField();
+    expect(sameForEvery().closest("label")).toHaveClass("min-h-11");
+    expect(chooseEach().closest("label")).toHaveClass("min-h-11");
   });
 
   it("gives the select a full touch target on touch input", () => {

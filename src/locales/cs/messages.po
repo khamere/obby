@@ -1568,6 +1568,10 @@ msgstr "Vybrat soubor zálohy"
 msgid "Choose file"
 msgstr "Vybrat soubor"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Vybrat pro každé nahrání"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "Vyberte, kolik externích médií se v chatu načte."
@@ -5885,6 +5889,10 @@ msgstr "běží · {elapsed}"
 msgid "Safe"
 msgstr "Bezpečné"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Stejně pro každé nahrání"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Ukázková zpráva"
@@ -7812,6 +7820,10 @@ msgstr "Čím ho přetáhnout (výchozí je velký pstruh)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Co děláte"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Kdy vybrat dobu"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

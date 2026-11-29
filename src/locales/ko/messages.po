@@ -1568,6 +1568,10 @@ msgstr "백업 파일 선택"
 msgid "Choose file"
 msgstr "파일 선택"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "업로드할 때마다 선택"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "채팅에서 외부 미디어를 얼마나 불러올지 선택하세요."
@@ -5885,6 +5889,10 @@ msgstr "실행 중 · {elapsed}"
 msgid "Safe"
 msgstr "안전"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "모든 업로드에 동일하게"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "예시 메시지"
@@ -7812,6 +7820,10 @@ msgstr "때릴 물건 (기본값: 큰 송어)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "현재 하고 있는 일"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "기간을 선택할 시점"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

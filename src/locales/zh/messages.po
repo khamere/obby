@@ -1568,6 +1568,10 @@ msgstr "选择备份文件"
 msgid "Choose file"
 msgstr "选择文件"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "每次上传时选择"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
 msgstr "选择在聊天中加载多少外部媒体。"
@@ -5885,6 +5889,10 @@ msgstr "运行中 · {elapsed}"
 msgid "Safe"
 msgstr "安全"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "所有上传使用相同时间"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "示例消息"
@@ -7812,6 +7820,10 @@ msgstr "用什么拍打（默认是一条大鳟鱼）"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "您正在做什么"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "何时选择时间"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
