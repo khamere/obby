@@ -162,7 +162,14 @@ export class ChunkReassembler {
   // Feed one decoded envelope. Returns the complete envelope once every
   // chunk has arrived, or null while still buffering.
   push(env) {
-    if (!(env.id && env.total !== undefined && env.seq !== undefined && env.total > 1)) {
+    if (
+      !(
+        env.id &&
+        env.total !== undefined &&
+        env.seq !== undefined &&
+        env.total > 1
+      )
+    ) {
       return env;
     }
     let slot = this.pending.get(env.id);

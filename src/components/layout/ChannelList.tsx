@@ -1,13 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type * as React from "react";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   FaArrowDown,
   FaArrowsAltV,
@@ -190,8 +184,6 @@ export const ChannelList: React.FC = () => {
   const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
   const [isReordering, setIsReordering] = useState(false);
   const [inviteChannel, setInviteChannel] = useState<string | null>(null);
-  const [clickedPM, setClickedPM] = useState<string | null>(null);
-  const lastSelectedPM = useRef<string | null>(null);
 
   const selectedServer = servers.find(
     (server) => server.id === selectedServerId,
@@ -265,12 +257,6 @@ export const ChannelList: React.FC = () => {
         call.serverId === selectedServerId &&
         call.channel.toLowerCase() === channelName.toLowerCase(),
     );
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset PM click tracking when selection changes
-  useEffect(() => {
-    setClickedPM(null);
-    lastSelectedPM.current = null;
-  }, [selectedPrivateChatId]);
 
   // Sort private chats by order (pinned first, then by order number)
   const sortedPrivateChats = useMemo(() => {
@@ -677,12 +663,10 @@ export const ChannelList: React.FC = () => {
                       hoverClass={hoverPrimary}
                       drag={rowDragProps(pmDrag, privateChat.id)}
                       leading={dragHandle(pmDrag, privateChat.id)}
-                      onSelect={() => {
-                        if (isReordering) return;
-                        if (lastSelectedPM.current === privateChat.id) return;
-                        lastSelectedPM.current = privateChat.id;
-                        selectPrivateChat(privateChat.id, { navigate: true });
-                      }}
+                      onSelect={() =>
+                        !isReordering &&
+                        selectPrivateChat(privateChat.id, { navigate: true })
+                      }
                       onOpenMenu={(anchor) =>
                         !isReordering &&
                         setOpenMenu({
@@ -698,9 +682,13 @@ export const ChannelList: React.FC = () => {
             </div>
 
             <div className="pt-3 mb-2 border-t border-discord-dark-500/50">
-              <div
+              <button
+                type="button"
+                aria-current={
+                  selectedChannelId === "server-notices" ? "page" : undefined
+                }
                 className={`
-                  px-2 min-h-10 rounded-md flex items-center gap-2 cursor-pointer shadow-sm
+                  w-full text-left px-2 ${isTouch ? "min-h-11" : "min-h-10"} rounded-md flex items-center gap-2 cursor-pointer shadow-sm
                   transition-all duration-200 ease-in-out
                   ${selectedChannelId === "server-notices" ? "bg-black text-white" : `bg-discord-dark-400/50 ${hoverPrimary}`}
                 `}
@@ -722,7 +710,7 @@ export const ChannelList: React.FC = () => {
                     {serverAlertCount}
                   </span>
                 )}
-              </div>
+              </button>
             </div>
           </>
         )}

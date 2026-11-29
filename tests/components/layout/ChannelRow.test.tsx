@@ -1,4 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChannelRow } from "../../../src/components/layout/ChannelRow";
 import { resetDraftsForTests, setDraft } from "../../../src/lib/drafts";
@@ -141,5 +142,89 @@ describe("ChannelRow unread mark", () => {
       channel: { ...channel, unreadCount: 3 },
     });
     expect(dot(container)).toBeNull();
+  });
+});
+
+describe("ChannelRow keyboard and screen reader access", () => {
+  afterEach(() => resetMutesForTests());
+
+  it("is reached with Tab and opens the channel on Enter and Space", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    renderRow({ onSelect });
+    await user.tab();
+    expect(screen.getByRole("button", { name: /^general/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks the open channel as the current one", () => {
+    renderRow({ isSelected: true });
+    expect(screen.getByRole("button", { name: /^general/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("leaves other channels unmarked", () => {
+    renderRow();
+    expect(
+      screen.getByRole("button", { name: /^general/ }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("names the channel in its options button", () => {
+    renderRow();
+    expect(
+      screen.getByRole("button", { name: "Open options for general" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the mention count and the unread mark", () => {
+    resetMutesForTests();
+    const { unmount } = renderRow({
+      channel: {
+        ...channel,
+        unreadCount: 3,
+        mentionCount: 2,
+        isMentioned: true,
+      },
+    });
+    expect(screen.getByRole("img", { name: "2 mentions" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /general.*2 mentions/ }),
+    ).toBeInTheDocument();
+    unmount();
+    renderRow({ channel: { ...channel, unreadCount: 3 } });
+    expect(
+      screen.getByRole("img", { name: "Unread messages" }),
+    ).toBeInTheDocument();
+  });
+
+  it("is at least 44px high on touch", () => {
+    renderRow({ isTouch: true });
+    expect(
+      screen.getByRole("button", { name: /^general/ }).parentElement,
+    ).toHaveClass("min-h-11");
+  });
+
+  it("opens the menu from the context menu key on the focused row, so focus can return there", async () => {
+    const user = userEvent.setup();
+    const onOpenMenu = vi.fn();
+    renderRow({ onOpenMenu });
+    await user.tab();
+    const button = screen.getByRole("button", { name: /^general/ });
+    fireEvent.contextMenu(button);
+    expect(onOpenMenu).toHaveBeenCalledWith(button);
+  });
+
+  it("opens the menu beside the whole row on a right click", async () => {
+    const user = userEvent.setup();
+    const onOpenMenu = vi.fn();
+    renderRow({ onOpenMenu });
+    const button = screen.getByRole("button", { name: /^general/ });
+    await user.pointer({ keys: "[MouseRight]", target: button });
+    expect(onOpenMenu).toHaveBeenCalledWith(button.parentElement);
   });
 });

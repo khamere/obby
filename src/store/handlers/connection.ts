@@ -12,6 +12,7 @@ import {
   getServerSelection,
   isCurrentUserOf,
   newestMessageTime,
+  newPrivateChatId,
   serverSupportsMetadata,
   setServerSelection,
 } from "../helpers";
@@ -555,6 +556,16 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
                 savedUsername,
               );
               store.getState().openPrivateChat(serverId, savedUsername);
+              // A chat keeps the id it got under its peer's first nick, so we select the reopened chat by the nick we saved.
+              const reopened = store
+                .getState()
+                .servers.find((s) => s.id === serverId)
+                ?.privateChats?.find(
+                  (pc) =>
+                    pc.username.toLowerCase() === savedUsername.toLowerCase(),
+                );
+              if (reopened && reopened.id !== savedPrivateChatId)
+                store.getState().selectPrivateChat(reopened.id);
             }
           }
         } else if (server && !savedChannelId && server.channels.length > 0) {
@@ -705,7 +716,14 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
               );
               if (existingIndex === -1) {
                 // Chat doesn't exist, add it
-                mergedPrivateChats.push(restoredChat);
+                mergedPrivateChats.push({
+                  ...restoredChat,
+                  id: newPrivateChatId(
+                    serverId,
+                    restoredChat.username,
+                    mergedPrivateChats,
+                  ),
+                });
               } else {
                 // Chat exists, ensure it's marked as pinned with correct order
                 mergedPrivateChats[existingIndex] = {
@@ -990,9 +1008,20 @@ function requestTargets(
   });
   const to = new Date();
   const from = new Date(to.getTime() - windowMs);
+  // A connect skips the channels it is told about, so it asks for as many
+  // conversations as the server lists, and a busy account's direct messages
+  // still fit. A wake fetches a page for each channel it names, so it keeps
+  // to the shorter list.
+  const advertised = Number(
+    ircClient.isupportValues.get(serverId)?.get("CHATHISTORY"),
+  );
+  const limit =
+    !isWake && advertised > 0 ? advertised : CHATHISTORY_TARGETS_LIMIT;
+  // Servers apply the limit from the first bound, so we name the newer one
+  // first and a cut list drops the least recently active conversations.
   ircClient.sendRaw(
     serverId,
-    `CHATHISTORY TARGETS timestamp=${from.toISOString()} timestamp=${to.toISOString()} ${CHATHISTORY_TARGETS_LIMIT}`,
+    `CHATHISTORY TARGETS timestamp=${to.toISOString()} timestamp=${from.toISOString()} ${limit}`,
   );
 }
 

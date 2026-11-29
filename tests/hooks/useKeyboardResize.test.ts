@@ -11,6 +11,8 @@ describe("useKeyboardResize", () => {
       value: originalWidth,
     });
     delete document.documentElement.dataset.keyboardVisible;
+    delete document.documentElement.dataset.keyboardOpen;
+    Reflect.deleteProperty(window, "visualViewport");
     document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
@@ -30,6 +32,59 @@ describe("useKeyboardResize", () => {
       ?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
 
     expect(document.documentElement.dataset.keyboardVisible).toBe("true");
+    unmount();
+  });
+
+  it("measures the keyboard in a browser that resizes the page for it", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const viewport = Object.assign(new EventTarget(), {
+      width: 390,
+      height: 800,
+    });
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      value: viewport,
+    });
+    document.body.innerHTML = '<div id="root"><textarea></textarea></div>';
+    const { unmount } = renderHook(() => useKeyboardResize());
+    document.querySelector("textarea")?.focus();
+
+    // With interactive-widget=resizes-content both viewports shrink, and the
+    // window resize comes first.
+    viewport.height = 450;
+    window.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(document.documentElement.dataset.keyboardOpen).toBe("true");
+    unmount();
+  });
+
+  it("takes a large resize without a focused field as the new base height", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const viewport = Object.assign(new EventTarget(), {
+      width: 390,
+      height: 800,
+    });
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      value: viewport,
+    });
+    document.body.innerHTML = '<div id="root"></div>';
+    const { unmount } = renderHook(() => useKeyboardResize());
+
+    viewport.height = 450;
+    window.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(document.documentElement.dataset.keyboardOpen).toBeUndefined();
     unmount();
   });
 });

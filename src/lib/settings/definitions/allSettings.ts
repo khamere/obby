@@ -1,4 +1,4 @@
-import { msg } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { AccentColorField } from "../../../components/ui/settings/AccentColorField";
 import { BackupField } from "../../../components/ui/settings/BackupField";
 import { BridgeRulesField } from "../../../components/ui/settings/BridgeRulesField";
@@ -19,7 +19,11 @@ import { UpdateCheckField } from "../../../components/ui/settings/UpdateCheckFie
 import { UserFilehostField } from "../../../components/ui/settings/UserFilehostField";
 import { isNickWord } from "../../clientCommands";
 import { isTauriAndroid, isTauriIOS } from "../../platformUtils";
-import { FONT_SIZE_MAX, FONT_SIZE_MIN } from "../../typography";
+import {
+  FONT_SIZE_MAX,
+  FONT_SIZE_MIN,
+  isSafeFontFamily,
+} from "../../typography";
 import settingsRegistry from "../registry";
 import type { SettingDefinition } from "../types";
 
@@ -33,6 +37,14 @@ const FONT_OPTIONS = [
   { value: "system-serif", label: msg`System serif` },
   { value: "custom", label: msg`Custom…` },
 ];
+
+// An empty name simply means no custom font yet, so only a name we cannot use gets the hint.
+const customFontName = {
+  custom: (value: unknown) =>
+    !String(value ?? "").trim() ||
+    isSafeFontFamily(String(value)) ||
+    t`Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then.`,
+};
 
 const profileSettings: SettingDefinition[] = [
   {
@@ -476,6 +488,7 @@ const preferenceSettings: SettingDefinition[] = [
     type: "text",
     defaultValue: "",
     placeholder: msg`JetBrains Mono`,
+    validation: customFontName,
     dependencies: [
       { settingId: "preferences.fontFamily", condition: (v) => v === "custom" },
     ],
@@ -503,6 +516,7 @@ const preferenceSettings: SettingDefinition[] = [
     type: "text",
     defaultValue: "",
     placeholder: msg`Inter`,
+    validation: customFontName,
     dependencies: [
       {
         settingId: "preferences.chatFontFamily",
@@ -715,6 +729,42 @@ const preferenceSettings: SettingDefinition[] = [
     defaultValue: true,
     searchKeywords: ["kick", "ban", "remove"],
     priority: 7,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
+    id: "preferences.showModeChanges",
+    key: "showModeChanges",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Show Mode Changes`,
+    description: msg`Display when someone changes a channel mode or a user's status, such as +o or +v`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["mode", "op", "voice", "status"],
+    priority: 8,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
+    id: "preferences.collapseEvents",
+    key: "collapseEvents",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Collapse Status Rows`,
+    description: msg`Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["collapse", "fold", "group", "join", "quit", "netsplit"],
+    priority: 9,
     dependencies: [
       {
         settingId: "preferences.showEvents",

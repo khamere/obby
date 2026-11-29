@@ -25,6 +25,7 @@ import {
   isJoinableChannelName,
   joinKeyArgument,
   parseMessageTags,
+  statusmsgOf,
 } from "../ircUtils";
 import {
   byteLength,
@@ -112,6 +113,7 @@ export interface EventMap {
     reason: string;
     batchTag?: string;
     time?: string;
+    account?: string; // From account-tag
   };
   JOIN: BaseUserActionEvent & {
     channelName: string;
@@ -151,12 +153,15 @@ export interface EventMap {
   };
   CHANMSG: BaseMessageEvent & {
     channelName: string;
+    // The rank signs of a STATUSMSG target such as `@#chan`.
+    statusPrefix?: string;
   };
   USERMSG: BaseMessageEvent & {
     target: string; // The recipient of the PRIVMSG (for whispers)
   };
   CHANNNOTICE: BaseMessageEvent & {
     channelName: string;
+    statusPrefix?: string;
   };
   USERNOTICE: BaseMessageEvent;
   TAGMSG: EventWithTags & {
@@ -221,6 +226,7 @@ export interface EventMap {
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
     target: string; // raw BATCH recipient (channel name or username)
+    statusPrefix?: string;
     lines: string[];
     messageIds: string[]; // All message IDs that make up this multiline message
   };
@@ -1763,7 +1769,9 @@ export class IRCClient implements IRCClientContext {
     this.joinsDuringReady.get(serverId)?.add(channelName.toLowerCase());
     const server = this.servers.get(serverId);
     if (server) {
-      const existing = server.channels.find((c) => c.name === channelName);
+      const existing = server.channels.find(
+        (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+      );
       if (existing) {
         // The cached entry persists across reconnects and through ircd
         // restarts, but the server-side membership doesn't. Re-send the
@@ -1950,6 +1958,10 @@ export class IRCClient implements IRCClientContext {
 
   isChannel(serverId: string, name: string | undefined | null): boolean {
     return isChannelTarget(name, this.chantypes(serverId));
+  }
+
+  statusmsg(serverId: string): string {
+    return statusmsgOf(this.isupportValues.get(serverId));
   }
 
   // We prefix a bare name with the server's first channel type, so `/join foo` reaches a channel the server allows.
