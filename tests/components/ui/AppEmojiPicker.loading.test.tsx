@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AppEmojiPicker } from "../../../src/components/ui/AppEmojiPicker";
 
@@ -14,6 +14,25 @@ const chunk = vi.hoisted(() => {
 vi.mock("../../../src/components/ui/AppEmojiPickerPanel", () => chunk.loaded);
 
 describe("AppEmojiPicker while its chunk loads", () => {
+  it("holds focus and the keys meant for the search, so the composer never gets them", () => {
+    render(<textarea aria-label="composer" />);
+    const composer = screen.getByLabelText("composer");
+    composer.focus();
+
+    render(<AppEmojiPicker onEmojiClick={() => {}} />);
+
+    expect(document.activeElement).not.toBe(composer);
+    const loading = screen.getByText("Loading…").closest("[tabindex]");
+    expect(document.activeElement).toBe(loading);
+
+    const strayTyping = vi.fn();
+    document.addEventListener("keydown", strayTyping);
+    fireEvent.keyDown(loading as Element, { key: "g" });
+    fireEvent.keyDown(loading as Element, { key: "Escape" });
+    document.removeEventListener("keydown", strayTyping);
+    expect(strayTyping.mock.calls.map(([e]) => e.key)).toEqual(["Escape"]);
+  });
+
   it("shows a failed download inside the picker and leaves the page drawn", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     render(

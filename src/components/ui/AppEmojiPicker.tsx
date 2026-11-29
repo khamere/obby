@@ -1,6 +1,13 @@
 import { Trans } from "@lingui/react/macro";
 import type { EmojiClickData } from "emoji-picker-react";
-import { Component, lazy, type ReactNode, Suspense, useRef } from "react";
+import {
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+} from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { PickerCustomEmoji } from "../../lib/customEmojiPicker";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -23,6 +30,35 @@ const toUnified = (emoji: string) =>
     .map((c) => c.codePointAt(0)?.toString(16))
     .filter(Boolean)
     .join("-");
+
+// The library's search takes focus once it loads; until then we hold focus and keep
+// the keys typed for the search here, so the stray-typing handler never sends them to the composer.
+function PickerLoading({
+  height,
+  shouldTakeFocus,
+}: {
+  height: number;
+  shouldTakeFocus: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (shouldTakeFocus) ref.current?.focus();
+  }, [shouldTakeFocus]);
+  return (
+    <div
+      ref={ref}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
+          e.stopPropagation();
+      }}
+      style={{ height }}
+      className="flex items-center justify-center focus:outline-none"
+    >
+      <LoadingSpinner />
+    </div>
+  );
+}
 
 // A picker chunk can fail to load, for example after a deploy replaced it while
 // the app was open, so we show the failure in the picker and the app keeps running.
@@ -81,12 +117,7 @@ export function AppEmojiPicker({
       <PickerLoadBoundary height={height}>
         <Suspense
           fallback={
-            <div
-              style={{ height }}
-              className="flex items-center justify-center"
-            >
-              <LoadingSpinner />
-            </div>
+            <PickerLoading height={height} shouldTakeFocus={!isMobile} />
           }
         >
           <AppEmojiPickerPanel
