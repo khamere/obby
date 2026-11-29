@@ -3702,6 +3702,7 @@ msgstr "Entrar"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Entrar novamente"
 
@@ -6597,6 +6598,7 @@ msgstr "O servidor recusou sua entrada. Verifique os modos do canal e tente nova
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "O servidor recusou seu login. Corrija o nome da conta ou a senha para conectar"
 

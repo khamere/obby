@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FaCheck, FaTimes, FaTrash } from "react-icons/fa";
 import { BOUNCER_READ_ONLY_ATTRIBUTES } from "../../lib/bouncerAttrs";
 import { TextInput } from "./TextInput";
@@ -115,27 +115,27 @@ export const BouncerNetworkForm: React.FC<BouncerNetworkFormProps> = ({
   onCancel,
 }) => {
   const { t } = useLingui();
+  // The bouncer resends a network on every state change, so we compare with
+  // what the form opened with and send only the fields the user edited.
+  const [opened] = useState(initial);
   const [values, setValues] = useState<BouncerFormValues>(() =>
-    initial ? attrsToValues(initial) : EMPTY,
+    opened ? attrsToValues(opened) : EMPTY,
   );
-  useEffect(() => {
-    setValues(initial ? attrsToValues(initial) : EMPTY);
-  }, [initial]);
 
-  const isEdit = !!initial;
+  const isEdit = !!opened;
   const canSave = useMemo(() => {
     if (!values.host.trim()) return false;
     if (isEdit) {
-      const diff = valuesToAttrs(values, initial);
+      const diff = valuesToAttrs(values, opened);
       return Object.keys(diff).length > 0;
     }
     return true;
-  }, [values, initial, isEdit]);
+  }, [values, opened, isEdit]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave || isSaving) return;
-    onSave(valuesToAttrs(values, initial));
+    onSave(valuesToAttrs(values, opened));
   };
 
   const fieldError = (attr: string) =>

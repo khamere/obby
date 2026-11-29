@@ -3702,6 +3702,7 @@ msgstr "Kirjaudu sisään"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Kirjaudu uudelleen"
 
@@ -6597,6 +6598,7 @@ msgstr "Palvelin hylkäsi liittymisesi. Tarkista kanavan tilat ja yritä uudelle
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Palvelin hylkäsi kirjautumisesi. Korjaa tilin nimi tai salasana, jotta voit yhdistää"
 

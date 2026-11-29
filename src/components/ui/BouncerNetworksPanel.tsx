@@ -9,12 +9,16 @@ import {
   FaPencilAlt,
   FaPlay,
   FaPlus,
+  FaSignInAlt,
   FaTrash,
 } from "react-icons/fa";
 import { v5 as uuidv5 } from "uuid";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import ircClient from "../../lib/ircClient";
 import useStore from "../../store";
 import type { BouncerNetwork } from "../../types";
+import { editConnection } from "../layout/NetworkMenu";
 import { BouncerNetworkForm } from "./BouncerNetworkForm";
 
 interface BouncerNetworksPanelProps {
@@ -49,7 +53,7 @@ function rankNetwork(n: BouncerNetwork): number {
   return 3;
 }
 
-export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
+const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
   bouncerServerId,
 }) => {
   const { t } = useLingui();
@@ -58,6 +62,11 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
     s.servers.find((srv) => srv.id === bouncerServerId),
   );
   const isTouch = useIsTouchInput();
+  // The connection strip in the channel list offers the login, so we repeat
+  // it only where that list is off screen.
+  const isNarrowView = useMediaQuery();
+  const isChannelListVisible = useStore((s) => s.ui.isChannelListVisible);
+  const showLoginAction = isNarrowView || !isChannelListVisible;
   const servers = useStore((s) => s.servers);
   const bouncerAddNetwork = useStore((s) => s.bouncerAddNetwork);
   const bouncerChangeNetwork = useStore((s) => s.bouncerChangeNetwork);
@@ -105,26 +114,48 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
     consumePendingBouncerEdit();
   }, [pendingBouncerEdit, bouncerServerId]);
 
-  // Close the inline form optimistically after 500ms with no FAIL;
-  // also LISTNETWORKS to cover deployments without bouncer-networks-notify.
+  // The bouncer answers an add or a change with an acknowledgement or a FAIL,
+  // however long that takes, so the form stays open until one arrives.
+  const notifyEnabled = bouncer?.notifyEnabled;
   // biome-ignore lint/correctness/useExhaustiveDependencies: store actions have unstable refs
   useEffect(() => {
-    if (!bouncer || !pendingFor) return;
-    const timer = setTimeout(() => {
-      if (!bouncer.lastError) {
-        if (pendingFor !== "*") setConfirmedSuccessFor(pendingFor);
-        setMode({ kind: "list" });
-        setPendingFor(null);
-        bouncerListNetworks(bouncerServerId);
-      }
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [bouncer, pendingFor, bouncerServerId]);
+    if (!pendingFor) return;
+    const settle = ({
+      serverId,
+      netid,
+    }: {
+      serverId: string;
+      netid: string;
+    }) => {
+      if (serverId !== bouncerServerId) return;
+      if (pendingFor !== "*" && netid !== pendingFor) return;
+      if (pendingFor !== "*") setConfirmedSuccessFor(pendingFor);
+      setMode({ kind: "list" });
+      setPendingFor(null);
+      // Only a bouncer with the notify capability sends the changed network on its own.
+      if (!notifyEnabled) bouncerListNetworks(bouncerServerId);
+    };
+    if (pendingFor === "*") {
+      ircClient.on("BOUNCER_ADDNETWORK_OK", settle);
+      return () => ircClient.deleteHook("BOUNCER_ADDNETWORK_OK", settle);
+    }
+    ircClient.on("BOUNCER_CHANGENETWORK_OK", settle);
+    return () => ircClient.deleteHook("BOUNCER_CHANGENETWORK_OK", settle);
+  }, [pendingFor, bouncerServerId, notifyEnabled]);
+
+  // An answer comes only on the session that got the request, so a dropped
+  // control connection leaves the form free to send it again.
+  const isConnected = server?.isConnected;
+  useEffect(() => {
+    if (!isConnected && pendingFor) setPendingFor(null);
+  }, [isConnected, pendingFor]);
 
   const lastError = bouncer?.lastError;
   const errorForForm = useMemo(() => {
     if (!lastError || !pendingFor) return undefined;
     if (pendingFor === "*" && lastError.subcommand !== "ADDNETWORK")
+      return undefined;
+    if (pendingFor !== "*" && lastError.subcommand !== "CHANGENETWORK")
       return undefined;
     if (
       pendingFor !== "*" &&
@@ -182,7 +213,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-discord-dark-200 text-discord-text-normal">
-      <header className="flex items-center gap-3 px-6 py-4 border-b border-discord-dark-300">
+      <header className="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-discord-dark-300">
         {mode.kind !== "list" ? (
           <button
             type="button"
@@ -200,8 +231,8 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
             <FaLayerGroup />
           </span>
         )}
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold text-discord-text-strong truncate">
+        <div className="min-w-0 flex-1 basis-48">
+          <h2 className="text-lg font-semibold text-discord-text-strong break-words">
             {mode.kind === "add" ? (
               <Trans>Add Network</Trans>
             ) : mode.kind === "edit" ? (
@@ -213,7 +244,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
             )}
           </h2>
           {mode.kind === "list" && (
-            <p className="text-xs text-discord-text-muted truncate">
+            <p className="text-xs text-discord-text-muted break-words">
               {networks.length === 0 ? (
                 <Trans>No upstream networks yet.</Trans>
               ) : (
@@ -240,7 +271,28 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
       <div className="overflow-y-auto flex-1 min-h-0">
         {mode.kind === "list" && (
           <div>
-            {!bouncer?.listed && networks.length === 0 ? (
+            {server?.loginRefused && networks.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+                <FaExclamationCircle className="text-4xl text-red-400" />
+                <p className="text-sm text-discord-text-muted max-w-sm">
+                  <Trans>
+                    The server refused your login. Fix your account name or
+                    password to connect
+                  </Trans>
+                </p>
+                {showLoginAction && (
+                  <button
+                    type="button"
+                    onClick={() => editConnection(bouncerServerId, "auth")}
+                    className={`mt-2 px-4 py-2 rounded button-primary text-sm font-semibold flex items-center gap-2 transition-colors ${
+                      isTouch ? "min-h-11" : ""
+                    }`}
+                  >
+                    <FaSignInAlt /> <Trans>Log in again</Trans>
+                  </button>
+                )}
+              </div>
+            ) : !bouncer?.listed && networks.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 p-10 text-discord-text-muted">
                 <div className="w-8 h-8 border-2 border-discord-text-muted border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm">
@@ -299,15 +351,15 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
                         )}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-semibold text-discord-text-strong truncate">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="min-w-0 font-semibold text-discord-text-strong break-words">
                             {net.attributes.name || net.netid}
                           </span>
                           <span className="text-xs text-discord-text-muted">
                             {visual.label}
                           </span>
                         </div>
-                        <div className="text-xs text-discord-text-muted truncate">
+                        <div className="text-xs text-discord-text-muted break-words">
                           {net.attributes.host || <Trans>no host set</Trans>}
                           {net.attributes.port ? `:${net.attributes.port}` : ""}
                           {net.attributes.nickname
@@ -383,7 +435,7 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
           <BouncerNetworkForm
             errorAttribute={errorForForm?.attribute}
             errorMessage={errorForForm?.description}
-            isSaving={pendingFor === "*"}
+            isSaving={pendingFor === "*" && !errorForForm}
             onSave={onSubmitAdd}
             onCancel={() => {
               setMode({ kind: "list" });
@@ -394,14 +446,21 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
 
         {mode.kind === "edit" && editingNetwork && (
           <BouncerNetworkForm
+            key={editingNetwork.netid}
             initial={editingNetwork.attributes}
             errorAttribute={errorForForm?.attribute}
             errorMessage={errorForForm?.description}
-            isSaving={pendingFor === editingNetwork.netid}
+            isSaving={pendingFor === editingNetwork.netid && !errorForForm}
             onSave={(attrs) => onSubmitEdit(editingNetwork.netid, attrs)}
-            onDelete={() =>
-              requestDeleteBouncerNetwork(bouncerServerId, editingNetwork.netid)
-            }
+            onDelete={() => {
+              // Sending a delete clears the bouncer's answer to the change, so
+              // we stop waiting for it.
+              setPendingFor(null);
+              requestDeleteBouncerNetwork(
+                bouncerServerId,
+                editingNetwork.netid,
+              );
+            }}
             onCancel={() => {
               setMode({ kind: "list" });
               setPendingFor(null);
@@ -412,5 +471,16 @@ export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
     </div>
   );
 };
+
+// Each bouncer numbers its networks on its own, so we start the panel afresh
+// when the user switches to another bouncer.
+export const BouncerNetworksPanel: React.FC<BouncerNetworksPanelProps> = ({
+  bouncerServerId,
+}) => (
+  <BouncerNetworksPanelFor
+    key={bouncerServerId}
+    bouncerServerId={bouncerServerId}
+  />
+);
 
 export default BouncerNetworksPanel;
