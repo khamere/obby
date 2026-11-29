@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FaCheckCircle,
   FaChevronLeft,
@@ -72,11 +72,11 @@ const getStatusChar = (status?: string): string => {
   return topChar;
 };
 
-const UserItem: React.FC<{
+const UserItem = memo<{
   user: User;
   serverId: string;
   channelId: string;
-  currentUser: User | null;
+  filehosts: string[];
   onContextMenu: (
     e: React.MouseEvent,
     username: string,
@@ -87,14 +87,14 @@ const UserItem: React.FC<{
   // The very first member item gets refMeasure(el) so the parent can
   // sample offsetHeight for its scrollTop-based visibility math.
   refMeasure?: (el: HTMLDivElement | null) => void;
-}> = ({
+}>(function UserItem({
   user,
   serverId,
   channelId,
-  currentUser,
+  filehosts,
   onContextMenu,
   refMeasure,
-}) => {
+}) {
   const { t } = useLingui();
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
@@ -119,11 +119,6 @@ const UserItem: React.FC<{
     useStore((state) => state.globalSettings.mediaVisibilityLevel),
   );
 
-  // Get server for filehost detection
-  const server = useStore((state) =>
-    state.servers.find((s) => s.id === serverId),
-  );
-
   // Display metadata like website or status
   const website = user.metadata?.url?.value || user.metadata?.website?.value;
   const metadataStatus = user.metadata?.status?.value; // Metadata status message
@@ -144,7 +139,7 @@ const UserItem: React.FC<{
     user.username.toLowerCase() === user.account.toLowerCase();
 
   const shouldShowAvatar =
-    canShowAvatarUrl(avatarUrl, serverFilehosts(server), mediaSettings) &&
+    canShowAvatarUrl(avatarUrl, filehosts, mediaSettings) &&
     avatarUrl !== failedAvatarUrl;
 
   const openMenu = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -283,12 +278,11 @@ const UserItem: React.FC<{
       </div>
     </div>
   );
-};
+});
 
 export const MemberList: React.FC = () => {
   const { t } = useLingui();
   const {
-    servers,
     selectedServerId,
     perServerSelections,
     currentUser,
@@ -302,7 +296,6 @@ export const MemberList: React.FC = () => {
     openProfile,
   } = useStore(
     useShallow((state) => ({
-      servers: state.servers,
       selectedServerId: state.ui.selectedServerId,
       perServerSelections: state.ui.perServerSelections,
       currentUser: state.currentUser,
@@ -322,6 +315,27 @@ export const MemberList: React.FC = () => {
     selectedPrivateChatId: null,
   };
   const { selectedChannelId } = currentSelection;
+  const selectedChannel = useStore((state) =>
+    state.servers
+      .find((server) => server.id === selectedServerId)
+      ?.channels.find((channel) => channel.id === selectedChannelId),
+  );
+  const filehost = useStore(
+    (state) => state.servers.find((s) => s.id === selectedServerId)?.filehost,
+  );
+  const fileHosts = useStore(
+    (state) => state.servers.find((s) => s.id === selectedServerId)?.fileHosts,
+  );
+  const filehosts = useMemo(
+    () => serverFilehosts({ filehost, fileHosts }),
+    [filehost, fileHosts],
+  );
+  const ownStatusInServer = useStore((state) => {
+    const nick = state.currentUser?.username.toLowerCase();
+    return state.servers
+      .find((server) => server.id === selectedServerId)
+      ?.users.find((u) => u.username.toLowerCase() === nick)?.status;
+  });
 
   // Lazy-metadata wiring: on scroll-stop, compute which slice of
   // sortedUsers is currently inside the scroll container's viewport
@@ -421,49 +435,46 @@ export const MemberList: React.FC = () => {
     username: "",
   });
 
-  const selectedServer = servers.find(
-    (server) => server.id === selectedServerId,
-  );
-
-  const selectedChannel = selectedServer?.channels.find(
-    (channel) => channel.id === selectedChannelId,
-  );
-
   // Update currentUser.status from server.users if available, and ensure current user is in channel.users
   useEffect(() => {
-    if (selectedServer && currentUser && selectedChannel) {
+    if (currentUser && selectedChannel) {
       // Try to sync status from server.users
-      const userInServer = selectedServer.users.find(
-        (u) => u.username.toLowerCase() === currentUser.username.toLowerCase(),
-      );
-      if (userInServer?.status && userInServer.status !== currentUser.status) {
+      if (ownStatusInServer && ownStatusInServer !== currentUser.status) {
         useStore.setState((state) =>
           state.currentUser
             ? {
                 currentUser: {
                   ...state.currentUser,
-                  status: userInServer.status,
+                  status: ownStatusInServer,
                 },
               }
             : {},
         );
       }
     }
-  }, [selectedServer, currentUser, selectedChannel]);
+  }, [ownStatusInServer, currentUser, selectedChannel]);
 
+  const channelUsers = selectedChannel?.users;
   // Sort users by status priority (descending), then alphabetically by username
-  const sortedUsers = selectedChannel?.users.slice().sort((a, b) => {
-    const priorityA = getStatusPriority(a.status);
-    const priorityB = getStatusPriority(b.status);
-    if (priorityA !== priorityB) {
-      return priorityB - priorityA; // Higher priority first
-    }
-    return a.username.localeCompare(b.username);
-  });
+  const sortedUsers = useMemo(
+    () =>
+      channelUsers?.slice().sort((a, b) => {
+        const priorityA = getStatusPriority(a.status);
+        const priorityB = getStatusPriority(b.status);
+        if (priorityA !== priorityB) {
+          return priorityB - priorityA; // Higher priority first
+        }
+        return a.username.localeCompare(b.username);
+      }),
+    [channelUsers],
+  );
   const [query, setQuery] = useState("");
   // biome-ignore lint/correctness/useExhaustiveDependencies: each channel starts with its full member list
   useEffect(() => setQuery(""), [selectedChannelId]);
-  const shownUsers = sortedUsers && filterMembers(sortedUsers, query);
+  const shownUsers = useMemo(
+    () => sortedUsers && filterMembers(sortedUsers, query),
+    [sortedUsers, query],
+  );
   const isSearching = query.trim() !== "";
   const isTouch = useIsTouchInput();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -485,57 +496,67 @@ export const MemberList: React.FC = () => {
     scheduleFlush();
   }, [selectedChannelId, shownNicks]);
 
-  const handleUsernameClick = (
-    e: React.MouseEvent,
-    username: string,
-    serverId: string,
-    channelId: string,
-    avatarElement?: Element | null,
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleUsernameClick = useCallback(
+    (
+      e: React.MouseEvent,
+      username: string,
+      serverId: string,
+      channelId: string,
+      avatarElement?: Element | null,
+    ) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    // Don't show context menu for own username
-    // if (currentUser?.username === username) {
-    //   return;
-    // }
+      // Don't show context menu for own username
+      // if (currentUser?.username === username) {
+      //   return;
+      // }
 
-    let x = e.clientX;
-    let y = e.clientY;
+      let x = e.clientX;
+      let y = e.clientY;
 
-    // If avatar element is provided, position menu relative to it
-    if (avatarElement) {
-      const rect = avatarElement.getBoundingClientRect();
-      x = rect.left;
-      y = rect.top - 5; // Position above the avatar with small gap
-    }
-
-    // Calculate user's status in the specific channel
-    let userStatusInChannel: string | undefined;
-    if (channelId && channelId !== "server-notices") {
-      const selectedServer = servers.find((s) => s.id === serverId);
-      const channel = selectedServer?.channels.find((c) => c.id === channelId);
-      if (channel && currentUser) {
-        const serverCurrentUser = ircClient.getCurrentUser(serverId);
-        const userInChannel = channel.users.find(
-          (u) =>
-            u.username.toLowerCase() ===
-            serverCurrentUser?.username.toLowerCase(),
-        );
-        userStatusInChannel = userInChannel?.status;
+      // If avatar element is provided, position menu relative to it
+      if (avatarElement) {
+        const rect = avatarElement.getBoundingClientRect();
+        x = rect.left;
+        y = rect.top - 5; // Position above the avatar with small gap
       }
-    }
 
-    setUserContextMenu({
-      isOpen: true,
-      x,
-      y,
-      username,
-      serverId,
-      channelId,
-      userStatusInChannel,
-    });
-  };
+      // Calculate user's status in the specific channel
+      let userStatusInChannel: string | undefined;
+      if (channelId && channelId !== "server-notices") {
+        const selectedServer = useStore
+          .getState()
+          .servers.find((s) => s.id === serverId);
+        const channel = selectedServer?.channels.find(
+          (c) => c.id === channelId,
+        );
+        if (channel && currentUser) {
+          const serverCurrentUser = ircClient.getCurrentUser(serverId);
+          const userInChannel = channel.users.find(
+            (u) =>
+              u.username.toLowerCase() ===
+              serverCurrentUser?.username.toLowerCase(),
+          );
+          userStatusInChannel = userInChannel?.status;
+        }
+      }
+
+      setUserContextMenu({
+        isOpen: true,
+        x,
+        y,
+        username,
+        serverId,
+        channelId,
+        userStatusInChannel,
+      });
+    },
+    [currentUser],
+  );
+  const measureFirstItem = useCallback((el: HTMLDivElement | null) => {
+    firstItemRef.current = el;
+  }, []);
 
   const handleCloseUserContextMenu = () => {
     setUserContextMenu({
@@ -639,15 +660,9 @@ export const MemberList: React.FC = () => {
           user={user}
           serverId={selectedServerId || ""}
           channelId={selectedChannelId || ""}
-          currentUser={currentUser}
+          filehosts={filehosts}
           onContextMenu={handleUsernameClick}
-          refMeasure={
-            idx === 0
-              ? (el) => {
-                  firstItemRef.current = el;
-                }
-              : undefined
-          }
+          refMeasure={idx === 0 ? measureFirstItem : undefined}
         />
       ))}
 

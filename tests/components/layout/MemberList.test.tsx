@@ -1,12 +1,24 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemberList } from "../../../src/components/layout/MemberList";
+import * as ircUtils from "../../../src/lib/ircUtils";
 import useStore from "../../../src/store";
 import type { Channel, Server, User } from "../../../src/types";
 
 vi.mock("@tauri-apps/plugin-os", () => ({
   platform: vi.fn().mockResolvedValue("linux"),
 }));
+
+// Each member row runs the realname through processMarkdownInText once per
+// render, so its call count is the number of rows React rendered.
+vi.mock("../../../src/lib/ircUtils", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../../src/lib/ircUtils")>();
+  return {
+    ...actual,
+    processMarkdownInText: vi.fn(actual.processMarkdownInText),
+  };
+});
 
 const member = (nick: string, status = ""): User => ({
   id: `u-${nick}`,
@@ -50,6 +62,16 @@ const server: Server = {
   connectionState: "connected",
 };
 
+const rowRenders = () =>
+  vi.mocked(ircUtils.processMarkdownInText).mock.calls.length;
+
+const updateServer = (fn: (s: Server) => Server) =>
+  act(() => {
+    useStore.setState((state) => ({
+      servers: state.servers.map((s) => (s.id === "srv1" ? fn(s) : s)),
+    }));
+  });
+
 describe("MemberList", () => {
   beforeEach(() => {
     useStore.setState({
@@ -63,6 +85,7 @@ describe("MemberList", () => {
         },
       },
     });
+    vi.mocked(ircUtils.processMarkdownInText).mockClear();
   });
 
   afterEach(() => {
@@ -85,5 +108,52 @@ describe("MemberList", () => {
     fireEvent.click(row);
     expect(screen.getByText("Send Message")).toBeTruthy();
     expect(log).not.toHaveBeenCalled();
+  });
+
+  it("renders no member row again when another channel changes", () => {
+    render(<MemberList />);
+    expect(rowRenders()).toBe(members.length);
+    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+
+    updateServer((s) => ({
+      ...s,
+      channels: s.channels.map((c) =>
+        c.id === "chan-other" ? { ...c, unreadCount: c.unreadCount + 1 } : c,
+      ),
+    }));
+
+    expect(rowRenders()).toBe(0);
+  });
+
+  it("renders only the member whose details changed", () => {
+    render(<MemberList />);
+    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+
+    updateServer((s) => ({
+      ...s,
+      channels: s.channels.map((c) =>
+        c.id === "chan-big"
+          ? {
+              ...c,
+              users: c.users.map((u) =>
+                u.username === "bob" ? { ...u, realname: "Bob B" } : u,
+              ),
+            }
+          : c,
+      ),
+    }));
+
+    expect(rowRenders()).toBe(1);
+    expect(screen.getByText("Bob B")).toBeTruthy();
+  });
+
+  it("renders no member row again when the member menu opens", () => {
+    const { container } = render(<MemberList />);
+    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    const row = container.querySelector('[data-username="carol"]');
+    if (!row) throw new Error("no row for carol");
+    fireEvent.click(row);
+    expect(screen.getByText("Send Message")).toBeTruthy();
+    expect(rowRenders()).toBe(0);
   });
 });
