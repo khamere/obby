@@ -130,6 +130,7 @@ import {
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  matchEmojiShortcode,
   mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
@@ -668,7 +669,9 @@ export const ChatArea: React.FC<{
     [customEmojiShortcodes],
   );
 
-  const emojiItems = useEmojiItems(customEmojiShortcodes);
+  const { items: emojiItems, load: loadEmojiItems } = useEmojiItems(
+    customEmojiShortcodes,
+  );
 
   // Typing notification hook
   const typingNotification = useTypingNotification({
@@ -2079,11 +2082,11 @@ export const ChatArea: React.FC<{
 
     if (e.key === "Tab") {
       e.preventDefault();
-      completion.cycle(
-        messageTextRef.current,
-        inputRef.current?.selectionStart ?? messageTextRef.current.length,
-        e.shiftKey ? -1 : 1,
-      );
+      // A restored draft can end in a shortcode nobody typed, so we also fetch the list on Tab.
+      const caret =
+        inputRef.current?.selectionStart ?? messageTextRef.current.length;
+      if (matchEmojiShortcode(messageTextRef.current, caret)) loadEmojiItems();
+      completion.cycle(messageTextRef.current, caret, e.shiftKey ? -1 : 1);
       return;
     }
 
@@ -2178,6 +2181,8 @@ export const ChatArea: React.FC<{
     }
 
     handleUpdatedText(newText);
+
+    if (matchEmojiShortcode(newText, newCursorPosition)) loadEmojiItems();
 
     // We re-render on keystrokes only while the user types a slash command
     // name, and once after that to close any open completion.

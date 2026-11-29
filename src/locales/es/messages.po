@@ -2186,6 +2186,10 @@ msgstr "No se pudo unir a {channelName}"
 msgid "Could not load GIFs. Search again to retry."
 msgstr "No se pudieron cargar los GIF. Busca de nuevo para reintentar."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "No se pudo cargar el selector de emojis. Recarga Obby para intentarlo de nuevo."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "No se pudo cargar este enlace."
@@ -6174,7 +6178,7 @@ msgstr "Buscar de nuevo"
 msgid "Search channels..."
 msgstr "Buscar canales..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Buscar emojis..."
 

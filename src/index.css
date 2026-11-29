@@ -420,6 +420,11 @@ body {
   background-color: rgb(var(--obby-bg-sidebar));
 }
 
+/* Scrollbars draw a translucent thumb in each surface's text colour, with no track. */
+:root {
+  scrollbar-color: color-mix(in oklch, currentColor 35%, transparent) transparent;
+}
+
 /* iOS zooms the page into any field set below 16px when it takes focus, so we keep fields at least that large there */
 @supports (-webkit-touch-callout: none) {
   input,

@@ -2186,6 +2186,10 @@ msgstr "{channelName} kanalına katılınamadı"
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF'ler yüklenemedi. Yeniden denemek için tekrar arayın."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Emoji seçici yüklenemedi. Yeniden denemek için Obby'yi yeniden yükleyin."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "Bu bağlantı yüklenemedi."
@@ -6174,7 +6178,7 @@ msgstr "Yeniden ara"
 msgid "Search channels..."
 msgstr "Kanal ara..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Emoji ara..."
 

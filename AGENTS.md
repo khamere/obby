@@ -1,6 +1,6 @@
 # Obby — Agent Reference
 
-React + TypeScript + TailwindCSS + DaisyUI + Zustand + Tauri (desktop/mobile).
+React + TypeScript + TailwindCSS + Zustand + Tauri (desktop/mobile).
 IRC client over WebSocket in the browser. Tauri wraps the web app with native bindings for TCP sockets
 (WebSocket-compatible wrapper), file viewing (Swift plugin on iOS/macOS via `src-tauri/plugins/`),
 and share-sheet. The web build also runs standalone via Docker/Nginx.

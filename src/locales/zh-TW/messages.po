@@ -2186,6 +2186,10 @@ msgstr "無法加入 {channelName}"
 msgid "Could not load GIFs. Search again to retry."
 msgstr "無法載入 GIF。請重新搜尋。"
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "無法載入表情符號選擇器。請重新載入 Obby 後再試一次。"
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "無法載入此連結。"
@@ -6174,7 +6178,7 @@ msgstr "重新搜尋"
 msgid "Search channels..."
 msgstr "搜尋頻道..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "搜尋表情符號..."
 
