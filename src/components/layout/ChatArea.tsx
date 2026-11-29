@@ -2387,9 +2387,12 @@ export const ChatArea: React.FC<{
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedChannelId): Only focus when channel changes
   // biome-ignore lint/correctness/useExhaustiveDependencies(selectedPrivateChatId): Only focus when private chat changes
   useEffect(() => {
-    if (isTauriMobile()) return;
+    // On touch a focused composer raises the on-screen keyboard, so we wait for a tap on it.
+    if (isTauriMobile() || isTouch) return;
     // Don't steal focus if any modal is open
     if (page || isProfileOpen || isAddServerModalOpen) return;
+    const { ui } = useStore.getState();
+    if (ui.isNarrowView && ui.mobileViewActiveColumn !== "chatView") return;
     inputRef.current?.focus();
   }, [
     selectedChannelId,
@@ -2397,6 +2400,7 @@ export const ChatArea: React.FC<{
     page,
     isProfileOpen,
     isAddServerModalOpen,
+    isTouch,
   ]);
 
   return (
