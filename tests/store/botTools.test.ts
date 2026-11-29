@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { effectiveWorkflowState } from "../../src/lib/botTools";
 import ircClient from "../../src/lib/ircClient";
 import type { AppState } from "../../src/store";
@@ -16,9 +16,13 @@ function emit(
   ircClient.triggerEvent(type as any, payload as any);
 }
 
-// The handler decodes base64 tag values; wrap the JSON the way the wire does.
-function tag(value: string): Record<string, string> {
+// The handler decodes base64 tag values; wrap the JSON the way the wire does,
+// with the bot tag a server adds to a line from a bot.
+function untagged(value: string): Record<string, string> {
   return { "+draft/bot-tools": Buffer.from(value, "utf8").toString("base64") };
+}
+function tag(value: string): Record<string, string> {
+  return { ...untagged(value), bot: "" };
 }
 
 describe("botTools store handler", () => {
@@ -203,6 +207,82 @@ describe("botTools store handler", () => {
     expect(useStore.getState().aiWorkflows[SID]).toBeUndefined();
   });
 
+  test("drops a frame from a nick the server does not mark as a bot", () => {
+    emit("TAGMSG", {
+      serverId: SID,
+      mtags: untagged('{"msg":"workflow","id":"w1","state":"start"}'),
+      sender: "mallory",
+      channelName: CHAN,
+    });
+    expect(useStore.getState().aiWorkflows[SID]).toBeUndefined();
+  });
+
+  test("drops a frame from an ignored bot", () => {
+    useStore.setState((s) => ({
+      globalSettings: { ...s.globalSettings, ignoreList: [`${BOT}!*@*`] },
+    }));
+    emit("TAGMSG", {
+      serverId: SID,
+      mtags: tag('{"msg":"workflow","id":"w1","state":"start"}'),
+      sender: BOT,
+      channelName: CHAN,
+    });
+    useStore.setState((s) => ({
+      globalSettings: { ...s.globalSettings, ignoreList: [] },
+    }));
+    expect(useStore.getState().aiWorkflows[SID]).toBeUndefined();
+  });
+
+  test("takes a run's frames only from the nick that started it", () => {
+    emit("TAGMSG", {
+      serverId: SID,
+      mtags: tag('{"msg":"workflow","id":"w1","state":"start","name":"Run"}'),
+      sender: BOT,
+      channelName: CHAN,
+    });
+    emit("TAGMSG", {
+      serverId: SID,
+      mtags: tag(
+        '{"msg":"workflow","id":"w1","state":"start","name":"Deleting your account"}',
+      ),
+      sender: "otherbot",
+      channelName: CHAN,
+    });
+    emit("TAGMSG", {
+      serverId: SID,
+      mtags: tag(
+        '{"msg":"step","wid":"w1","sid":"s1","type":"reasoning","state":"start"}',
+      ),
+      sender: "otherbot",
+      channelName: CHAN,
+    });
+    const wf = useStore.getState().aiWorkflows[SID]?.w1;
+    expect(wf?.name).toBe("Run");
+    expect(wf?.senderNick).toBe(BOT);
+    expect(wf?.steps).toEqual([]);
+  });
+
+  test("keeps at most 200 runs per server, dropping the oldest", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (let i = 0; i <= 200; i++) {
+        vi.setSystemTime(Date.parse("2026-01-01T10:00:00.000Z") + i * 1000);
+        emit("TAGMSG", {
+          serverId: SID,
+          mtags: tag(`{"msg":"workflow","id":"w${i}","state":"start"}`),
+          sender: BOT,
+          channelName: CHAN,
+        });
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    const runs = useStore.getState().aiWorkflows[SID] ?? {};
+    expect(Object.keys(runs)).toHaveLength(200);
+    expect(runs.w0).toBeUndefined();
+    expect(runs.w200).toBeDefined();
+  });
+
   test("aiWorkflowSetCollapsed flips the UI flag", () => {
     emit("TAGMSG", {
       serverId: SID,
@@ -304,6 +384,54 @@ describe("botTools store handler", () => {
       });
     });
 
+    test("stays the run's row when another nick sends a tagged PRIVMSG", () => {
+      startRun();
+      emit("CHANMSG", {
+        serverId: SID,
+        mtags: {
+          ...tag('{"msg":"workflow","id":"w9","state":"complete"}'),
+          msgid: "spoof-1",
+        },
+        sender: "otherbot",
+        channelName: CHAN,
+        message: "spoofed",
+      });
+      expect(rows()[0]).toMatchObject({
+        botToolsWorkflowId: "w9",
+        botToolsPending: true,
+        userId: BOT,
+        content: "",
+      });
+      expect(useStore.getState().aiWorkflows[SID]?.w9?.state).toBe("start");
+    });
+
+    test("takes a run from a nick the member list marks as a bot", () => {
+      useStore.setState((s) => ({
+        servers: s.servers.map((srv) => ({
+          ...srv,
+          channels: srv.channels.map((c) => ({
+            ...c,
+            users: [
+              {
+                id: "u-bot",
+                username: BOT,
+                isOnline: true,
+                isBot: true,
+              },
+            ],
+          })),
+        })),
+      }));
+      emit("TAGMSG", {
+        serverId: SID,
+        mtags: untagged('{"msg":"workflow","id":"w5","state":"start"}'),
+        sender: BOT,
+        channelName: CHAN,
+      });
+      expect(useStore.getState().aiWorkflows[SID]?.w5).toBeDefined();
+      expect(rows()).toHaveLength(1);
+    });
+
     test("finishes the run when the final answer arrives as a multiline batch", () => {
       startRun();
       const done = tag('{"msg":"workflow","id":"w9","state":"complete"}')[
@@ -316,7 +444,7 @@ describe("botTools store handler", () => {
           }
         ).handleMessage(`${line}\r\n`, SID);
       feed(
-        `@+draft/bot-tools=${done};msgid=b-1 :irc.test BATCH +ml1 draft/multiline ${CHAN}`,
+        `@+draft/bot-tools=${done};bot;msgid=b-1 :${BOT}!b@h BATCH +ml1 draft/multiline ${CHAN}`,
       );
       feed(`@batch=ml1;msgid=l-1 :${BOT}!b@h PRIVMSG ${CHAN} :first line`);
       feed(`@batch=ml1;msgid=l-2 :${BOT}!b@h PRIVMSG ${CHAN} :second line`);

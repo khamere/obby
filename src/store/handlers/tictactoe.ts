@@ -11,6 +11,7 @@ import {
   TTT_TAG,
   type TttMessage,
 } from "../../lib/games/tictactoe";
+import { isUserIgnored } from "../../lib/ignoreUtils";
 import ircClient from "../../lib/ircClient";
 import { isHistoryEvent } from "../helpers";
 import type { AppState } from "../index";
@@ -48,6 +49,21 @@ function putGame(
   }));
 }
 
+function isCell(clicked: unknown): clicked is [number, number] {
+  return (
+    Array.isArray(clicked) &&
+    clicked.length === 2 &&
+    clicked.every((n) => Number.isInteger(n))
+  );
+}
+
+function playerNamed(game: GameSnapshot, nick: unknown): string | undefined {
+  if (typeof nick !== "string") return undefined;
+  return [game.localPlayer, game.remotePlayer].find(
+    (player) => player.toLowerCase() === nick.toLowerCase(),
+  );
+}
+
 export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
   ircClient.on("TAGMSG", ({ serverId, mtags, sender, channelName }) => {
     const me = ircClient.getNick(serverId);
@@ -56,6 +72,15 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
     // Only direct messages from another nick to us.
     if (channelName !== me) return;
     if (!sender || sender === me) return;
+    if (
+      isUserIgnored(
+        sender,
+        undefined,
+        undefined,
+        store.getState().globalSettings.ignoreList,
+      )
+    )
+      return;
 
     const value = mtags[TTT_TAG];
     if (value?.[0] !== "{") return;
@@ -91,10 +116,7 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
           },
         }));
         // Acknowledge.
-        ircClient.sendRaw(
-          serverId,
-          `@${TTT_TAG}={"cmd"\\:"invite_received"} TAGMSG ${opponent}`,
-        );
+        actions.sendTtt(serverId, opponent, { cmd: "invite_received" });
         break;
       }
       case "invite_received": {
@@ -111,8 +133,11 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
         break;
       }
       case "invite_accepted": {
-        if (!game) return;
-        const startPlayer = data.startPlayer;
+        // Only an invite between us two can be accepted, and one of us goes
+        // first. When our invites crossed, the peer's invite replaced ours.
+        if (!game?.invitePending && !game?.inviteIncoming) return;
+        const startPlayer = playerNamed(game, data.startPlayer);
+        if (!startPlayer) return;
         const next: GameSnapshot = {
           ...game,
           startPlayer,
@@ -151,21 +176,23 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
       }
       case "action": {
         if (!game?.active || game.gameOver) return;
-        const [row, col] = data.clicked ?? [-1, -1];
+        if (!isCell(data.clicked)) return;
+        const [row, col] = data.clicked;
         // The remote turn number is the turn they had BEFORE making the
-        // move; if it doesn't match our current turn we've gone out of
-        // sync and the safe thing to do is end the game.
-        if (data.turn !== game.turn) {
+        // move; if it doesn't match our current turn, or the move comes on
+        // our turn, we've gone out of sync and the safe thing to do is end
+        // the game.
+        if (data.turn !== game.turn || isLocalTurn(game)) {
           const broken: GameSnapshot = {
             ...game,
             gameOver: true,
             statusMessage: "Out of sync — game ended.",
           };
           putGame(store, serverId, opponent, broken);
-          ircClient.sendRaw(
-            serverId,
-            `@${TTT_TAG}={"cmd"\\:"error"\\,"message"\\:"out of sync"} TAGMSG ${opponent}`,
-          );
+          actions.sendTtt(serverId, opponent, {
+            cmd: "error",
+            message: "out of sync",
+          });
           return;
         }
         const next: GameSnapshot = {

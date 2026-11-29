@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   describeUploadFailure,
   parseFilehostUploadResponse,
+  type UploadInfo,
+  uploadFile,
 } from "../../src/lib/mediaUpload";
 
 describe("parseFilehostUploadResponse (draft/FILEHOST)", () => {
@@ -59,5 +61,57 @@ describe("describeUploadFailure", () => {
     expect(describeUploadFailure("network")).toBe(
       "Could not reach the file host. Check your connection and try again.",
     );
+  });
+});
+
+describe("uploadFile form fields", () => {
+  let sentForm: FormData | null;
+
+  class FakeXHR {
+    status = 200;
+    responseText = '{"saved_url":"/uploads/a.png"}';
+    upload = { addEventListener: () => {} };
+    private onLoad: (() => void) | null = null;
+    addEventListener(type: string, listener: () => void) {
+      if (type === "load") this.onLoad = listener;
+    }
+    open() {}
+    setRequestHeader() {}
+    send(body: FormData) {
+      sentForm = body;
+      this.onLoad?.();
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const upload = (info: UploadInfo | null) => {
+    sentForm = null;
+    vi.stubGlobal("XMLHttpRequest", FakeXHR);
+    return uploadFile(new File(["x"], "a.png", { type: "image/png" }), {
+      filehostUrl: "https://files.example",
+      bearerToken: "token",
+      info,
+    });
+  };
+
+  // A host that answers /upload/info reads the "file" field, so the file goes
+  // up once.
+  it("sends the file once to a host that publishes its upload policy", async () => {
+    await upload({
+      max_size: 0,
+      allowed_extensions: [],
+      scanning_enabled: false,
+    });
+    expect(sentForm?.getAll("file")).toHaveLength(1);
+    expect(sentForm?.has("image")).toBe(false);
+  });
+
+  it("also sends the legacy image field to a host with no upload policy", async () => {
+    await upload(null);
+    expect(sentForm?.getAll("file")).toHaveLength(1);
+    expect(sentForm?.getAll("image")).toHaveLength(1);
   });
 });

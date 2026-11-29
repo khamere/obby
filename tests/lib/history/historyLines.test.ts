@@ -57,6 +57,7 @@ function setup(overrides: Partial<RecorderEnv> = {}) {
     isOpenConversation: () => true,
     hasChathistory: () => false,
     chantypes: () => KNOWN_CHANTYPES,
+    statusmsg: () => "",
     isEncryptedPm: () => false,
     now: () => NOW,
     ...overrides,
@@ -319,6 +320,22 @@ describe("channel and private messages", () => {
   it("ignores a PRIVMSG without a target or text", () => {
     const { feed } = setup();
     expect(feed("@msgid=m1 :a!u@h PRIVMSG")).toEqual([]);
+  });
+
+  it("keeps a message and a notice to a channel's ranks under the channel", () => {
+    const { feed } = setup({ statusmsg: () => "~&@%+" });
+    expect(
+      onlyRows(feed("@msgid=m1 :alice!u@h PRIVMSG @#Chan :ops only"))[0].target,
+    ).toBe("#chan");
+    expect(
+      onlyRows(feed("@msgid=m2 :alice!u@h NOTICE +#chan :voiced and up"))[0]
+        .target,
+    ).toBe("#chan");
+    expect(
+      onlyRows(
+        feed("@msgid=m3;+draft/react=x;+draft/reply=m1 :bob!u@h TAGMSG @#chan"),
+      )[0].target,
+    ).toBe("#chan");
   });
 
   it("stores messages on other channel prefixes", () => {

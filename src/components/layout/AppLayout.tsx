@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -34,6 +35,7 @@ const getPageIndex = (column: layoutColumn): number =>
 const getColumnFromPage = (page: number): layoutColumn => PAGE_ORDER[page];
 
 export const AppLayout: React.FC = () => {
+  const { t } = useLingui();
   useUnreadTitle();
   const {
     sidebarPreferences,
@@ -258,6 +260,7 @@ export const AppLayout: React.FC = () => {
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
+    handleTouchCancel,
   } = useSwipeNavigation({
     currentPage: currentPageIndex,
     totalPages,
@@ -271,7 +274,8 @@ export const AppLayout: React.FC = () => {
           return (
             <div className="flex w-full h-full">
               {__HIDE_SERVER_LIST__ ? null : (
-                <div
+                <nav
+                  aria-label={t`Servers`}
                   className="server-list flex-shrink-0 h-full min-h-0 bg-discord-dark-300 select-none"
                   style={{
                     width: serverNamesExpanded ? "min(46vw, 200px)" : "72px",
@@ -281,18 +285,22 @@ export const AppLayout: React.FC = () => {
                     expanded={serverNamesExpanded}
                     onToggleExpanded={toggleServerNames}
                   />
-                </div>
+                </nav>
               )}
-              <div className="flex-1 min-w-0 h-full bg-discord-dark-100">
+              <nav
+                aria-label={t`Channels`}
+                className="flex-1 min-w-0 h-full bg-discord-dark-100"
+              >
                 <ChannelList />
-              </div>
+              </nav>
             </div>
           );
         }
         return (
           <>
             {__HIDE_SERVER_LIST__ ? null : (
-              <div
+              <nav
+                aria-label={t`Servers`}
                 className="server-list flex-shrink-0 h-full min-h-0 bg-discord-dark-300 z-30 select-none"
                 style={{ width: serverNamesExpanded ? "224px" : "72px" }}
               >
@@ -300,10 +308,9 @@ export const AppLayout: React.FC = () => {
                   expanded={serverNamesExpanded}
                   onToggleExpanded={toggleServerNames}
                 />
-              </div>
+              </nav>
             )}
             <ResizableSidebar
-              bypass={false}
               isVisible={isChannelListVisible && !page}
               defaultWidth={264}
               initialWidth={channelListWidth}
@@ -313,9 +320,12 @@ export const AppLayout: React.FC = () => {
               onMinReached={() => toggleChannelList(false)}
               onWidthChange={handleChannelListWidthChange}
             >
-              <div className="channel-list w-full h-full bg-discord-dark-100 md:block z-20">
+              <nav
+                aria-label={t`Channels`}
+                className="channel-list w-full h-full bg-discord-dark-100 md:block z-20"
+              >
                 <ChannelList />
-              </div>
+              </nav>
             </ResizableSidebar>
           </>
         );
@@ -334,7 +344,7 @@ export const AppLayout: React.FC = () => {
             />
           ) : undefined;
         return (
-          <div
+          <main
             className={`${isNarrowView ? "w-full" : "flex-grow"} h-full bg-discord-dark-200 flex flex-col min-w-0 z-10`}
           >
             {overlay}
@@ -351,13 +361,13 @@ export const AppLayout: React.FC = () => {
                 topSlot={voiceTopSlot}
               />
             </div>
-          </div>
+          </main>
         );
       }
       case "memberList":
         if (isNarrowView) {
           return (
-            <div className="w-full h-full bg-discord-dark-100">
+            <aside className="w-full h-full bg-discord-dark-100">
               {sidePane?.kind === "profile" || sidePane?.kind === "bot" ? (
                 <SwipeBackScreen
                   under={<MemberList />}
@@ -368,12 +378,11 @@ export const AppLayout: React.FC = () => {
               ) : (
                 <SidePane />
               )}
-            </div>
+            </aside>
           );
         }
         return (
           <ResizableSidebar
-            bypass={false}
             isVisible={shouldShowMemberListSidebar}
             defaultWidth={280}
             initialWidth={memberListWidth}
@@ -383,9 +392,9 @@ export const AppLayout: React.FC = () => {
             onMinReached={() => toggleMemberList(false)}
             onWidthChange={handleMemberListWidthChange}
           >
-            <div className="flex-1 overflow-hidden h-full bg-discord-dark-100">
+            <aside className="flex-1 overflow-hidden h-full bg-discord-dark-100">
               <SidePane />
-            </div>
+            </aside>
           </ResizableSidebar>
         );
     }
@@ -479,6 +488,7 @@ export const AppLayout: React.FC = () => {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
             style={{
               touchAction: "pan-y",
               willChange: "transform",

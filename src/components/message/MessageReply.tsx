@@ -59,6 +59,8 @@ interface MessageReplyProps {
   onClose?: () => void;
   // We show the name a plain reply starts with, so the user sees what goes out before sending.
   sentAs?: string | null;
+  // The ranks a reply goes to, as `@#chan`, when it answers a line only they received.
+  statusTarget?: string;
 }
 
 export const MessageReply: React.FC<MessageReplyProps> = ({
@@ -68,6 +70,7 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
   onReplyClick,
   onClose,
   sentAs,
+  statusTarget,
 }) => {
   const { t } = useLingui();
   const replyUsername = replyMessage.displayNick ?? replyMessage.userId;
@@ -141,6 +144,14 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
               data-bridged-via={replyMessage.bridgedVia}
             >
               <Trans>via {via}</Trans>
+            </span>
+          )}
+          {statusTarget && (
+            <span
+              className={`text-[10px] text-${theme}-text-muted flex-shrink-0`}
+              title={t`Only members with this rank or higher see this message`}
+            >
+              <Trans>to {statusTarget}</Trans>
             </span>
           )}
         </div>

@@ -1933,7 +1933,6 @@ export function MediaViewerModal({
                 defaultWidth={320}
                 minWidth={240}
                 maxWidth={Math.floor(window.innerWidth / 2)}
-                bypass={false}
               >
                 <MediaCommentsSidebar
                   sourceMessage={currentSourceMsg}
