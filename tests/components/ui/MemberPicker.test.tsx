@@ -124,6 +124,28 @@ describe("MemberPicker filter", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("keeps Escape with no match from closing a dialog behind the list", () => {
+    const onClose = vi.fn();
+    const behind = vi.fn();
+    document.addEventListener("keydown", behind);
+    render(
+      <MemberPicker
+        provider={nickProvider([member("alice")])}
+        isOpen={true}
+        isNarrowView={false}
+        onSelect={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    const filter = screen.getByPlaceholderText("Filter members…");
+    fireEvent.change(filter, { target: { value: "zz" } });
+    fireEvent.keyDown(filter, { key: "Escape" });
+    document.removeEventListener("keydown", behind);
+    expect(onClose).toHaveBeenCalled();
+    expect(behind).not.toHaveBeenCalled();
+  });
+
   it("starts the sheet from the text the composer offers", () => {
     render(
       <MemberPicker

@@ -146,9 +146,12 @@ export function MemberPicker({
       <div className="px-2 pt-2">
         {filterField("", {
           autoFocus: !isTouch,
-          // The list keys stop while no member matches, so we close here then.
+          // The list keys stop while no member matches, so we take Escape here before a dialog behind us sees it.
           onKeyDown: (e) => {
-            if (e.key === "Escape") onClose();
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            e.stopPropagation();
+            onClose();
           },
         })}
       </div>
