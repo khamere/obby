@@ -294,7 +294,7 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
     });
   });
 
-  ircClient.on("ready", ({ serverId, serverName, nickname }) => {
+  ircClient.on("ready", ({ serverId, nickname }) => {
     store.setState((state) => ({
       servers: state.servers.map((server) =>
         server.id === serverId ? { ...server, isRegistered: true } : server,
@@ -397,13 +397,6 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
     }
 
     store.setState((state) => {
-      const updatedServers = state.servers.map((server) => {
-        if (server.id === serverId && !server.bouncerNetid) {
-          return { ...server, name: serverName }; // Update the server name for display purposes
-        }
-        return server;
-      });
-
       const ircCurrentUser = ircClient.getCurrentUser(serverId);
       let updatedCurrentUser = state.currentUser;
 
@@ -427,10 +420,7 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
         };
       }
 
-      return {
-        servers: updatedServers,
-        currentUser: updatedCurrentUser,
-      };
+      return { currentUser: updatedCurrentUser };
     });
 
     const savedServers = storage.servers.load();
