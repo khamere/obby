@@ -72,6 +72,7 @@ import {
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
+import { isOpenChat, sendPaced } from "../pacedRequests";
 
 export const BYTES_PER_MB = 1_000_000;
 const PRUNE_EVERY_WRITES = 200;
@@ -1156,6 +1157,7 @@ function settleGap(
   target: string,
   gap: HistoryGap,
   pagesLeft: number,
+  canWait = true,
 ) {
   const conversation = findConversation(store, serverId, target);
   if (!conversation) return;
@@ -1175,6 +1177,17 @@ function settleGap(
     void showOnlyAfterGap(store, serverId, target, gap, !isBehindWindow);
     return;
   }
+  // Servers throttle CHATHISTORY, so the gaps of chats in the background wait
+  // their turn behind the other paced requests, and we settle each gap again
+  // as saved and shown when its turn comes.
+  if (canWait && !isOpenChat(state, serverId, target)) {
+    sendPaced(
+      serverId,
+      `${target}\ngap`,
+      () => void settleGapAgain(store, serverId, target, gap, pagesLeft),
+    );
+    return;
+  }
   requestPageBefore(
     serverId,
     target,
@@ -1183,6 +1196,20 @@ function settleGap(
     false,
     gapEdgeMsgid(gap, "to", gap.to),
   );
+}
+
+async function settleGapAgain(
+  store: StoreApi<AppState>,
+  serverId: string,
+  target: string,
+  started: HistoryGap,
+  pagesLeft: number,
+) {
+  const gap = findFilledGap(
+    await gapsFor(started.server, started.target),
+    started,
+  );
+  if (gap) settleGap(store, serverId, target, gap, pagesLeft, false);
 }
 
 // A gap longer than we fill at once goes above the messages on screen, where

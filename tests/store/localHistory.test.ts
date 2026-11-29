@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState } from "../../src/store";
 
 vi.mock("../../src/lib/notificationSounds", () => ({
@@ -877,6 +877,58 @@ describe("local history with a chathistory server", () => {
       await vi.waitFor(async () => expect(await w.stored()).toHaveLength(52));
       await w.drain();
       expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([]);
+    });
+  });
+
+  describe("gap fill after a newer page", () => {
+    const fill = `CHATHISTORY BEFORE #chan timestamp=${new Date(BASE + 1000_000).toISOString()} 50`;
+    const select = (channelId: string | null) =>
+      w.useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            ...state.ui.perServerSelections,
+            [SERVER]: {
+              selectedChannelId: channelId,
+              selectedPrivateChatId: null,
+            },
+          },
+        },
+      }));
+    const saveGap = async () => {
+      w.ircClient.sendRaw(SERVER, "CHATHISTORY LATEST #chan * 50");
+      w.feed(...inBatch("h1", "#chan", page(50, 1000, "n")));
+      for (let pass = 0; pass < 20; pass++) {
+        if ((await w.db.gapsFor(SERVER, "#chan")).length > 0) break;
+        await w.drain();
+      }
+      await w.drain();
+    };
+
+    beforeEach(async () => {
+      w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
+      await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("waits its turn among the paced requests for a chat in the background", async () => {
+      select(null);
+      await saveGap();
+      expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1);
+      expect(w.chathistoryRequests()).not.toContain(fill);
+
+      vi.advanceTimersByTime(0);
+      await w.drain();
+      expect(w.chathistoryRequests()).toContain(fill);
+    });
+
+    it("goes out at once for the open chat", async () => {
+      select("chan-1");
+      await saveGap();
+      expect(w.chathistoryRequests()).toContain(fill);
     });
   });
 

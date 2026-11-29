@@ -74,7 +74,7 @@ export function clearPacedRequests(serverId: string): void {
   queues.delete(serverId);
 }
 
-function isOpenChat(
+export function isOpenChat(
   state: Pick<AppState, "servers" | "ui">,
   serverId: string,
   target: string,
