@@ -1860,6 +1860,7 @@ msgstr "Kopioitu"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1897,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopiointi epäonnistui, valitse uudelleen yrittämiseksi"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopiointi epäonnistui, napauta uudelleen yrittämiseksi"
@@ -3379,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "on nyt tunnettu nimellä **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Tallennettu keskusteluhistoria säilyy tällä laitteella. Uudelleen lisätty verkko saa sen takaisin vain, jos bouncer antaa sille saman tunnuksen."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Tallennettu keskusteluhistoria säilyy tällä laitteella. Uudelleen lisätty verkko, jolla on sama palvelin, nimimerkki ja käyttäjänimi kuin tällä, saa sen takaisin."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5564,6 +5566,7 @@ msgstr "Tallenna"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Tallenna kaikki, mitä Obby säilyttää tässä selaimessa, salasanalla suojattuun tiedostoon, tai palauta tallennettu tiedosto."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Tallennus epäonnistui: {msg}"
@@ -6350,6 +6353,11 @@ msgstr "Lopeta suoratoisto"
 msgid "Stop video"
 msgstr "Pysäytä video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Tallennustila on täynnä. Poista keskustelun tausta tai oma CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Tallennetut salasanat"
@@ -6619,6 +6627,10 @@ msgstr "Teemastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Päivitykselle ei ole tarpeeksi vapaata tilaa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tämä varmuuskopio on liian suuri tämän selaimen tallennustilaan. Mitään ei muutettu."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7018,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "Käytä /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Käytä nimeä, jossa ei ole välilyöntejä eikä pilkkuja"
 

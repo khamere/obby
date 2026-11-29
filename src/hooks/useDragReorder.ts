@@ -266,11 +266,14 @@ export function useDragReorder<T>({
         if (!rects || rects.size === 0) return;
 
         const adjustedY = e.clientY - dragState.current.grabOffsetFromCenter;
+        // Other lists on the page share the row markup, so we only aim at rows of our own list.
+        const ownIds = new Set(items.map(getItemId));
 
         let targetId: string | null = null;
         let minDistance = Number.POSITIVE_INFINITY;
 
         for (const [id, rect] of rects) {
+          if (!ownIds.has(id)) continue;
           const itemCenter = rect.top + rect.height / 2;
           const distance = Math.abs(adjustedY - itemCenter);
           if (distance < minDistance) {
@@ -284,7 +287,14 @@ export function useDragReorder<T>({
         }
       }
     },
-    [disabled, cancelLongPress, startAutoScroll, cancelAutoScroll],
+    [
+      disabled,
+      items,
+      getItemId,
+      cancelLongPress,
+      startAutoScroll,
+      cancelAutoScroll,
+    ],
   );
 
   const handlePointerUp = useCallback(
@@ -305,10 +315,18 @@ export function useDragReorder<T>({
       if (dragState.current.hasMoved) {
         // pointerup is followed by a click event — suppress it so releasing a drag
         // doesn't also select the channel. Capture phase runs before React handlers.
-        document.addEventListener("click", (ev) => ev.stopPropagation(), {
+        const swallowClick = (ev: MouseEvent) => ev.stopPropagation();
+        document.addEventListener("click", swallowClick, {
           capture: true,
           once: true,
         });
+        // A mouse release sends its click in the same task as pointerup and a touch
+        // drag sends none, so we drop the guard once this task ends.
+        setTimeout(() =>
+          document.removeEventListener("click", swallowClick, {
+            capture: true,
+          }),
+        );
       }
 
       if (

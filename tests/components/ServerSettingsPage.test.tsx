@@ -46,6 +46,7 @@ const serverState = {
   isConnecting: false,
   updateServer: vi.fn((_id: string, config: Record<string, unknown>) => {
     saved.config = { ...saved.config, ...config };
+    return true;
   }),
   reconnectServer: vi.fn(),
   sendRaw: vi.fn(),
@@ -182,6 +183,43 @@ describe("ServerSettingsPage", () => {
     expect(saved).toMatchObject({ saslEnabled: true });
     expect(decodeStoredPassword(saved.saslPassword as string)).toBe("new-pass");
     expect(serverState.reconnectServer).toHaveBeenCalledWith("server1");
+  });
+
+  test("keeps the typed password and stays offline when Log in cannot be stored", () => {
+    serverState.updateServer.mockClear();
+    serverState.reconnectServer.mockClear();
+    serverState.updateServer.mockReturnValueOnce(false);
+    render(
+      <ServerSettingsPage
+        page={{ kind: "serverSettings", serverId: "server1", section: "auth" }}
+      />,
+    );
+    const [password] = screen.getAllByPlaceholderText(
+      "(stored, leave blank to keep)",
+    );
+
+    fireEvent.change(password, { target: { value: "new-pass" } });
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+
+    expect(password).toHaveValue("new-pass");
+    expect(serverState.reconnectServer).not.toHaveBeenCalled();
+  });
+
+  test("keeps an edit unsaved when it cannot be stored", () => {
+    serverState.updateServer.mockClear();
+    serverState.updateServer.mockReturnValueOnce(false);
+    render(
+      <ServerSettingsPage
+        page={{ kind: "serverSettings", serverId: "server1" }}
+      />,
+    );
+    const nickname = screen.getByDisplayValue("tester");
+
+    fireEvent.change(nickname, { target: { value: "tester2" } });
+    fireEvent.focusOut(nickname);
+    fireEvent.focusOut(nickname);
+
+    expect(serverState.updateServer).toHaveBeenCalledTimes(2);
   });
 
   test("shows a refused sign-in next to the Log in button", () => {

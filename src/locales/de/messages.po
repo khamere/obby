@@ -1860,6 +1860,7 @@ msgstr "Kopiert"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1897,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopieren fehlgeschlagen, wählen zum erneuten Versuch"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopieren fehlgeschlagen, tippen zum erneuten Versuch"
@@ -3379,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "ist jetzt bekannt als **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Der gespeicherte Chatverlauf bleibt auf diesem Gerät. Ein erneut hinzugefügtes Netzwerk erhält ihn nur zurück, wenn der bouncer ihm dieselbe ID gibt."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Der gespeicherte Chatverlauf bleibt auf diesem Gerät. Ein erneut hinzugefügtes Netzwerk mit demselben Server, Nicknamen und Benutzernamen wie dieses erhält ihn zurück."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5564,6 +5566,7 @@ msgstr "Speichern"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Speichere alles, was Obby in diesem Browser aufbewahrt, in einer passwortgeschützten Datei, oder spiele eine gespeicherte Datei wieder ein."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Speichern fehlgeschlagen: {msg}"
@@ -6350,6 +6353,11 @@ msgstr "Streaming beenden"
 msgid "Stop video"
 msgstr "Video stoppen"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Der Speicher ist voll. Entferne den Chat-Hintergrund oder das eigene CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Gespeicherte Passwörter"
@@ -6619,6 +6627,10 @@ msgstr "Theme-Studio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Für das Update ist nicht genug freier Speicher vorhanden."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Diese Sicherung ist zu groß für den Speicher dieses Browsers. Es wurde nichts geändert."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7018,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "/{0} verwenden"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Verwende einen Namen ohne Leerzeichen und Kommas"
 

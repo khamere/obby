@@ -37,7 +37,7 @@ const METADATA_KEYS: Record<string, string> = {
   "profile.pronouns": "pronouns",
 };
 
-// These rows save with the Save profile button, since NICK, SETNAME and METADATA go to the server.
+// These rows go to the server as NICK, SETNAME and METADATA, so we keep each edit as a draft until the server answers.
 const DRAFT_PROFILE_IDS = [
   "profile.nickname",
   "profile.realname",
@@ -155,6 +155,9 @@ const SettingsContent: React.FC<
 
   const { i18n } = useLingui();
   const [profileDraft, setProfileDraft] = useState<Record<string, string>>({});
+  const [refusedProfile, setRefusedProfile] = useState<Record<string, string>>(
+    {},
+  );
   // Profile fields go to the server, so we send them shortly after the last
   // change and once more when the page closes with one still pending.
   const profileSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -207,6 +210,7 @@ const SettingsContent: React.FC<
   const profileValue = (id: string) => profileDraft[id] ?? current[id] ?? "";
   const setProfileField = (id: string, value: SettingValue) => {
     setProfileDraft((draft) => ({ ...draft, [id]: String(value) }));
+    setRefusedProfile(({ [id]: _refused, ...rest }) => rest);
     if (profileSaveTimer.current) clearTimeout(profileSaveTimer.current);
     profileSaveTimer.current = setTimeout(() => {
       profileSaveTimer.current = null;
@@ -219,6 +223,11 @@ const SettingsContent: React.FC<
     if (!currentServer) return;
     for (const [id, value] of Object.entries(profileDraft)) {
       if (value === current[id] || value === sentProfileRef.current[id])
+        continue;
+      if (
+        id === "profile.nickname" &&
+        !settingsRegistry.validate(id, value).valid
+      )
         continue;
       sentProfileRef.current[id] = value;
       if (id === "profile.nickname") {
@@ -252,6 +261,70 @@ const SettingsContent: React.FC<
 
   const saveProfileRef = useRef(saveProfile);
   saveProfileRef.current = saveProfile;
+
+  const profileDraftRef = useRef(profileDraft);
+  profileDraftRef.current = profileDraft;
+  // A server reply answers the value we sent, so a newer edit stays in the field and goes out on its own.
+  const dropProfileDraft = (id: string) => {
+    const sent = sentProfileRef.current[id];
+    delete sentProfileRef.current[id];
+    if (profileDraftRef.current[id] !== sent) return false;
+    setProfileDraft(({ [id]: _dropped, ...rest }) => rest);
+    return true;
+  };
+
+  // The server keeps our nick when it refuses a new one, so the field goes back to the nick we have.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page remounts when the selected server changes
+  useEffect(() => {
+    const serverId = currentServer?.id;
+    const onNickError = (event: { serverId: string }) => {
+      if (event.serverId === serverId) dropProfileDraft("profile.nickname");
+    };
+    // The server can shorten a nick it accepts, so the field shows the nick it gave us.
+    const onNick = (event: { serverId: string; newNick: string }) => {
+      if (
+        event.serverId === serverId &&
+        event.newNick === ircClient.getCurrentUser(serverId)?.username
+      )
+        dropProfileDraft("profile.nickname");
+    };
+    // A refused profile field goes back to the server's value, with the server's reason code under it.
+    const onMetadataFail = (event: {
+      serverId: string;
+      code: string;
+      target?: string;
+      key?: string;
+    }) => {
+      if (event.serverId !== serverId) return;
+      const target = event.target?.toLowerCase();
+      const ownNick = ircClient.getCurrentUser(serverId)?.username;
+      if (target && target !== "*" && target !== ownNick?.toLowerCase()) return;
+      const pending = Object.keys(METADATA_KEYS).filter(
+        (settingId) => sentProfileRef.current[settingId] !== undefined,
+      );
+      // Some refusals name no key, so we pin them on the one profile field waiting for an answer.
+      const id = event.key
+        ? pending.find((settingId) => METADATA_KEYS[settingId] === event.key)
+        : pending.length === 1
+          ? pending[0]
+          : undefined;
+      if (!id || !dropProfileDraft(id)) return;
+      setRefusedProfile((refused) => ({ ...refused, [id]: event.code }));
+    };
+    ircClient.on("NICK_ERROR", onNickError);
+    ircClient.on("NICK", onNick);
+    ircClient.on("METADATA_FAIL", onMetadataFail);
+    return () => {
+      ircClient.deleteHook("NICK_ERROR", onNickError);
+      ircClient.deleteHook("NICK", onNick);
+      ircClient.deleteHook("METADATA_FAIL", onMetadataFail);
+    };
+  }, []);
+
+  const refusalText = (id: string) => {
+    const msg = refusedProfile[id];
+    return msg === undefined ? undefined : t`Save failed: ${msg}`;
+  };
 
   const sections = getSettingsSections();
   const webPushFailure = useWebPushFailure();
@@ -324,16 +397,26 @@ const SettingsContent: React.FC<
                   setting={setting}
                   value={profileValue(setting.id)}
                   onChange={(value) => setProfileField(setting.id, value)}
+                  error={
+                    setting.id === "profile.nickname" &&
+                    profileDraft[setting.id] !== undefined
+                      ? settingsRegistry.validate(
+                          setting.id,
+                          profileDraft[setting.id],
+                        ).error
+                      : refusalText(setting.id)
+                  }
                 >
-                  {setting.id === "profile.avatar" && currentServer && (
-                    <AvatarUpload
-                      currentAvatarUrl={profileValue(setting.id)}
-                      onAvatarUrlChange={(url) =>
-                        setProfileField(setting.id, url)
-                      }
-                      serverId={currentServer.id}
-                    />
-                  )}
+                  {setting.id === "profile.avatar" &&
+                    currentServer?.filehost && (
+                      <AvatarUpload
+                        currentAvatarUrl={profileValue(setting.id)}
+                        onAvatarUrlChange={(url) =>
+                          setProfileField(setting.id, url)
+                        }
+                        serverId={currentServer.id}
+                      />
+                    )}
                 </SettingField>
               ) : (
                 <SettingField

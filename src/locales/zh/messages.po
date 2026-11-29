@@ -1860,6 +1860,7 @@ msgstr "已复制"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1897,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "复制失败，选择重试"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "复制失败，点击重试"
@@ -3379,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "现在称为 **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "已保存的聊天记录会保留在此设备上。重新添加的网络只有在 bouncer 分配了相同 ID 时才能取回这些记录。"
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "已保存的聊天记录会保留在此设备上。使用与此网络相同的服务器、昵称和用户名重新添加的网络会取回这些记录。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5564,6 +5566,7 @@ msgstr "保存"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "把 Obby 在此浏览器中保存的全部内容存为受密码保护的文件，或把保存的文件放回。"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "保存失败：{msg}"
@@ -6350,6 +6353,11 @@ msgstr "停止直播"
 msgid "Stop video"
 msgstr "关闭视频"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "存储空间已满。请删除聊天背景或自定义 CSS。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "已保存的密码"
@@ -6619,6 +6627,10 @@ msgstr "主题工作室"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空间不足，无法更新。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "此备份太大，此浏览器的存储空间放不下。未做任何更改。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7018,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "使用 /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "请使用不含空格或逗号的名称"
 

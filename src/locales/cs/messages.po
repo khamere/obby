@@ -1860,6 +1860,7 @@ msgstr "Zkopírováno"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1897,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopírování selhalo, vyberte k novému pokusu"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopírování selhalo, klepněte k novému pokusu"
@@ -3379,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "je nyní znám jako **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť ji získá zpět jen tehdy, když jí bouncer přidělí stejné ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť se stejným serverem, přezdívkou a uživatelským jménem jako tato ji získá zpět."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -5564,6 +5566,7 @@ msgstr "Uložit"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Uložte vše, co Obby v tomto prohlížeči uchovává, do souboru chráněného heslem, nebo uložený soubor vraťte zpět."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Uložení selhalo: {msg}"
@@ -6350,6 +6353,11 @@ msgstr "Zastavit streamování"
 msgid "Stop video"
 msgstr "Vypnout video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Úložiště je plné. Odstraňte pozadí chatu nebo vlastní CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Uložená hesla"
@@ -6619,6 +6627,10 @@ msgstr "Studio motivů"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Pro aktualizaci není dost volného místa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tato záloha je pro úložiště tohoto prohlížeče příliš velká. Nic se nezměnilo."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7018,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "Použít /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Použijte název bez mezer a čárek"
 

@@ -25,6 +25,7 @@ import {
   FaSync,
   FaTrash,
 } from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import { formatRelativeTime } from "../../lib/relativeTime";
 import useStore from "../../store";
 
@@ -110,16 +111,13 @@ const InvitationsPanel: React.FC<Props> = ({ serverId }) => {
     setDescription("");
   };
 
+  // A refused copy leaves the URL on screen to select.
   const handleCopy = async (url: string, shareId: string) => {
-    try {
-      await navigator.clipboard?.writeText(url);
-      setCopiedId(shareId);
-      setTimeout(() => {
-        setCopiedId((current) => (current === shareId ? null : current));
-      }, 1500);
-    } catch {
-      /* clipboard blocked -- ignore; the URL is still selectable */
-    }
+    if (!(await copyToClipboard(url))) return;
+    setCopiedId(shareId);
+    setTimeout(() => {
+      setCopiedId((current) => (current === shareId ? null : current));
+    }, 1500);
   };
 
   const handleDelete = (shareId: string) => {
