@@ -766,6 +766,95 @@ describe("deleteServerHistory", () => {
   });
 });
 
+describe("deleting a large server history", () => {
+  const COUNT = 2 * 150 + 10;
+  const fill = (server: string, from = 0) =>
+    db.appendRows(
+      Array.from({ length: COUNT }, (_, at) =>
+        row({ server, key: `k${from + at}`, time: from + at }),
+      ),
+    );
+
+  // A page that closes during a delete leaves the marker and some rows, as
+  // the first step of the delete writes them.
+  function leaveMarker(server: string, newestRowId: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history");
+      open.onsuccess = () => {
+        const tx = open.result.transaction("meta", "readwrite");
+        tx.objectStore("meta").put({
+          name: `deleting:${server}`,
+          value: newestRowId,
+        });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  const reopen = async () => {
+    await db.whenHistoryIdle();
+    vi.resetModules();
+    db = await import("../../../src/lib/history/historyDb");
+  };
+
+  it("lets a read queued meanwhile through before the delete ends", async () => {
+    await fill("s1");
+    await db.appendRows([row({ server: "s2", key: "other" })]);
+    const order: string[] = [];
+
+    const deleting = db
+      .deleteServerHistory("s1")
+      .then(() => order.push("deleted"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const reading = db
+      .newestEventRows("s2", "#a", 10)
+      .then(() => order.push("read"));
+    await Promise.all([deleting, reading]);
+
+    expect(order).toEqual(["read", "deleted"]);
+    expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([]);
+    expect(await db.usageBytes()).toBe(ROW_BYTES);
+  });
+
+  it("finishes a delete the page closed on when the database opens again", async () => {
+    await fill("s1");
+    await db.appendRows([row({ server: "s2", key: "other" })]);
+    const [newest] = await db.newestEventRows("s1", "#a", 1);
+    await reopen();
+    await leaveMarker("s1", newest.id);
+    await reopen();
+
+    await db.usageBytes();
+
+    await vi.waitFor(async () =>
+      expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([]),
+    );
+    expect(await db.newestEventRows("s2", "#a", 10)).toHaveLength(1);
+    expect(await db.usageBytes()).toBe(ROW_BYTES);
+  });
+
+  it("keeps rows saved under the same server after the delete began", async () => {
+    await fill("s1");
+    const [newest] = await db.newestEventRows("s1", "#a", 1);
+    await db.appendRows([row({ key: "later", time: 99_999 })]);
+    await reopen();
+    await leaveMarker("s1", newest.id);
+    await reopen();
+
+    await db.usageBytes();
+
+    await vi.waitFor(async () =>
+      expect(await db.newestEventRows("s1", "#a", 1000)).toEqual([
+        expect.objectContaining({ key: "later" }),
+      ]),
+    );
+  });
+});
+
 describe("moveChannelHistory", () => {
   const line = (target: string, text: string) =>
     `@msgid=${text};time=2026-01-01T12:00:00.000Z :al!u@h PRIVMSG ${target} :${text} in #Old`;

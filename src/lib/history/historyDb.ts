@@ -164,6 +164,7 @@ function openDb(): Promise<IDBDatabase> {
       db.onclose = forget;
       resolve(db);
       setTimeout(continueBackfill, 0);
+      setTimeout(resumeDeletes, 0);
     };
     open.onerror = () => reject(open.error);
   })
@@ -944,23 +945,25 @@ export function hasServerHistory(server: string): Promise<boolean> {
   );
 }
 
-export function deleteServerHistory(server: string): Promise<void> {
-  return enqueue(undefined, (db) =>
-    inTx(db, [ROWS, GAPS, META, TERMS], "readwrite", async (tx) => {
-      let freed = 0;
-      await walk(
-        tx.objectStore(ROWS).index("server"),
-        IDBKeyRange.only(server),
-        "next",
-        (cursor) => {
-          const row = cursor.value as HistoryRow;
-          freed += row.bytes;
-          unindexRow(tx, row);
-          cursor.delete();
-          return true;
-        },
+const DELETING_PREFIX = "deleting:";
+const deletingName = (server: string) => `${DELETING_PREFIX}${server}`;
+
+// A large history takes seconds to delete, so we delete it a step at a time
+// behind a marker that lets the next start finish a delete the page closed
+// on. The marker names the newest row of the moment, so rows a network saves
+// later under the same id stay.
+export async function deleteServerHistory(server: string): Promise<void> {
+  await enqueue(undefined, (db) =>
+    inTx(db, [ROWS, GAPS, META], "readwrite", async (tx) => {
+      const newest = await awaitRequest<IDBCursor | null>(
+        tx.objectStore(ROWS).openKeyCursor(null, "prev"),
       );
-      await addBytes(tx, -freed);
+      await awaitRequest(
+        tx.objectStore(META).put({
+          name: deletingName(server),
+          value: newest ? (newest.primaryKey as number) : 0,
+        }),
+      );
       await walk(
         tx.objectStore(GAPS).index("conv"),
         wholeServer(server),
@@ -973,6 +976,66 @@ export function deleteServerHistory(server: string): Promise<void> {
       await awaitRequest(tx.objectStore(META).delete(parkedName(server)));
     }),
   );
+  await deleteMarkedRows(server);
+}
+
+async function deleteMarkedRows(server: string): Promise<void> {
+  for (;;) {
+    const isDone = await enqueue(true, (db) =>
+      inTx(db, [ROWS, META, TERMS], "readwrite", async (tx) => {
+        const meta = tx.objectStore(META);
+        const marker = await awaitRequest<{ value: number } | undefined>(
+          meta.get(deletingName(server)),
+        );
+        if (!marker) return true;
+        let freed = 0;
+        let deleted = 0;
+        let hasMore = false;
+        await walk(
+          tx.objectStore(ROWS).index("server"),
+          IDBKeyRange.only(server),
+          "next",
+          (cursor) => {
+            if ((cursor.primaryKey as number) > marker.value) return false;
+            if (deleted >= PRUNE_STEP_ROWS) {
+              hasMore = true;
+              return false;
+            }
+            const row = cursor.value as HistoryRow;
+            freed += row.bytes;
+            deleted++;
+            unindexRow(tx, row);
+            cursor.delete();
+            return true;
+          },
+        );
+        await addBytes(tx, -freed);
+        if (!hasMore) await awaitRequest(meta.delete(deletingName(server)));
+        return !hasMore;
+      }),
+    );
+    if (isDone) return;
+    await new Promise((resolve) => setTimeout(resolve, PRUNE_STEP_PAUSE_MS));
+  }
+}
+
+function resumeDeletes() {
+  void enqueue<IDBValidKey[]>([], (db) =>
+    inTx(db, [META], "readonly", (tx) =>
+      awaitRequest<IDBValidKey[]>(
+        tx
+          .objectStore(META)
+          .getAllKeys(
+            IDBKeyRange.bound(DELETING_PREFIX, `${DELETING_PREFIX}\uffff`),
+          ),
+      ),
+    ),
+  ).then((names) => {
+    for (const name of names)
+      deleteMarkedRows(String(name).slice(DELETING_PREFIX.length)).catch(
+        (error: unknown) => console.warn("history delete failed", error),
+      );
+  });
 }
 
 const PARKED_PREFIX = "parked:";
