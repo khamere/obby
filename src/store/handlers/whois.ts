@@ -573,7 +573,8 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
           host,
           realname,
           flags,
-          account: accountValue ?? null,
+          // Only an explicit 0 says logged out; a reply that does not ask for the account leaves it alone.
+          account: account === "0" ? null : account,
           isAway,
           isBot: isBotFromFlags,
           isIrcOp: isIrcOpFromFlags,
