@@ -421,7 +421,8 @@ html[data-appearance="dark"] {
   color-scheme: dark;
 }
 
-/* Chat text uses its own font and spacing */
+/* Chat text uses its own font and spacing, on every row of the message list */
+.obby-chat-area,
 .obby-message-row {
   font-family: var(--obby-font-chat);
   line-height: var(--obby-line-height);
