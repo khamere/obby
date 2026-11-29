@@ -4,6 +4,7 @@ import type { StoreApi } from "zustand";
 import { releaseAutoAway } from "../../lib/autoAway";
 import { voiceDisplayName } from "../../lib/channelMentions";
 import { moveDraft } from "../../lib/drafts";
+import { isUserIgnored } from "../../lib/ignoreUtils";
 import ircClient from "../../lib/ircClient";
 import { saveLeftReason } from "../../lib/leftChannels";
 import { isSilenced, moveChatMute } from "../../lib/mutes";
@@ -1034,7 +1035,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     };
 
     appendMessage(store, serverId, targetChannelId, inviteMessage);
-    if (!isForCurrentUser || isSilenced(serverId, undefined, true)) return;
+    if (
+      !isForCurrentUser ||
+      isSilenced(serverId, undefined, true) ||
+      isUserIgnored(
+        inviter,
+        undefined,
+        undefined,
+        state.globalSettings.ignoreList,
+      )
+    )
+      return;
     state.addGlobalNotification({
       type: "note",
       command: "INVITE",

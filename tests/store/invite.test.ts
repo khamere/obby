@@ -118,6 +118,21 @@ describe("an invite", () => {
     expect(playNotificationSound).not.toHaveBeenCalled();
   });
 
+  it("stays quiet for an invite from someone the user ignores", () => {
+    seed([]);
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, ignoreList: ["alice!*@*"] },
+    }));
+    invite("me", "#secret");
+
+    expect(rowsIn("server-notices")).toHaveLength(1);
+    expect(useStore.getState().globalNotifications).toEqual([]);
+    expect(playNotificationSound).not.toHaveBeenCalled();
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, ignoreList: [] },
+    }));
+  });
+
   it("files an invite for someone else in the channel it names, quietly", () => {
     seed([channel("#lobby"), channel("#ops")]);
     invite("bob", "#ops");
