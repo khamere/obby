@@ -38,7 +38,7 @@ export function getPageTargets(ctx: QuickActionContext): PageTarget[] {
       id: `settings-${section.id}`,
       title: section.label,
       path: settings,
-      keywords: [],
+      keywords: section.keywords ?? [],
       page: { kind: "settings" as const, section: section.id },
     })),
   ];

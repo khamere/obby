@@ -38,6 +38,20 @@ describe("buildGotoResults", () => {
     expect(ids).toContain("page-raw-log");
   });
 
+  it("finds a settings section by its own keywords", () => {
+    const pages = buildGotoResults({
+      query: "preferences",
+      servers: [server],
+      channelList: {},
+      context,
+      ownNick: "me",
+      translate: (d) => d.message ?? d.id,
+    })
+      .filter((r) => r.type === "page")
+      .map((r) => r.data);
+    expect(pages).toContainEqual({ kind: "settings", section: "general" });
+  });
+
   it.each([
     ["backup", "data", "preferences.backup"],
     ["custom css", "appearance", "preferences.customCss"],

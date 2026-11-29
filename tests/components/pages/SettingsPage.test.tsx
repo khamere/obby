@@ -156,7 +156,6 @@ describe("SettingsPage", () => {
   });
 
   it("opens General for the old preferences section", () => {
-    // We still get this id from stored and linked page state.
     const { container } = render(
       <SettingsPage
         page={{
