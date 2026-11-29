@@ -566,6 +566,16 @@ export function registerConnectionHandlers(store: StoreApi<AppState>): void {
                 savedUsername,
               );
               store.getState().openPrivateChat(serverId, savedUsername);
+              // A chat keeps the id it got under its peer's first nick, so we select the reopened chat by the nick we saved.
+              const reopened = store
+                .getState()
+                .servers.find((s) => s.id === serverId)
+                ?.privateChats?.find(
+                  (pc) =>
+                    pc.username.toLowerCase() === savedUsername.toLowerCase(),
+                );
+              if (reopened && reopened.id !== savedPrivateChatId)
+                store.getState().selectPrivateChat(reopened.id);
             }
           }
         } else if (server && !savedChannelId && server.channels.length > 0) {

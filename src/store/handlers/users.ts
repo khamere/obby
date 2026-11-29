@@ -120,6 +120,51 @@ function setLeftReason(
   return isChanged;
 }
 
+// We save a private chat by its peer's nick, so the next page load reopens the chat under the nick its peer has now.
+function carrySavedPrivateChatNick(
+  serverId: string,
+  host: string,
+  oldNick: string,
+  newNick: string,
+): void {
+  const isOld = (nick: string | null | undefined) =>
+    nick?.toLowerCase() === oldNick.toLowerCase();
+  try {
+    const selections = storage.uiSelections.load();
+    const selection = selections.perServerSelections?.[serverId];
+    const last = selections.lastSelection;
+    const isLast =
+      !!last && last.serverHost === host && isOld(last.privateChatUsername);
+    if (isOld(selection?.selectedPrivateChatUsername) || isLast)
+      storage.uiSelections.save({
+        ...selections,
+        perServerSelections:
+          selection && isOld(selection.selectedPrivateChatUsername)
+            ? {
+                ...selections.perServerSelections,
+                [serverId]: {
+                  ...selection,
+                  selectedPrivateChatUsername: newNick,
+                },
+              }
+            : selections.perServerSelections,
+        lastSelection: isLast
+          ? { ...last, privateChatUsername: newNick }
+          : last,
+      });
+    const pinned = storage.pinnedChats.load();
+    if (pinned[serverId]?.some((pin) => isOld(pin.username)))
+      storage.pinnedChats.save({
+        ...pinned,
+        [serverId]: pinned[serverId].map((pin) =>
+          isOld(pin.username) ? { ...pin, username: newNick } : pin,
+        ),
+      });
+  } catch {
+    // Storage is full or closed to us, and the open chat still carries the new nick until the page reloads.
+  }
+}
+
 function isOwnNick(serverId: string, nick: string): boolean {
   return ircClient.getNick(serverId)?.toLowerCase() === nick.toLowerCase();
 }
@@ -492,6 +537,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     noteMemberRenamed(serverId, oldNick, newNick);
     moveChatMute(serverId, "dm", oldNick, newNick);
     moveDraft(serverId, oldNick, newNick);
+    const renamedServer = store
+      .getState()
+      .servers.find((s) => s.id === serverId);
+    const renamedChat = renamedServer?.privateChats?.find(
+      (pc) => pc.username.toLowerCase() === oldNick.toLowerCase(),
+    );
+    if (renamedServer && renamedChat)
+      carrySavedPrivateChatNick(serverId, renamedServer.host, oldNick, newNick);
     store.setState((state) => {
       const updatedServers = state.servers.map((server) => {
         if (server.id === serverId) {
@@ -538,9 +591,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         updatedCurrentUser = { ...state.currentUser, username: newNick };
       }
 
+      const selection = state.ui.perServerSelections[serverId];
       return {
         servers: updatedServers,
         currentUser: updatedCurrentUser,
+        ...(renamedChat &&
+          selection?.selectedPrivateChatId === renamedChat.id && {
+            ui: {
+              ...state.ui,
+              perServerSelections: {
+                ...state.ui.perServerSelections,
+                [serverId]: {
+                  ...selection,
+                  selectedPrivateChatUsername: newNick,
+                },
+              },
+            },
+          }),
         // The profile stays on the old nick, which no one holds now; a change of case only keeps the same nick.
         whoisData:
           oldNick.toLowerCase() === newNick.toLowerCase()
