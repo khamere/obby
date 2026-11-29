@@ -8,6 +8,8 @@ function isEditableActive(): boolean {
   return (
     tag === "input" ||
     tag === "textarea" ||
+    // We leave a focused select its keys, since letters jump to an option and Space opens it.
+    tag === "select" ||
     (active as HTMLElement).isContentEditable
   );
 }
