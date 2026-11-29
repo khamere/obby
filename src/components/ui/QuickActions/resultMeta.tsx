@@ -123,6 +123,7 @@ export const UnreadIndicator: React.FC<{ result: QuickActionResult }> = ({
     return (
       <span className="shrink-0 bg-discord-red text-white text-xs font-bold rounded-full px-1.5 min-w-[20px] text-center">
         {unread}
+        {item.hasUnreadBeyondLoaded && "+"}
       </span>
     );
   }

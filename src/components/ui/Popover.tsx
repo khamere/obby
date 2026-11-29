@@ -28,7 +28,7 @@ export interface PopoverProps {
   titleAdornment?: ReactNode;
   /** Extra classes for the scroll body (callers cap height here for the sheet). */
   bodyClassName?: string;
-  role?: "menu" | "dialog";
+  role?: "menu" | "dialog" | "presentation";
   /** Desktop placement: under the trigger, or beside it for rows and submenus. */
   placement?: PopoverPlacement;
 }

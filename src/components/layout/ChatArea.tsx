@@ -1953,6 +1953,15 @@ export const ChatArea: React.FC<{
     return t`Type a message...`;
   })();
 
+  // We name the box apart from its placeholder, since the placeholder carries a key hint and goes away once the box holds text.
+  const composerLabel = command.activeParam
+    ? command.activeParam.name
+    : selectedChannel
+      ? t`Message ${voiceDisplayName(selectedChannel.name)}`
+      : selectedPrivateChat
+        ? t`Message @${selectedPrivateChat.username}`
+        : t`Type a message...`;
+
   const showRecalledInput = (input: SentInput) => {
     if (typeof input !== "string") {
       applyText("");
@@ -2730,6 +2739,7 @@ export const ChatArea: React.FC<{
                   <button
                     ref={plusButtonRef}
                     aria-label={t`Attach`}
+                    title={t`Attach`}
                     aria-haspopup="menu"
                     aria-expanded={showPlusMenu}
                     className="flex h-[52px] w-11 shrink-0 items-center justify-center text-discord-text-muted hover:text-discord-text-normal"
@@ -2766,6 +2776,7 @@ export const ChatArea: React.FC<{
                       autoCapitalize={isMobileInput ? "sentences" : "off"}
                       spellCheck={isMobileInput}
                       placeholder={placeholder}
+                      aria-label={composerLabel}
                       aria-describedby={
                         command.invocation ? COMMAND_DETAIL_ID : undefined
                       }

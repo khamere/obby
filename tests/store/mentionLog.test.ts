@@ -63,6 +63,7 @@ describe("mention log", () => {
           s1: { selectedChannelId: "c1", selectedPrivateChatId: null },
         },
         jumpRequest: null,
+        isChatAwayFromPresent: false,
       },
     }));
   });
@@ -84,6 +85,14 @@ describe("mention log", () => {
       ["b", "#one", true],
     ]);
     expect(log()[0]).toMatchObject({ sender: "bob", content: "hey me, look" });
+  });
+
+  it("leaves a mention in the open channel unseen while the user reads older lines", () => {
+    useStore.setState((state) => ({
+      ui: { ...state.ui, isChatAwayFromPresent: true },
+    }));
+    feed("@msgid=a :bob!u@h PRIVMSG #one :me: down here");
+    expect(log().map((m) => m.seen)).toEqual([false]);
   });
 
   it("skips history replay and duplicates", () => {

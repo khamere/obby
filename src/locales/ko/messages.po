@@ -134,12 +134,6 @@ msgstr "{channelName}은(는) 올바른 채널 이름이 아닙니다"
 msgid "{channelName} takes secure connections only. Connect with TLS to join it"
 msgstr "{channelName}은(는) 보안 연결만 허용합니다. 참여하려면 TLS로 연결하세요"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, other {{names}님이 닉네임을 변경했습니다}}"
@@ -168,6 +162,10 @@ msgstr "{count, plural, other {{setter}님이 모드 #개를 설정했습니다}
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, other {멘션 #개}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, other {새 멘션 #개}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {결과 #개}}"
@@ -175,10 +173,6 @@ msgstr "{count, plural, other {결과 #개}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, other {# 개 네트워크에 연결됨}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "새 멘션 {count}개"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -235,6 +229,10 @@ msgstr "{name} · 입력"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · 출력"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -482,10 +480,6 @@ msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취
 msgid "1 hour"
 msgstr "1시간"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "새 멘션 1개"
-
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 week"
 msgstr "1주"
@@ -589,12 +583,14 @@ msgid "Account name"
 msgstr "계정 이름"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "계정 이름"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "계정 비밀번호"
 
@@ -737,6 +733,7 @@ msgstr "규칙 추가"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "감시할 활동과 임계값을 넘었을 때의 동작을 정하는 규칙을 추가하세요."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "서버 추가"
@@ -945,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "최소 {PASSWORD_MIN_LENGTH}자"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1160,6 +1158,10 @@ msgstr "이미지를 업로드하기 전에 PNG, JPEG, WebP 파일에서 EXIF, G
 msgid "Biometric / security key"
 msgstr "생체 인증 / 보안 키"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "검정"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "색상 코드 차단"
@@ -1203,6 +1205,14 @@ msgstr "/INVITE 명령 차단"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "/KNOCK 명령 차단"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "파랑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "굵게"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1251,6 +1261,10 @@ msgstr "브리지"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "이 창을 앞으로 가져온 뒤 다시 시도하세요."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "갈색"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1363,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "강조 색상 변경"
 
@@ -1563,6 +1578,10 @@ msgstr "채팅 배경 이미지"
 msgid "Chat font"
 msgstr "채팅 글꼴"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "채팅 기록이 더 이상 저장되지 않습니다: 브라우저 저장 공간이 가득 찼습니다"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "채팅 및 네트워크"
@@ -1619,6 +1638,7 @@ msgstr "더 긴 비밀번호를 선택하세요"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "일반적인 용도에 맞는 미리 정의된 도배 방지 프로필을 선택하세요."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "안전한 비밀번호를 선택하세요"
@@ -1850,6 +1870,10 @@ msgstr "색상 및 서식"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "색상 닉네임"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "색상 {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2305,6 +2329,10 @@ msgstr "사용자 지정: {0}"
 msgid "Custom…"
 msgstr "사용자 지정…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "청록"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "데이터"
@@ -2351,6 +2379,10 @@ msgstr "기본값"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "기본값 (프로필 없음)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "기본 색상"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2726,6 +2758,7 @@ msgstr "서버 편집"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "이메일"
 
@@ -3354,9 +3387,14 @@ msgstr "{name}(으)로 이동"
 msgid "Go to reply"
 msgstr "답장으로 이동"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "녹색"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "회색"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3673,6 +3711,10 @@ msgstr "발급자 URL"
 msgid "Issuer URL is required."
 msgstr "발급자 URL이 필요합니다."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "기울임꼴"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "저장된 채팅 기록은 이 기기에 남습니다. 이 네트워크와 같은 서버, 닉네임, 사용자 이름으로 다시 추가한 네트워크는 기록을 되찾습니다."
@@ -3803,6 +3845,7 @@ msgid "Kill User"
 msgstr "사용자 연결 끊기"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "언어"
@@ -3892,6 +3935,22 @@ msgstr "입력 중임을 다른 사람에게 알림"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "연파랑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "연청록"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "연두색"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "연회색"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4148,6 +4207,7 @@ msgid "Media"
 msgstr "미디어"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "미디어 미리보기"
@@ -4202,6 +4262,7 @@ msgstr "메시지"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "{0}에 메시지 보내기"
 
@@ -4220,6 +4281,7 @@ msgid "Message {username}"
 msgstr "{username}에게 메시지"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "@{0}에게 메시지 보내기"
@@ -4343,6 +4405,10 @@ msgstr "모드:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "단색"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "고정폭"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -4994,6 +5060,10 @@ msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
 msgid "Only members with this rank or higher see this message"
 msgstr "이 등급 이상의 멤버만 이 메시지를 볼 수 있습니다"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "이 기기에 저장된 메시지만 검색했습니다."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "보안 웹소켓만 지원됩니다"
@@ -5129,6 +5199,10 @@ msgstr "선택"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "앱 개선을 위한 선택적 충돌 보고서"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "주황"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5322,6 +5396,7 @@ msgstr "비공개 채팅 고정"
 msgid "Pin this private message conversation"
 msgstr "이 비공개 메시지 대화 고정"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "분홍"
@@ -5471,6 +5546,10 @@ msgstr "제공자 프리셋"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "제공자가 bearer 토큰을 반환하지 않았습니다."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "보라"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5659,6 +5738,7 @@ msgstr "음성 메시지 녹음"
 msgid "Recovery failed: {0}"
 msgstr "복구에 실패했습니다: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "빨강"
@@ -6367,6 +6447,7 @@ msgid "Server password"
 msgstr "서버 비밀번호"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "서버 비밀번호"
 
@@ -6429,6 +6510,10 @@ msgstr "세션"
 msgid "Set a topic…"
 msgstr "주제 설정…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "저장된 기록이 사용할 수 있는 대략적인 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "자리 비움 설정"
@@ -6445,10 +6530,6 @@ msgstr "설정자:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "카운터가 초기화되기 전까지 도배 활동을 셀 시간(초)을 설정하세요"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "저장된 기록이 사용할 수 있는 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6890,6 +6971,10 @@ msgstr "엄격"
 msgid "Strict - More aggressive protection"
 msgstr "엄격 - 더 강력한 보호"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "취소선"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "색상 코드 제거"
@@ -7287,6 +7372,7 @@ msgstr "시간 초과"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7420,6 +7506,7 @@ msgid "Type"
 msgstr "유형"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "메시지를 입력하세요..."
 
@@ -7434,6 +7521,10 @@ msgstr "입력, 전송, 답장"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "헤드셋 음소거 해제"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "밑줄"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7942,6 +8033,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "현재 채널에서 사용자에게 귓속말 보내기"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "흰색"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "서버 전체: {serverName}"
@@ -7989,6 +8084,7 @@ msgstr "잘못된 키입니다. 다시 시도하세요"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "비밀번호가 틀렸거나 저장 후 파일이 변경되었습니다."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "노랑"

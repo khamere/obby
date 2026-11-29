@@ -354,6 +354,8 @@ export interface Channel {
   // happened since your first ping".
   mentionCount?: number;
   isMentioned: boolean;
+  // Unread lines older than the ones we hold may exist, so unreadCount is a lower bound.
+  hasUnreadBeyondLoaded?: boolean;
   messages: Message[];
   users: User[];
   isRead?: boolean;
@@ -386,6 +388,8 @@ export interface PrivateChat {
   // Highlight counter (PMs always count as mentions; this is per-PM).
   mentionCount?: number;
   isMentioned: boolean;
+  // Unread lines older than the ones we hold may exist, so unreadCount is a lower bound.
+  hasUnreadBeyondLoaded?: boolean;
   isLoadingHistory?: boolean;
   hasMoreHistory?: boolean;
   // When the server last refused an older page it may serve on a later try.

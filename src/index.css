@@ -289,7 +289,7 @@
   --obby-fg: 220 221 222;
   --obby-fg-muted: 163 166 170;
   --obby-link: 0 175 244;
-  --obby-fg-channel: 142 146 151;
+  --obby-fg-channel: 150 154 159;
   --obby-fg-channel-active: 255 255 255;
   --obby-success: 87 242 135;
   --obby-success-hover: 76 175 80;
@@ -418,6 +418,15 @@ body {
   overflow: hidden;
   font-size: var(--obby-font-size);
   background-color: rgb(var(--obby-bg-sidebar));
+}
+
+/* iOS zooms the page into any field set below 16px when it takes focus, so we keep fields at least that large there */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
 }
 
 /* Native controls, scrollbars and form widgets follow the theme */

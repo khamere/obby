@@ -134,12 +134,6 @@ msgstr "{channelName} není platný název kanálu"
 msgid "{channelName} takes secure connections only. Connect with TLS to join it"
 msgstr "{channelName} přijímá jen zabezpečená připojení. Pro připojení použijte TLS"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, =1 {{names} si změnil přezdívku} other {{names} si změnili přezdívky}}"
@@ -168,6 +162,10 @@ msgstr "{count, plural, one {{setter} nastavil # režim} few {{setter} nastavil 
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, one {# zmínka} few {# zmínky} many {# zmínky} other {# zmínek}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# nová zmínka} few {# nové zmínky} many {# nové zmínky} other {# nových zmínek}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} other {# výsledků}}"
@@ -175,10 +173,6 @@ msgstr "{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} o
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Připojeno k # síti} few {Připojeno k # sítím} many {Připojeno k # sítím} other {Připojeno k # sítím}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} nových zmínek"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -235,6 +229,10 @@ msgstr "{name} · vstup"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · výstup"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -482,10 +480,6 @@ msgstr "<0>Bezpečnostní riziko!</0> Toto připojení může být zranitelné v
 msgid "1 hour"
 msgstr "1 hodina"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 nová zmínka"
-
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 week"
 msgstr "1 týden"
@@ -589,12 +583,14 @@ msgid "Account name"
 msgstr "Název účtu"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Název účtu"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Heslo účtu"
 
@@ -737,6 +733,7 @@ msgstr "Přidat pravidlo"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Přidejte pravidla, která určují, jakou aktivitu sledovat a co dělat při překročení limitu."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Přidat server"
@@ -945,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Alespoň {PASSWORD_MIN_LENGTH} znaků"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1160,6 +1158,10 @@ msgstr "Před nahráním obrázku odstranit z PNG, JPEG a WebP souborů EXIF, GP
 msgid "Biometric / security key"
 msgstr "Biometrický klíč / bezpečnostní klíč"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Černá"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Blokovat barevné kódy"
@@ -1203,6 +1205,14 @@ msgstr "Blokovat příkaz /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blokovat příkaz /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Modrá"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Tučné"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1251,6 +1261,10 @@ msgstr "Mosty"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Přepněte se do tohoto okna a zkuste to znovu."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Hnědá"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1363,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Změnit barvu zvýraznění"
 
@@ -1563,6 +1578,10 @@ msgstr "Obrázek na pozadí chatu"
 msgid "Chat font"
 msgstr "Písmo chatu"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Historie chatu se už neukládá: úložiště prohlížeče je plné"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chaty a sítě"
@@ -1619,6 +1638,7 @@ msgstr "Zvolte delší heslo"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Vyberte předdefinovaný profil ochrany proti záplavě pro běžné použití."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Zvolte bezpečné heslo"
@@ -1850,6 +1870,10 @@ msgstr "Barva a formátování"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Barevné přezdívky"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Barva {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2305,6 +2329,10 @@ msgstr "Vlastní: {0}"
 msgid "Custom…"
 msgstr "Vlastní…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Azurová"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Data"
@@ -2351,6 +2379,10 @@ msgstr "Výchozí"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Výchozí (bez profilu)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Výchozí barva"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2726,6 +2758,7 @@ msgstr "Upravit server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "E-mail"
 
@@ -3354,9 +3387,14 @@ msgstr "Přejít na {name}"
 msgid "Go to reply"
 msgstr "Jít na odpověď"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Zelená"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Šedá"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3673,6 +3711,10 @@ msgstr "URL vydavatele"
 msgid "Issuer URL is required."
 msgstr "URL vydavatele je povinná."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Kurzíva"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť se stejným serverem, přezdívkou a uživatelským jménem jako tato ji získá zpět."
@@ -3803,6 +3845,7 @@ msgid "Kill User"
 msgstr "Odpojit uživatele"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Jazyk"
@@ -3892,6 +3935,22 @@ msgstr "Informovat ostatní, když píšete"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Světle modrá"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Světle azurová"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Světle zelená"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Světle šedá"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4148,6 +4207,7 @@ msgid "Media"
 msgstr "Média"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Náhledy médií"
@@ -4202,6 +4262,7 @@ msgstr "Zpráva"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Zpráva pro {0}"
 
@@ -4220,6 +4281,7 @@ msgid "Message {username}"
 msgstr "Napsat {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Zpráva @{0}"
@@ -4343,6 +4405,10 @@ msgstr "Režimy:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Jednobarevné"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Neproporcionální písmo"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -4994,6 +5060,10 @@ msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
 msgid "Only members with this rank or higher see this message"
 msgstr "Tuto zprávu vidí jen členové s touto hodností nebo vyšší"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Prohledány byly jen zprávy uložené v tomto zařízení."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Jsou podporovány pouze zabezpečené websocket připojení"
@@ -5129,6 +5199,10 @@ msgstr "volitelné"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Volitelné zprávy o pádu pro zlepšení aplikace"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Oranžová"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5322,6 +5396,7 @@ msgstr "Připnout soukromou konverzaci"
 msgid "Pin this private message conversation"
 msgstr "Připnout tuto soukromou konverzaci"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Růžová"
@@ -5471,6 +5546,10 @@ msgstr "Šablona poskytovatele"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Poskytovatel nevrátil žádný bearer token."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Fialová"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5659,6 +5738,7 @@ msgstr "Nahrát hlasovou zprávu"
 msgid "Recovery failed: {0}"
 msgstr "Obnovení se nezdařilo: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Červená"
@@ -6367,6 +6447,7 @@ msgid "Server password"
 msgstr "Heslo serveru"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Heslo serveru"
 
@@ -6429,6 +6510,10 @@ msgstr "Relace"
 msgid "Set a topic…"
 msgstr "Nastavit téma…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Nastavte, zhruba kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Nastavit nepřítomnost"
@@ -6445,10 +6530,6 @@ msgstr "Nastaveno:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Nastavte, kolik sekund se počítá aktivita záplavy, než se počítadla resetují"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Nastavte, kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6890,6 +6971,10 @@ msgstr "Přísný"
 msgid "Strict - More aggressive protection"
 msgstr "Přísný - agresivnější ochrana"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Přeškrtnuté"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Odstraňovat barevné kódy"
@@ -7287,6 +7372,7 @@ msgstr "vypršel čas"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7420,6 +7506,7 @@ msgid "Type"
 msgstr "Typ"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Napište zprávu..."
 
@@ -7434,6 +7521,10 @@ msgstr "Psaní, odesílání a odpovědi"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Zapnout poslech"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Podtržené"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7942,6 +8033,10 @@ msgstr "ŠEPOT"
 msgid "Whisper to a user in the current channel context"
 msgstr "Šeptat uživateli v kontextu aktuálního kanálu"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Bílá"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Celý server: {serverName}"
@@ -7989,6 +8084,7 @@ msgstr "Špatný klíč, zkuste to znovu"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Špatné heslo, nebo byl soubor od uložení změněn."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Žlutá"
