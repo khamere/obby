@@ -107,3 +107,59 @@ describe("our own nick change", () => {
     expect(row.isOwnEvent).toBeUndefined();
   });
 });
+
+describe("our own mode, kick, join, part and quit", () => {
+  test("a mode we set reads as ours", () => {
+    handle(`@time=${TIME} :me!~u@host MODE #help +v op`);
+    const [row] = lines("mode");
+    expect(row.content).toBe("You set mode: +v op");
+    expect(row.isOwnEvent).toBe(true);
+  });
+
+  test("a mode someone else sets keeps their nick as the subject", () => {
+    handle(`@time=${TIME} :op!~u@host MODE #help +v me`);
+    const [row] = lines("mode");
+    expect(row.content).toBe("sets mode: +v me");
+    expect(row.isOwnEvent).toBeUndefined();
+  });
+
+  test("a kick of us reads as ours", () => {
+    handle(`@time=${TIME} :op!~u@host KICK #help me :out you go`);
+    expect(lines("kick")[0].content).toBe(
+      "You were kicked from #help by op (out you go)",
+    );
+    expect(lines("kick")[0].isOwnEvent).toBe(true);
+  });
+
+  test("a kick of someone else names them", () => {
+    handle(`@time=${TIME} :me!~u@host KICK #help op`);
+    expect(lines("kick")[0].content).toBe("was kicked from #help by me");
+    expect(lines("kick")[0].isOwnEvent).toBeUndefined();
+  });
+
+  test("our own join reads as ours", () => {
+    handle(`@time=${TIME} :me!~u@host JOIN #help`);
+    const [row] = lines("join");
+    expect(row.content).toBe("You joined #help");
+    expect(row.isOwnEvent).toBe(true);
+  });
+
+  test("our own part reads as ours", () => {
+    handle(`@time=${TIME} :me!~u@host PART #help :later`);
+    expect(lines("part")[0].content).toBe("You left #help (later)");
+    expect(lines("part")[0].isOwnEvent).toBe(true);
+  });
+
+  test("our own quit reads as ours", () => {
+    handle(`@time=${TIME} :me!~u@host QUIT :bye`);
+    const [row] = lines("quit");
+    expect(row.content).toBe("You quit (bye)");
+    expect(row.isOwnEvent).toBe(true);
+  });
+
+  test("another user's part keeps their nick as the subject", () => {
+    handle(`@time=${TIME} :op!~u@host PART #help`);
+    expect(lines("part")[0].content).toBe("left #help");
+    expect(lines("part")[0].isOwnEvent).toBeUndefined();
+  });
+});

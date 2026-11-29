@@ -4,6 +4,7 @@ import {
   EventMessage,
   withBoldNick,
 } from "../../../src/components/message/EventMessage";
+import ircClient from "../../../src/lib/ircClient";
 
 describe("withBoldNick", () => {
   it("shows the new nick bold without the asterisks", () => {
@@ -73,5 +74,39 @@ describe("EventMessage", () => {
     );
     const text = container.querySelector(".flex-1")?.textContent;
     expect(text).toBe("op is now known as op2");
+  });
+});
+
+describe("EventMessage subject", () => {
+  it("shows the nick of a line not marked as ours, even when we hold that nick now", () => {
+    const currentUsers = (
+      ircClient as unknown as { currentUsers: Map<string, unknown> }
+    ).currentUsers;
+    currentUsers.set("s1", { id: "me", username: "op", isOnline: true });
+    try {
+      const { container } = render(
+        <EventMessage
+          message={{
+            id: "e2",
+            timestamp: new Date("2026-10-20T07:21:00.000Z"),
+            channelId: "c1",
+            serverId: "s1",
+            reactions: [],
+            replyMessage: null,
+            mentioned: [],
+            type: "mode",
+            userId: "op",
+            content: "sets mode: +v bob",
+          }}
+          showDate={false}
+          onUsernameContextMenu={() => {}}
+        />,
+      );
+      expect(container.querySelector(".flex-1")?.textContent).toBe(
+        "op sets mode: +v bob",
+      );
+    } finally {
+      currentUsers.delete("s1");
+    }
   });
 });

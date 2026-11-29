@@ -1,7 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
-import ircClient from "../../lib/ircClient";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useNickColor } from "../../lib/nickColor";
 import useStore from "../../store";
@@ -48,8 +47,6 @@ export const EventMessage: React.FC<EventMessageProps> = ({
     .getState()
     .servers.find((s) => s.id === message.serverId);
 
-  const currentUser = ircClient.getCurrentUser(message.serverId);
-
   // Reset image load failed state when avatar URL changes
   useEffect(() => {
     setImageLoadFailed(false);
@@ -79,8 +76,6 @@ export const EventMessage: React.FC<EventMessageProps> = ({
   const userColor =
     useNickColor(message.userId, messageUser?.metadata?.color?.value) ??
     "#888888";
-  const isCurrentUser = currentUser?.username === username;
-  const displayText = isCurrentUser ? t`You` : displayName;
   const eventHint = {
     join: t`Joined the channel`,
     part: t`Left the channel`,
@@ -130,7 +125,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
               style={{ color: userColor }}
               onClick={handleAvatarClick}
             >
-              {displayText}
+              {displayName}
             </span>{" "}
           </>
         )}

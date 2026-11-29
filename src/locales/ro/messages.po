@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "a ieșit"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "a părăsit {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "a părăsit {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Ieri"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Tu"
 
@@ -7932,13 +7929,46 @@ msgstr "Nu ai creat încă niciun link de invitație. Folosește formularul de m
 msgid "You invited {target} to join {channel}"
 msgstr "L-ai invitat pe {target} să se alăture la {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Te-ai alăturat canalului {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Ai părăsit {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Ai părăsit {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Ai părăsit acest canal."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Te-ai deconectat"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Te-ai deconectat ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Ai setat modul: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Ați verificat acest contact."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Ai fost dat afară din {channelName} de {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Ai fost dat afară din {channelName} de {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

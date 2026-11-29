@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "lämnade"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "lämnade {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "lämnade {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Igår"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Du"
 
@@ -7932,13 +7929,46 @@ msgstr "Du har inte skapat några inbjudningslänkar än. Använd formuläret ov
 msgid "You invited {target} to join {channel}"
 msgstr "Du bjöd in {target} att gå med i {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Du gick med i {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Du lämnade {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Du lämnade {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Du lämnade den här kanalen."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Du kopplade från"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Du kopplade från ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Du sätter läge: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Du har verifierat den här kontakten."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Du blev utsparkad från {channelName} av {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Du blev utsparkad från {channelName} av {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

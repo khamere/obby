@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "saiu"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "saiu de {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "saiu de {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Ontem"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Você"
 
@@ -7932,13 +7929,46 @@ msgstr "Você ainda não criou nenhum link de convite. Use o formulário acima p
 msgid "You invited {target} to join {channel}"
 msgstr "Você convidou {target} para entrar em {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Você entrou em {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Você saiu de {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Você saiu de {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Você saiu deste canal."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Você saiu"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Você saiu ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Você definiu o modo: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Você verificou este contato."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Você foi expulso de {channelName} por {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Você foi expulso de {channelName} por {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

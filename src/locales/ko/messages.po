@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "퇴장했습니다"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "{channelName}에서 나갔습니다"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "{channelName}에서 나갔습니다 ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "어제"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "나"
 
@@ -7932,13 +7929,46 @@ msgstr "아직 초대 링크를 생성하지 않았습니다. 위 양식을 사�
 msgid "You invited {target} to join {channel}"
 msgstr "{target}을(를) {channel}에 초대했습니다"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "{channelName}에 참가했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "{channelName}에서 나갔습니다"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "{channelName}에서 나갔습니다 ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "이 채널에서 나갔습니다."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "접속을 종료했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "접속을 종료했습니다 ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "모드를 설정했습니다: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "이 연락처를 확인했습니다."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "{username}님이 {channelName}에서 나를 추방했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "{username}님이 {channelName}에서 나를 추방했습니다 ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

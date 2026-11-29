@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "вышел"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "покинул {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "покинул {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Вчера"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "ты"
 
@@ -7932,13 +7929,46 @@ msgstr "Вы ещё не создали ни одной пригласитель
 msgid "You invited {target} to join {channel}"
 msgstr "Вы пригласили {target} присоединиться к {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Ты присоединился к {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Ты покинул {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Ты покинул {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Вы покинули этот канал."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Ты вышел"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Ты вышел ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Ты устанавливаешь режим: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Вы подтвердили этот контакт."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Тебя кикнул из {channelName} пользователь {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Тебя кикнул из {channelName} пользователь {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

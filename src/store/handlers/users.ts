@@ -179,6 +179,37 @@ function makeEventMessage(
   };
 }
 
+function partContent(
+  channelName: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You left ${{ channelName: channel }} (${reason})`
+      : t`You left ${{ channelName: channel }}`;
+  return reason
+    ? t`left ${{ channelName: channel }} (${reason})`
+    : t`left ${{ channelName: channel }}`;
+}
+
+function kickContent(
+  channelName: string,
+  username: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You were kicked from ${{ channelName: channel }} by ${username} (${reason})`
+      : t`You were kicked from ${{ channelName: channel }} by ${username}`;
+  return reason
+    ? t`was kicked from ${{ channelName: channel }} by ${username} (${reason})`
+    : t`was kicked from ${{ channelName: channel }} by ${username}`;
+}
+
 // Our own JOINs this soon after registration only restore membership: a
 // bouncer like soju replays every channel to each new client, and we rejoin
 // cached channels ourselves on reconnect. Announcing them would claim a join
@@ -436,11 +467,15 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             channel.id,
             makeEventMessage(
               "join",
-              t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
+              isOurJoin
+                ? t`You joined ${{ channelName: voiceDisplayName(channelName) }}`
+                : t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
               username,
               channel.id,
               serverId,
               time ? new Date(time) : new Date(),
+              undefined,
+              isOurJoin,
             ),
           );
         }
@@ -699,7 +734,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
     if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
       if (server) {
-        const quitContent = reason ? t`quit (${reason})` : t`quit`;
+        const isOurQuit = isOwnNick(serverId, username);
+        const quitContent = isOurQuit
+          ? reason
+            ? t`You quit (${reason})`
+            : t`You quit`
+          : reason
+            ? t`quit (${reason})`
+            : t`quit`;
         server.channels.forEach((channel) => {
           if (channelsUserWasIn.includes(channel.id)) {
             appendMessage(
@@ -713,6 +755,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 channel.id,
                 serverId,
                 time ? new Date(time) : new Date(),
+                undefined,
+                isOurQuit,
               ),
             );
           }
@@ -773,14 +817,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 channel.id,
                 makeEventMessage(
                   "part",
-                  reason
-                    ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                    : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                  partContent(
+                    channelName,
+                    reason,
+                    isOwnNick(serverId, username),
+                  ),
                   username,
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
                   true,
+                  isOwnNick(serverId, username),
                 ),
               );
             }
@@ -828,13 +875,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               makeEventMessage(
                 "part",
-                reason
-                  ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                  : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                partContent(channelName, reason, isOwnNick(serverId, username)),
                 username,
                 channel.id,
                 serverId,
                 time ? new Date(time) : new Date(),
+                undefined,
+                isOwnNick(serverId, username),
               ),
             );
           }
@@ -916,14 +963,18 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               makeEventMessage(
                 "kick",
-                reason
-                  ? t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username} (${reason})`
-                  : t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username}`,
+                kickContent(
+                  channelName,
+                  username,
+                  reason,
+                  isOwnNick(serverId, target),
+                ),
                 target,
                 channel.id,
                 serverId,
                 mtags?.time ? new Date(mtags.time) : new Date(),
                 historical,
+                isOwnNick(serverId, target),
               ),
             );
           }

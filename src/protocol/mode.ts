@@ -22,6 +22,8 @@ export function registerModeHandler(
           : undefined;
         const historic = batch?.type === "chathistory";
         const timestamp = mtags?.time ? new Date(mtags.time) : new Date();
+        const isOwn =
+          ircClient.getNick(serverId)?.toLowerCase() === sender.toLowerCase();
         handleChannelMode(
           serverId,
           server,
@@ -31,6 +33,7 @@ export function registerModeHandler(
           modeargs,
           timestamp,
           historic,
+          isOwn,
           useStore,
         );
       }
@@ -47,6 +50,7 @@ function handleChannelMode(
   modeargs: string[],
   timestamp: Date,
   historic: boolean,
+  isOwn: boolean,
   useStore: typeof AppState,
 ) {
   const channel = server.channels.find((c: Channel) => c.name === channelName);
@@ -72,7 +76,15 @@ function handleChannelMode(
   }
 
   // Send notification message
-  sendModeNotification(serverId, channel, sender, changes, timestamp, useStore);
+  sendModeNotification(
+    serverId,
+    channel,
+    sender,
+    changes,
+    timestamp,
+    isOwn,
+    useStore,
+  );
 }
 
 interface ModeChange {
@@ -514,6 +526,7 @@ function sendModeNotification(
   sender: string,
   changes: ModeChange[],
   timestamp: Date,
+  isOwn: boolean,
   useStore: typeof AppState,
 ) {
   // Group changes by action and reconstruct compact mode strings
@@ -546,7 +559,10 @@ function sendModeNotification(
     // reconnect is dropped by addMessage instead of shown again.
     id: `mode-${channel.id}-${timestamp.getTime()}-${sender}-${modeText}`,
     type: "mode",
-    content: t`sets mode: ${modeParts.join(" ")}`,
+    content: isOwn
+      ? t`You set mode: ${modeParts.join(" ")}`
+      : t`sets mode: ${modeParts.join(" ")}`,
+    ...(isOwn && { isOwnEvent: true }),
     timestamp,
     userId: sender,
     channelId: channel.id,

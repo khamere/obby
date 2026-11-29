@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "ayrıldı"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "{channelName} kanalından ayrıldı"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "{channelName} kanalından ayrıldı ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Dün"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Siz"
 
@@ -7932,13 +7929,46 @@ msgstr "Henüz hiç davet bağlantısı oluşturmadınız. İlkini oluşturmak i
 msgid "You invited {target} to join {channel}"
 msgstr "{target} kişisini {channel} kanalına davet ettiniz"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "{channelName} kanalına katıldınız"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "{channelName} kanalından ayrıldınız"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "{channelName} kanalından ayrıldınız ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Bu kanaldan ayrıldınız."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Ayrıldınız"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Ayrıldınız ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Modu ayarladınız: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Bu kişiyi doğruladınız."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "{username} sizi {channelName} kanalından attı"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "{username} sizi {channelName} kanalından attı ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

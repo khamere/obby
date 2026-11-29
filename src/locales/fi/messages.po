@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "poistui"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "poistui kanavalta {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "poistui kanavalta {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Eilen"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Sinä"
 
@@ -7932,13 +7929,46 @@ msgstr "Et ole vielä luonut yhtään kutsulinkkiä. Käytä yllä olevaa lomake
 msgid "You invited {target} to join {channel}"
 msgstr "Kutsuit {target} liittymään kanavalle {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Liityit kanavalle {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Poistuit kanavalta {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Poistuit kanavalta {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Poistuit tältä kanavalta."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Katkaisit yhteyden"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Katkaisit yhteyden ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Asetit tilan: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Vahvistit tämän yhteystiedon."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "{username} potkaisi sinut kanavalta {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "{username} potkaisi sinut kanavalta {channelName} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

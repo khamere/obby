@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "a quitté"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "a quitté {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "a quitté {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Hier"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Vous"
 
@@ -7932,13 +7929,46 @@ msgstr "Vous n'avez encore créé aucun lien d'invitation. Utilisez le formulair
 msgid "You invited {target} to join {channel}"
 msgstr "Vous avez invité {target} à rejoindre {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Vous avez rejoint {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Vous avez quitté {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Vous avez quitté {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Vous avez quitté ce canal."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Vous avez quitté le serveur"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Vous avez quitté le serveur ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Vous avez défini le mode : {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Vous avez vérifié ce contact."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Vous avez été expulsé de {channelName} par {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Vous avez été expulsé de {channelName} par {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

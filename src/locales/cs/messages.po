@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "odešel"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "opustil {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "opustil {channelName} ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Včera"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Vy"
 
@@ -7932,13 +7929,46 @@ msgstr "Zatím jste nevytvořili žádné pozvánkové odkazy. Použijte formul�
 msgid "You invited {target} to join {channel}"
 msgstr "Pozval jste {target} k připojení do {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Připojili jste se k {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Opustili jste {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Opustili jste {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Tento kanál jste opustili."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Odpojili jste se"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Odpojili jste se ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Nastavili jste režim: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Tento kontakt jste ověřili."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Byli jste vyhozeni z {channelName} uživatelem {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Byli jste vyhozeni z {channelName} uživatelem {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

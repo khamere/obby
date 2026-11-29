@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "退出しました"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "{channelName} を退出しました"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "{channelName} を退出しました ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "昨日"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "あなた"
 
@@ -7932,13 +7929,46 @@ msgstr "まだ招待リンクを作成していません。上のフォームか
 msgid "You invited {target} to join {channel}"
 msgstr "{target} を {channel} に招待しました"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "あなたは {channelName} に参加しました"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "あなたは {channelName} から退出しました"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "あなたは {channelName} から退出しました ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "このチャンネルから退出しました。"
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "あなたは退出しました"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "あなたは退出しました ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "あなたはモードを設定: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "この連絡先を確認しました。"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "あなたは {username} によって {channelName} からキックされました"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "あなたは {username} によって {channelName} からキックされました ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

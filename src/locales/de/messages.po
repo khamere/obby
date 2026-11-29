@@ -3774,11 +3774,9 @@ msgid "left"
 msgstr "hat verlassen"
 
 #: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "hat {channelName} verlassen"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "hat {channelName} verlassen ({reason})"
@@ -7876,7 +7874,6 @@ msgid "Yesterday"
 msgstr "Gestern"
 
 #: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
 msgid "You"
 msgstr "Du"
 
@@ -7932,13 +7929,46 @@ msgstr "Du hast noch keine Einladungslinks erstellt. Verwende das Formular oben,
 msgid "You invited {target} to join {channel}"
 msgstr "Du hast {target} eingeladen, {channel} beizutreten"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Du bist {channelName} beigetreten"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Du hast {channelName} verlassen"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Du hast {channelName} verlassen ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Du hast diesen Kanal verlassen."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Du hast dich abgemeldet"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Du hast dich abgemeldet ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Du setzt Modus: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Du hast diesen Kontakt verifiziert."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Du wurdest von {username} aus {channelName} gekickt"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Du wurdest von {username} aus {channelName} gekickt ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."
