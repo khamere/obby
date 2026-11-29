@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type EventGroup,
   getEventRunSummary,
@@ -360,5 +360,20 @@ describe("long runs", () => {
     expect(shape(groups)).toEqual(["run:4000"]);
     expect(summary(groups)).toBe("op set 4,000 modes");
     expect(scanned).toBeLessThan(rows.length * 20);
+  });
+});
+
+describe("engines without Intl.ListFormat", () => {
+  it("still words a run summary as a comma list", () => {
+    vi.stubGlobal(
+      "Intl",
+      Object.assign(Object.create(Intl), { ListFormat: undefined }),
+    );
+    try {
+      const groups = groupConsecutiveEvents(joins(3), base);
+      expect(summary(groups)).toBe("u0, u1, u2 joined");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

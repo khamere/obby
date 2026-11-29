@@ -186,6 +186,7 @@ export function summarizeRun(rows: Message[]): RunPart[] {
 }
 
 // Up to three nicks by name; past that two names and a count of the rest.
+// Engines without Intl.ListFormat get a plain comma list.
 function nameList(nicks: string[]): string {
   const shown = nicks.length <= 3 ? nicks : nicks.slice(0, 2);
   const rest = nicks.length - shown.length;
@@ -193,6 +194,7 @@ function nameList(nicks: string[]): string {
     rest > 0
       ? [...shown, plural(rest, { one: "# other", other: "# others" })]
       : shown;
+  if (typeof Intl.ListFormat !== "function") return items.join(", ");
   return new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(
     items,
   );
