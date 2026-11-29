@@ -185,26 +185,28 @@ export function channelProvider(
   names: readonly string[],
   isChannel: (name: string) => boolean,
 ): CompletionProvider<string> {
+  const candidates = (query: string) => {
+    const needle = query.toLowerCase();
+    return names
+      .filter((name) => {
+        const lower = name.toLowerCase();
+        return lower.startsWith(needle) && lower !== needle;
+      })
+      .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  };
   return {
     title: <Trans>Channels</Trans>,
     manual: true,
     quietFirstStep: true,
     cycleKeys: CYCLE_KEYS,
+    // A nick may start with a channel prefix such as ^, so we pass on a word no channel name continues.
     match: (text, caret) => {
       const query = typedName(text, caret);
-      return isChannel(query)
+      return isChannel(query) && candidates(query).length > 0
         ? { query, start: caret - query.length, end: caret }
         : null;
     },
-    getItems: (query) => {
-      const needle = query.toLowerCase();
-      return names
-        .filter((name) => {
-          const lower = name.toLowerCase();
-          return lower.startsWith(needle) && lower !== needle;
-        })
-        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-    },
+    getItems: candidates,
     getKey: (name) => name,
     renderItem: (name) => (
       <span className="flex-1 min-w-0 truncate">{name}</span>

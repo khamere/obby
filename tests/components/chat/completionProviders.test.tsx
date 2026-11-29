@@ -140,6 +140,16 @@ describe("channelProvider", () => {
     expect(channels.match("hello ob", 8)).toBeNull();
     expect(channels.match("hello ", 6)).toBeNull();
   });
+
+  it("leaves a prefix that no channel name starts with to the nick provider", () => {
+    const anyPrefix = channelProvider(["#obby"], () => true);
+    expect(anyPrefix.match("hi ^bo", 6)).toBeNull();
+    expect(anyPrefix.match("hi #o", 5)).toEqual({
+      query: "#o",
+      start: 3,
+      end: 5,
+    });
+  });
 });
 
 describe("mentionSlot", () => {

@@ -210,6 +210,33 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("see #general ");
   });
 
+  it("completes a nick that starts with a channel prefix when no channel name matches", async () => {
+    useStore.setState({
+      servers: [
+        {
+          ...mockServer,
+          channels: [
+            {
+              ...mockChannel,
+              users: [
+                ...mockUsers,
+                { id: "5", username: "^bob", isOnline: true },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "hi ^bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("hi ^bob ");
+  });
+
   it("should reset completion on other key presses", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 
