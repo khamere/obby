@@ -1310,6 +1310,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Accentkleur wijzigen"
 
@@ -7189,6 +7190,7 @@ msgid "timed out"
 msgstr "time-out"
 
 #: src/components/layout/ProfilePane.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"

@@ -240,7 +240,7 @@ const ServerIcon: React.FC<ServerIconProps> = ({
         )}
 
         {isSelected && !isTouchDevice && (
-          <div className="absolute -bottom-1 -right-1 flex space-x-1 group-hover:opacity-100 opacity-0 transition-opacity duration-200">
+          <div className="absolute -bottom-1 -right-1 flex space-x-1 group-hover:opacity-100 group-focus-visible:opacity-100 has-[:focus-visible]:opacity-100 opacity-0 transition-opacity duration-200">
             <button
               className="w-5 h-5 bg-discord-dark-300 hover:bg-blue-500 rounded-full flex items-center justify-center text-white text-xs shadow-md"
               onClick={(e) => {
