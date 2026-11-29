@@ -54,9 +54,11 @@ export function placePanel(
   rect: DOMRect,
   width: number,
   placement: PopoverPlacement,
+  contentHeight = 0,
 ) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  const neededHeight = Math.max(MIN_PANEL_HEIGHT, contentHeight);
   const clampX = (x: number) =>
     Math.max(VIEWPORT_MARGIN, Math.min(x, vw - width - VIEWPORT_MARGIN));
 
@@ -70,7 +72,7 @@ export function placePanel(
     // We pull the panel up by the menu padding so its first item lines up with the trigger.
     const top = Math.max(
       VIEWPORT_MARGIN,
-      Math.min(rect.top - 6, vh - VIEWPORT_MARGIN - MIN_PANEL_HEIGHT),
+      Math.min(rect.top - 6, vh - VIEWPORT_MARGIN - neededHeight),
     );
     return {
       left,
@@ -85,7 +87,7 @@ export function placePanel(
   const belowTop = rect.bottom + ANCHOR_GAP;
   const belowSpace = vh - belowTop - VIEWPORT_MARGIN;
   const aboveSpace = rect.top - ANCHOR_GAP - VIEWPORT_MARGIN;
-  const flipUp = belowSpace < MIN_PANEL_HEIGHT && aboveSpace > belowSpace;
+  const flipUp = belowSpace < neededHeight && aboveSpace > belowSpace;
   const maxHeight = Math.max(
     MIN_PANEL_HEIGHT,
     flipUp ? aboveSpace : belowSpace,
@@ -110,6 +112,7 @@ export const Popover: React.FC<PopoverProps> = ({
 }) => {
   const isMobile = useIsTouchInput();
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const swipeRef = useSwipeToDismiss(onClose);
@@ -123,6 +126,7 @@ export const Popover: React.FC<PopoverProps> = ({
   // Recompute the anchored position when the viewport shifts under the panel.
   const [, reflow] = useReducer((n: number) => n + 1, 0);
   const [measuredWidth, setMeasuredWidth] = useState(AUTO_MIN_WIDTH);
+  const [contentHeight, setContentHeight] = useState(0);
 
   // An auto-width panel fits its content, so we measure it before paint and
   // place it with the real width.
@@ -130,6 +134,18 @@ export const Popover: React.FC<PopoverProps> = ({
     if (!isOpen || width !== "auto" || !panelRef.current) return;
     const actual = Math.round(panelRef.current.getBoundingClientRect().width);
     if (actual !== measuredWidth) setMeasuredWidth(actual);
+  });
+
+  // We place the panel by its full content height, so it opens where every
+  // item fits rather than scrolling its last items out of view.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const body = bodyRef.current;
+    if (!isOpen || !panel || !body) return;
+    const full = Math.ceil(
+      panel.offsetHeight - body.clientHeight + body.scrollHeight,
+    );
+    if (full !== contentHeight) setContentHeight(full);
   });
 
   useEffect(() => {
@@ -202,6 +218,7 @@ export const Popover: React.FC<PopoverProps> = ({
     rectOf(anchor),
     isAutoWidth ? measuredWidth : width,
     placement,
+    contentHeight,
   );
   const widthStyle = isAutoWidth
     ? {
@@ -226,7 +243,10 @@ export const Popover: React.FC<PopoverProps> = ({
       }}
     >
       {titleBar}
-      <div className={`overflow-y-auto overscroll-contain ${bodyClassName}`}>
+      <div
+        ref={bodyRef}
+        className={`overflow-y-auto overscroll-contain ${bodyClassName}`}
+      >
         {children}
       </div>
     </div>,

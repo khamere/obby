@@ -1,12 +1,20 @@
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import { t } from "@lingui/core/macro";
 import type React from "react";
-import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import { createPortal } from "react-dom";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useSwipeToDismiss } from "../../hooks/useSwipeToDismiss";
-import { findTextField } from "../focus";
+import { findTextField, findTopModalDialog } from "../focus";
 import { stopTouchOutsideMap } from "../leafletMap";
+import { getFocusableElements } from "./utils/focusTrap";
 
 export interface BaseModalProps {
   isOpen: boolean;
@@ -49,7 +57,6 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   animate = true,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
   const isTouch = useIsTouchInput();
   const swipeRef = useSwipeToDismiss(onClose);
   const setModal = useCallback(
@@ -73,21 +80,58 @@ export const BaseModal: React.FC<BaseModalProps> = ({
     return () => document.removeEventListener("keydown", handleEsc);
   }, [isOpen, onClose, closeOnEsc]);
 
+  // Tab wraps inside the top dialog so keyboard users never land on the page
+  // behind the scrim.
   useEffect(() => {
-    if (isOpen) {
-      previousActiveElement.current = document.activeElement as HTMLElement;
-      // A touch keyboard opening on its own would cover the sheet, so we only
-      // move focus into a text field for a mouse and keyboard.
-      if (isTouch) return;
-      setTimeout(() => {
-        const modal = modalRef.current;
-        if (!modal || modal.contains(document.activeElement)) return;
-        (findTextField(modal) ?? modal).focus();
-      }, 50);
-    } else {
-      previousActiveElement.current?.focus();
-    }
-  }, [isOpen, isTouch]);
+    if (!isOpen) return;
+    const handleTab = (e: KeyboardEvent) => {
+      const modal = modalRef.current;
+      if (e.key !== "Tab" || e.defaultPrevented || !modal) return;
+      if (!findTopModalDialog()?.contains(modal)) return;
+      const focusable = getFocusableElements(modal);
+      const first = focusable[0] ?? modal;
+      const last = focusable[focusable.length - 1] ?? modal;
+      const active = document.activeElement;
+      const isLeaving =
+        !modal.contains(active) ||
+        (e.shiftKey ? active === first || active === modal : active === last);
+      if (!isLeaving) return;
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    };
+    document.addEventListener("keydown", handleTab);
+    return () => document.removeEventListener("keydown", handleTab);
+  }, [isOpen]);
+
+  // We note the opener while rendering, because a field with autoFocus takes
+  // focus before any effect of the dialog runs.
+  const opener = useMemo(
+    () => (isOpen ? (document.activeElement as HTMLElement | null) : null),
+    [isOpen],
+  );
+
+  // A dialog that is unmounted rather than closed gets no closed render, so
+  // we hand focus back to its opener in the cleanup, unless the caller has
+  // already moved it somewhere on purpose.
+  useEffect(() => {
+    if (!isOpen) return;
+    const restoreFocus = () => {
+      const active = document.activeElement;
+      if (!active || active === document.body) opener?.focus();
+    };
+    // A touch keyboard opening on its own would cover the sheet, so we only
+    // move focus into a text field for a mouse and keyboard.
+    if (isTouch) return restoreFocus;
+    const timer = setTimeout(() => {
+      const modal = modalRef.current;
+      if (!modal || modal.contains(document.activeElement)) return;
+      (findTextField(modal) ?? modal).focus();
+    }, 50);
+    return () => {
+      clearTimeout(timer);
+      restoreFocus();
+    };
+  }, [isOpen, isTouch, opener]);
 
   // A dialog opened from inside this one renders in its own portal, and
   // React still bubbles its presses up through here; those land in another
