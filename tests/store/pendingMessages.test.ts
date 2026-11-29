@@ -33,6 +33,12 @@ const hasLoneSurrogate = (text: string) =>
     text,
   );
 
+// A connection whose server answers each message with its label.
+const online = () => {
+  vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+  vi.spyOn(ircClient, "hasCapability").mockReturnValue(true);
+};
+
 const shown = () =>
   (useStore.getState().messages["s1-c1"] ?? []).map((m) => m.content);
 
@@ -139,6 +145,7 @@ describe("pending messages", () => {
 
   it("retries a failed multi-line message as one PRIVMSG per line", () => {
     vi.useFakeTimers();
+    online();
     const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
     useStore.setState({
       servers: [
@@ -157,13 +164,92 @@ describe("pending messages", () => {
 
     useStore.getState().resendFailedMessage("f1");
 
-    const label = useStore.getState().messages["s1-c1"]?.[0].pendingLabel;
+    const [one, two] = useStore.getState().messages["s1-c1"] ?? [];
     expect(sendRaw.mock.calls).toEqual([
-      ["s1", `@label=${label} PRIVMSG #lobby :one`],
-      ["s1", `@label=${label} PRIVMSG #lobby :two`],
+      ["s1", `@label=${one.pendingLabel} PRIVMSG #lobby :one`],
+      ["s1", `@label=${two.pendingLabel} PRIVMSG #lobby :two`],
     ]);
+    expect(one.pendingLabel).not.toBe(two.pendingLabel);
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  describe("a retried message of several parts", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+      online();
+      useStore.setState({
+        servers: [
+          {
+            id: "s1",
+            channels: [{ id: "c1", name: "#lobby" }],
+            privateChats: [],
+          } as unknown as Server,
+        ],
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    it("settles each part on the server's answer to that part", () => {
+      useStore.getState().addMessage({
+        ...message("f1", 1000),
+        content: "the quick brown fox ".repeat(30).trim(),
+        status: "failed",
+      });
+      useStore.getState().resendFailedMessage("f1");
+      const [first, second] = useStore.getState().messages["s1-c1"] ?? [];
+
+      echo(first.pendingLabel as string, 9000);
+      useStore
+        .getState()
+        .failPendingMessage("s1", "c1", second?.pendingLabel ?? "", "refused");
+
+      expect(
+        useStore
+          .getState()
+          .messages["s1-c1"]?.map((m) => [m.status, m.content]),
+      ).toEqual([
+        [undefined, first.content],
+        ["failed", second?.content],
+      ]);
+    });
+
+    it("keeps a row for each of two parts that hold the same text", () => {
+      useStore.getState().addMessage({
+        ...message("f1", 1000),
+        content: "a".repeat(800),
+        status: "failed",
+      });
+      useStore.getState().resendFailedMessage("f1");
+
+      expect(
+        useStore.getState().messages["s1-c1"]?.map((m) => m.content.length),
+      ).toEqual([377, 377, 46]);
+    });
+
+    it("goes out without labels where the server no longer answers with them", () => {
+      vi.spyOn(ircClient, "hasCapability").mockReturnValue(false);
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+      useStore.getState().addMessage({
+        ...message("f1", 1000),
+        content: "hello",
+        status: "failed",
+      });
+
+      useStore.getState().resendFailedMessage("f1");
+
+      expect(sendRaw.mock.calls).toEqual([["s1", "PRIVMSG #lobby :hello"]]);
+      expect(useStore.getState().messages["s1-c1"]).toMatchObject([
+        { content: "hello", status: undefined, pendingLabel: undefined },
+      ]);
+    });
   });
 
   it("fails a retried message at once while the connection is down", () => {
@@ -193,6 +279,7 @@ describe("pending messages", () => {
 
   it("keeps a retried message pending while lines still wait to leave", () => {
     vi.useFakeTimers();
+    online();
     vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
     const hasWaitingLines = vi
       .spyOn(ircClient, "hasWaitingLines")
@@ -236,6 +323,7 @@ describe("pending messages", () => {
     "retries a failed message of %s in parts that each fit a line",
     (_, content, joint) => {
       vi.useFakeTimers();
+      online();
       const sendRaw = vi
         .spyOn(ircClient, "sendRaw")
         .mockImplementation(() => {});
@@ -256,21 +344,21 @@ describe("pending messages", () => {
 
       useStore.getState().resendFailedMessage("f1");
 
-      const label = useStore.getState().messages["s1-c1"]?.[0].pendingLabel;
-      const prefix = `@label=${label} PRIVMSG #lobby :`;
+      const rows = useStore.getState().messages["s1-c1"] ?? [];
       const lines = sendRaw.mock.calls.map(([, line]) => line);
       expect(lines.length).toBeGreaterThan(1);
-      for (const line of lines) {
+      expect(rows).toHaveLength(lines.length);
+      const texts = lines.map((line, index) => {
+        const prefix = `@label=${rows[index].pendingLabel} PRIVMSG #lobby :`;
         expect(line.startsWith(prefix)).toBe(true);
+        const text = line.slice(prefix.length);
+        expect(rows[index]).toMatchObject({ content: text, status: "pending" });
         // A line to #lobby carries 377 bytes.
-        expect(
-          new TextEncoder().encode(line.slice(prefix.length)).length,
-        ).toBeLessThanOrEqual(377);
+        expect(new TextEncoder().encode(text).length).toBeLessThanOrEqual(377);
         expect(hasLoneSurrogate(line)).toBe(false);
-      }
-      expect(lines.map((line) => line.slice(prefix.length)).join(joint)).toBe(
-        content,
-      );
+        return text;
+      });
+      expect(texts.join(joint)).toBe(content);
       vi.restoreAllMocks();
       vi.useRealTimers();
     },

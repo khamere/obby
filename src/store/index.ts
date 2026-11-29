@@ -13,8 +13,13 @@ import type { E2EEScheme, E2EESessionState } from "../lib/e2ee/session";
 import { e2eeSessionKey } from "../lib/e2ee/session";
 import { ConnectionClosedError } from "../lib/irc/IRCClient";
 import ircClient from "../lib/ircClient";
-import { serverFilehosts } from "../lib/ircUtils";
-import { failWhenUnanswered, makeLabel } from "../lib/labeledResponse";
+import { replyTags, serverFilehosts } from "../lib/ircUtils";
+import {
+  failWhenUnanswered,
+  makeLabel,
+  shouldUseLabeledResponse,
+  withLabel,
+} from "../lib/labeledResponse";
 import {
   forgetLeftChannels,
   leftReasonOf,
@@ -26,6 +31,7 @@ import {
   type MediaType,
   mediaLevelToSettings,
 } from "../lib/mediaUtils";
+import { splitLongMessage } from "../lib/messageProtocol";
 import { forgetServerMutes } from "../lib/mutes";
 import { encodeStoredPassword } from "../lib/sasl/storedPassword";
 import { recordPlace, recordSearch } from "../lib/search/recents";
@@ -1180,9 +1186,18 @@ export interface AppState {
     bufferId: string,
     reason: string,
   ) => boolean;
-  // Re-send a message previously flipped to "failed" after the
-  // labeled-response timeout. Issues a fresh label, sets the message
-  // back to "pending", and arms a new timeout.
+  // Sends each line as a message of its own, under a label and with a pending
+  // row of its own, so the server's answer to one line settles only that line.
+  sendPendingLines: (send: {
+    serverId: string;
+    bufferId: string;
+    target: string;
+    lines: readonly string[];
+    userId: string;
+    replyMessage: Message | null;
+  }) => void;
+  // Sends a failed message again the way it was first sent, in the parts one
+  // line carries, as a reply when it was one.
   resendFailedMessage: (messageId: string) => void;
   addGlobalNotification: (notification: {
     type: "fail" | "warn" | "note";
@@ -2495,7 +2510,9 @@ const useStore = create<AppState>((set, get) => ({
       const isDuplicate = currentMessages.some((existingMessage) => {
         return (
           existingMessage.id === message.id ||
-          (existingMessage.content === message.content &&
+          // We keep every part of a long send, since two parts can hold the same text and each waits for its own echo.
+          (!message.pendingLabel &&
+            existingMessage.content === message.content &&
             new Date(existingMessage.timestamp).getTime() ===
               new Date(message.timestamp).getTime() &&
             existingMessage.userId === message.userId)
@@ -2615,6 +2632,43 @@ const useStore = create<AppState>((set, get) => ({
     return true;
   },
 
+  sendPendingLines: ({
+    serverId,
+    bufferId,
+    target,
+    lines,
+    userId,
+    replyMessage,
+  }) => {
+    const tags = replyTags(replyMessage?.msgid);
+    const labels = lines.map((content) => {
+      const label = makeLabel();
+      get().addMessage({
+        id: uuidv4(),
+        content,
+        timestamp: new Date(),
+        userId,
+        channelId: bufferId,
+        serverId,
+        type: "message",
+        reactions: [],
+        replyMessage,
+        mentioned: [],
+        pendingLabel: label,
+        status: "pending",
+      });
+      ircClient.sendRaw(
+        serverId,
+        `${withLabel(tags, label)}PRIVMSG ${target} :${content}`,
+      );
+      return label;
+    });
+    for (const label of labels)
+      failWhenUnanswered(serverId, () =>
+        get().failPendingMessage(serverId, bufferId, label),
+      );
+  },
+
   resendFailedMessage: (messageId) => {
     const state = get();
     let foundEntry: { channelKey: string; msg: Message } | null = null;
@@ -2636,44 +2690,57 @@ const useStore = create<AppState>((set, get) => ({
       (pc) => pc.id === msg.channelId,
     );
     const wireTarget = channel?.name ?? privateChat?.username;
-    if (!wireTarget) return;
+    if (!wireTarget || !ircClient.isSocketOpen(msg.serverId)) return;
     if (
       privateChat &&
       routeOutgoingPM(msg.serverId, wireTarget, msg.content) !== "none"
     )
       return;
 
-    const label = makeLabel();
-    set((state) => {
-      const list = state.messages[channelKey];
-      if (!list) return state;
-      const next = list.map((m) =>
-        m.id === messageId
-          ? {
-              ...m,
-              status: "pending" as const,
-              pendingLabel: label,
-              timestamp: new Date(),
-            }
-          : m,
-      );
-      return {
+    const lines = msg.content
+      .split(/[\r\n]+/)
+      .flatMap((line) => splitLongMessage(line, wireTarget))
+      .filter(Boolean);
+    const withoutRow = (keep?: Message) =>
+      set((state) => ({
         messages: {
           ...state.messages,
-          [channelKey]: next,
+          [channelKey]: (state.messages[channelKey] ?? []).flatMap((m) =>
+            m.id === messageId ? (keep ? [keep] : []) : [m],
+          ),
         },
-      };
-    });
+      }));
 
-    ircClient.sendPrivmsgLines(
-      msg.serverId,
-      wireTarget,
-      msg.content,
-      `@label=${label} `,
-    );
-    failWhenUnanswered(msg.serverId, () =>
-      get().failPendingMessage(msg.serverId, msg.channelId, label),
-    );
+    if (!shouldUseLabeledResponse(msg.serverId)) {
+      const tags = replyTags(msg.replyMessage?.msgid);
+      for (const line of lines)
+        ircClient.sendRaw(
+          msg.serverId,
+          `${tags}PRIVMSG ${wireTarget} :${line}`,
+        );
+      // A server that echoes our line shows its own copy, and one that does not leaves ours as the only one.
+      withoutRow(
+        ircClient.hasCapability(msg.serverId, "echo-message")
+          ? undefined
+          : {
+              ...msg,
+              status: undefined,
+              pendingLabel: undefined,
+              failReason: undefined,
+            },
+      );
+      return;
+    }
+
+    withoutRow();
+    get().sendPendingLines({
+      serverId: msg.serverId,
+      bufferId: msg.channelId,
+      target: wireTarget,
+      lines,
+      userId: msg.userId,
+      replyMessage: msg.replyMessage,
+    });
   },
 
   addGlobalNotification: (notification) => {

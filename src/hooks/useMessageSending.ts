@@ -4,7 +4,6 @@
  */
 import { t } from "@lingui/core/macro";
 import { useCallback } from "react";
-import { v4 as uuidv4 } from "uuid";
 import { useShallow } from "zustand/react/shallow";
 import { base64EncodeUtf8 } from "../lib/base64";
 import { botPriority } from "../lib/botPriority";
@@ -27,12 +26,7 @@ import {
 import { LINE_BREAK } from "../lib/irc/IRCClient";
 import ircClient from "../lib/ircClient";
 import { parseJoinCommand, replyTags } from "../lib/ircUtils";
-import {
-  failWhenUnanswered,
-  makeLabel,
-  shouldUseLabeledResponse,
-  withLabel,
-} from "../lib/labeledResponse";
+import { shouldUseLabeledResponse } from "../lib/labeledResponse";
 import {
   type FormattingType,
   formatMessageForIrc,
@@ -451,26 +445,6 @@ function getWhisperContext(
   };
 }
 
-type MessageSendCallback = (formattedLine: string) => void;
-
-function sendViaWhisperOrRegular(
-  serverId: string,
-  whisperContext: WhisperContext | null,
-  formattedText: string,
-  sendViaNormalChannel: MessageSendCallback,
-): void {
-  if (whisperContext) {
-    ircClient.sendWhisper(
-      serverId,
-      whisperContext.targetUser,
-      whisperContext.channelContext,
-      formattedText,
-    );
-  } else {
-    sendViaNormalChannel(formattedText);
-  }
-}
-
 /**
  * Hook for handling message sending logic including IRC commands,
  * multiline messages, and protocol formatting
@@ -848,72 +822,46 @@ export function useMessageSending({
 
       const whisperContext = getWhisperContext(localReplyTo, currentUser);
 
-      // labeled-response: when the cap is acked, we generate one label
-      // for the whole send (even when split across multiple PRIVMSGs by
-      // splitLongMessage; the spec lets us reuse the same label across
-      // them as long as we don't reuse before the response completes).
-      const useLabel =
-        !whisperContext && shouldUseLabeledResponse(selectedServerId);
-      const label = useLabel ? makeLabel() : null;
-
-      // Buffer id for the pending placeholder.  Channels are matched
-      // by id from the store; PMs use the PrivateChat record's id.
-      const bufferId = selectedChannel
-        ? selectedChannel.id
-        : selectedPrivateChat
-          ? selectedPrivateChat.id
-          : null;
-
-      // Insert pending placeholder (only when we have a label *and* a
-      // store buffer to put it in -- whisper has neither).
-      if (label && bufferId && currentUser && selectedServerId) {
-        const placeholder: Message = {
-          id: uuidv4(),
-          content: cleanedText,
-          timestamp: new Date(),
-          userId: currentUser.username || currentUser.id,
-          channelId: bufferId,
-          serverId: selectedServerId,
-          type: "message",
-          reactions: [],
-          replyMessage: localReplyTo,
-          mentioned: [],
-          pendingLabel: label,
-          status: "pending",
-        };
-        useStore.getState().addMessage(placeholder);
-      }
-
-      const replyPrefix = replyTags(localReplyTo?.msgid);
-      const tagPrefix = withLabel(replyPrefix, label);
-
       const outgoingLines = rainbow
         ? splitRainbowMessage(
             formattedText,
             whisperContext?.targetUser ?? target,
           )
         : [formattedText];
-      for (const outgoingLine of outgoingLines) {
-        sendViaWhisperOrRegular(
-          selectedServerId,
-          whisperContext,
-          outgoingLine,
-          (formattedLine) => {
-            const splitLines = split(formattedLine, target);
-            splitLines.forEach((line: string) => {
-              ircClient.sendRaw(
-                selectedServerId,
-                `${tagPrefix}PRIVMSG ${target} :${line}`,
-              );
-            });
-          },
-        );
+      if (whisperContext) {
+        for (const line of outgoingLines)
+          ircClient.sendWhisper(
+            selectedServerId,
+            whisperContext.targetUser,
+            whisperContext.channelContext,
+            line,
+          );
+        return;
       }
-      if (label && bufferId && currentUser)
-        failWhenUnanswered(selectedServerId, () =>
-          useStore
-            .getState()
-            .failPendingMessage(selectedServerId, bufferId, label),
+
+      const lines = outgoingLines.flatMap((line) => split(line, target));
+      const bufferId = selectedChannel?.id ?? selectedPrivateChat?.id;
+      if (
+        bufferId &&
+        currentUser &&
+        shouldUseLabeledResponse(selectedServerId)
+      ) {
+        useStore.getState().sendPendingLines({
+          serverId: selectedServerId,
+          bufferId,
+          target,
+          lines,
+          userId: currentUser.username || currentUser.id,
+          replyMessage: localReplyTo,
+        });
+        return;
+      }
+
+      const replyPrefix = replyTags(localReplyTo?.msgid);
+      for (const line of lines)
+        ircClient.sendRaw(
+          selectedServerId,
+          `${replyPrefix}PRIVMSG ${target} :${line}`,
         );
     },
     [
