@@ -1,7 +1,11 @@
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
-import { hasSavedHistory } from "../../store/handlers/history";
+import {
+  hasParkedNetworkHistory,
+  hasSavedHistory,
+} from "../../store/handlers/history";
+import type { Server } from "../../types";
 
 // Disconnect dialogs offer this only when one of the servers going away has
 // saved history, which otherwise waits for that network to be added again.
@@ -13,14 +17,19 @@ export const SavedHistoryChoice: React.FC<{
   // Says when the kept history comes back, where adding the network again
   // is not enough.
   keptHint?: React.ReactNode;
-}> = ({ serverIds, shouldDelete, onChange, isDisabled, keptHint }) => {
+  // A bouncer going away also takes the history its deleted networks left.
+  bouncer?: Server;
+}> = ({ serverIds, shouldDelete, onChange, isDisabled, keptHint, bouncer }) => {
   const [hasHistory, setHasHistory] = useState(false);
-  const idsKey = serverIds.join(",");
+  const idsKey = `${serverIds.join(",")}|${bouncer?.id ?? ""}`;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: idsKey stands for serverIds
+  // biome-ignore lint/correctness/useExhaustiveDependencies: idsKey stands for serverIds and the bouncer
   useEffect(() => {
     let isCancelled = false;
-    Promise.all(serverIds.map(hasSavedHistory))
+    Promise.all([
+      ...serverIds.map(hasSavedHistory),
+      ...(bouncer ? [hasParkedNetworkHistory(bouncer)] : []),
+    ])
       .then((found) => {
         if (!isCancelled) setHasHistory(found.some(Boolean));
       })

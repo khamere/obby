@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { MiniMediaPlayer } from "../../src/components/ui/MiniMediaPlayer";
 
 type ActiveMedia = {
@@ -9,6 +9,9 @@ type ActiveMedia = {
   isPlaying: boolean;
   isInlineVisible: boolean;
   currentTime?: number;
+  msgid?: string;
+  serverId?: string;
+  channelId?: string;
 } | null;
 
 const mockState = {
@@ -18,6 +21,7 @@ const mockState = {
   },
   playMedia: vi.fn(),
   pauseActiveMedia: vi.fn(),
+  resumeActiveMedia: vi.fn(),
   stopActiveMedia: vi.fn(),
 };
 
@@ -74,11 +78,24 @@ vi.mock("../../src/lib/audioManager", () => ({
   getAudio: () => fakeAudio,
 }));
 
+// The provider's player runs in an iframe jsdom cannot load, so we stand in
+// for it and keep the callbacks the bar hands it.
+const embed = vi.hoisted(() => ({
+  props: null as { onPlay?: () => void } | null,
+}));
+vi.mock("../../src/components/message/EmbedPlayer", () => ({
+  EmbedPlayer: (props: { onPlay?: () => void }) => {
+    embed.props = props;
+    return null;
+  },
+}));
+
 beforeEach(() => {
   mockState.ui.activeMedia = null;
   mockState.ui.openedMedia = null;
   mockState.playMedia.mockReset();
   mockState.pauseActiveMedia.mockReset();
+  mockState.resumeActiveMedia.mockReset();
   mockState.stopActiveMedia.mockReset();
 });
 
@@ -197,5 +214,81 @@ describe("MiniMediaPlayer", () => {
     const { getByLabelText, container } = render(<MiniMediaPlayer />);
     expect(getByLabelText("Stop")).toBeTruthy();
     expect(container.querySelector("video")).toBeNull();
+  });
+
+  test.each([
+    ["audio", "https://example.com/song.mp3"],
+    ["video", "https://example.com/clip.mp4"],
+    ["embed", "https://youtube.com/watch?v=abc"],
+  ] as const)("%s: Play in the bar resumes the item it holds", (type, url) => {
+    mockState.ui.activeMedia = {
+      url,
+      type,
+      thumbnailUrl: "https://example.com/thumb.jpg",
+      isPlaying: false,
+      isInlineVisible: false,
+      msgid: "msg-1",
+      serverId: "s1",
+      channelId: "c1",
+    };
+    const { getByLabelText } = render(<MiniMediaPlayer />);
+    fireEvent.click(getByLabelText("Play"));
+    expect(mockState.resumeActiveMedia).toHaveBeenCalledOnce();
+    expect(mockState.playMedia).not.toHaveBeenCalled();
+    expect(mockState.stopActiveMedia).not.toHaveBeenCalled();
+  });
+
+  test("embed: the provider's play event keeps the hidden item's saved position", () => {
+    mockState.ui.activeMedia = {
+      url: "https://youtube.com/watch?v=abc",
+      type: "embed",
+      isPlaying: true,
+      isInlineVisible: false,
+      currentTime: 42,
+      msgid: "msg-1",
+      serverId: "s1",
+      channelId: "c1",
+    };
+    render(<MiniMediaPlayer />);
+    embed.props?.onPlay?.();
+    // Starting the item afresh would drop its saved position.
+    expect(mockState.playMedia).not.toHaveBeenCalled();
+    expect(mockState.stopActiveMedia).not.toHaveBeenCalled();
+  });
+
+  test("audio: pausing and resuming keeps the loaded source of a link the browser re-encodes", () => {
+    // The browser hands back the source resolved and percent-encoded.
+    const assigned: string[] = [];
+    let stored = "https://files.example/t%C3%B6ne.wav";
+    Object.defineProperty(fakeAudio, "src", {
+      configurable: true,
+      get: () => stored,
+      set: (value: string) => {
+        assigned.push(value);
+        stored = value ? new URL(value, document.baseURI).href : "";
+      },
+    });
+    onTestFinished(() => {
+      Object.defineProperty(fakeAudio, "src", {
+        configurable: true,
+        writable: true,
+        value: "",
+      });
+    });
+    mockState.ui.activeMedia = {
+      url: "https://Files.Example/töne.wav",
+      type: "audio",
+      isPlaying: true,
+      isInlineVisible: false,
+    };
+    const { rerender } = render(<MiniMediaPlayer />);
+    mockState.ui.activeMedia = {
+      ...mockState.ui.activeMedia,
+      isPlaying: false,
+    };
+    rerender(<MiniMediaPlayer />);
+    mockState.ui.activeMedia = { ...mockState.ui.activeMedia, isPlaying: true };
+    rerender(<MiniMediaPlayer />);
+    expect(assigned).toEqual([]);
   });
 });

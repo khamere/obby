@@ -99,7 +99,7 @@ import {
   selectScreenRegion,
 } from "../../lib/screenRegion";
 import { uploadToUserFilehost, useUserFilehost } from "../../lib/userFilehost";
-import useStore from "../../store";
+import useStore, { loadSavedServers } from "../../store";
 import { sendEncryptedMedia } from "../../store/handlers/e2ee";
 import { injectSystemNotice } from "../../store/handlers/e2eeConversation";
 import {
@@ -721,6 +721,31 @@ export const ChatArea: React.FC<{
     () => servers.find((s) => s.id === selectedServerId),
     [servers, selectedServerId],
   );
+  // We keep the home screen, which fetches the public server list, away while
+  // a saved server that is still reconnecting holds the selection. A bouncer
+  // network comes back only once its bouncer lists it as connected, so it
+  // holds the selection until the bouncer's list says it will not.
+  const isSelectedServerPending = (() => {
+    if (selectedServer || !selectedServerId) return false;
+    const saved = loadSavedServers();
+    const config = saved.find((s) => s.id === selectedServerId);
+    if (!config) return false;
+    if (!config.bouncerNetid) return true;
+    const parent = servers.find((s) => s.id === config.bouncerServerId);
+    if (!parent) return saved.some((s) => s.id === config.bouncerServerId);
+    if (
+      parent.connectionState === "connecting" ||
+      parent.connectionState === "reconnecting"
+    )
+      return true;
+    if (!parent.isConnected) return false;
+    const bouncer = bouncers[parent.id];
+    if (!bouncer?.listed || bouncer.isListStale)
+      return !parent.isRegistered || !!bouncer?.supported;
+    return (
+      bouncer.networks[config.bouncerNetid]?.attributes.state === "connected"
+    );
+  })();
 
   // Files can go to the user's own host (Settings → File uploads) or to one the
   // server offers: the vendor token uploader (obby.world/FILEHOST) or the
@@ -2470,6 +2495,7 @@ export const ChatArea: React.FC<{
               </div>
             ))}
           {!selectedServer &&
+            !isSelectedServerPending &&
             (homeView === "plugins" ? <PluginsScreen /> : <DiscoverGrid />)}
 
           {/* Keep-alive channel message lists — last 3 channels stay in DOM with
