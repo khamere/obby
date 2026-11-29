@@ -175,6 +175,13 @@ describe("joining a channel we are in under other letter case", () => {
       useStore.getState().servers.find((s) => s.id === SERVER)?.channels,
     ).toHaveLength(1);
   });
+
+  test("keeps one order entry when the order holds the server's spelling", () => {
+    seed();
+    useStore.setState({ channelOrder: { [SERVER]: [SERVER_NAME] } });
+    useStore.getState().joinChannel(SERVER, "#CHAN");
+    expect(useStore.getState().channelOrder[SERVER]).toEqual([SERVER_NAME]);
+  });
 });
 
 describe("pinned private chats", () => {
