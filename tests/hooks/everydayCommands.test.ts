@@ -444,6 +444,27 @@ describe("a client command typed without what it needs", () => {
   });
 });
 
+describe("/kick and /invite without a channel", () => {
+  it.each([
+    ["/kick bob", "KICK #lounge bob"],
+    ["/KICK bob go away  now", "KICK #lounge bob :go away  now"],
+    ["/invite carol", "INVITE carol #lounge"],
+  ])("send %j to the channel on screen", (text, line) => {
+    run(text);
+    expect(sendRaw.mock.calls).toEqual([["s1", line]]);
+  });
+
+  it.each([
+    ["/kick #other bob", inLounge, "kick #other bob"],
+    ["/invite carol #other", inLounge, "invite carol #other"],
+    ["/invite carol", withPeer(bob), "invite carol"],
+    ["/kick", inLounge, "kick"],
+  ])("send %j as typed otherwise", (text, place, line) => {
+    run(text, place);
+    expect(sendRaw.mock.calls).toEqual([["s1", line]]);
+  });
+});
+
 describe("commands the client already had", () => {
   it("still leaves a channel on /part", () => {
     run("/part");

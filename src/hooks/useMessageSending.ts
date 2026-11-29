@@ -677,6 +677,23 @@ export function useMessageSending({
         )
       ) {
         // bot-cmd dispatched, nothing else to do
+      } else if (
+        selectedChannel &&
+        args[0] &&
+        ((lowerName === "kick" &&
+          !ircClient.isChannel(selectedServerId, args[0])) ||
+          (lowerName === "invite" && args.length === 1))
+      ) {
+        // A kick or invite that names no channel is about the channel on screen.
+        const reason = args.slice(1).join(" ").trim();
+        const line =
+          lowerName === "kick"
+            ? `KICK ${selectedChannel.name} ${args[0]}${reason ? ` :${reason}` : ""}`
+            : `INVITE ${args[0]} ${selectedChannel.name}`;
+        ircClient.sendRaw(
+          selectedServerId,
+          `${typedCommandTags(selectedServerId, chatId, commandName)}${line.replace(/[\r\n]+/g, " ")}`,
+        );
       } else {
         const fullCommand =
           args.length > 0 ? `${commandName} ${args.join(" ")}` : commandName;
