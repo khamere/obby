@@ -15,7 +15,7 @@ on:
     types: [published]
 
 jobs:
-  # Every build job needs this one, so they all run on the tag push only.
+  # We run this job on the tag push only, so every build job that needs it runs there too.
   collect-version:
     if: github.event_name == 'push'
     timeout-minutes: 10
@@ -293,7 +293,7 @@ jobs:
         run: |
           echo "$ANDROID_RELEASE_KEYSTORE" | base64 -d > src-tauri/gen/android/release.jks
 
-      # Secrets reach the shell as variables so quotes or $ in them stay literal.
+      # We pass the secrets as variables so the shell keeps quotes and $ in them literal.
       - name: Sign the APK
         env:
           ANDROID_RELEASE_KEY: ${{ secrets.ANDROID_RELEASE_KEY }}
@@ -404,8 +404,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # A tag that is withdrawn before its release is published never reaches
-  # people who pull :latest.
+  # We move :latest when the release is published, so a tag withdrawn before then never gets it.
   tag-docker-latest:
     if: github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') && contains(github.event.release.tag_name, '-cf')
     timeout-minutes: 10
