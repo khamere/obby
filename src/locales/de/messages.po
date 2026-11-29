@@ -1021,6 +1021,11 @@ msgstr "Rückkamera"
 msgid "Back to {0}"
 msgstr "Zurück zu {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Zurück zum Chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Zurück zum Bild"

@@ -92,4 +92,20 @@ describe("the Server Notices row", () => {
     ).toBe("server-notices");
     expect(notices).toHaveAttribute("aria-current", "page");
   });
+
+  it("is at least 44px high on touch", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      media: query,
+      matches: query === "(pointer: coarse)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(<ChannelList />);
+      expect(row()).toHaveClass("min-h-11");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });

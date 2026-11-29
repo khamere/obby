@@ -1021,6 +1021,11 @@ msgstr "背面"
 msgid "Back to {0}"
 msgstr "{0} に戻る"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "チャットに戻る"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "画像に戻る"

@@ -629,8 +629,11 @@ export const MemberList: React.FC = () => {
     >
       {isMobileView && (
         <button
+          type="button"
           onClick={() => toggleMemberList(false)}
-          className="text-discord-channels-default hover:text-discord-text-strong mb-5"
+          className={`icon-button text-discord-channels-default mb-5 ${isTouch ? "w-11 h-11" : ""}`}
+          aria-label={t`Back to chat`}
+          title={t`Back to chat`}
         >
           <FaChevronLeft />
         </button>

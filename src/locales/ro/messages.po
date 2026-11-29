@@ -1021,6 +1021,11 @@ msgstr "Spate"
 msgid "Back to {0}"
 msgstr "Înapoi la {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Înapoi la chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Înapoi la imagine"

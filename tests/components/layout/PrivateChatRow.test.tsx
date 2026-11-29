@@ -198,4 +198,11 @@ describe("PrivateChatRow keyboard and screen reader access", () => {
       screen.getByRole("img", { name: "Unread messages" }),
     ).toBeInTheDocument();
   });
+
+  it("is at least 44px high on touch", () => {
+    renderRow({ isTouch: true });
+    expect(
+      screen.getByRole("button", { name: /^alice/ }).parentElement,
+    ).toHaveClass("min-h-11");
+  });
 });

@@ -1021,6 +1021,11 @@ msgstr "Задня"
 msgid "Back to {0}"
 msgstr "Назад до {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Назад до чату"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Назад до зображення"

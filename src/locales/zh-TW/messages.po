@@ -1021,6 +1021,11 @@ msgstr "後鏡頭"
 msgid "Back to {0}"
 msgstr "返回{0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "返回聊天"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "返回图片"

@@ -190,6 +190,7 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
       className={`
         group
         px-2 py-1 mb-1 rounded-md flex items-center justify-between max-w-full
+        ${isTouch ? "min-h-11" : ""}
         transition-all duration-200 ease-in-out
         shadow-sm
         ${

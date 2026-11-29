@@ -1021,6 +1021,11 @@ msgstr "Tylny"
 msgid "Back to {0}"
 msgstr "Wróć do {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Wróć do czatu"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Wróć do obrazu"

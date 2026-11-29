@@ -681,7 +681,7 @@ export const ChannelList: React.FC = () => {
                   selectedChannelId === "server-notices" ? "page" : undefined
                 }
                 className={`
-                  w-full text-left px-2 min-h-10 rounded-md flex items-center gap-2 cursor-pointer shadow-sm
+                  w-full text-left px-2 ${isTouch ? "min-h-11" : "min-h-10"} rounded-md flex items-center gap-2 cursor-pointer shadow-sm
                   transition-all duration-200 ease-in-out
                   ${selectedChannelId === "server-notices" ? "bg-black text-white" : `bg-discord-dark-400/50 ${hoverPrimary}`}
                 `}

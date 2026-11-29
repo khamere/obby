@@ -1021,6 +1021,11 @@ msgstr "Arka"
 msgid "Back to {0}"
 msgstr "{0} sayfasına dön"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Sohbete dön"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Görüntüye geri dön"

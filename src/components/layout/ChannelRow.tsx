@@ -184,6 +184,7 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
       className={`
         group px-2 py-1 mb-1 rounded-md flex items-center justify-between
         transition-all duration-200 ease-in-out shadow-sm cursor-pointer
+        ${isTouch ? "min-h-11" : ""}
         ${isSelected ? "bg-black text-white" : `bg-discord-dark-400/50 ${hoverClass}`}
         ${isPrevious && !isSelected ? "border-l-2 border-amber-400/70" : "border-l-2 border-transparent"}
         ${drag?.className ?? ""}

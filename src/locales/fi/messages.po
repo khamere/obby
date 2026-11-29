@@ -1021,6 +1021,11 @@ msgstr "Takakamera"
 msgid "Back to {0}"
 msgstr "Takaisin: {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Takaisin keskusteluun"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Takaisin kuvaan"

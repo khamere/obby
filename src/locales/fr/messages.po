@@ -1021,6 +1021,11 @@ msgstr "Arrière"
 msgid "Back to {0}"
 msgstr "Retour à {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Retour à la discussion"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Retour à l'image"

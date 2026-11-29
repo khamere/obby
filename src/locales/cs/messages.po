@@ -1021,6 +1021,11 @@ msgstr "Zadní"
 msgid "Back to {0}"
 msgstr "Zpět na {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Zpět do chatu"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Zpět na obrázek"

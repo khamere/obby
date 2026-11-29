@@ -120,6 +120,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onOpenBots,
 }) => {
   const { t } = useLingui();
+  const isTouch = useIsTouchInput();
+  const iconButton = `icon-button ${isTouch ? "w-11 h-11" : ""}`;
   const {
     openPage,
     openProfile,
@@ -359,8 +361,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       <div className="chat-header px-4 py-2.5 border-b border-discord-dark-400 shadow-sm flex items-center min-h-12">
         {(isNarrowView || !isChanListVisible) && (
           <button
+            type="button"
             onClick={onToggleChanList}
-            className="p-3 -m-1 md:p-0 md:m-0 text-discord-channels-default hover:text-discord-text-strong flex-shrink-0"
+            className={`${iconButton} -my-2 text-discord-channels-default`}
             aria-label={t`Expand channel list`}
           >
             {isNarrowView ? <FaChevronLeft /> : <FaChevronRight />}
@@ -473,8 +476,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           {/* Left: Back button */}
           {(isNarrowView || !isChanListVisible) && (
             <button
+              type="button"
               onClick={onToggleChanList}
-              className="p-3 -m-1 md:p-0 md:m-0 text-discord-channels-default hover:text-discord-text-strong flex-shrink-0"
+              className={`${iconButton} text-discord-channels-default`}
               aria-label={t`Expand channel list`}
             >
               {isNarrowView ? <FaChevronLeft /> : <FaChevronRight />}
@@ -590,11 +594,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
           {/* Right: Action buttons */}
           {selectedServerId && (
-            <div className="flex items-center gap-0 md:gap-3 text-discord-text-muted flex-shrink-0">
+            <div className="flex items-center gap-0 md:gap-1 text-discord-text-muted flex-shrink-0">
               <MentionsInbox />
               {/* Bell */}
               <button
-                className="p-2 md:p-0 hover:text-discord-text-normal"
+                type="button"
+                className={`${iconButton} hover:text-discord-text-normal`}
                 onClick={() => setIsMuteModalOpen(true)}
                 aria-label={t`Mute notifications`}
                 title={t`Mute notifications`}
@@ -605,7 +610,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {/* Users — hidden on iOS/Android native since member list is a swipe-right gesture */}
               {!nativeMobile && (
                 <button
-                  className="p-2 md:p-0 hover:text-discord-text-normal"
+                  type="button"
+                  className={`${iconButton} hover:text-discord-text-normal`}
                   onClick={() => {
                     if (isNarrowView) {
                       const currentColumn =
@@ -642,7 +648,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {selectedServerId && (
                 <button
                   type="button"
-                  className={`hidden md:block ${
+                  className={`${iconButton} hidden md:flex ${
                     botsLoadingCount > 0
                       ? "text-blue-500 animate-pulse-bright"
                       : "hover:text-discord-text-normal"
@@ -661,7 +667,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {/* Media explorer — in overflow menu on native mobile, inline button elsewhere */}
               {hasMedia && !nativeMobile && (
                 <button
-                  className="p-2 md:p-0 hover:text-discord-text-normal"
+                  type="button"
+                  className={`${iconButton} hover:text-discord-text-normal`}
                   onClick={() => {
                     if (selectedServerId && selectedChannelId) {
                       openMediaExplorer(selectedServerId, selectedChannelId);
@@ -684,7 +691,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {/* Overflow menu */}
               <button
                 ref={overflowButtonRef}
-                className="md:hidden p-3 -m-1 hover:text-discord-text-normal"
+                type="button"
+                className={`${iconButton} md:hidden hover:text-discord-text-normal`}
                 onClick={() => setIsOverflowMenuOpen(!isOverflowMenuOpen)}
                 aria-label={t`More actions`}
                 aria-expanded={isOverflowMenuOpen}
@@ -703,8 +711,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="flex items-center min-w-0 flex-1 gap-3">
             {(isNarrowView || !isChanListVisible) && (
               <button
+                type="button"
                 onClick={onToggleChanList}
-                className="p-3 -m-1 md:p-0 md:m-0 text-discord-channels-default hover:text-discord-text-strong mr-4 flex-shrink-0"
+                className={`${iconButton} text-discord-channels-default mr-4`}
                 aria-label={t`Expand channel list`}
               >
                 {isNarrowView ? <FaChevronLeft /> : <FaChevronRight />}
@@ -825,10 +834,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           </div>
 
           {selectedServerId && (
-            <div className="flex items-center gap-0 md:gap-4 text-discord-text-muted flex-shrink-0">
+            <div className="flex items-center gap-0 md:gap-1 text-discord-text-muted flex-shrink-0">
               <MentionsInbox />
               <button
-                className="p-2 md:p-0 hover:text-discord-text-normal"
+                type="button"
+                className={`${iconButton} hover:text-discord-text-normal`}
                 onClick={() => setIsMuteModalOpen(true)}
                 aria-label={t`Mute notifications`}
                 title={t`Mute notifications`}
@@ -838,7 +848,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {hasMedia && !nativeMobile && (
                 <button
-                  className="p-2 md:p-0 hover:text-discord-text-normal"
+                  type="button"
+                  className={`${iconButton} hover:text-discord-text-normal`}
                   onClick={() => {
                     const chatId = selectedPrivateChat?.id ?? null;
                     if (selectedServerId && chatId) {
@@ -859,7 +870,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <HeaderSearchButton scope={chatScope} />
               <button
                 ref={overflowButtonRef}
-                className="p-2 hover:text-discord-text-normal"
+                type="button"
+                className={`${iconButton} hover:text-discord-text-normal`}
                 onClick={() => setIsOverflowMenuOpen(!isOverflowMenuOpen)}
                 aria-label={t`More actions`}
                 aria-expanded={isOverflowMenuOpen}
@@ -878,8 +890,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="flex items-center min-w-0 flex-1">
             {(isNarrowView || !isChanListVisible) && (
               <button
+                type="button"
                 onClick={onToggleChanList}
-                className="p-3 -m-1 md:p-0 md:m-0 text-discord-channels-default hover:text-discord-text-strong mr-4 flex-shrink-0"
+                className={`${iconButton} text-discord-channels-default mr-4`}
                 aria-label={t`Expand channel list`}
               >
                 {isNarrowView ? <FaChevronLeft /> : <FaChevronRight />}

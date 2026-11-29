@@ -1021,6 +1021,11 @@ msgstr "후면"
 msgid "Back to {0}"
 msgstr "{0}(으)로 돌아가기"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "채팅으로 돌아가기"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "이미지로 돌아가기"
