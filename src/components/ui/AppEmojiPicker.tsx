@@ -1,5 +1,6 @@
+import { Trans } from "@lingui/react/macro";
 import type { EmojiClickData } from "emoji-picker-react";
-import { lazy, Suspense, useRef } from "react";
+import { Component, lazy, type ReactNode, Suspense, useRef } from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { PickerCustomEmoji } from "../../lib/customEmojiPicker";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -22,6 +23,35 @@ const toUnified = (emoji: string) =>
     .map((c) => c.codePointAt(0)?.toString(16))
     .filter(Boolean)
     .join("-");
+
+// A picker chunk can fail to load, for example after a deploy replaced it while
+// the app was open, so we show the failure in the picker and the app keeps running.
+class PickerLoadBoundary extends Component<
+  { height: number; children: ReactNode },
+  { hasFailed: boolean }
+> {
+  state = { hasFailed: false };
+
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+
+  render() {
+    return this.state.hasFailed ? (
+      <div
+        role="alert"
+        style={{ height: this.props.height }}
+        className="flex items-center justify-center p-4 text-center text-sm text-discord-text-muted"
+      >
+        <Trans>
+          Could not load the emoji picker. Reload Obby to try again.
+        </Trans>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
 
 /**
  * Shared emoji picker with app-wide defaults.
@@ -48,21 +78,26 @@ export function AppEmojiPicker({
             .join("\n")}
         </style>
       )}
-      <Suspense
-        fallback={
-          <div style={{ height }} className="flex items-center justify-center">
-            <LoadingSpinner />
-          </div>
-        }
-      >
-        <AppEmojiPickerPanel
-          onEmojiClick={onEmojiClick}
-          customEmojis={customEmojis}
-          height={height}
-          isMobile={isMobile}
-          wrapperRef={wrapperRef}
-        />
-      </Suspense>
+      <PickerLoadBoundary height={height}>
+        <Suspense
+          fallback={
+            <div
+              style={{ height }}
+              className="flex items-center justify-center"
+            >
+              <LoadingSpinner />
+            </div>
+          }
+        >
+          <AppEmojiPickerPanel
+            onEmojiClick={onEmojiClick}
+            customEmojis={customEmojis}
+            height={height}
+            isMobile={isMobile}
+            wrapperRef={wrapperRef}
+          />
+        </Suspense>
+      </PickerLoadBoundary>
     </div>
   );
 }

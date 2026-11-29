@@ -2083,6 +2083,10 @@ msgstr "位置情報を取得できませんでした。"
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF を読み込めませんでした。もう一度検索してください。"
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "絵文字ピッカーを読み込めませんでした。Obby を再読み込みしてもう一度お試しください。"
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "このリンクを読み込めませんでした。"

@@ -2083,6 +2083,10 @@ msgstr "Sijaintiasi ei saatu selville."
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF-kuvien lataus epäonnistui. Hae uudelleen yrittääksesi."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Emojivalitsinta ei voitu ladata. Lataa Obby uudelleen ja yritä uudestaan."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "Linkkiä ei voitu ladata."

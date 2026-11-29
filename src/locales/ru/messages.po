@@ -2083,6 +2083,10 @@ msgstr "Не удалось определить ваше местоположе
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Не удалось загрузить GIF. Повторите поиск."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Не удалось загрузить выбор эмодзи. Перезагрузите Obby, чтобы попробовать снова."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "Не удалось загрузить эту ссылку."

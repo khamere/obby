@@ -2083,6 +2083,10 @@ msgstr "Nu s-a putut obține locația."
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Nu s-au putut încărca GIF-urile. Caută din nou pentru a reîncerca."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Selectorul de emoji nu a putut fi încărcat. Reîncarcă Obby pentru a încerca din nou."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "Nu s-a putut încărca acest link."

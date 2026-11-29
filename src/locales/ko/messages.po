@@ -2083,6 +2083,10 @@ msgstr "위치를 확인할 수 없습니다."
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF를 불러오지 못했습니다. 다시 검색하세요."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "이모지 선택기를 불러오지 못했습니다. Obby를 새로고침한 뒤 다시 시도하세요."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "이 링크를 불러올 수 없습니다."

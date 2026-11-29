@@ -2083,6 +2083,10 @@ msgstr "Kon je locatie niet bepalen."
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Kon GIF's niet laden. Zoek opnieuw om het nogmaals te proberen."
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "De emojikiezer kon niet worden geladen. Herlaad Obby om het opnieuw te proberen."
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "Deze link kon niet worden geladen."

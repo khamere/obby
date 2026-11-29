@@ -2083,6 +2083,10 @@ msgstr "无法获取您的位置。"
 msgid "Could not load GIFs. Search again to retry."
 msgstr "无法加载 GIF。请重新搜索。"
 
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "无法加载表情选择器。请重新加载 Obby 后重试。"
+
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
 msgstr "无法加载此链接。"
