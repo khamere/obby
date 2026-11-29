@@ -91,7 +91,8 @@ export function useScrollToBottom(
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const isVisible = entries[0].isIntersecting;
+        // One callback can carry several reports when the list moves between frames, and only the newest says where the end is now.
+        const isVisible = entries[entries.length - 1].isIntersecting;
         // When the keep-alive channel wrapper goes display:none, IO fires isIntersecting:false.
         // At that point the container's layout dimensions collapse to 0, so
         // isScrolledToBottom() returns true — discard the callback to avoid corrupting state.

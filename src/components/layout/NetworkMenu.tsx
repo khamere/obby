@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import type * as React from "react";
 import {
   FaArrowsAltV,
+  FaCheck,
   FaCog,
   FaFolderPlus,
   FaList,
@@ -9,6 +10,7 @@ import {
   FaTerminal,
   FaTrash,
 } from "react-icons/fa";
+import { serverUnread } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import Menu from "../ui/Menu";
 
@@ -39,8 +41,9 @@ export const NetworkMenu: React.FC<NetworkMenuProps> = ({
   const store = useStore.getState();
   // A bound network has no connection of its own to drop: the bouncer holds
   // it, and the only way out of the list is to delete it there.
-  const isBouncerNetwork = !!store.servers.find((s) => s.id === serverId)
-    ?.bouncerNetid;
+  const server = store.servers.find((s) => s.id === serverId);
+  const isBouncerNetwork = !!server?.bouncerNetid;
+  const shown = server ? serverUnread(server) : undefined;
   return (
     <Menu
       isOpen={!!anchor}
@@ -48,6 +51,13 @@ export const NetworkMenu: React.FC<NetworkMenuProps> = ({
       width={anchor ? Math.round(anchor.getBoundingClientRect().width) : "auto"}
       onClose={onClose}
       menuItems={[
+        {
+          id: "read",
+          label: t`Mark as read`,
+          icon: <FaCheck />,
+          show: !!shown && (shown.unread > 0 || shown.mentions > 0),
+          onClick: () => store.markAllRead(serverId),
+        },
         {
           id: "find",
           label: t`Find channels`,
