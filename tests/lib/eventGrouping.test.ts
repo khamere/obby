@@ -334,4 +334,31 @@ describe("long runs", () => {
     expect(summary(groups)).toBe("u0, u1, and 3,998 others joined");
     expect(calls).toBeLessThan(rows.length * 20);
   });
+
+  it("summarises thousands of distinct channel modes in time linear in its rows", () => {
+    const rows = Array.from({ length: 4000 }, (_, i) =>
+      mode("op", i / 100, [
+        { action: "+", mode: "b", arg: `m${i}!*@*`, isStatus: false },
+      ]),
+    );
+    // We count the entries each lookup scans, since a spy would keep every call.
+    const original = Array.prototype.includes;
+    let scanned = 0;
+    Array.prototype.includes = function (
+      this: unknown[],
+      ...args: Parameters<typeof original>
+    ) {
+      scanned += this.length;
+      return original.apply(this, args);
+    };
+    let groups: EventGroup[];
+    try {
+      groups = groupConsecutiveEvents(rows, base);
+    } finally {
+      Array.prototype.includes = original;
+    }
+    expect(shape(groups)).toEqual(["run:4000"]);
+    expect(summary(groups)).toBe("op set 4,000 modes");
+    expect(scanned).toBeLessThan(rows.length * 20);
+  });
 });

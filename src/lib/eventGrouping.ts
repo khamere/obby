@@ -141,7 +141,7 @@ function findRuns(
 
 export function summarizeRun(rows: Message[]): RunPart[] {
   const parts = new Map<string, RunPart>();
-  // A run can hold thousands of rows, so we look nicks up in a set rather than scanning the list.
+  // A run can hold thousands of rows, so we keep what each part already names in a set.
   const seen = new Map<string, Set<string>>();
   const addNick = (key: string, make: () => RunPart, nick: string) => {
     const part = parts.get(key) ?? make();
@@ -173,9 +173,13 @@ export function summarizeRun(rows: Message[]): RunPart[] {
       const key = `set\0${lower(setter)}`;
       const part = parts.get(key) ?? { kind: "set", setter, changes: [] };
       parts.set(key, part);
+      const known = seen.get(key) ?? new Set<string>();
+      seen.set(key, known);
       const text = `${change.action}${change.mode}${change.arg ? ` ${change.arg}` : ""}`;
-      if (part.kind === "set" && !part.changes.includes(text))
+      if (part.kind === "set" && !known.has(text)) {
+        known.add(text);
         part.changes.push(text);
+      }
     }
   }
   return [...parts.values()];
