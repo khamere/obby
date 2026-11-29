@@ -5615,6 +5615,7 @@ msgstr "Kaydet"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby'nin bu tarayıcıda tuttuğu her şeyi parola korumalı bir dosyaya kaydedin ya da kayıtlı bir dosyayı geri koyun."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Kaydetme başarısız: {msg}"

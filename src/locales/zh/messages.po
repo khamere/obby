@@ -5615,6 +5615,7 @@ msgstr "保存"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "把 Obby 在此浏览器中保存的全部内容存为受密码保护的文件，或把保存的文件放回。"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "保存失败：{msg}"

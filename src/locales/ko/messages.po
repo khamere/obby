@@ -5615,6 +5615,7 @@ msgstr "저장"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby가 이 브라우저에 보관한 모든 내용을 비밀번호로 보호된 파일로 저장하거나, 저장한 파일을 되돌립니다."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "저장 실패: {msg}"

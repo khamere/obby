@@ -5614,6 +5614,7 @@ msgstr "Save"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Save failed: {msg}"

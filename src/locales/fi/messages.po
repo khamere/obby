@@ -5615,6 +5615,7 @@ msgstr "Tallenna"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Tallenna kaikki, mitä Obby säilyttää tässä selaimessa, salasanalla suojattuun tiedostoon, tai palauta tallennettu tiedosto."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Tallennus epäonnistui: {msg}"
