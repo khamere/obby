@@ -637,4 +637,52 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
       },
     );
   });
+
+  describe("the page beside the oldest millisecond of a private chat", () => {
+    it("leaves the chat off older history when it comes after the empty page", async () => {
+      const w = await boot({ refs: "timestamp" });
+      // The first twelve lines share the oldest millisecond.
+      timeOf = (index) => BASE + (index < 12 ? 0 : index) * 1000;
+      w.world.has = range(0, 59);
+      w.ircClient.requestChathistoryLatest(SERVER, "bob");
+      await vi.waitFor(() => expect(w.shown(PM_KEY)).toEqual(ids(10, 59)));
+      await sleep(100);
+      const socket = (
+        w.ircClient as unknown as {
+          sockets: Map<string, { send: (raw: string) => void }>;
+        }
+      ).sockets.get(SERVER);
+      const send = socket?.send;
+      if (socket && send)
+        socket.send = (raw) => {
+          if (raw.startsWith(`CHATHISTORY BEFORE bob timestamp=${iso(0)}`)) {
+            send(raw);
+            return;
+          }
+          if (!raw.startsWith("CHATHISTORY BEFORE bob")) {
+            send(raw);
+            return;
+          }
+          // The server answers the request from the millisecond's end late.
+          w.sent.push(raw.trim());
+          setTimeout(() => w.feed(...w.page(range(0, 11), "bob")), 150);
+        };
+
+      for (let step = 0; step < 3; step++) {
+        const [oldest] = w.useStore.getState().messages[PM_KEY] ?? [];
+        if (!w.chat(PM_KEY)?.hasMoreHistory || !oldest) break;
+        await w.history.loadOlderMessages(
+          w.useStore,
+          SERVER,
+          "bob",
+          oldest.timestamp.getTime(),
+        );
+        await sleep(300);
+      }
+
+      expect(w.shown(PM_KEY)).toEqual(ids(0, 59));
+      expect(w.chat(PM_KEY)?.hasMoreHistory).toBe(false);
+      expect(w.requests("BEFORE")).toHaveLength(2);
+    });
+  });
 });

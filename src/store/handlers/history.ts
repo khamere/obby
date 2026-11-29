@@ -116,6 +116,8 @@ const pendingRequests = new Map<string, PendingRequest[]>();
 // number on arrival and only the newest one sets the offer.
 const pageTickets = new Map<string, number>();
 let requestsSent = 0;
+// Batches that answer a request beside an edge millisecond, by server and batch id.
+const edgeMillisecondBatches = new Set<string>();
 // Servers whose history pages carry no msgids (soju's file store). The
 // recorder cannot match such lines back by msgid, so it saves none of them,
 // and an older channel page fetched for the disk would never show. Those
@@ -139,6 +141,14 @@ function isGapBeingFilled(serverId: string, target: string, gapId: number) {
   return (pendingRequests.get(conversationKey(serverId, target)) ?? []).some(
     (request) => request.kind !== "latest" && request.fill?.gap?.id === gapId,
   );
+}
+
+// A page asked beside an edge millisecond brings only lines the page it goes with leaves out, so that page alone sets whether the chat loads and offers older history.
+export function endEdgeMillisecondBatch(
+  serverId: string,
+  batchId: string,
+): boolean {
+  return edgeMillisecondBatches.delete(`${serverId}\n${batchId}`);
 }
 
 export function isServerPageComing(serverId: string, target: string): boolean {
@@ -1600,6 +1610,8 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
       pendingRequests.get(conversationKey(serverId, target)) ?? [];
     if (request && request.kind !== "latest" && request.fill?.isDiskOnly)
       ircClient.markDiskOnlyBatch(serverId, batchId);
+    if (request && request.kind !== "latest" && request.fill?.isEdgeMillisecond)
+      edgeMillisecondBatches.add(`${serverId}\n${batchId}`);
   });
 
   // A refused CHATHISTORY opens no batch, so we drop its request here or the
@@ -1655,6 +1667,8 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
   ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
     if (connectionState === "connected") return;
     ircClient.clearDiskOnlyBatches(serverId);
+    for (const key of edgeMillisecondBatches)
+      if (key.startsWith(`${serverId}\n`)) edgeMillisecondBatches.delete(key);
     // A request the closed socket dropped never answers, so the next page after a reconnect starts its own.
     for (const key of forwardFetches.keys())
       if (key.startsWith(`${serverId}\n`)) forwardFetches.delete(key);

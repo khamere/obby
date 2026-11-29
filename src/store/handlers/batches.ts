@@ -21,6 +21,7 @@ import type { MentionEntry } from "../mentionLog";
 import { noteMemberLeft } from "../whoReplyBatcher";
 import {
   askBehindUnshownPage,
+  endEdgeMillisecondBatch,
   historyPagePlace,
   isServerPageComing,
 } from "./history";
@@ -415,6 +416,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
 
       // Remove the completed batch
       const { [batchId]: removed, ...remainingBatches } = serverBatches;
+      const isEdgePage = endEdgeMillisecondBatch(serverId, batchId);
 
       // We fetched this page for disk only, so we leave the chat and its
       // load-more state as they are.
@@ -436,7 +438,8 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
         isServerPageStillComing =
           batchId.startsWith(LOCAL_BATCH_PREFIX) &&
           isServerPageComing(serverId, channelName);
-        if (isServerPageStillComing) chathistoryChannelName = null;
+        if (isServerPageStillComing || isEdgePage)
+          chathistoryChannelName = null;
         const server = state.servers.find((s) => s.id === serverId);
         const channel = server?.channels.find(
           (c) => c.name.toLowerCase() === channelName.toLowerCase(),
@@ -509,7 +512,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
               return {
                 ...s,
                 channels: s.channels.map((ch) => {
-                  if (ch.id !== channel.id) return ch;
+                  if (ch.id !== channel.id || isEdgePage) return ch;
                   return {
                     ...ch,
                     hasMoreHistory: pending.length > 0 || lineCount > 0,
@@ -587,7 +590,7 @@ export function registerBatchHandlers(store: StoreApi<AppState>): void {
                 : {
                     ...s,
                     privateChats: s.privateChats?.map((pc) =>
-                      pc.id === privateChat.id
+                      pc.id === privateChat.id && !isEdgePage
                         ? {
                             ...pc,
                             hasMoreHistory: pending.length > 0 || lineCount > 0,
