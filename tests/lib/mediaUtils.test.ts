@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { serverFilehosts } from "../../src/lib/ircUtils";
 import {
   canShowAvatarUrl,
@@ -15,6 +15,10 @@ import {
   TRUSTED_EMBED_DOMAINS,
   withoutAllowedSites,
 } from "../../src/lib/mediaUtils";
+import {
+  resetUserFilehostForTests,
+  setUserFilehost,
+} from "../../src/lib/userFilehost";
 import type { Message } from "../../src/types/index";
 
 function makeMessage(content: string): Message {
@@ -929,4 +933,38 @@ describe("canShowAvatarUrl ignores allowed sites", () => {
       ).toBe(false);
     },
   );
+});
+
+describe("canShowMedia — the user's own upload host", () => {
+  const OWN = "https://img.mine.example";
+
+  afterEach(() => {
+    setUserFilehost({ url: "", token: "", expiry: "" });
+    resetUserFilehostForTests();
+  });
+
+  test("its files show at Safe like a server's file host, and stay off at Off", () => {
+    setUserFilehost({ url: `${OWN}/zipline/`, token: "t", expiry: "" });
+    const url = `${OWN}/u/abc.png`;
+    expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(true);
+    expect(canShowMedia(url, mediaLevelToSettings(2))).toBe(true);
+    expect(canShowMedia(url, mediaLevelToSettings(0))).toBe(false);
+    expect(isAllowedSiteOnly(url, mediaLevelToSettings(1))).toBe(false);
+  });
+
+  test("another origin stays refused at Safe", () => {
+    setUserFilehost({ url: OWN, token: "t", expiry: "" });
+    for (const url of [
+      "https://other.example/u/abc.png",
+      "http://img.mine.example/u/abc.png",
+      "https://img.mine.example:8443/u/abc.png",
+    ])
+      expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(false);
+  });
+
+  test("with no host set, nothing more shows", () => {
+    expect(canShowMedia(`${OWN}/u/abc.png`, mediaLevelToSettings(1))).toBe(
+      false,
+    );
+  });
 });

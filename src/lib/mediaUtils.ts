@@ -5,11 +5,7 @@ import {
   parseLocationShareUrl,
 } from "./geolocation";
 import { revealHiddenChars } from "./hiddenChars";
-import {
-  isAbsoluteHttpUrl,
-  isUrlFromFilehost,
-  isUrlFromTrustedSource,
-} from "./ircUtils";
+import { isAbsoluteHttpUrl, isUrlFromTrustedSource } from "./ircUtils";
 import { matchAllowedMediaHost } from "./mediaAllowedHosts";
 import { stripIrcFormatting } from "./messageFormatter";
 
@@ -361,10 +357,7 @@ export function canShowMedia(
   if (!url || !isAbsoluteHttpUrl(url)) return false;
   if (settings.showExternalContent) return true;
   if (settings.showSafeMedia) {
-    if (filehost && isUrlFromFilehost(url, filehost)) return true;
-    for (const trustedUrl of __TRUSTED_MEDIA_URLS__) {
-      if (trustedUrl && isUrlFromFilehost(url, trustedUrl)) return true;
-    }
+    if (isUrlFromTrustedSource(url, filehost ?? undefined)) return true;
     if (matchAllowedMediaHost(url, settings.allowedHosts) !== null) {
       const hostname = extractHostname(url);
       if (hostname !== null && !needsTrustedSources(hostname)) return true;
