@@ -336,6 +336,25 @@ describe("JOIN, PART and QUIT replayed from chathistory", () => {
     expect(lines("quit")).toHaveLength(1);
   });
 
+  // A bouncer network carries the bouncer's login, while the server behind it
+  // tags each line with the account on that network, which can be someone else's.
+  test("on a bouncer network the lines of an account named like our bouncer login are shown", () => {
+    useStore.setState((s) => ({
+      servers: s.servers.map((srv) => ({
+        ...srv,
+        account: "me",
+        bouncerServerId: "bouncer-control",
+      })),
+    }));
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=me :other!~u@host JOIN #help me :Other",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=me :other!~u@host QUIT :Quit: bye",
+      "msgid=c;time=2026-10-20T07:22:00.000Z :me!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join").map((m) => m.userId)).toEqual(["other"]);
+    expect(lines("quit").map((m) => m.userId)).toEqual(["other"]);
+  });
+
   // The nick we hold now may have belonged to someone who renamed away from
   // it. Their replayed NICK is about them, so it must leave our nick alone
   // and their later QUIT must still be told apart from ours.

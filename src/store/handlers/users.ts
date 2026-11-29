@@ -177,7 +177,9 @@ function isOwnHistoryLine(
   account: string | undefined,
 ): boolean {
   if (isOwnNick(serverId, nick)) return true;
-  const ownAccount = state.servers.find((s) => s.id === serverId)?.account;
+  const server = state.servers.find((s) => s.id === serverId);
+  // A bouncer network carries the bouncer's login, which names no account on the network behind it.
+  const ownAccount = server?.bouncerServerId ? undefined : server?.account;
   return (
     !!account &&
     !!ownAccount &&
