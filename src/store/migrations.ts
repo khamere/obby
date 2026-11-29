@@ -1,6 +1,6 @@
 import type { ServerConfig } from "../types";
 import { withoutSecrets } from "./helpers";
-import { KEYS, migrationVersion } from "./localStorage";
+import { isRecord, KEYS, migrationVersion } from "./localStorage";
 
 interface Migration {
   version: number;
@@ -9,13 +9,20 @@ interface Migration {
 }
 
 function v1_addServerTimestamps(): void {
-  const servers = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+  let servers: unknown;
+  try {
+    servers = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+  } catch {
+    return;
+  }
+  // The server list loader drops a value that is not a list, so there is nothing to migrate.
+  if (!Array.isArray(servers)) return;
   let needsMigration = false;
 
   const baseTimestamp = Date.now() - servers.length * 1000;
 
-  const migrated = servers.map((server: ServerConfig, index: number) => {
-    if (!server.addedAt) {
+  const migrated = servers.map((server: unknown, index: number) => {
+    if (isRecord(server) && !server.addedAt) {
       needsMigration = true;
       return {
         ...server,
@@ -35,12 +42,31 @@ function v1_addServerTimestamps(): void {
 function v2_dropBouncerNetworkSecrets(): void {
   const raw = localStorage.getItem(KEYS.SERVERS);
   if (!raw) return;
-  const servers: ServerConfig[] = JSON.parse(raw);
-  const byId = new Map(servers.map((server) => [server.id, server]));
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  // The server list loader drops a value that is not a list and entries that
+  // are not objects, so we leave those to it.
+  if (!Array.isArray(parsed)) return;
+  const servers = parsed as unknown[];
+  const byId = new Map(
+    servers
+      .filter(isRecord)
+      .map((server) => [server.id, server as unknown as ServerConfig]),
+  );
   const kept = servers
-    .filter((s) => !s.bouncerServerId || byId.has(s.bouncerServerId))
-    .map((s) => {
-      if (!s.bouncerServerId) return s;
+    .filter(
+      (s) =>
+        !isRecord(s) ||
+        !s.bouncerServerId ||
+        byId.has(s.bouncerServerId as string),
+    )
+    .map((entry) => {
+      if (!isRecord(entry) || !entry.bouncerServerId) return entry;
+      const s = entry as unknown as ServerConfig & { bouncerServerId: string };
       // An operator password that differs from the bouncer's was saved for
       // this network itself, so we keep it to oper up there.
       const parentOperPassword = byId.get(s.bouncerServerId)?.operPassword;

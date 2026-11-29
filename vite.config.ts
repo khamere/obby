@@ -15,6 +15,8 @@ const require = createRequire(import.meta.url);
 // Tauri 2 names the platform TAURI_ENV_PLATFORM; the older name is kept for
 // anyone building with a Tauri 1 CLI.
 const tauriPlatform = process.env.TAURI_ENV_PLATFORM ?? process.env.TAURI_PLATFORM;
+// Tauri sets the debug flag to the string "false" for release builds.
+const tauriDebug = (process.env.TAURI_ENV_DEBUG ?? process.env.TAURI_DEBUG) === 'true';
 
 function appCommit(): string {
   if (process.env.OBBY_COMMIT) return process.env.OBBY_COMMIT.slice(0, 12);
@@ -214,7 +216,7 @@ export default defineConfig(({ mode }) => {
         : undefined,
     },
     // to access the Tauri environment variables set by the CLI with information about the current target
-    envPrefix: ['VITE_', 'TAURI_PLATFORM', 'TAURI_ARCH', 'TAURI_FAMILY', 'TAURI_PLATFORM_VERSION', 'TAURI_PLATFORM_TYPE', 'TAURI_DEBUG'],
+    envPrefix: ['VITE_', 'TAURI_PLATFORM', 'TAURI_ARCH', 'TAURI_FAMILY', 'TAURI_PLATFORM_VERSION', 'TAURI_PLATFORM_TYPE', 'TAURI_DEBUG', 'TAURI_ENV_'],
     build: {
       // Main chunk includes the full app + react-icons/fa (~35 files); gzip is ~570KB which is fine.
       chunkSizeWarningLimit: 3000,
@@ -228,9 +230,9 @@ export default defineConfig(({ mode }) => {
             ? 'chrome64'
             : 'safari13',
       // don't minify for debug builds
-      minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
+      minify: tauriDebug ? false : 'esbuild',
       // produce sourcemaps for debug builds
-      sourcemap: !!process.env.TAURI_DEBUG,
+      sourcemap: tauriDebug,
       rollupOptions: {
         output: {
           manualChunks: {

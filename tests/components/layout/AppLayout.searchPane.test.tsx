@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "../../../src/components/layout/AppLayout";
+import { NARROW_VIEW_QUERY } from "../../../src/hooks/useMediaQuery";
 import useStore from "../../../src/store";
 import type { Server } from "../../../src/types";
 import { defaultUIExtensions } from "../../fixtures/uiState";
@@ -50,7 +51,7 @@ function setMode(mode: Mode) {
   const matching: Record<Mode, string[]> = {
     desktop: [],
     overlay: ["(max-width: 1080px)"],
-    mobile: ["(max-width: 768px)", "(max-width: 1080px)"],
+    mobile: [NARROW_VIEW_QUERY, "(max-width: 1080px)"],
   };
   window.matchMedia = vi.fn((query: string) => ({
     matches: matching[mode].includes(query),

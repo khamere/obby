@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Procesarea audio"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Autentificați-vă ca operator IRC pentru acces administrativ"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Autentifică-te acum"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Autentifică la conectare"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Se închide automat în {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Ajustați automat volumul microfonului dvs."
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Autentificare automată ca operator la conectare"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1873,6 +1860,7 @@ msgstr "Copiat"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Copie eșuată, selectați pentru a încerca din nou"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Copie eșuată, atingeți pentru a încerca din nou"
@@ -2719,22 +2708,6 @@ msgstr "Introdu numele afișat"
 msgid "Enter nickname..."
 msgstr "Introduceți porecla..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Introdu parola oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Introduceți parola oper..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Introdu numele de utilizator oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Introduceți numele de utilizator oper..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Introduceți parametrii sub forma [reguli]:secunde sau construiți-i cu Configurați."
@@ -3394,12 +3367,7 @@ msgstr "Operator IRC"
 msgid "IRC operator only (+O)"
 msgstr "Doar operatori IRC (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Parola operatorului IRC"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Numele de utilizator al operatorului IRC"
 
@@ -3413,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "acum este cunoscut ca **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Istoricul conversațiilor salvat rămâne pe acest dispozitiv. O rețea adăugată din nou îl primește înapoi doar dacă bouncer-ul îi dă același ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Istoricul conversațiilor salvat rămâne pe acest dispozitiv. O rețea adăugată din nou cu același server, pseudonim și nume de utilizator ca aceasta îl primește înapoi."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -4746,6 +4714,8 @@ msgid "Open workflow"
 msgstr "Deschide fluxul de lucru"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Credențiale OPER"
 
@@ -4753,35 +4723,18 @@ msgstr "Credențiale OPER"
 msgid "Oper name"
 msgstr "Numele OPER"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Nume oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER la conectare"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper la conectare"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Parola OPER"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Parolă oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Autentificați-vă ca OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nume utilizator operator"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5613,6 +5566,7 @@ msgstr "Salvează"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Salvează tot ce păstrează Obby în acest browser într-un fișier protejat cu parolă sau pune la loc un fișier salvat."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Salvare eșuată: {msg}"
@@ -5981,6 +5935,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Serverul a returnat o provocare WebAuthn invalidă."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Setările serverului"
@@ -6398,6 +6353,11 @@ msgstr "Oprește transmiterea"
 msgid "Stop video"
 msgstr "Oprește camera video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Spațiul de stocare este plin. Elimină fundalul chatului sau CSS-ul personalizat."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Parole salvate"
@@ -6667,6 +6627,10 @@ msgstr "Studio de teme"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Nu există suficient spațiu liber pentru actualizare."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Această copie de rezervă este prea mare pentru spațiul de stocare al acestui browser. Nu s-a schimbat nimic."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "Folosește /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Folosește un nume fără spații sau virgule"
 
@@ -7088,11 +7053,6 @@ msgstr "Folosește o foaie de stil mai mică. Aceasta nu încape în spațiul de
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Folosește cel puțin {PASSWORD_MIN_LENGTH} caractere."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Folosește doar caractere latine în parolă"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

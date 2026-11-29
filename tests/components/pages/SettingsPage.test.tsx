@@ -1,10 +1,21 @@
+import { i18n } from "@lingui/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "../../../src/components/pages/SettingsPage";
+import ircClient from "../../../src/lib/ircClient";
+import { settingsRegistry } from "../../../src/lib/settings";
+import { messages as deMessages } from "../../../src/locales/de/messages.mjs";
 
 const state = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
 }));
+const hooks = vi.hoisted(
+  () => new Map<string, Set<(payload: unknown) => void>>(),
+);
+const emit = (event: string, payload: unknown) =>
+  act(() => {
+    for (const hook of hooks.get(event) ?? []) hook(payload);
+  });
 
 vi.mock("../../../src/store", () => {
   const useStore = vi.fn((selector?: (s: unknown) => unknown) =>
@@ -24,11 +35,17 @@ vi.mock("../../../src/lib/ircClient", () => ({
       realname: "Tester",
       metadata: {},
     })),
+    on: vi.fn((event: string, hook: (payload: unknown) => void) => {
+      hooks.set(event, (hooks.get(event) ?? new Set()).add(hook));
+    }),
+    deleteHook: vi.fn((event: string, hook: (payload: unknown) => void) => {
+      hooks.get(event)?.delete(hook);
+    }),
   },
 }));
 
 vi.mock("../../../src/components/ui/AvatarUpload", () => ({
-  default: () => null,
+  default: () => <div data-testid="avatar-upload" />,
 }));
 vi.mock("../../../src/components/ui/InvitationsPanel", () => ({
   default: () => null,
@@ -59,6 +76,35 @@ const makeState = () => ({
 describe("SettingsPage", () => {
   beforeEach(() => {
     state.current = makeState();
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      username: "tester",
+      realname: "Tester",
+      metadata: {},
+    } as unknown as ReturnType<typeof ircClient.getCurrentUser>);
+  });
+
+  it("sends the oper login to Server settings, the one place that stores it", () => {
+    render(<SettingsPage page={{ kind: "settings", section: "account" }} />);
+
+    expect(screen.queryByPlaceholderText("Enter oper password")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Server settings" }));
+    expect(state.current.openPage).toHaveBeenCalledWith({
+      kind: "serverSettings",
+      serverId: "server1",
+      section: "operator",
+    });
+  });
+
+  it("finds the oper row when searching settings for oper", () => {
+    const [hit] = settingsRegistry.search("oper");
+    expect(hit?.setting.id).toBe("account.oper");
+
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "account" }} />,
+    );
+    expect(
+      container.querySelector(`[id="setting-${hit?.setting.id}"]`),
+    ).not.toBeNull();
   });
 
   it("saves a toggle as soon as it is switched", () => {
@@ -216,7 +262,7 @@ describe("SettingsPage", () => {
     vi.useFakeTimers();
     render(<SettingsPage page={{ kind: "settings" }} />);
 
-    const color = screen.getByPlaceholderText("#000000");
+    const color = screen.getByPlaceholderText("#5865F2");
     fireEvent.change(color, { target: { value: "#12" } });
     act(() => {
       vi.runAllTimers();
@@ -233,5 +279,254 @@ describe("SettingsPage", () => {
       "METADATA * SET color :#123456",
     );
     vi.useRealTimers();
+  });
+
+  it("does not send an invalid nickname and says why", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "bad nick,x" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(state.current.changeNick).not.toHaveBeenCalled();
+    expect(screen.getByText("Invalid value")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("puts the nickname back when the server refuses it", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "taken" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.changeNick).toHaveBeenCalledWith("server1", "taken");
+    expect(screen.getByDisplayValue("taken")).toBeInTheDocument();
+
+    emit("NICK_ERROR", {
+      serverId: "server1",
+      code: "433",
+      error: "Nickname already in use",
+      nick: "taken",
+      message: "Nickname is already in use",
+    });
+
+    expect(screen.getByDisplayValue("tester")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("puts a refused profile field back and shows the server's reason", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "METADATA * SET status :busy",
+    );
+
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "RATE_LIMITED",
+      target: "tester",
+      key: "status",
+    });
+
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue("");
+    expect(screen.getByText("Save failed: RATE_LIMITED")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps a profile field whose key the server refused for someone else", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "KEY_NO_PERMISSION",
+      target: "#chan",
+      key: "status",
+    });
+
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue(
+      "busy",
+    );
+    expect(screen.queryByText(/Save failed/)).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("puts back the one pending field when a refusal names no key", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    emit("METADATA_FAIL", { serverId: "server1", code: "VALUE_INVALID" });
+
+    expect(screen.getByPlaceholderText("What are you up to?")).toHaveValue("");
+    expect(screen.getByText("Save failed: VALUE_INVALID")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps a newer nickname when the server refuses an earlier one", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "taken" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+    fireEvent.change(screen.getByDisplayValue("taken"), {
+      target: { value: "available" },
+    });
+    fireEvent.blur(screen.getByDisplayValue("available"));
+
+    emit("NICK_ERROR", {
+      serverId: "server1",
+      code: "433",
+      error: "Nickname already in use",
+      nick: "taken",
+      message: "Nickname is already in use",
+    });
+    expect(screen.getByDisplayValue("available")).toBeInTheDocument();
+
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(state.current.changeNick).toHaveBeenLastCalledWith(
+      "server1",
+      "available",
+    );
+    vi.useRealTimers();
+  });
+
+  it("shows the nick the server gave when it accepts a changed one", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "averyveryverylongnick" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    vi.mocked(ircClient.getCurrentUser).mockReturnValue({
+      username: "averyvery",
+      realname: "Tester",
+      metadata: {},
+    } as unknown as ReturnType<typeof ircClient.getCurrentUser>);
+    emit("NICK", {
+      serverId: "server1",
+      oldNick: "tester",
+      newNick: "averyvery",
+    });
+
+    expect(screen.getByDisplayValue("averyvery")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps a waiting nickname when someone else changes their nick", () => {
+    vi.useFakeTimers();
+    render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const nickname = screen.getByDisplayValue("tester");
+    fireEvent.change(nickname, { target: { value: "newnick" } });
+    fireEvent.blur(nickname);
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    emit("NICK", { serverId: "server1", oldNick: "alice", newNick: "alice2" });
+
+    expect(screen.getByDisplayValue("newnick")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("shows a refusal in the language picked after it arrived", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const status = screen.getByPlaceholderText("What are you up to?");
+    fireEvent.change(status, { target: { value: "busy" } });
+    fireEvent.blur(status);
+    act(() => {
+      vi.runAllTimers();
+    });
+    emit("METADATA_FAIL", {
+      serverId: "server1",
+      code: "RATE_LIMITED",
+      target: "*",
+      key: "status",
+    });
+
+    try {
+      act(() => {
+        i18n.load("de", deMessages);
+        i18n.activate("de");
+      });
+      rerender(<SettingsPage page={{ kind: "settings" }} />);
+      expect(
+        screen.getByText("Speichern fehlgeschlagen: RATE_LIMITED"),
+      ).toBeInTheDocument();
+    } finally {
+      act(() => {
+        i18n.activate("en");
+      });
+      vi.useRealTimers();
+    }
+  });
+
+  it("offers the avatar upload only when the server has a file host", () => {
+    const { unmount } = render(<SettingsPage page={{ kind: "settings" }} />);
+    expect(screen.queryByTestId("avatar-upload")).toBeNull();
+    unmount();
+
+    state.current.servers = [
+      {
+        id: "server1",
+        name: "Test",
+        channels: [],
+        privateChats: [],
+        filehost: "https://files.example",
+      },
+    ];
+    render(<SettingsPage page={{ kind: "settings" }} />);
+    expect(screen.getByTestId("avatar-upload")).toBeInTheDocument();
+  });
+
+  it("shows the default profile color while none is set", () => {
+    const { container } = render(<SettingsPage page={{ kind: "settings" }} />);
+
+    const swatch = container.querySelector<HTMLInputElement>(
+      'input[type="color"]',
+    );
+    expect(swatch?.value.toLowerCase()).toBe("#5865f2");
   });
 });

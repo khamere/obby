@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  bouncerGroupAccents,
+  channelFolders,
+  channelOrder,
+  closedChats,
   mentionLog,
+  pinnedChats,
   servers,
   settings,
   uiSelections,
@@ -178,10 +183,83 @@ describe("servers.load", () => {
 
   test("keeps a saved channel list as it is", () => {
     vi.mocked(window.localStorage.getItem).mockReturnValue(
-      JSON.stringify([{ id: "srv-1", channels: ["#lobby", "#two"] }]),
+      JSON.stringify([
+        { id: "srv-1", host: "irc.a", channels: ["#lobby", "#two"] },
+      ]),
     );
 
     expect(servers.load()[0].channels).toEqual(["#lobby", "#two"]);
+  });
+
+  test.each([
+    ["an object", "{}"],
+    ["cut-off JSON", '[{"id":"srv-1"'],
+    ["a number", "5"],
+    ["null", "null"],
+  ])("reads a saved server list that is %s as no servers", (_, raw) => {
+    vi.mocked(window.localStorage.getItem).mockReturnValue(raw);
+
+    expect(servers.load()).toEqual([]);
+  });
+
+  test("drops entries that are not server records", () => {
+    vi.mocked(window.localStorage.getItem).mockReturnValue(
+      JSON.stringify([
+        null,
+        "srv",
+        { id: "srv-1", host: "irc.a", channels: [] },
+      ]),
+    );
+
+    expect(servers.load()).toEqual([
+      { id: "srv-1", host: "irc.a", channels: [] },
+    ]);
+  });
+
+  test("drops a saved server with no address", () => {
+    vi.mocked(window.localStorage.getItem).mockReturnValue(
+      JSON.stringify([
+        { id: "broken", channels: [] },
+        { id: "srv-1", host: "irc.a", port: 6697, channels: [] },
+      ]),
+    );
+
+    expect(servers.load().map((server) => server.id)).toEqual(["srv-1"]);
+  });
+});
+
+describe("saved maps", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  const loaders = {
+    channelOrder: () => channelOrder.load(),
+    channelFolders: () => channelFolders.load(),
+    pinnedChats: () => pinnedChats.load(),
+    closedChats: () => closedChats.load(),
+    bouncerGroupAccents: () => bouncerGroupAccents.load(),
+  };
+
+  describe.each(Object.entries(loaders))("%s.load", (_, load) => {
+    test.each([
+      ["cut-off JSON", '{"srv-1":['],
+      ["a list", "[]"],
+      ["null", "null"],
+      ["a string", '"order"'],
+    ])("reads a value that is %s as an empty map", (_, raw) => {
+      vi.mocked(window.localStorage.getItem).mockReturnValue(raw);
+
+      expect(load()).toEqual({});
+    });
+
+    test("keeps a saved map", () => {
+      vi.mocked(window.localStorage.getItem).mockReturnValue(
+        JSON.stringify({ "srv-1": { a: 1 } }),
+      );
+
+      expect(load()).toEqual({ "srv-1": { a: 1 } });
+    });
   });
 });
 

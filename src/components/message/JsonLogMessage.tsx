@@ -9,6 +9,7 @@ import {
   FaCopy,
   FaSkull,
 } from "react-icons/fa";
+import { copyToClipboard } from "../../lib/clipboard";
 import ircClient from "../../lib/ircClient";
 import useStore from "../../store";
 import type { JsonValue, MessageType, User } from "../../types";
@@ -34,15 +35,6 @@ const formatFieldName = (fieldName: string): string => {
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(" ");
-};
-
-// Copy to clipboard helper
-const copyToClipboard = async (text: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (err) {
-    console.error("Failed to copy to clipboard:", err);
-  }
 };
 
 // Generate formatted text representation of the data

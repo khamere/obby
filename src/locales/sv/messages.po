@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Ljudbearbetning"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Autentisera som IRC-operatör för administrativ åtkomst"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Autentisera nu"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Autentisera vid anslutning"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Stängs automatiskt om {secondsLeft} s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Justera automatiskt din mikrofons volym"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Autentisera automatiskt som operatör vid anslutning"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -1873,6 +1860,7 @@ msgstr "Kopierat"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1898,7 @@ msgid "Copy failed, select to retry"
 msgstr "Kopie misslyckades, välj för att försöka igen"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "Kopie misslyckades, tryck för att försöka igen"
@@ -2719,22 +2708,6 @@ msgstr "Ange visningsnamn"
 msgid "Enter nickname..."
 msgstr "Ange smeknamn..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Ange oper-lösenord"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Ange oper-lösenord..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Ange oper-användarnamn"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Ange oper-användarnamn..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Ange parametrar som [regler]:sekunder, eller bygg dem med Konfigurera."
@@ -3394,12 +3367,7 @@ msgstr "IRC-operatör"
 msgid "IRC operator only (+O)"
 msgstr "Endast IRC-operatörer (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC-operatörslösenord"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC-operatörens användarnamn"
 
@@ -3413,8 +3381,8 @@ msgid "is now known as **{newNick}**"
 msgstr "är nu känd som **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Den sparade chatthistoriken finns kvar på den här enheten. Ett nätverk som du lägger till igen får tillbaka den bara om bouncern ger det samma ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Den sparade chatthistoriken finns kvar på den här enheten. Ett nätverk som du lägger till igen med samma server, smeknamn och användarnamn som det här får tillbaka den."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -4746,6 +4714,8 @@ msgid "Open workflow"
 msgstr "Öppna arbetsflöde"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Operatörsuppgifter"
 
@@ -4753,35 +4723,18 @@ msgstr "Operatörsuppgifter"
 msgid "Oper name"
 msgstr "Operatörsnamn"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper-namn"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER vid anslutning"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper vid anslutning"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Operatörslösenord"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper-lösenord"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Logga in som operatör"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper-användarnamn"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5613,6 +5566,7 @@ msgstr "Spara"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Spara allt Obby sparar i den här webbläsaren till en lösenordsskyddad fil, eller lägg tillbaka en sparad fil."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Sparning misslyckades: {msg}"
@@ -5981,6 +5935,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Servern returnerade en ogiltig WebAuthn-utmaning."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Serverinställningar"
@@ -6398,6 +6353,11 @@ msgstr "Sluta streama"
 msgid "Stop video"
 msgstr "Stoppa video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Lagringen är full. Ta bort chattbakgrunden eller egen CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Sparade lösenord"
@@ -6667,6 +6627,10 @@ msgstr "Temastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Det finns inte tillräckligt med ledigt utrymme för uppdateringen."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Den här säkerhetskopian är för stor för webbläsarens lagring. Inget har ändrats."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7066,6 +7030,7 @@ msgid "Use /{0}"
 msgstr "Använd /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Använd ett namn utan mellanslag eller kommatecken"
 
@@ -7088,11 +7053,6 @@ msgstr "Använd en mindre formatmall. Den här får inte plats i webbläsarens l
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Använd minst {PASSWORD_MIN_LENGTH} tecken."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Använd bara latinska tecken i lösenordet"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
