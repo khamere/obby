@@ -46,7 +46,7 @@ export const IgnoreListField: React.FC<SettingComponentProps> = ({
     onChange(ignoreList.filter((p) => p !== pattern));
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleAddPattern();
@@ -65,7 +65,7 @@ export const IgnoreListField: React.FC<SettingComponentProps> = ({
           <TextInput
             value={newPattern}
             onChange={handleInputChange}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             disabled={disabled}
             placeholder={t`nick!user@host (e.g., spam*!*@*, *!*@badhost.com)`}
             className={`flex-1 rounded border px-3 py-2 text-discord-text-normal placeholder-discord-text-muted focus:outline-none disabled:opacity-50 ${

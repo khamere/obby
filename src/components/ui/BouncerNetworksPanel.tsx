@@ -1,3 +1,5 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -32,11 +34,15 @@ type Mode =
 
 const STATE_COPY: Record<
   string,
-  { label: string; dotClass: string; pulse?: boolean }
+  { label: MessageDescriptor; dotClass: string; pulse?: boolean }
 > = {
-  connected: { label: "Connected", dotClass: "bg-green-400" },
-  connecting: { label: "Connecting…", dotClass: "bg-yellow-400", pulse: true },
-  disconnected: { label: "Disconnected", dotClass: "bg-discord-text-muted" },
+  connected: { label: msg`Connected`, dotClass: "bg-green-400" },
+  connecting: {
+    label: msg`Connecting…`,
+    dotClass: "bg-yellow-400",
+    pulse: true,
+  },
+  disconnected: { label: msg`Disconnected`, dotClass: "bg-discord-text-muted" },
 };
 
 // Must mirror CHANNEL_NAMESPACE in src/store/index.ts. The bouncerConnectNetwork
@@ -56,7 +62,7 @@ function rankNetwork(n: BouncerNetwork): number {
 const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
   bouncerServerId,
 }) => {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const bouncer = useStore((s) => s.bouncers[bouncerServerId]);
   const server = useStore((s) =>
     s.servers.find((srv) => srv.id === bouncerServerId),
@@ -248,10 +254,10 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
               {networks.length === 0 ? (
                 <Trans>No upstream networks yet.</Trans>
               ) : (
-                <Trans>
-                  {networks.length} network
-                  {networks.length === 1 ? "" : "s"} — pick one to join
-                </Trans>
+                plural(networks.length, {
+                  one: "# network — pick one to join",
+                  other: "# networks — pick one to join",
+                })
               )}
             </p>
           )}
@@ -342,7 +348,7 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
                         <span
                           className={`w-3 h-3 rounded-full ${visual.dotClass}`}
                           role="img"
-                          aria-label={visual.label}
+                          aria-label={i18n._(visual.label)}
                         />
                         {visual.pulse && (
                           <span
@@ -356,7 +362,7 @@ const BouncerNetworksPanelFor: React.FC<BouncerNetworksPanelProps> = ({
                             {net.attributes.name || net.netid}
                           </span>
                           <span className="text-xs text-discord-text-muted">
-                            {visual.label}
+                            {i18n._(visual.label)}
                           </span>
                         </div>
                         <div className="text-xs text-discord-text-muted break-words">

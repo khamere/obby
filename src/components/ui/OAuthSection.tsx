@@ -1,3 +1,4 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useState } from "react";
 import { beginOauthLogin, OAUTH_PRESETS } from "../../lib/oauth";
@@ -39,6 +40,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
   onChange,
   locked,
 }) => {
+  const { t, i18n } = useLingui();
   // In locked mode OAuth is implicit (always enabled) and the user can't
   // toggle it off. In editable mode the checkbox controls visibility of
   // the provider fields.
@@ -162,11 +164,11 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
   const handleSignIn = async () => {
     setSignInError(null);
     if (!issuer.trim()) {
-      setSignInError("Issuer URL is required.");
+      setSignInError(t`Issuer URL is required.`);
       return;
     }
     if (!clientId.trim()) {
-      setSignInError("Client ID is required.");
+      setSignInError(t`Client ID is required.`);
       return;
     }
     setSigningIn(true);
@@ -211,15 +213,17 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
     });
   };
 
+  const redirectDefault = `${window.location.origin}/oauth/callback`;
+
   const tokenStatus = (() => {
-    if (!accessToken) return "Not signed in";
+    if (!accessToken) return t`Not signed in`;
     if (tokenExpiresAt) {
       const remaining = tokenExpiresAt - Math.floor(Date.now() / 1000);
-      if (remaining <= 0) return "Signed in (token expired)";
+      if (remaining <= 0) return t`Signed in (token expired)`;
       const mins = Math.floor(remaining / 60);
-      return `Signed in (token expires in ~${mins}m)`;
+      return t`Signed in (token expires in ~${mins}m)`;
     }
-    return "Signed in";
+    return t`Signed in`;
   })();
 
   // ---- Locked-mode render: provider settings are baked in, just show
@@ -228,10 +232,10 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
     return (
       <div className="mb-4 border-t border-discord-dark-300 pt-4">
         <h3 className="text-discord-text-normal text-lg font-semibold mb-1">
-          Sign in with {locked.providerLabel}
+          <Trans>Sign in with {locked.providerLabel}</Trans>
         </h3>
         <p className="text-discord-text-muted text-xs mb-3">
-          Configured by your network administrator.
+          <Trans>Configured by your network administrator.</Trans>
         </p>
         <div className="mb-3 text-xs text-discord-text-muted">
           {tokenStatus}
@@ -251,10 +255,10 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
             }`}
           >
             {signingIn
-              ? "Signing in..."
+              ? t`Signing in…`
               : accessToken
-                ? `Re-sign in with ${locked.providerLabel}`
-                : `Sign in with ${locked.providerLabel}`}
+                ? t`Re-sign in with ${locked.providerLabel}`
+                : t`Sign in with ${locked.providerLabel}`}
           </button>
           {accessToken && (
             <button
@@ -262,7 +266,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
               onClick={handleSignOut}
               className="px-3 py-1 text-sm rounded font-medium bg-discord-surface-hover text-discord-text-soft hover:bg-discord-text-faint"
             >
-              Sign out
+              <Trans>Sign out</Trans>
             </button>
           )}
         </div>
@@ -274,7 +278,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
   return (
     <div className="mb-4 border-t border-discord-dark-300 pt-4">
       <h3 className="text-discord-text-normal text-lg font-semibold mb-3">
-        OAuth2 / OIDC sign-in
+        <Trans>OAuth2 / OIDC sign-in</Trans>
       </h3>
 
       <div className="mb-3 flex items-center space-x-2">
@@ -292,7 +296,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
           htmlFor="oauthEnabled"
           className="text-discord-text-muted text-sm"
         >
-          Use OAuth2 to sign in (SASL IRCV3BEARER)
+          <Trans>Use OAuth2 to sign in (SASL IRCV3BEARER)</Trans>
         </label>
       </div>
 
@@ -300,7 +304,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
         <>
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Provider preset
+              <Trans>Provider preset</Trans>
             </label>
             <select
               value={presetId}
@@ -315,14 +319,14 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
             </select>
             {preset.hint && (
               <p className="text-discord-text-muted text-xs mt-1">
-                {preset.hint}
+                {i18n._(preset.hint)}
               </p>
             )}
           </div>
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Display name
+              <Trans>Display name</Trans>
             </label>
             <TextInput
               value={providerLabel}
@@ -337,7 +341,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Issuer URL
+              <Trans>Issuer URL</Trans>
             </label>
             <TextInput
               value={issuer}
@@ -352,7 +356,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Client ID
+              <Trans>Client ID</Trans>
             </label>
             <TextInput
               value={clientId}
@@ -367,7 +371,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Scopes (space-separated)
+              <Trans>Scopes (space-separated)</Trans>
             </label>
             <TextInput
               value={scopes}
@@ -382,7 +386,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Redirect URI override (optional)
+              <Trans>Redirect URI override (optional)</Trans>
             </label>
             <TextInput
               value={redirectUri}
@@ -390,18 +394,20 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
                 setRedirectUri(e.target.value);
                 emit({ redirectUri: e.target.value });
               }}
-              placeholder={`${window.location.origin}/oauth/callback`}
+              placeholder={redirectDefault}
               className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
             />
             <p className="text-discord-text-muted text-xs mt-1">
-              Default: <code>{`${window.location.origin}/oauth/callback`}</code>
-              . Register this in your IdP.
+              <Trans>
+                Default: <code>{redirectDefault}</code>. Register this in your
+                IdP.
+              </Trans>
             </p>
           </div>
 
           <div className="mb-3">
             <label className="block text-discord-text-muted text-sm font-medium mb-1">
-              Token type
+              <Trans>Token type</Trans>
             </label>
             <select
               value={tokenKind}
@@ -413,12 +419,10 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
               className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
             >
               <option value="jwt">
-                JWT — server validates locally (Logto / Auth0 / Keycloak /
-                Google id_token)
+                {t`JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)`}
               </option>
               <option value="opaque">
-                Opaque — server hits userinfo endpoint (GitHub / Discord /
-                Slack)
+                {t`Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)`}
               </option>
             </select>
           </div>
@@ -426,7 +430,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
           {tokenKind === "opaque" && (
             <div className="mb-3">
               <label className="block text-discord-text-muted text-sm font-medium mb-1">
-                Server provider name
+                <Trans>Server provider name</Trans>
               </label>
               <TextInput
                 value={serverProvider}
@@ -438,9 +442,10 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
                 className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
               />
               <p className="text-discord-text-muted text-xs mt-1">
-                Must match the <code>oauth-provider "name"</code> block on the
-                IRC server (obbyircd's <code>userinfo-url</code>
-                config).
+                <Trans>
+                  Must match the <code>oauth-provider "name"</code> block on the
+                  IRC server (obbyircd's <code>userinfo-url</code> config).
+                </Trans>
               </p>
             </div>
           )}
@@ -465,10 +470,10 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
               }`}
             >
               {signingIn
-                ? "Signing in..."
+                ? t`Signing in…`
                 : accessToken
-                  ? `Re-sign in with ${providerLabel || "OAuth"}`
-                  : `Sign in with ${providerLabel || "OAuth"}`}
+                  ? t`Re-sign in with ${providerLabel || "OAuth"}`
+                  : t`Sign in with ${providerLabel || "OAuth"}`}
             </button>
             {accessToken && (
               <button
@@ -476,7 +481,7 @@ export const OAuthSection: React.FC<OAuthSectionProps> = ({
                 onClick={handleSignOut}
                 className="px-3 py-1 text-sm rounded font-medium bg-discord-surface-hover text-discord-text-soft hover:bg-discord-text-faint"
               >
-                Sign out
+                <Trans>Sign out</Trans>
               </button>
             )}
           </div>

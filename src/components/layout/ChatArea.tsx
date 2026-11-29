@@ -1324,11 +1324,12 @@ export const ChatArea: React.FC<{
       selectedPrivateChat?.isOnline === false &&
       selectedServerId
     ) {
+      const nick = selectedPrivateChat.username;
       useStore.getState().addGlobalNotification({
         type: "warn",
         command: "PRIVMSG",
         code: "ERR_OFFLINE",
-        message: `${selectedPrivateChat.username} is offline. Your message was not sent.`,
+        message: t`${nick} is offline. Your message was not sent.`,
         target: selectedPrivateChat.username,
         serverId: selectedServerId,
       });

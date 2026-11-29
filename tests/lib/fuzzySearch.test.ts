@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fuzzyMatch } from "../../src/lib/fuzzySearch";
+import { fuzzyMatch, wordsAcrossScore } from "../../src/lib/fuzzySearch";
 
 describe("fuzzyMatch", () => {
   it("ranks exact, prefix, word start and word pieces on one scale", () => {
@@ -30,5 +30,22 @@ describe("fuzzyMatch", () => {
   it("treats camel humps and separators as word starts", () => {
     expect(fuzzyMatch("nc", "nickChange").matches).toBe(true);
     expect(fuzzyMatch("snm", "void_snm").score).toBeGreaterThanOrEqual(70);
+  });
+});
+
+describe("wordsAcrossScore", () => {
+  it("matches the words of a query in separate texts", () => {
+    expect(wordsAcrossScore("raw log", ["Network log", "raw", "debug"])).toBe(
+      70,
+    );
+  });
+
+  it("needs every word to start a word somewhere", () => {
+    expect(wordsAcrossScore("raw blog", ["Network log", "raw"])).toBe(0);
+    expect(wordsAcrossScore("aw log", ["Network log", "raw"])).toBe(0);
+  });
+
+  it("leaves a single word to fuzzyMatch", () => {
+    expect(wordsAcrossScore("raw", ["raw"])).toBe(0);
   });
 });

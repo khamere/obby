@@ -150,6 +150,50 @@ describe("SettingsPage", () => {
     });
   });
 
+  it("draws the language picker once, where search lands", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+    );
+    const rows = container.querySelectorAll(
+      '[id="setting-preferences.language"]',
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelector("select")).toBeTruthy();
+  });
+
+  it("names each account row as settings search names it", () => {
+    const { container } = render(
+      <SettingsPage page={{ kind: "settings", section: "account" }} />,
+    );
+    const rows = settingsRegistry
+      .getByCategory("account")
+      .filter((setting) => !setting.hidden);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const setting of rows) {
+      const row = container.querySelector(`[id="setting-${setting.id}"]`);
+      expect(row?.querySelector("span")?.textContent).toBe(
+        i18n._(setting.title),
+      );
+    }
+  });
+
+  it("translates every group heading on the preferences page", () => {
+    i18n.load("de", deMessages);
+    i18n.activate("de");
+    try {
+      render(
+        <SettingsPage page={{ kind: "settings", section: "preferences" }} />,
+      );
+      for (const heading of ["Custom CSS", "Bridged users", "File uploads"]) {
+        expect(screen.queryByText(heading)).toBeNull();
+      }
+      expect(screen.getByText("Gebridgte Benutzer")).toBeTruthy();
+      expect(screen.getByText("Datei-Uploads")).toBeTruthy();
+    } finally {
+      i18n.activate("en");
+    }
+  });
+
   it("shows the single line fallback on when no value is stored", () => {
     render(
       <SettingsPage page={{ kind: "settings", section: "preferences" }} />,

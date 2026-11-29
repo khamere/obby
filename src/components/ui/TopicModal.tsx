@@ -70,7 +70,9 @@ export const TopicModal: React.FC<TopicModalProps> = ({
               {channel.topic ? (
                 renderTopic(channel.topic, "topic-", { format: formatTopics })
               ) : (
-                <span className="italic">No topic set</span>
+                <span className="italic">
+                  <Trans>No topic set</Trans>
+                </span>
               )}
             </section>
           </EnhancedLinkWrapper>

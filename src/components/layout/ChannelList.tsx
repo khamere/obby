@@ -509,7 +509,7 @@ export const ChannelList: React.FC = () => {
         >
           <span className="flex flex-col min-w-0 flex-1">
             <span className="font-bold text-discord-text-strong truncate">
-              {selectedServer?.networkName || selectedServer?.name || "Home"}
+              {selectedServer?.networkName || selectedServer?.name || t`Home`}
             </span>
             {(upstreamSubtitle ||
               (selectedServer?.networkName &&
@@ -723,7 +723,7 @@ export const ChannelList: React.FC = () => {
       <UpdateLine />
       <UserPanel
         serverId={selectedServerId}
-        username={currentUser?.username || "User"}
+        username={currentUser?.username || t`User`}
         avatarUrl={
           canShowAvatarUrl(
             currentUser?.metadata?.avatar?.value,

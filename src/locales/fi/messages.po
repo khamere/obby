@@ -60,6 +60,11 @@ msgstr "{0, plural, one {# kohta} other {# kohtaa}}"
 msgid "{0, plural, one {# key} other {# keys}}"
 msgstr "{0, plural, one {# avain} other {# avaimia}}"
 
+#. placeholder {0}: networks.length
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "{0, plural, one {# network — pick one to join} other {# networks — pick one to join}}"
+msgstr "{0, plural, one {# verkko — valitse liityttävä verkko} other {# verkkoa — valitse liityttävä verkko}}"
+
 #. placeholder {0}: countableSteps(w.steps)
 #. placeholder {0}: countableSteps(workflow.steps)
 #: src/components/ui/BotToolsCard.tsx
@@ -87,12 +92,6 @@ msgstr "{0} on kutsunut sinut pelaamaan."
 #: src/components/layout/ProfilePane.tsx
 msgid "{0} idle"
 msgstr "{0} joutilaana"
-
-#. placeholder {0}: networks.length
-#. placeholder {1}: networks.length === 1 ? "" : "s"
-#: src/components/ui/BouncerNetworksPanel.tsx
-msgid "{0} network{1} — pick one to join"
-msgstr "{0} verkko{1} — valitse yksi liittyäksesi"
 
 #. placeholder {0}: rules.rules.length
 #. placeholder {1}: rules.skipped
@@ -213,6 +212,10 @@ msgstr "{nick} ei vastannut salauspyyntöön."
 msgid "{nick} ended encryption."
 msgstr "{nick} lopetti salauksen."
 
+#: src/components/layout/ChatArea.tsx
+msgid "{nick} is offline. Your message was not sent."
+msgstr "{nick} ei ole paikalla. Viestiäsi ei lähetetty."
+
 #: src/store/handlers/e2ee.ts
 msgid "{nick} is sending encrypted messages this device cannot decrypt. Start encryption again to read them."
 msgstr "{nick} lähettää salattuja viestejä, joita tämä laite ei voi purkaa. Aloita salaus uudelleen lukeaksesi ne."
@@ -323,6 +326,22 @@ msgstr "*kanava*"
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*spam*"
 msgstr "*spam*"
+
+#: src/lib/namedModeRegistry.ts
+msgid "/INVITE is not accepted for this channel."
+msgstr "/INVITE-komentoa ei hyväksytä tällä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KICK is disabled in the channel."
+msgstr "/KICK on poistettu käytöstä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/KNOCK is not accepted on this channel."
+msgstr "/KNOCK-komentoa ei hyväksytä tällä kanavalla."
+
+#: src/lib/namedModeRegistry.ts
+msgid "/NOTICE to the channel is rejected."
+msgstr "/NOTICE-viestit kanavalle hylätään."
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "#channel (optional)"
@@ -491,6 +510,10 @@ msgstr "Hyväksy uusi avain"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Access control"
 msgstr "Käyttöoikeudet"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Access Control"
+msgstr "Pääsynhallinta"
 
 #: src/lib/mediaDevices.ts
 msgid "Access was denied. Allow camera and microphone access in your browser or system settings, then try again."
@@ -815,6 +838,10 @@ msgstr "Android hylkäsi päivityksen, koska sen on allekirjoittanut joku muu. A
 msgid "Anonymous Analytics:"
 msgstr "Anonyymi analytiikka:"
 
+#: src/lib/oauth.ts
+msgid "Any IdP that publishes /.well-known/openid-configuration and issues JWT access tokens."
+msgstr "Mikä tahansa IdP, joka julkaisee /.well-known/openid-configuration-tiedoston ja myöntää JWT-käyttötunnisteita."
+
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "App"
 msgstr "Sovellus"
@@ -1076,6 +1103,10 @@ msgstr "Poista ennen kuvan lähettämistä EXIF-, GPS-, kamera-, kommentti- ja k
 msgid "Biometric / security key"
 msgstr "Biometrinen tunniste / turva-avain"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Block Color Codes"
+msgstr "Estä värikoodit"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block color codes (+c)"
 msgstr "Estä värikoodit (+c)"
@@ -1083,6 +1114,10 @@ msgstr "Estä värikoodit (+c)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block CTCP commands in the channel"
 msgstr "Estä CTCP-komennot kanavalla"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Block CTCPs"
+msgstr "Estä CTCP:t"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block kicks."
@@ -1147,6 +1182,10 @@ msgstr "Bouncer: {networkName}"
 msgid "Bridge rules"
 msgstr "Siltasäännöt"
 
+#: src/components/pages/SettingsPage.tsx
+msgid "Bridged users"
+msgstr "Sillatut käyttäjät"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1168,6 +1207,10 @@ msgstr "Selain ei tue WebAuthnia"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Browsers only reveal your speakers once you have allowed access to a microphone or camera. Nothing is recorded."
 msgstr "Selaimet paljastavat kaiuttimesi vasta, kun olet sallinut mikrofonin tai kameran käytön. Mitään ei tallenneta."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed."
+msgstr "Valmis tulvasuojaprofiili. Käytä jotakin näistä: very-strict, strict, normal, relaxed, very-relaxed."
 
 #. placeholder {0}: plugin.author
 #: src/components/ui/PluginsScreen.tsx
@@ -1320,6 +1363,10 @@ msgstr "Kanavan avatarin esikatselu"
 msgid "Channel behavior"
 msgstr "Kanavan toiminta"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Behavior"
+msgstr "Kanavan toiminta"
+
 #: src/components/layout/BotPane.tsx
 msgid "Channel bot, only in joined channels"
 msgstr "Kanavabotti, vain liittyneillä kanavilla"
@@ -1333,6 +1380,10 @@ msgstr "Kanavan puolioperaattori"
 msgid "Channel has been renamed from {oldName} to {newName} by {user}{0}"
 msgstr "Kanava on nimetty uudelleen nimestä {oldName} nimeen {newName} käyttäjän {user} toimesta{0}"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel History"
+msgstr "Kanavan historia"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel history (+H)"
 msgstr "Kanavan historia (+H)"
@@ -1340,6 +1391,10 @@ msgstr "Kanavan historia (+H)"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Channel Information"
 msgstr "Kanavan tiedot"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel is marked as private."
+msgstr "Kanava on merkitty yksityiseksi."
 
 #: src/components/ui/ChannelKeyModal.tsx
 #: src/components/ui/ChannelKeyModal.tsx
@@ -1349,6 +1404,10 @@ msgstr "Kanavan avain"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel key (+k)"
 msgstr "Kanavan avain (+k)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Link"
+msgstr "Kanavan uudelleenohjaus"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel link (+L)"
@@ -1374,8 +1433,16 @@ msgstr "Kanavan operaattori"
 msgid "Channel Owner"
 msgstr "Kanavan omistaja"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Channel persists when empty (settable by IRC operators only)."
+msgstr "Kanava säilyy tyhjänäkin (vain IRC-operaattorit voivat asettaa)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Channel properties"
+msgstr "Kanavan ominaisuudet"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Channel Properties"
 msgstr "Kanavan ominaisuudet"
 
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1531,6 +1598,10 @@ msgstr "Valitse kamerasi ja esikatsele, mitä se näkee"
 msgid "Choose your microphone and preview its input level"
 msgstr "Valitse mikrofonisi ja esikatsele sen äänitasoa"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Clean exit when you close the app: you part every channel and the server forgets your session immediately."
+msgstr "Siisti poistuminen, kun suljet sovelluksen: poistut jokaiselta kanavalta ja palvelin unohtaa istuntosi heti."
+
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/RawLogPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
@@ -1589,6 +1660,22 @@ msgstr "asiakas"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Client"
 msgstr "Asiakasohjelma"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID"
+msgstr "Asiakastunnus"
+
+#: src/lib/oauth.ts
+msgid "Client ID from console.cloud.google.com -> APIs & Services -> Credentials. Server side: jwks-file from https://www.googleapis.com/oauth2/v3/certs."
+msgstr "Asiakastunnus osoitteesta console.cloud.google.com -> APIs & Services -> Credentials. Palvelimella: jwks-file osoitteesta https://www.googleapis.com/oauth2/v3/certs."
+
+#: src/lib/oauth.ts
+msgid "Client ID from github.com/settings/developers. Opaque tokens; server needs an oauth-provider with userinfo-url \"https://api.github.com/user\"."
+msgstr "Asiakastunnus osoitteesta github.com/settings/developers. Läpinäkymättömät tunnisteet; palvelin tarvitsee oauth-provider-lohkon, jossa userinfo-url \"https://api.github.com/user\"."
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Client ID is required."
+msgstr "Asiakastunnus vaaditaan."
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Client limit (+l)"
@@ -1742,6 +1829,10 @@ msgstr "Määritä"
 msgid "Configure notification sounds and highlights"
 msgstr "Määritä ilmoitusäänet ja korostukset"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Configured by your network administrator."
+msgstr "Verkon ylläpitäjän määrittämä."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Confirm authenticator app"
 msgstr "Vahvista todennussovellus"
@@ -1786,6 +1877,14 @@ msgstr "Yhdistä palvelimeen hallitaksesi operaattoriasetuksia."
 msgid "Connect to the server to list its channels."
 msgstr "Yhdistä palvelimeen nähdäksesi sen kanavat."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Connect to this server to change persistence."
+msgstr "Yhdistä tähän palvelimeen muuttaaksesi säilytystä."
+
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Connected"
+msgstr "Yhdistetty"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Connected as a guest"
 msgstr "Yhdistetty vieraana"
@@ -1806,6 +1905,8 @@ msgid "Connecting..."
 msgstr "Yhdistetään..."
 
 #: src/components/layout/VoiceChannelView.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Connecting…"
 msgstr "Yhdistetään…"
 
@@ -1838,6 +1939,10 @@ msgstr "Yhteystiedot"
 msgid "Content filtering"
 msgstr "Sisällönsuodatus"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Content Filtering"
+msgstr "Sisällön suodatus"
+
 #: src/components/ui/LinkSecurityWarningModal.tsx
 msgid "Continue Anyway"
 msgstr "Jatka silti"
@@ -1864,6 +1969,9 @@ msgstr "Kopioitu"
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
+#: src/lib/ircUtils.tsx
 msgid "Copy"
 msgstr "Kopioi"
 
@@ -2053,9 +2161,21 @@ msgstr "Luotu ennen (min sitten)"
 msgid "Creating…"
 msgstr "Luodaan…"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Current"
+msgstr "Nykyinen"
+
 #: src/components/ui/AvatarUpload.tsx
 msgid "Current avatar"
 msgstr "Nykyinen avatar"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently off"
+msgstr "Nyt pois"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Currently on"
+msgstr "Nyt päällä"
 
 #: src/components/ui/settings/AccentColorField.tsx
 msgid "Custom accent colour"
@@ -2065,6 +2185,7 @@ msgstr "Mukautettu korostusväri"
 msgid "Custom chat font name"
 msgstr "Mukautetun keskustelufontin nimi"
 
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Custom CSS"
 msgstr "Oma CSS"
@@ -2157,6 +2278,14 @@ msgstr "Oletusviesti poissaoloilmoitukselle"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default Nickname"
 msgstr "Oletusnimimerkki"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Default: <0>{redirectDefault}</0>. Register this in your IdP."
+msgstr "Oletus: <0>{redirectDefault}</0>. Rekisteröi tämä IdP:ssäsi."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Delay Joins"
+msgstr "Viivästä liittymiset"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Delay joins (+D)"
@@ -2325,6 +2454,10 @@ msgstr "Katkaise yhteys: {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Katkaistaanko yhteys soju-bounceriin?"
 
+#: src/components/ui/BouncerNetworksPanel.tsx
+msgid "Disconnected"
+msgstr "Ei yhteyttä"
+
 #. placeholder {0}: server.name
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Disconnected from {0} on the bouncer"
@@ -2358,6 +2491,7 @@ msgid "Display all server events in chat"
 msgstr "Näytä kaikki palvelintapahtumat chatissa"
 
 #: src/components/pages/ChannelSettingsPage.tsx
+#: src/components/ui/OAuthSection.tsx
 msgid "Display name"
 msgstr "Näyttönimi"
 
@@ -2439,6 +2573,10 @@ msgstr "Valitse vetämällä, mitä tallennetaan. Peru Escape-näppäimellä."
 #: src/components/layout/ChannelList.tsx
 msgid "Drag to move"
 msgstr "Vedä siirtääksesi"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Drop CTCP messages other than ACTION (/me) sent to the channel."
+msgstr "Hylkää kanavalle lähetetyt CTCP-viestit paitsi ACTION (/me)."
 
 #: src/components/layout/ChatArea.tsx
 msgid "Drop files to attach"
@@ -2868,6 +3006,7 @@ msgstr "epäonnistui"
 
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
+#: src/components/ui/MiniMediaPlayer.tsx
 msgid "Failed to load audio"
 msgstr "Äänen lataaminen epäonnistui"
 
@@ -2904,6 +3043,10 @@ msgstr "Tiedostoa ei lähetetty: salaus lakkasi toimimasta. Aloita salaus uudell
 msgid "File not uploaded: the encryption key changed. Review the new key, or end encryption to upload unencrypted."
 msgstr "Tiedostoa ei lähetetty: salausavain vaihtui. Tarkista uusi avain, tai lopeta salaus ja lähetä salaamattomana."
 
+#: src/components/pages/SettingsPage.tsx
+msgid "File uploads"
+msgstr "Tiedostojen lähetys"
+
 #: src/components/message/MediaPreview.tsx
 msgid "Filehost image"
 msgstr "Tiedostopalvelimen kuva"
@@ -2921,6 +3064,10 @@ msgstr "files.example.com tai liitetty linkki"
 #: src/components/chat/CommandArgHint.tsx
 msgid "Fill in {0}"
 msgstr "Täytä {0}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Filter Bad Words"
+msgstr "Suodata kirosanat"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Filter bad words (+G)"
@@ -2959,6 +3106,10 @@ msgstr "Ensimmäinen lähetettävä viesti"
 msgid "Flood parameters (+f)"
 msgstr "Tulvaparametrit (+f)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Profile"
+msgstr "Tulvasuojaprofiili"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood profile (+F)"
 msgstr "Tulvaprofiili (+F)"
@@ -2970,6 +3121,11 @@ msgstr "Tulvasuojausprofiili (+F)"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Flood protection"
 msgstr "Tulvasuojaus"
+
+#: src/lib/namedModeRegistry.ts
+#: src/lib/namedModeRegistry.ts
+msgid "Flood Protection"
+msgstr "Tulvasuoja"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Flood protection settings"
@@ -3038,6 +3194,10 @@ msgstr "Muotoile kanavien aiheet"
 #: src/components/ui/InputToolbar.tsx
 msgid "Format text"
 msgstr "Muotoile tekstiä"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Forward users to this channel if they can't join (e.g. due to ban/limit/key)."
+msgstr "Ohjaa käyttäjät tälle kanavalle, jos he eivät pääse liittymään (esim. porttikiellon, rajan tai avaimen vuoksi)."
 
 #: src/components/message/WhisperMessage.tsx
 #: src/components/message/WhisperMessage.tsx
@@ -3136,6 +3296,10 @@ msgstr "Piilota värit"
 msgid "Hide comments"
 msgstr "Piilota kommentit"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Hide joins until the user speaks. Useful in busy channels to suppress noise."
+msgstr "Piilota liittymiset, kunnes käyttäjä puhuu. Hyödyllinen vilkkailla kanavilla melun vähentämiseen."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Hide the channel from LIST and NAMES."
 msgstr "Piilota kanava LIST- ja NAMES-listoista."
@@ -3156,6 +3320,7 @@ msgstr "Historia"
 msgid "History disk limit"
 msgstr "Historian levytilaraja"
 
+#: src/components/layout/ChannelList.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
@@ -3282,6 +3447,10 @@ msgstr "Tiedot:"
 msgid "Information regarding who invoked this command is provided by the bot and the sender cannot be verified by the server."
 msgstr "Tiedot siitä, kuka kutsui tämän komennon, tulevat botilta, eikä palvelin voi vahvistaa lähettäjää."
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
+msgstr "Käyttää verkon ylläpitäjien asetusta. Useimmat verkot pitävät sinut oletuksena paikalla."
+
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3372,6 +3541,10 @@ msgstr "IRC OP"
 msgid "IRC Operator"
 msgstr "IRC-operaattori"
 
+#: src/lib/namedModeRegistry.ts
+msgid "IRC Operator Only"
+msgstr "Vain IRC-operaattorit"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "IRC operator only (+O)"
 msgstr "Vain IRC-operaattorit (+O)"
@@ -3388,6 +3561,22 @@ msgstr "IRC-palvelimet:"
 #: src/store/handlers/users.ts
 msgid "is now known as **{newNick}**"
 msgstr "on nyt tunnettu nimellä **{newNick}**"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<host>/realms/<realm>"
+msgstr "Myöntäjä on https://<host>/realms/<realm>"
+
+#: src/lib/oauth.ts
+msgid "Issuer is https://<your-tenant>.us.auth0.com/"
+msgstr "Myöntäjä on https://<your-tenant>.us.auth0.com/"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL"
+msgstr "Myöntäjän URL"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Issuer URL is required."
+msgstr "Myöntäjän URL vaaditaan."
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
@@ -3469,6 +3658,10 @@ msgstr "Siirry viestiin"
 msgid "Jump to the oldest one"
 msgstr "Siirry vanhimpaan"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "JWT — server validates locally (Logto / Auth0 / Keycloak / Google id_token)"
+msgstr "JWT — palvelin tarkistaa paikallisesti (Logto / Auth0 / Keycloak / Google id_token)"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Keep chat history on this device"
 msgstr "Säilytä keskusteluhistoria tällä laitteella"
@@ -3515,6 +3708,7 @@ msgid "Kill User"
 msgstr "Katkaise yhteys"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Kieli"
 
@@ -3555,6 +3749,10 @@ msgstr "Poistu kanavalta"
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Leave channel blank for a generic network invite. Description is just for your records — visible only to you in this list."
 msgstr "Jätä kanava tyhjäksi yleistä verkkokutsua varten. Kuvaus on vain omaa kirjanpitoasi varten — näkyvissä vain sinulle tässä listassa."
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Leave on disconnect"
+msgstr "Poistu yhteyden katketessa"
 
 #: src/lib/eventGrouping.ts
 msgid "left"
@@ -3685,6 +3883,8 @@ msgstr "Ladataan WHOIS-tietoja..."
 #: src/components/layout/SearchPane.tsx
 #: src/components/pages/EmojiPacksPage.tsx
 #: src/components/pages/TwoFactorPage.tsx
+#: src/components/ui/LoadingSpinner.tsx
+#: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/settings/BridgeRulesField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/ThemeLinkField.tsx
@@ -3873,6 +4073,10 @@ msgstr "Jäsenet — {0}"
 #: src/components/layout/MemberList.tsx
 msgid "Members — {0} of {1}"
 msgstr "Jäsenet — {0}/{1}"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Members may not change their nickname while in the channel."
+msgstr "Jäsenet eivät voi vaihtaa nimimerkkiään kanavalla ollessaan."
 
 #: src/components/ui/InputToolbar.tsx
 msgid "Mention someone"
@@ -4071,6 +4275,10 @@ msgstr "Siirrä kansioon"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Multiline on Shift+Enter"
 msgstr "Monirivinen Shift+Enter-painikkeella"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Must match the <0>oauth-provider \"name\"</0> block on the IRC server (obbyircd's <1>userinfo-url</1> config)."
+msgstr "Täytyy vastata IRC-palvelimen lohkoa <0>oauth-provider \"name\"</0> (obbyircd:n asetus <1>userinfo-url</1>)."
 
 #: src/components/message/MediaPreview.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4322,6 +4530,10 @@ msgstr "Ei vielä kutsuja, lisää yksi yltä"
 msgid "No invitations yet, ask a channel operator to add one"
 msgstr "Ei vielä kutsuja, pyydä kanavan operaattoria lisäämään"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Invites"
+msgstr "Ei kutsuja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No invites (+V)"
 msgstr "Ei kutsuja (+V)"
@@ -4330,9 +4542,17 @@ msgstr "Ei kutsuja (+V)"
 msgid "No key"
 msgstr "Ei avainta"
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Kicks"
+msgstr "Ei potkuja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No kicks (+Q)"
 msgstr "Ei poistoja (+Q)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Knocks"
+msgstr "Ei KNOCK-komentoa"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No knocks (+K)"
@@ -4367,9 +4587,17 @@ msgstr "Viestejä ei löytynyt. Hae useammista keskusteluista tai muuta suodatti
 msgid "No microphone detected."
 msgstr "Mikrofonia ei havaittu."
 
+#: src/lib/namedModeRegistry.ts
+msgid "No Nick Changes"
+msgstr "Ei nimimerkin vaihtoja"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No nick changes (+N)"
 msgstr "Ei nimimerkin vaihtoja (+N)"
+
+#: src/lib/namedModeRegistry.ts
+msgid "No Notices"
+msgstr "Ei NOTICE-viestejä"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "No notices (+T)"
@@ -4423,6 +4651,7 @@ msgstr "Kaiutinta ei havaittu."
 msgid "No topic"
 msgstr "Ei aihetta"
 
+#: src/components/ui/TopicModal.tsx
 #: src/components/ui/TopicModal.tsx
 msgid "No topic set"
 msgstr "Aihetta ei ole asetettu"
@@ -4516,6 +4745,10 @@ msgstr "Ei lähetetty. Kirjoita komento yhdelle riville"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Ei lähetetty. Yhdistä uudelleen tai käytä keskustelua, jossa botti tarjoaa tämän komennon"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Not signed in"
+msgstr "Ei kirjautunut"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Note: Channel metadata requires operator (@) or higher permissions to modify. Changes will be visible to all users who support the METADATA specification."
 msgstr "Huomio: kanavan metatietojen muokkaaminen vaatii operaattorin (@) tai korkeamman oikeuden. Muutokset näkyvät kaikille käyttäjille, jotka tukevat METADATA-määritystä."
@@ -4548,6 +4781,10 @@ msgstr "OAuth-identiteetti"
 #: src/components/pages/pageSections.tsx
 msgid "OAuth2"
 msgstr "OAuth2"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "OAuth2 / OIDC sign-in"
+msgstr "Kirjautuminen OAuth2 / OIDC -palvelulla"
 
 #: src/components/PrivacyPolicy.tsx
 msgid "Obby"
@@ -4627,13 +4864,29 @@ msgstr "Kysyy kerran päivässä projektin julkaisusivulta, onko uudempaa versio
 msgid "Online"
 msgstr "Verkossa"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only clients connected with TLS/SSL may join."
+msgstr "Vain TLS/SSL-yhteydellä yhdistetyt asiakkaat voivat liittyä."
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Yhdistä vain valitsemiisi palvelimiin"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Only IRC operators may join (settable by IRC operators only)."
+msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat asettaa)."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only logged-in (registered) users may join."
+msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Vain suojatut WebSocket-yhteydet ovat tuettuja"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Only users on a registered nickname can send to the channel. Unregistered users can still join."
+msgstr "Vain rekisteröidyllä nimimerkillä olevat käyttäjät voivat kirjoittaa kanavalle. Rekisteröimättömät voivat silti liittyä."
 
 #: src/store/handlers/batches.ts
 msgid "Oops! The net split! ⚠️"
@@ -4642,6 +4895,10 @@ msgstr "Hups! Verkon jako! ⚠️"
 #: src/components/layout/ProfilePane.tsx
 msgid "Op"
 msgstr "Op"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Opaque — server hits userinfo endpoint (GitHub / Discord / Slack)"
+msgstr "Läpinäkymätön — palvelin kysyy userinfo-päätepisteeltä (GitHub / Discord / Slack)"
 
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Open"
@@ -4835,6 +5092,10 @@ msgstr "Liitä CSS tähän tai lataa .css-tiedosto"
 msgid "Paste rules JSON here or upload a .json file"
 msgstr "Liitä sääntöjen JSON tähän tai lataa .json-tiedosto"
 
+#: src/lib/oauth.ts
+msgid "Paste your tenant URL, e.g. https://my-tenant.logto.app/oidc"
+msgstr "Liitä tenanttisi URL, esim. https://my-tenant.logto.app/oidc"
+
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Paste your Zipline token"
 msgstr "Liitä Zipline-tunnuksesi"
@@ -4883,9 +5144,17 @@ msgstr "odottaa"
 msgid "People"
 msgstr "Ihmiset"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
+msgstr "Kanavakohtaiset tulvasuojasäännöt. Muoto: [N1c1[#action[Ntime]],...]:seconds. Käytä vanhan näkymän Määritä-painiketta, jos et ole varma."
+
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Permanent"
 msgstr "Pysyvä"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Permanent Channel"
+msgstr "Pysyvä kanava"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Permanent channel (+P)"
@@ -5007,7 +5276,7 @@ msgstr "Näytä palvelinilmoituksissa vastaukset, jotka perinteinen asiakasohjel
 
 #: src/components/pages/pageSections.tsx
 msgid "Preferences"
-msgstr "Asetukset"
+msgstr "Valinnat"
 
 #: src/components/ui/GlobalNotifications.tsx
 msgid "Press back again to exit"
@@ -5054,6 +5323,10 @@ msgstr "Tietosuojakäytäntö"
 msgid "Privacy warning:"
 msgstr "Yksityisyysvaroitus:"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Private Channel"
+msgstr "Yksityinen kanava"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Private channel (+p)"
 msgstr "Yksityinen kanava (+p)"
@@ -5075,6 +5348,10 @@ msgstr "Pronominit"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Protected topic (+t)"
 msgstr "Suojattu aihe (+t)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Provider preset"
+msgstr "Palveluntarjoajan pohja"
 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
@@ -5128,6 +5405,13 @@ msgstr "suoritti"
 #: src/components/layout/NetworkMenu.tsx
 msgid "Raw log"
 msgstr "Raakaloki"
+
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Re-sign in with {0}"
+msgstr "Kirjaudu uudelleen palvelulla {0}"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Reached the maximum recording length, so the recording stopped here."
@@ -5229,6 +5513,10 @@ msgstr "Yhdistetään uudelleen. Muokkaa yhteyttä, jos tämä jatkuu"
 msgid "Record Audio"
 msgstr "Nauhoita ääni"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day)."
+msgstr "Tallenna kanavan historia. Muoto: max-lines:max-time (esim. 100:1d tarkoittaa 100 riviä tai 1 päivää)."
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Record history as max-lines:max-minutes. Leave empty to disable."
 msgstr "Tallenna historia muodossa max-lines:max-minutes. Jätä tyhjäksi poistaaksesi käytöstä."
@@ -5261,6 +5549,10 @@ msgstr "Palautus epäonnistui: {0}"
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Punainen"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Redirect URI override (optional)"
+msgstr "Ohita uudelleenohjauksen URI (valinnainen)"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Reduce background noise on your microphone"
@@ -5301,6 +5593,14 @@ msgstr "Rekisteröidyt tunnisteet"
 msgid "Registered nick required (+M)"
 msgstr "Vaadi rekisteröity nimimerkki (+M)"
 
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Nicks Speak Only"
+msgstr "Vain rekisteröidyt nimimerkit puhuvat"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Registered Users Only"
+msgstr "Vain rekisteröityneet käyttäjät"
+
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Registered users only (+R)"
 msgstr "Vain rekisteröidyt käyttäjät (+R)"
@@ -5308,6 +5608,10 @@ msgstr "Vain rekisteröidyt käyttäjät (+R)"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Reject"
 msgstr "Hylkää"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Reject messages that contain mIRC color codes."
+msgstr "Hylkää viestit, joissa on mIRC-värikoodeja."
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "Rejoin"
@@ -5346,6 +5650,7 @@ msgstr "Jatka lataamalla uudelleen. Kopioi virheen tiedot, jos haluat ilmoittaa 
 #: src/components/ui/settings/ChatBackgroundField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
 #: src/components/ui/settings/CustomCssField.tsx
+#: src/components/ui/settings/CustomMentionsField.tsx
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Remove"
 msgstr "Poista"
@@ -5441,6 +5746,10 @@ msgstr "Korvaa ja lataa uudelleen"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Replace bad words with <censored>"
 msgstr "Korvaa kielletyt sanat tekstillä <censored>"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Replace configured bad words with <censored> in messages sent to the channel."
+msgstr "Korvaa määritetyt kirosanat merkinnällä <censored> kanavalle lähetetyissä viesteissä."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "Replace everything on this device?"
@@ -5629,6 +5938,10 @@ msgstr "Skannaa tämä QR-koodi todennussovelluksellasi ja vahvista sen näyttä
 msgid "Schedule meetups and remind the channel before they start."
 msgstr "Ajoita tapaamiset ja muistuta kanavaa ennen alkua."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Scopes (space-separated)"
+msgstr "Scopet (välilyönnillä erotettuina)"
+
 #: src/components/ui/BotToolsCard.tsx
 msgid "Scroll chat to this response"
 msgstr "Vieritä keskustelu tähän vastaukseen"
@@ -5729,6 +6042,10 @@ msgstr "Salainen (+s)"
 #: src/components/layout/ProfilePane.tsx
 msgid "Secure connection"
 msgstr "Suojattu yhteys"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Secure Connection Required"
+msgstr "Suojattu yhteys vaaditaan"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Secure connection required (+z)"
@@ -5940,6 +6257,14 @@ msgstr "Palvelimen salasana"
 msgid "Server Password (PASS)"
 msgstr "Palvelimen salasana (PASS)"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Server provider name"
+msgstr "Palveluntarjoajan nimi palvelimella"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Server rejected the request ({code})."
+msgstr "Palvelin hylkäsi pyynnön ({code})."
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Palvelin palautti virheellisen WebAuthn-haasteen."
@@ -5970,6 +6295,10 @@ msgstr "Palvelimet"
 #: src/components/layout/ProfilePane.tsx
 msgid "Session"
 msgstr "Istunto"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Session persistence"
+msgstr "Istunnon säilytys"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -6200,9 +6529,22 @@ msgstr "Näytetään viestien takana, tallennettu tähän selaimeen"
 msgid "Sidebar background"
 msgstr "Sivupalkin tausta"
 
+#. placeholder {0}: locked.providerLabel
+#. placeholder {0}: providerLabel || "OAuth"
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign in with {0}"
+msgstr "Kirjaudu palvelulla {0}"
+
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Sign in with the provider to link it to your account. Then you can log in with it on later connections (SASL OAUTHBEARER and IRCV3BEARER)."
 msgstr "Kirjaudu palveluntarjoajalla yhdistääksesi sen tiliisi. Sen jälkeen voit kirjautua sillä myöhemmillä yhteyksillä (SASL OAUTHBEARER ja IRCV3BEARER)."
+
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Sign out"
+msgstr "Kirjaudu ulos"
 
 #: src/components/layout/ConnectionStrip.tsx
 msgid "Sign-in failed, so you are chatting as a guest. Log in again or fix your password"
@@ -6212,14 +6554,35 @@ msgstr "Kirjautuminen epäonnistui, joten keskustelet vieraana. Kirjaudu uudelle
 msgid "Sign-in failed. Check the account name and password"
 msgstr "Kirjautuminen epäonnistui. Tarkista tilin nimi ja salasana"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in"
+msgstr "Kirjautunut"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expired)"
+msgstr "Kirjautunut (tunniste vanhentunut)"
+
+#: src/components/ui/OAuthSection.tsx
+msgid "Signed in (token expires in ~{mins}m)"
+msgstr "Kirjautunut (tunniste vanhenee ~{mins} min kuluttua)"
+
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
 msgid "Signed on"
 msgstr "Kirjautui sisään"
 
+#: src/components/ui/OAuthSection.tsx
+#: src/components/ui/OAuthSection.tsx
+msgid "Signing in…"
+msgstr "Kirjaudutaan…"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
 msgstr "Mykistää kaiken tällä palvelimella, myös maininnat ja yksityisviestit, ja piilottaa sen lukemattomien merkit."
+
+#: src/lib/namedModeRegistry.ts
+msgid "Silently strip color codes from messages instead of dropping them."
+msgstr "Poista värikoodit viesteistä hiljaa niiden hylkäämisen sijaan."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6338,6 +6701,14 @@ msgstr "Tilaviestit"
 msgid "Stay connected in the background"
 msgstr "Pysy yhteydessä taustalla"
 
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in channels"
+msgstr "Pysy kanavilla"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Stay in your channels even after you disconnect."
+msgstr "Pysy kanavillasi myös yhteyden katkettua."
+
 #: src/components/message/MediaPreview.tsx
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/MiniMediaPlayer.tsx
@@ -6391,6 +6762,10 @@ msgstr "Tiukka"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Tiukka – aggressiivisempi suojaus"
+
+#: src/lib/namedModeRegistry.ts
+msgid "Strip Color Codes"
+msgstr "Poista värikoodit"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Strip color codes (+S)"
@@ -6813,6 +7188,10 @@ msgstr "Näytä/piilota jäsenlista"
 msgid "Toggle Notifications"
 msgstr "Näytä/piilota ilmoitukset"
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Token type"
+msgstr "Tunnisteen tyyppi"
+
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "tool"
 msgstr "työkalu"
@@ -6967,6 +7346,10 @@ msgstr "Päivitä"
 msgid "Update available"
 msgstr "Päivitys saatavilla"
 
+#: src/components/ui/settings/UpdateCheckField.tsx
+msgid "Update checks are not available in this build."
+msgstr "Päivitysten tarkistus ei ole käytettävissä tässä versiossa."
+
 #: src/components/ui/UpdateModal.tsx
 msgid "Update failed. Please try again."
 msgstr "Päivitys epäonnistui. Yritä uudelleen."
@@ -7065,9 +7448,17 @@ msgstr "Käytä pienempää tyylitiedostoa. Tämä ei mahdu tämän selaimen tal
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Käytä vähintään {PASSWORD_MIN_LENGTH} merkkiä."
 
+#: src/components/ui/OAuthSection.tsx
+msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
+msgstr "Kirjaudu OAuth2:lla (SASL IRCV3BEARER)"
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Käytä kuvaa"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "Use server default"
+msgstr "Käytä palvelimen oletusta"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Use server password"
@@ -7104,6 +7495,10 @@ msgstr "Käytetään painikkeissa, valinnassa ja omissa korostuksissasi"
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Used while this network is selected"
 msgstr "Käytössä, kun tämä verkko on valittuna"
+
+#: src/components/layout/ChannelList.tsx
+msgid "User"
+msgstr "Käyttäjä"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "User Information"
@@ -7381,6 +7776,10 @@ msgstr "Millä läimäytetään (oletuksena iso taimen)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Mitä olet tekemässä"
+
+#: src/components/ui/PersistenceSettingsPanel.tsx
+msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
+msgstr "Kun yhteys katkeaa, pysyt kanavillasi haamuna, joten voit jatkaa siitä mihin jäit, kun yhdistät uudelleen samalla tilillä."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Which bot speaks for which network and how it wraps the name. From a shared link and/or your own JSON. Kept in this browser."

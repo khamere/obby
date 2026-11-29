@@ -95,6 +95,9 @@ const subcategoryLabel = (name: string): string => {
     Updates: t`Updates`,
     Devices: t`Devices`,
     "Audio Processing": t`Audio Processing`,
+    "Custom CSS": t`Custom CSS`,
+    "Bridged users": t`Bridged users`,
+    "File uploads": t`File uploads`,
   };
   return labels[name] ?? name;
 };
@@ -450,6 +453,7 @@ const SettingsContent: React.FC<
     <>
       <SettingGroup>
         <SettingRow
+          id="preferences.language"
           title={<Trans>Language</Trans>}
           control={
             <select
@@ -466,7 +470,11 @@ const SettingsContent: React.FC<
           }
         />
       </SettingGroup>
-      {renderRegistryGroups(settingsRegistry.getByCategory("preferences"))}
+      {renderRegistryGroups(
+        settingsRegistry
+          .getByCategory("preferences")
+          .filter((setting) => setting.id !== "preferences.language"),
+      )}
     </>
   );
 

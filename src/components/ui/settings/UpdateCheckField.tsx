@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import type React from "react";
 import { useState } from "react";
 import { useIsTouchInput } from "../../../hooks/useIsTouchInput";
+import { canCheckForReleases } from "../../../lib/releaseCheck";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import { useAppUpdate } from "../../../store/appUpdate";
 
@@ -15,6 +16,14 @@ export const UpdateCheckField: React.FC<SettingComponentProps> = ({
   const latest = useAppUpdate((s) => s.latest);
   const [result, setResult] = useState<Result>("idle");
   const isTouch = useIsTouchInput();
+
+  if (!canCheckForReleases()) {
+    return (
+      <span className="text-sm text-discord-text-muted">
+        <Trans>Update checks are not available in this build.</Trans>
+      </span>
+    );
+  }
 
   const handleCheck = async () => {
     await useAppUpdate.getState().check({ force: true });

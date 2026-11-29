@@ -15,6 +15,9 @@
 //       https://www.unrealircd.org/docs/Channel_anti-flood_settings
 //   - draft/named-modes spec table for the unprefixed standard names
 
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+
 export type NamedModeGroup =
   | "filtering" // color/CTCP/bad-words/strip etc.
   | "behavior" // delay-joins, nokick, no-knocks, ...
@@ -23,10 +26,10 @@ export type NamedModeGroup =
   | "flood"; // floodprot, floodprot-profile
 
 export interface NamedModeMeta {
-  /** Label shown to the user. Curated, not auto-derived. */
-  label: string;
+  /** Label shown to the user. Curated, not auto-derived. Hidden modes have none. */
+  label?: MessageDescriptor;
   /** One-line description, plain text. */
-  description: string;
+  description?: MessageDescriptor;
   /** Section the row should live under in the UI. */
   group: NamedModeGroup;
   /** For param modes: placeholder shown in the input. */
@@ -42,200 +45,143 @@ export interface NamedModeMeta {
  *  included for non-spec modes). */
 export const NAMED_MODE_META: Record<string, NamedModeMeta> = {
   // ---- Spec-table standard chanmodes covered by other tabs ----
-  ban: { label: "Ban", description: "", group: "access", hidden: true },
-  banex: {
-    label: "Ban Exception",
-    description: "",
-    group: "access",
-    hidden: true,
-  },
-  invex: {
-    label: "Invite Exception",
-    description: "",
-    group: "access",
-    hidden: true,
-  },
-  op: { label: "Op", description: "", group: "access", hidden: true },
-  voice: { label: "Voice", description: "", group: "access", hidden: true },
-  halfop: { label: "Halfop", description: "", group: "access", hidden: true },
-  owner: { label: "Owner", description: "", group: "access", hidden: true },
-  admin: { label: "Admin", description: "", group: "access", hidden: true },
-  inviteonly: {
-    label: "Invite-Only",
-    description: "",
-    group: "access",
-    hidden: true,
-  },
-  key: { label: "Key", description: "", group: "access", hidden: true },
-  limit: {
-    label: "User Limit",
-    description: "",
-    group: "properties",
-    hidden: true,
-  },
-  moderated: {
-    label: "Moderated",
-    description: "",
-    group: "properties",
-    hidden: true,
-  },
-  noextmsg: {
-    label: "No External Messages",
-    description: "",
-    group: "behavior",
-    hidden: true,
-  },
-  secret: {
-    label: "Secret",
-    description: "",
-    group: "properties",
-    hidden: true,
-  },
-  topiclock: {
-    label: "Protected Topic",
-    description: "",
-    group: "properties",
-    hidden: true,
-  },
+  ban: { group: "access", hidden: true },
+  banex: { group: "access", hidden: true },
+  invex: { group: "access", hidden: true },
+  op: { group: "access", hidden: true },
+  voice: { group: "access", hidden: true },
+  halfop: { group: "access", hidden: true },
+  owner: { group: "access", hidden: true },
+  admin: { group: "access", hidden: true },
+  inviteonly: { group: "access", hidden: true },
+  key: { group: "access", hidden: true },
+  limit: { group: "properties", hidden: true },
+  moderated: { group: "properties", hidden: true },
+  noextmsg: { group: "behavior", hidden: true },
+  secret: { group: "properties", hidden: true },
+  topiclock: { group: "properties", hidden: true },
 
   // ---- Spec-table modes shown in Advanced ----
   private: {
-    label: "Private Channel",
-    description: "Channel is marked as private.",
+    label: msg`Private Channel`,
+    description: msg`Channel is marked as private.`,
     group: "properties",
   },
   permanent: {
-    label: "Permanent Channel",
-    description:
-      "Channel persists when empty (settable by IRC operators only).",
+    label: msg`Permanent Channel`,
+    description: msg`Channel persists when empty (settable by IRC operators only).`,
     group: "properties",
   },
   regonly: {
-    label: "Registered Users Only",
-    description: "Only logged-in (registered) users may join.",
+    label: msg`Registered Users Only`,
+    description: msg`Only logged-in (registered) users may join.`,
     group: "access",
   },
   secureonly: {
-    label: "Secure Connection Required",
-    description: "Only clients connected with TLS/SSL may join.",
+    label: msg`Secure Connection Required`,
+    description: msg`Only clients connected with TLS/SSL may join.`,
     group: "access",
   },
   noctcp: {
-    label: "Block CTCPs",
-    description:
-      "Drop CTCP messages other than ACTION (/me) sent to the channel.",
+    label: msg`Block CTCPs`,
+    description: msg`Drop CTCP messages other than ACTION (/me) sent to the channel.`,
     group: "filtering",
   },
 
   // ---- Obby / UnrealIRCd-family chanmodes ----
   "obsidianirc/floodprot": {
-    label: "Flood Protection",
-    description:
-      "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure.",
+    label: msg`Flood Protection`,
+    description: msg`Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure.`,
     paramPlaceholder: "[10j#R30,5m]:30",
     group: "flood",
   },
   "obsidianirc/floodprot-profile": {
-    label: "Flood Profile",
-    description:
-      "Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed.",
+    label: msg`Flood Profile`,
+    description: msg`Built-in flood profile. Use one of: very-strict, strict, normal, relaxed, very-relaxed.`,
     paramPlaceholder: "normal",
     group: "flood",
   },
   "obsidianirc/nocolor": {
-    label: "Block Color Codes",
-    description: "Reject messages that contain mIRC color codes.",
+    label: msg`Block Color Codes`,
+    description: msg`Reject messages that contain mIRC color codes.`,
     group: "filtering",
   },
   "obsidianirc/stripcolor": {
-    label: "Strip Color Codes",
-    description:
-      "Silently strip color codes from messages instead of dropping them.",
+    label: msg`Strip Color Codes`,
+    description: msg`Silently strip color codes from messages instead of dropping them.`,
     group: "filtering",
   },
   "obsidianirc/censor": {
-    label: "Filter Bad Words",
-    description:
-      "Replace configured bad words with <censored> in messages sent to the channel.",
+    label: msg`Filter Bad Words`,
+    description: msg`Replace configured bad words with <censored> in messages sent to the channel.`,
     group: "filtering",
   },
 
   "obsidianirc/delayjoin": {
-    label: "Delay Joins",
-    description:
-      "Hide joins until the user speaks. Useful in busy channels to suppress noise.",
+    label: msg`Delay Joins`,
+    description: msg`Hide joins until the user speaks. Useful in busy channels to suppress noise.`,
     group: "behavior",
   },
   "obsidianirc/noknock": {
-    label: "No Knocks",
-    description: "/KNOCK is not accepted on this channel.",
+    label: msg`No Knocks`,
+    description: msg`/KNOCK is not accepted on this channel.`,
     group: "behavior",
   },
   "obsidianirc/nonickchange": {
-    label: "No Nick Changes",
-    description: "Members may not change their nickname while in the channel.",
+    label: msg`No Nick Changes`,
+    description: msg`Members may not change their nickname while in the channel.`,
     group: "behavior",
   },
   "obsidianirc/nokick": {
-    label: "No Kicks",
-    description: "/KICK is disabled in the channel.",
+    label: msg`No Kicks`,
+    description: msg`/KICK is disabled in the channel.`,
     group: "behavior",
   },
   "obsidianirc/nonotice": {
-    label: "No Notices",
-    description: "/NOTICE to the channel is rejected.",
+    label: msg`No Notices`,
+    description: msg`/NOTICE to the channel is rejected.`,
     group: "behavior",
   },
   "obsidianirc/noinvite": {
-    label: "No Invites",
-    description: "/INVITE is not accepted for this channel.",
+    label: msg`No Invites`,
+    description: msg`/INVITE is not accepted for this channel.`,
     group: "behavior",
   },
 
   "obsidianirc/regonlyspeak": {
-    label: "Registered Nicks Speak Only",
-    description:
-      "Only users on a registered nickname can send to the channel. Unregistered users can still join.",
+    label: msg`Registered Nicks Speak Only`,
+    description: msg`Only users on a registered nickname can send to the channel. Unregistered users can still join.`,
     group: "access",
   },
   "obsidianirc/operonly": {
-    label: "IRC Operator Only",
-    description:
-      "Only IRC operators may join (settable by IRC operators only).",
+    label: msg`IRC Operator Only`,
+    description: msg`Only IRC operators may join (settable by IRC operators only).`,
     group: "access",
   },
 
   "obsidianirc/history": {
-    label: "Channel History",
-    description:
-      "Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day).",
+    label: msg`Channel History`,
+    description: msg`Record channel history. Format: max-lines:max-time (e.g. 100:1d for 100 lines or 1 day).`,
     paramPlaceholder: "100:1d",
     group: "properties",
   },
   "obsidianirc/link": {
-    label: "Channel Link",
-    description:
-      "Forward users to this channel if they can't join (e.g. due to ban/limit/key).",
+    label: msg`Channel Link`,
+    description: msg`Forward users to this channel if they can't join (e.g. due to ban/limit/key).`,
     paramPlaceholder: "#overflow",
     group: "properties",
   },
 
   // ---- Auto-managed modes hidden from the UI ----
   "obsidianirc/issecure": {
-    label: "Channel Is Secure",
-    description: "",
     group: "access",
     hidden: true, // server sets/clears automatically based on members
   },
   "obsidianirc/isregistered": {
-    label: "Channel Is Registered",
-    description: "",
     group: "properties",
     hidden: true, // services-managed
   },
   "obsidianirc/delayjoin-rejoinhide": {
-    label: "Delayjoin (auto-managed)",
-    description: "",
     group: "behavior",
     hidden: true, // auto-set/cleared by +D logic
   },
@@ -257,10 +203,13 @@ export const NAMED_MODE_GROUP_ORDER: NamedModeGroup[] = [
   "properties",
 ];
 
-export const NAMED_MODE_GROUP_LABELS: Record<NamedModeGroup, string> = {
-  flood: "Flood Protection",
-  filtering: "Content Filtering",
-  behavior: "Channel Behavior",
-  access: "Access Control",
-  properties: "Channel Properties",
+export const NAMED_MODE_GROUP_LABELS: Record<
+  NamedModeGroup,
+  MessageDescriptor
+> = {
+  flood: msg`Flood Protection`,
+  filtering: msg`Content Filtering`,
+  behavior: msg`Channel Behavior`,
+  access: msg`Access Control`,
+  properties: msg`Channel Properties`,
 };
