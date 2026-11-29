@@ -436,6 +436,8 @@ function withoutServerState(
     messages: withoutServerChats(state.messages, ids, keptIds),
     historyWindows: withoutServerChats(state.historyWindows, ids, keptIds),
     typingUsers: withoutServerChats(state.typingUsers, ids, keptIds),
+    replyTargets: withoutServerChats(state.replyTargets, ids, keptIds),
+    scrollPositions: withoutServerChats(state.scrollPositions, ids, keptIds),
     tictactoe: {
       games: withoutServers(state.tictactoe.games, ids),
       open:
@@ -807,6 +809,13 @@ export interface AppState {
   e2eeOtrSelfFingerprint: string | null;
   e2eeVerifyTarget: { serverId: string; nick: string } | null;
   typingUsers: Record<string, User[]>;
+  // The message each chat's composer replies to, kept while the app runs.
+  replyTargets: Record<string, Message>;
+  // Where the reader left each chat's list, null at the newest message, kept while the app runs.
+  scrollPositions: Record<
+    string,
+    { scrollTop: number; visibleCount: number } | null
+  >;
   typingTimers: Record<string, Record<string, NodeJS.Timeout>>;
   // null where the browser has no Notification API.
   notificationPermission: NotificationPermission | null;
@@ -1261,6 +1270,11 @@ export interface AppState {
   clearMessageJump: () => void;
   requestChatInputFocus: () => void;
   clearChatInputFocus: () => void;
+  setReplyTarget: (chatKey: string, message: Message | null) => void;
+  saveScrollPosition: (
+    chatKey: string,
+    position: { scrollTop: number; visibleCount: number } | null,
+  ) => void;
   recordMention: (entry: MentionEntry) => void;
   // Marks the mention seen and scrolls its channel to it.
   jumpToMention: (entry: MentionEntry) => void;
@@ -1509,6 +1523,8 @@ const useStore = create<AppState>((set, get) => ({
   e2eeOtrSelfFingerprint: null,
   e2eeVerifyTarget: null,
   typingUsers: {},
+  replyTargets: {},
+  scrollPositions: {},
   typingTimers: {},
   notificationPermission: globalThis.Notification?.permission ?? null,
   globalNotifications: [],
@@ -2122,6 +2138,10 @@ const useStore = create<AppState>((set, get) => ({
     ircClient.forgetChannel(serverId, channelName);
     saveLeftReason(serverId, channelName, undefined);
     setDraft(serverId, channelName, "");
+    const forgotten = get()
+      .servers.find((s) => s.id === serverId)
+      ?.channels.find((c) => isForgotten(c.name));
+    if (forgotten) get().setReplyTarget(`${serverId}-${forgotten.id}`, null);
     set((state) => {
       const updatedServers = state.servers.map((server) => {
         if (server.id === serverId) {
@@ -2419,14 +2439,19 @@ const useStore = create<AppState>((set, get) => ({
     const server = state.servers.find((s) => s.id === serverId);
     if (!server) return;
 
-    const channel = server.channels.find((c) => c.name === channelName);
+    const channelLc = channelName.toLowerCase();
+    const nickLc = username.toLowerCase();
+    const channel = server.channels.find(
+      (c) => c.name.toLowerCase() === channelLc,
+    );
     // Try to find the user in the channel's user list first, then fall back to server user list
     const user =
-      channel?.users.find((u) => u.username === username) ||
-      server.users.find((u) => u.username === username);
+      channel?.users.find((u) => u.username.toLowerCase() === nickLc) ||
+      server.users.find((u) => u.username.toLowerCase() === nickLc);
 
-    const hostname = user?.hostname || "*";
-    ircClient.sendRaw(serverId, `MODE ${channelName} +b *!*@${hostname}`);
+    // A ban has to match only the target, so we fall back to their nick when we know no host for them.
+    const mask = user?.hostname ? `*!*@${user.hostname}` : `${username}!*@*`;
+    ircClient.sendRaw(serverId, `MODE ${channelName} +b ${mask}`);
     ircClient.sendRaw(serverId, `KICK ${channelName} ${username} :${reason}`);
   },
 
@@ -3296,6 +3321,7 @@ const useStore = create<AppState>((set, get) => ({
   deletePrivateChat: (serverId, privateChatId) => {
     const wasSelected =
       getCurrentSelection(get()).selectedPrivateChatId === privateChatId;
+    get().setReplyTarget(`${serverId}-${privateChatId}`, null);
     set((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
@@ -4243,6 +4269,22 @@ const useStore = create<AppState>((set, get) => ({
   clearChatInputFocus: () => {
     set((state) => ({
       ui: { ...state.ui, shouldFocusChatInput: false },
+    }));
+  },
+
+  setReplyTarget: (chatKey, message) => {
+    if ((get().replyTargets[chatKey] ?? null) === message) return;
+    set((state) => {
+      const { [chatKey]: _, ...others } = state.replyTargets;
+      return {
+        replyTargets: message ? { ...others, [chatKey]: message } : others,
+      };
+    });
+  },
+
+  saveScrollPosition: (chatKey, position) => {
+    set((state) => ({
+      scrollPositions: { ...state.scrollPositions, [chatKey]: position },
     }));
   },
 
