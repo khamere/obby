@@ -333,8 +333,11 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
   const isOwnProfile =
     ircClient.getNick(serverId)?.toLowerCase() === username.toLowerCase();
 
+  // A connection change drops the WHOIS answers, so an open profile asks again once the server takes commands.
+  const isUnregistered = server?.isRegistered === false;
   // biome-ignore lint/correctness/useExhaustiveDependencies: whoisData is read once per target so cached WHOIS data does not refire the request
   useEffect(() => {
+    if (isUnregistered) return;
     const age = whoisData?.timestamp
       ? Date.now() - whoisData.timestamp
       : Number.POSITIVE_INFINITY;
@@ -347,7 +350,7 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
       ircClient.whois(serverId, username);
     }
     useStore.getState().metadataGet(serverId, username, metadataKeys);
-  }, [serverId, username]);
+  }, [serverId, username, isUnregistered]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new target starts on its first session
   useEffect(() => {

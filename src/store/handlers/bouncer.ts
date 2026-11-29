@@ -1,7 +1,7 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
 import type { BouncerNetwork, BouncerState } from "../../types";
-import { generateDeterministicId } from "../helpers";
+import { generateDeterministicId, whoisWithoutServer } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import { settleSavedHistory } from "./history";
@@ -78,6 +78,24 @@ function setNetworkDeleteTarget(
   store.setState((state) => ({
     ui: { ...state.ui, disconnectNetworkConfirmTarget: target },
   }));
+}
+
+// soju keeps our bound connection while it lost the network upstream, so the network's finished WHOIS answers end here rather than on a connection change.
+function forgetNetworkWhois(
+  store: StoreApi<AppState>,
+  serverId: string,
+  netid: string,
+) {
+  const state = store.getState();
+  const source = state.servers.find((s) => s.id === serverId);
+  const childId =
+    source?.bouncerNetid === netid
+      ? serverId
+      : generateDeterministicId(source?.bouncerServerId ?? serverId, netid);
+  if (state.whoisData[childId])
+    store.setState((current) => ({
+      whoisData: whoisWithoutServer(current.whoisData, childId),
+    }));
 }
 
 // A network that was offline at startup has a saved profile and no connection
@@ -256,8 +274,10 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
       // middle of typing. We only forget the auto-bind memory, so a bind is
       // tried again if the child is ever gone when it reconnects. A network
       // the bouncer deleted takes its child with it.
-      if (attributes.state === "disconnected")
+      if (attributes.state === "disconnected") {
         autoBindAttempted.delete(generateDeterministicId(serverId, netid));
+        forgetNetworkWhois(store, serverId, netid);
+      }
       if (deleted) dropNetwork(store, serverId, netid, true);
       else if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);
     },

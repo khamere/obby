@@ -132,3 +132,54 @@ describe("the profile of a user who changes nick after a finished WHOIS", () => 
     expect(screen.getByText("Online")).toBeTruthy();
   });
 });
+
+describe("the profile after the connection changes", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    setupStore();
+  });
+
+  const dropConnection = () =>
+    act(() => {
+      ircClient.triggerEvent("connectionStateChange", {
+        serverId: "server1",
+        connectionState: "disconnected",
+      });
+    });
+
+  const rejoinWithout = (users: (typeof bob)[]) =>
+    act(() => {
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          isConnected: true,
+          isRegistered: true,
+          channels: s.channels.map((c) => ({ ...c, users })),
+        })),
+      }));
+    });
+
+  it("reads offline for a user who left while we were away and asks again on the next open", () => {
+    dropConnection();
+    rejoinWithout([]);
+    const whois = vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+
+    render(<ProfilePane target={target} />);
+
+    expect(whois).toHaveBeenCalledWith("server1", "bob");
+    expect(screen.getByText("Offline")).toBeTruthy();
+    expect(screen.queryByText("host.example", { exact: false })).toBeNull();
+  });
+
+  it("asks again in an open profile once the new connection is registered", () => {
+    const whois = vi.spyOn(ircClient, "whois").mockImplementation(() => {});
+    render(<ProfilePane target={target} />);
+    expect(whois).not.toHaveBeenCalled();
+
+    dropConnection();
+    expect(whois).not.toHaveBeenCalled();
+    rejoinWithout([bob]);
+
+    expect(whois).toHaveBeenCalledWith("server1", "bob");
+  });
+});

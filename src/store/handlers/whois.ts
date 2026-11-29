@@ -1,7 +1,7 @@
 import type { StoreApi } from "zustand";
 import ircClient from "../../lib/ircClient";
 import type { User } from "../../types";
-import { findWhois } from "../helpers";
+import { findWhois, whoisWithoutServer } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
 import {
@@ -479,10 +479,14 @@ export function registerWhoisHandlers(store: StoreApi<AppState>): void {
       noteOtherWhoSent(serverId);
   });
 
-  // A reply belongs to the connection that asked, so a connection change ends every reply still open.
-  ircClient.on("connectionStateChange", ({ serverId }) =>
-    forgetWhoReplies(serverId),
-  );
+  // A reply belongs to the connection that asked, so a connection change ends every reply still open, and the finished WHOIS answers go with it.
+  ircClient.on("connectionStateChange", ({ serverId }) => {
+    forgetWhoReplies(serverId);
+    if (store.getState().whoisData[serverId])
+      store.setState((state) => ({
+        whoisData: whoisWithoutServer(state.whoisData, serverId),
+      }));
+  });
 
   ircClient.on("WHO_END", ({ serverId, mask, isAborted }) => {
     // Flush any pending batched WHO replies for this channel so the

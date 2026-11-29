@@ -51,6 +51,16 @@ export function whoisWithNickGone(
   };
 }
 
+// A finished WHOIS answer stops being true once the connection to the network changes, since a user who left meanwhile may reach us only in replayed history or not at all.
+export function whoisWithoutServer(
+  whoisData: AppState["whoisData"],
+  serverId: string,
+): AppState["whoisData"] {
+  if (!whoisData[serverId]) return whoisData;
+  const { [serverId]: _dropped, ...rest } = whoisData;
+  return rest;
+}
+
 // The store's currentUser is a copy of one connection's user, so we compare that connection's id before a server's event changes it.
 export function isCurrentUserOf(
   currentUser: User | null,
