@@ -3720,6 +3720,17 @@ const useStore = create<AppState>((set, get) => ({
         ircClient.disconnect(child.id);
       }
     }
+    // A bouncer network takes its name from the bouncer, so only other servers follow the saved name.
+    const { name } = config;
+    if (name !== undefined) {
+      set((state) => ({
+        servers: state.servers.map((s) =>
+          s.id === serverId && !s.bouncerNetid && s.name !== name
+            ? { ...s, name }
+            : s,
+        ),
+      }));
+    }
     if (config.accentColor !== undefined) {
       set((state) => {
         const { [serverId]: _old, ...rest } = state.serverAccents;
