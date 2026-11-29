@@ -936,6 +936,19 @@ describe("local history with a chathistory server", () => {
     const GAP_TO = BASE + 1000_000;
 
     beforeEach(async () => {
+      // The open chat fills its gap without waiting for the paced requests.
+      w.useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            ...state.ui.perServerSelections,
+            [SERVER]: {
+              selectedChannelId: "chan-1",
+              selectedPrivateChatId: null,
+            },
+          },
+        },
+      }));
       w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
       await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
       w.ircClient.sendRaw(SERVER, "CHATHISTORY LATEST #chan * 50");
