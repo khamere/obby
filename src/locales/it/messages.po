@@ -7557,6 +7557,10 @@ msgstr "Usa almeno {PASSWORD_MIN_LENGTH} caratteri."
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Accedi con OAuth2 (SASL IRCV3BEARER)"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Usa solo lettere, numeri, spazi, punti, trattini e trattini bassi. Fino ad allora viene mostrato il carattere predefinito."
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "Usa foto"

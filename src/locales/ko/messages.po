@@ -7557,6 +7557,10 @@ msgstr "최소 {PASSWORD_MIN_LENGTH}자를 사용하세요."
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "OAuth2로 로그인(SASL IRCV3BEARER)"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "문자, 숫자, 공백, 마침표, 하이픈, 밑줄만 사용하세요. 그때까지는 기본 글꼴이 표시됩니다."
+
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
 msgstr "사진 사용"
