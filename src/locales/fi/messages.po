@@ -846,6 +846,7 @@ msgstr "Mikä tahansa IdP, joka julkaisee /.well-known/openid-configuration-tied
 msgid "App"
 msgstr "Sovellus"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Ulkoasu"
@@ -1186,6 +1187,10 @@ msgstr "Siltasäännöt"
 msgid "Bridged users"
 msgstr "Sillatut käyttäjät"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Sillat"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Kanavakohtainen"
 msgid "Channels"
 msgstr "Kanavat"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Keskustelu"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Hallinnoi ulkoisen median lataamista. Pois / Turvallinen / Luotetut lähteet / Kaikki sisältö."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Hallinnoi median näyttöä ja ulkoista sisältöä"
+msgid "Control media display, external content and file uploads"
+msgstr "Hallitse median näyttämistä, ulkoista sisältöä ja tiedostojen lähetystä"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Mukautettu…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Mukauta IRC-asiakasohjelmaasi"
+msgid "Data"
+msgstr "Tiedot"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway verkossa"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Yleiset"
 
@@ -3350,6 +3357,10 @@ msgstr "Isäntänimi"
 msgid "Hostname:"
 msgstr "Isäntänimi:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Miten viestit ja kanavan tapahtumat näytetään"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Jos tilillä {accountName} on vahvistettu sähköposti, koodi on lähete
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Jos tyylitiedosto piilottaa Obbyn, lisää osoitteeseen ?nocss, niin Obby avautuu ilman omaa CSS:ää. Korjaa tai poista tyylitiedosto sitten täällä."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Estolista"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "Tiedot siitä, kuka kutsui tämän komennon, tulevat botilta, eikä palv
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Käyttää verkon ylläpitäjien asetusta. Useimmat verkot pitävät sinut oletuksena paikalla."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Katkaise yhteys"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Kieli"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Kieli ja päivitysten tarkistus"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "odottaa"
 msgid "People"
 msgstr "Ihmiset"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Siltabottien välittämät ihmiset"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Kanavakohtaiset tulvasuojasäännöt. Muoto: [N1c1[#action[Ntime]],...]:seconds. Käytä vanhan näkymän Määritä-painiketta, jos et ole varma."
@@ -5915,6 +5939,10 @@ msgstr "Tallennettu"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Tallennettu historia"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Tallennettu historia ja varmuuskopiot"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Teeman nimi"
 msgid "Theme Studio"
 msgstr "Teemastudio"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Teema, värit, fontit ja oma CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Päivitykselle ei ole tarpeeksi vapaata tilaa."
@@ -7286,6 +7318,10 @@ msgstr "Kirjoita viesti..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Kirjoita sanoja hakeaksesi viesteistä"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Kirjoittaminen, lähettäminen ja vastaukset"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Lue koko tietosuojakäytäntö"
 msgid "View or edit the channel topic"
 msgstr "Näytä tai muokkaa kanavan aihetta"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Lue tietosuojakäytäntömme ja tiedonkäsittelytapamme"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Oletusnimimerkkisi kaikille palvelimille"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Sinun sormenjälkesi"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Estolistasi ja tietosuojakäytäntömme"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

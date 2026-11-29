@@ -846,6 +846,7 @@ msgstr "Cualquier IdP que publique /.well-known/openid-configuration y emita tok
 msgid "App"
 msgstr "App"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Apariencia"
@@ -1186,6 +1187,10 @@ msgstr "Reglas de puente"
 msgid "Bridged users"
 msgstr "Usuarios puenteados"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Puentes"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Limitado al canal"
 msgid "Channels"
 msgstr "Canales"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Controla cuántos medios externos se cargan. Desactivado / Seguro / Fuentes confiables / Todo el contenido."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Controlar la visualización de medios y contenido externo"
+msgid "Control media display, external content and file uploads"
+msgstr "Controla la visualización de medios, el contenido externo y la subida de archivos"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Personalizada…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Personaliza tu experiencia con el cliente IRC"
+msgid "Data"
+msgstr "Datos"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway en línea"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "General"
 
@@ -3350,6 +3357,10 @@ msgstr "Hostname"
 msgid "Hostname:"
 msgstr "Hostname:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Cómo se muestran los mensajes y los eventos del canal"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Si {accountName} tiene un correo verificado registrado, se ha enviado un
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Si una hoja de estilos oculta Obby, añade ?nocss a la dirección para abrirlo sin CSS personalizado y luego corrige o elimina la hoja de estilos aquí."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Lista de ignorados"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "La información sobre quién invocó este comando la proporciona el bot 
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Hereda lo que hayan configurado los operadores de la red. La mayoría de las redes te mantienen conectado por defecto."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Expulsar usuario"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Idioma"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Idioma y búsqueda de actualizaciones"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "pendiente"
 msgid "People"
 msgstr "Personas"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Personas retransmitidas por bots puente"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Reglas antiflood por canal. Formato: [N1c1[#action[Ntime]],...]:seconds. Usa el botón Configurar de la vista antigua si no estás seguro."
@@ -5915,6 +5939,10 @@ msgstr "Guardado"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Historial guardado"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Historial guardado y copias de seguridad"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Nombre del tema"
 msgid "Theme Studio"
 msgstr "Estudio de temas"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Tema, colores, fuentes y CSS personalizado"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "No hay espacio libre suficiente para la actualización."
@@ -7286,6 +7318,10 @@ msgstr "Escribe un mensaje..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Escribe palabras para buscar mensajes"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Escritura, envío y respuestas"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Ver política de privacidad completa"
 msgid "View or edit the channel topic"
 msgstr "Ver o editar el tema del canal"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Ver nuestra política de privacidad y prácticas de datos"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Tu apodo predeterminado para todos los servidores"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Tu huella digital"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Tu lista de ignorados y nuestra política de privacidad"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

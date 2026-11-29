@@ -846,6 +846,7 @@ msgstr "Orice IdP care publică /.well-known/openid-configuration și emite toke
 msgid "App"
 msgstr "Aplicație"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Aspect"
@@ -1186,6 +1187,10 @@ msgstr "Reguli de punte"
 msgid "Bridged users"
 msgstr "Utilizatori din punți"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Punți"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Specific canalului"
 msgid "Channels"
 msgstr "Canale"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Controlează câtă media externă se încarcă. Dezactivat / Sigur / Surse de încredere / Tot conținutul."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Controlează afișarea media și conținutul extern"
+msgid "Control media display, external content and file uploads"
+msgstr "Controlează afișarea media, conținutul extern și încărcarea fișierelor"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Personalizat…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Personalizează experiența clientului IRC"
+msgid "Data"
+msgstr "Date"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway online"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "General"
 
@@ -3350,6 +3357,10 @@ msgstr "Nume gazdă"
 msgid "Hostname:"
 msgstr "Hostname:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Cum sunt afișate mesajele și evenimentele canalului"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Dacă {accountName} are o adresă de e-mail verificată, a fost trimis u
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Dacă o foaie de stil ascunde Obby, adaugă ?nocss la adresă pentru a-l deschide fără CSS personalizat, apoi corectează sau elimină foaia de stil aici."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Listă de ignorați"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "Informațiile despre cine a invocat această comandă sunt furnizate de 
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Preia ce au configurat operatorii rețelei. Majoritatea rețelelor te țin online în mod implicit."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Expulzați utilizatorul"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Limbă"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Limbă și verificarea actualizărilor"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "în așteptare"
 msgid "People"
 msgstr "Persoane"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Persoane retransmise de boții punte"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Reguli anti-flood pentru canal. Format: [N1c1[#action[Ntime]],...]:seconds. Folosește butonul Configurează din vizualizarea veche dacă nu ești sigur."
@@ -5915,6 +5939,10 @@ msgstr "Salvat"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Istoric salvat"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Istoric salvat și copii de rezervă"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Nume temă"
 msgid "Theme Studio"
 msgstr "Studio de teme"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Temă, culori, fonturi și CSS personalizat"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Nu există suficient spațiu liber pentru actualizare."
@@ -7286,6 +7318,10 @@ msgstr "Scrie un mesaj..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Scrie cuvinte pentru a căuta în mesaje"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Scriere, trimitere și răspunsuri"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Vizualizați politica completă de confidențialitate"
 msgid "View or edit the channel topic"
 msgstr "Vezi sau editează subiectul canalului"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Vezi politica noastră de confidențialitate și practicile privind datele"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Pseudonimul dvs. implicit pentru toate serverele"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Amprenta dvs."
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Lista ta de ignorați și politica noastră de confidențialitate"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

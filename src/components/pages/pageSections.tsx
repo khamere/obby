@@ -3,9 +3,14 @@ import {
   FaBan,
   FaBell,
   FaCog,
+  FaComments,
+  FaDatabase,
+  FaExchangeAlt,
   FaImage,
   FaKey,
+  FaKeyboard,
   FaMicrophone,
+  FaPalette,
   FaServer,
   FaShareSquare,
   FaShieldAlt,
@@ -46,16 +51,47 @@ export function getSettingsSections(): Array<
       description: t`Configure notification sounds and highlights`,
     },
     {
-      id: "preferences",
-      label: t`Preferences`,
+      id: "general",
+      label: t`General`,
       icon: <FaCog className={iconClass} />,
-      description: t`Customize your IRC client experience`,
+      description: t`Language and update checks`,
+      keywords: [
+        "preferences",
+        "options",
+        "language",
+        "updates",
+        t`Preferences`,
+      ],
+    },
+    {
+      id: "appearance",
+      label: t`Appearance`,
+      icon: <FaPalette className={iconClass} />,
+      description: t`Theme, colours, fonts and custom CSS`,
+    },
+    {
+      id: "chat",
+      label: t`Chat`,
+      icon: <FaComments className={iconClass} />,
+      description: t`How messages and channel events are shown`,
+    },
+    {
+      id: "input",
+      label: t`Input`,
+      icon: <FaKeyboard className={iconClass} />,
+      description: t`Typing, sending and replies`,
+    },
+    {
+      id: "bridges",
+      label: t`Bridges`,
+      icon: <FaExchangeAlt className={iconClass} />,
+      description: t`People relayed by bridge bots`,
     },
     {
       id: "media",
       label: t`Media`,
       icon: <FaImage className={iconClass} />,
-      description: t`Control media display and external content`,
+      description: t`Control media display, external content and file uploads`,
     },
     {
       id: "calls",
@@ -79,9 +115,24 @@ export function getSettingsSections(): Array<
       id: "privacy",
       label: t`Privacy`,
       icon: <FaShieldAlt className={iconClass} />,
-      description: t`View our privacy policy and data practices`,
+      description: t`Your ignore list and our privacy policy`,
+    },
+    {
+      id: "data",
+      label: t`Data`,
+      icon: <FaDatabase className={iconClass} />,
+      description: t`Saved history and backups`,
     },
   ];
+}
+
+// We open a section that exists when a page request names an unknown or retired section.
+export function normalizeSettingsSection(
+  section: string | undefined,
+): SettingsSection {
+  if (section === "preferences") return "general";
+  const sections = getSettingsSections();
+  return sections.find((s) => s.id === section)?.id ?? "profile";
 }
 
 export function getServerSettingsSections(): PageSectionEntry[] {

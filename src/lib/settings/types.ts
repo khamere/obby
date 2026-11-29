@@ -127,9 +127,13 @@ export interface SettingOption {
  */
 export type SettingCategory =
   | "profile"
+  | "general"
   | "appearance"
+  | "chat"
+  | "input"
+  | "bridges"
+  | "data"
   | "notifications"
-  | "preferences"
   | "privacy"
   | "media"
   | "calls"

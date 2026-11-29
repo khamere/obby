@@ -158,12 +158,17 @@ export interface UISelections {
 export type SettingsSection =
   | "profile"
   | "notifications"
-  | "preferences"
+  | "general"
+  | "appearance"
+  | "chat"
+  | "input"
+  | "bridges"
   | "media"
   | "calls"
   | "account"
   | "invitations"
-  | "privacy";
+  | "privacy"
+  | "data";
 
 // Pages fill the chat column; `highlight` names the row Ctrl+K jumps to,
 // matched against the row's `setting-<id>` element id, and `fromSearch` marks

@@ -846,6 +846,7 @@ msgstr "Будь-який IdP, що публікує /.well-known/openid-configu
 msgid "App"
 msgstr "Застосунок"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Зовнішній вигляд"
@@ -1186,6 +1187,10 @@ msgstr "Правила мостів"
 msgid "Bridged users"
 msgstr "Користувачі через мости"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Мости"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Для каналу"
 msgid "Channels"
 msgstr "Канали"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Чат"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Контролюйте завантаження зовнішніх медіа. Вимк / Безпечно / Надійні джерела / Весь вміст."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Керувати відображенням медіа та зовнішнього вмісту"
+msgid "Control media display, external content and file uploads"
+msgstr "Показ медіа, зовнішній вміст і завантаження файлів"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Власний…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Налаштуйте свій IRC-клієнт"
+msgid "Data"
+msgstr "Дані"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway у мережі"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Загальне"
 
@@ -3350,6 +3357,10 @@ msgstr "Ім'я хоста"
 msgid "Hostname:"
 msgstr "Хост:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Як показуються повідомлення та події каналу"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Якщо для {accountName} є підтверджена електро
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Якщо таблиця стилів приховує Obby, додайте ?nocss до адреси, щоб відкрити його без власного CSS, а потім виправте або видаліть таблицю стилів тут."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Список ігнорування"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "Інформація про те, хто викликав цю кома�
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Використовується те, що налаштували оператори мережі. Більшість мереж типово залишають вас у мережі."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Відключити користувача"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Мова"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Мова та перевірка оновлень"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "очікує"
 msgid "People"
 msgstr "Люди"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Люди, яких пересилають боти-мости"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Правила захисту від флуду для каналу. Формат: [N1c1[#action[Ntime]],...]:seconds. Якщо не впевнені, скористайтеся кнопкою «Налаштувати» у старому вигляді."
@@ -5915,6 +5939,10 @@ msgstr "Збережено"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Збережена історія"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Збережена історія та резервні копії"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Назва теми"
 msgid "Theme Studio"
 msgstr "Студія тем"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Тема, кольори, шрифти та власний CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Недостатньо вільного місця для оновлення."
@@ -7286,6 +7318,10 @@ msgstr "Введіть повідомлення..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Введіть слова, щоб шукати в повідомленнях"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Набір, надсилання та відповіді"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Переглянути повну політику конфіденці�
 msgid "View or edit the channel topic"
 msgstr "Переглянути або редагувати тему каналу"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Переглянути нашу політику конфіденційності та практики роботи з даними"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Ваш псевдонім за замовчуванням для всі�
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Ваш відбиток"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Ваш список ігнорування та наша політика конфіденційності"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

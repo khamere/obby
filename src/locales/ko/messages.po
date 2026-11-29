@@ -846,6 +846,7 @@ msgstr "/.well-known/openid-configuration을 게시하고 JWT 액세스 토큰�
 msgid "App"
 msgstr "앱"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "모양"
@@ -1186,6 +1187,10 @@ msgstr "브리지 규칙"
 msgid "Bridged users"
 msgstr "브리지 사용자"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "브리지"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "채널 전용"
 msgid "Channels"
 msgstr "채널"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "채팅"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "로드할 외부 미디어의 범위를 제어합니다. 끄기 / 안전 / 신뢰할 수 있는 출처 / 모든 콘텐츠."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "미디어 표시 및 외부 콘텐츠 제어"
+msgid "Control media display, external content and file uploads"
+msgstr "미디어 표시, 외부 콘텐츠, 파일 업로드 관리"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "사용자 지정…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "IRC 클라이언트 환경을 맞춤 설정하세요"
+msgid "Data"
+msgstr "데이터"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway 온라인"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "일반"
 
@@ -3350,6 +3357,10 @@ msgstr "호스트명"
 msgid "Hostname:"
 msgstr "호스트명:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "메시지와 채널 이벤트가 표시되는 방식"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "{accountName}에 인증된 이메일이 등록되어 있으면 코드가
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "스타일시트 때문에 Obby가 보이지 않으면 주소에 ?nocss를 붙여 사용자 지정 CSS 없이 연 다음, 여기에서 스타일시트를 고치거나 제거하세요."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "무시 목록"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "이 명령어를 실행한 사람에 관한 정보는 bot이 제공하�
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "네트워크 운영자가 설정한 값을 따릅니다. 대부분의 네트워크는 기본적으로 온라인 상태를 유지합니다."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "사용자 연결 끊기"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "언어"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "언어 및 업데이트 확인"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "대기 중"
 msgid "People"
 msgstr "사람"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "브리지 봇이 중계하는 사람"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "채널별 플러드 방지 규칙입니다. 형식: [N1c1[#action[Ntime]],...]:seconds. 잘 모르겠다면 이전 화면의 구성 버튼을 사용하세요."
@@ -5915,6 +5939,10 @@ msgstr "저장됨"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "저장된 기록"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "저장된 기록과 백업"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "테마 이름"
 msgid "Theme Studio"
 msgstr "테마 스튜디오"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "테마, 색상, 글꼴, 사용자 CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "업데이트에 필요한 저장 공간이 부족합니다."
@@ -7286,6 +7318,10 @@ msgstr "메시지를 입력하세요..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "단어를 입력해 메시지 검색"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "입력, 전송, 답장"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "전체 개인정보 처리방침 보기"
 msgid "View or edit the channel topic"
 msgstr "채널 주제 보기 또는 편집"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "개인정보 처리방침 및 데이터 관행 보기"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "모든 서버에 사용할 기본 닉네임"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "내 지문"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "내 무시 목록과 개인정보 처리방침"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

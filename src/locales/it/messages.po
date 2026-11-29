@@ -846,6 +846,7 @@ msgstr "Qualsiasi IdP che pubblica /.well-known/openid-configuration ed emette t
 msgid "App"
 msgstr "App"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Aspetto"
@@ -1186,6 +1187,10 @@ msgstr "Regole dei bridge"
 msgid "Bridged users"
 msgstr "Utenti dei bridge"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Bridge"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Limitato al canale"
 msgid "Channels"
 msgstr "Canali"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Controlla quanti media esterni vengono caricati. Disattivato / Sicuro / Fonti affidabili / Tutto il contenuto."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Controlla la visualizzazione dei media e dei contenuti esterni"
+msgid "Control media display, external content and file uploads"
+msgstr "Gestisci la visualizzazione dei media, i contenuti esterni e il caricamento dei file"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Personalizzato…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Personalizza la tua esperienza con il client IRC"
+msgid "Data"
+msgstr "Dati"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway online"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Generale"
 
@@ -3350,6 +3357,10 @@ msgstr "Hostname"
 msgid "Hostname:"
 msgstr "Hostname:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Come vengono mostrati i messaggi e gli eventi del canale"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Se {accountName} ha un'email verificata, abbiamo inviato un codice."
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Se un foglio di stile nasconde Obby, aggiungi ?nocss all'indirizzo per aprirlo senza CSS personalizzato, poi correggi o rimuovi il foglio di stile qui."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Lista di ignorati"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "Le informazioni su chi ha invocato questo comando sono fornite dal bot e
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Eredita ciò che hanno configurato gli operatori della rete. La maggior parte delle reti ti mantiene online per impostazione predefinita."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Espelli utente"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Lingua"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Lingua e controllo degli aggiornamenti"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "in attesa"
 msgid "People"
 msgstr "Persone"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Persone inoltrate dai bot bridge"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Regole anti-flood per canale. Formato: [N1c1[#action[Ntime]],...]:seconds. Usa il pulsante Configura nella vista precedente se non sei sicuro."
@@ -5915,6 +5939,10 @@ msgstr "Salvato"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Cronologia salvata"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Cronologia salvata e backup"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Nome del tema"
 msgid "Theme Studio"
 msgstr "Studio temi"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Tema, colori, caratteri e CSS personalizzato"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Non c'è abbastanza spazio libero per l'aggiornamento."
@@ -7286,6 +7318,10 @@ msgstr "Scrivi un messaggio..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Scrivi delle parole per cercare nei messaggi"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Scrittura, invio e risposte"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Vedi l'informativa completa sulla privacy"
 msgid "View or edit the channel topic"
 msgstr "Visualizza o modifica il topic del canale"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Visualizza la nostra informativa sulla privacy e le pratiche sui dati"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Il tuo soprannome predefinito per tutti i server"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "La tua impronta digitale"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "La tua lista di ignorati e la nostra informativa sulla privacy"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

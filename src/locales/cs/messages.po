@@ -846,6 +846,7 @@ msgstr "Libovolný IdP, který zveřejňuje /.well-known/openid-configuration a 
 msgid "App"
 msgstr "Aplikace"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Vzhled"
@@ -1186,6 +1187,10 @@ msgstr "Pravidla mostů"
 msgid "Bridged users"
 msgstr "Uživatelé z mostů"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Mosty"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "Pouze pro kanál"
 msgid "Channels"
 msgstr "Kanály"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Kontrolujte načítání externích médií. Vypnuto / Bezpečné / Důvěryhodné zdroje / Veškerý obsah."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Ovládat zobrazení médií a externího obsahu"
+msgid "Control media display, external content and file uploads"
+msgstr "Zobrazení médií, externí obsah a nahrávání souborů"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "Vlastní…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Přizpůsobte si IRC klienta"
+msgid "Data"
+msgstr "Data"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway online"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "Obecné"
 
@@ -3350,6 +3357,10 @@ msgstr "Název hostitele"
 msgid "Hostname:"
 msgstr "Hostname:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "Jak se zobrazují zprávy a události kanálu"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "Pokud má {accountName} u nás ověřený e-mail, byl odeslán kód."
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "Pokud styl skryje Obby, přidejte do adresy ?nocss, otevřete jej bez vlastního CSS a styl zde opravte nebo odstraňte."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Seznam ignorovaných"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "Informace o tom, kdo tento příkaz vyvolal, poskytuje bot a odesílatel
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Převezme nastavení správců sítě. Většina sítí vás ve výchozím stavu nechává online."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "Odpojit uživatele"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Jazyk"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Jazyk a kontrola aktualizací"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "čeká"
 msgid "People"
 msgstr "Lidé"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "Lidé přeposílaní boty mostů"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Pravidla ochrany proti floodu pro kanál. Formát: [N1c1[#action[Ntime]],...]:seconds. Pokud si nejste jisti, použijte tlačítko Nastavit ve starém zobrazení."
@@ -5915,6 +5939,10 @@ msgstr "Uloženo"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Uložená historie"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Uložená historie a zálohy"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "Název motivu"
 msgid "Theme Studio"
 msgstr "Studio motivů"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Motiv, barvy, písma a vlastní CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Pro aktualizaci není dost volného místa."
@@ -7286,6 +7318,10 @@ msgstr "Napište zprávu..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Pište slova pro hledání ve zprávách"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Psaní, odesílání a odpovědi"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "Zobrazit úplné zásady ochrany soukromí"
 msgid "View or edit the channel topic"
 msgstr "Zobrazit nebo upravit téma kanálu"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "Zobrazit naše zásady ochrany soukromí a práci s daty"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "Vaše výchozí přezdívka pro všechny servery"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Váš otisk"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Váš seznam ignorovaných a naše zásady ochrany soukromí"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

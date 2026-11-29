@@ -846,6 +846,7 @@ msgstr "任何发布 /.well-known/openid-configuration 并签发 JWT 访问令�
 msgid "App"
 msgstr "应用"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "外观"
@@ -1186,6 +1187,10 @@ msgstr "桥接规则"
 msgid "Bridged users"
 msgstr "桥接用户"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "桥接"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "频道范围"
 msgid "Channels"
 msgstr "频道"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "聊天"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "控制加载的外部媒体量。关闭 / 安全 / 可信来源 / 所有内容。"
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "控制媒体显示和外部内容"
+msgid "Control media display, external content and file uploads"
+msgstr "控制媒体显示、外部内容和文件上传"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "自定义…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "自定义您的 IRC 客户端体验"
+msgid "Data"
+msgstr "数据"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway 在线"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "常规"
 
@@ -3350,6 +3357,10 @@ msgstr "主机名"
 msgid "Hostname:"
 msgstr "主机名："
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "消息和频道事件的显示方式"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "如果 {accountName} 已有验证过的邮箱，验证码已发送。"
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "如果样式表让 Obby 无法显示，请在地址后加上 ?nocss，以不带自定义 CSS 的方式打开，然后在这里修正或移除样式表。"
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "忽略列表"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "关于是谁调用此命令的信息由 bot 提供，服务器无法验�
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "沿用网络管理员的配置。大多数网络默认让你保持在线。"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "踢出用户"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "语言"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "语言和更新检查"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "待处理"
 msgid "People"
 msgstr "用户"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "由桥接机器人转发的用户"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "按频道设置的防刷屏规则。格式：[N1c1[#action[Ntime]],...]:seconds。不确定时请使用旧视图中的“配置”按钮。"
@@ -5915,6 +5939,10 @@ msgstr "已保存"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "已保存的历史"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "已保存的历史和备份"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "主题名称"
 msgid "Theme Studio"
 msgstr "主题工作室"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "主题、颜色、字体和自定义 CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空间不足，无法更新。"
@@ -7286,6 +7318,10 @@ msgstr "输入消息..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "输入关键词搜索消息"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "输入、发送和回复"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "查看完整隐私政策"
 msgid "View or edit the channel topic"
 msgstr "查看或编辑频道主题"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "查看我们的隐私政策和数据使用规范"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "所有服务器的默认昵称"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "你的指纹"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "你的忽略列表和我们的隐私政策"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

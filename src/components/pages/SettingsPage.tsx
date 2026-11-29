@@ -25,7 +25,7 @@ import { SettingGroup, SettingRow } from "../ui/page/SettingRow";
 import { SettingField } from "../ui/settings/SettingRenderer";
 import { WebPushFailureLine } from "../ui/settings/WebPushFailureLine";
 import type { PageProps } from "./PageHost";
-import { getSettingsSections } from "./pageSections";
+import { getSettingsSections, normalizeSettingsSection } from "./pageSections";
 
 const METADATA_KEYS: Record<string, string> = {
   "profile.displayName": "display-name",
@@ -98,6 +98,7 @@ const subcategoryLabel = (name: string): string => {
     "Custom CSS": t`Custom CSS`,
     "Bridged users": t`Bridged users`,
     "File uploads": t`File uploads`,
+    "Ignore list": t`Ignore list`,
   };
   return labels[name] ?? name;
 };
@@ -122,10 +123,10 @@ const PROFILE_SAVE_DELAY_MS = 600;
 const SettingsPage: React.FC<PageProps<"settings">> = ({ page }) => {
   const selectedServerId = useStore((s) => s.ui.selectedServerId);
   const [activeSection, setActiveSection] = useState<SettingsSection>(
-    page.section ?? "profile",
+    normalizeSettingsSection(page.section),
   );
   useEffect(() => {
-    setActiveSection(page.section ?? "profile");
+    setActiveSection(normalizeSettingsSection(page.section));
   }, [page.section]);
   return (
     <SettingsContent
@@ -449,7 +450,7 @@ const SettingsContent: React.FC<
     );
   };
 
-  const renderPreferences = () => (
+  const renderGeneral = () => (
     <>
       <SettingGroup>
         <SettingRow
@@ -472,7 +473,7 @@ const SettingsContent: React.FC<
       </SettingGroup>
       {renderRegistryGroups(
         settingsRegistry
-          .getByCategory("preferences")
+          .getByCategory("general")
           .filter((setting) => setting.id !== "preferences.language"),
       )}
     </>
@@ -504,70 +505,77 @@ const SettingsContent: React.FC<
     const allowedHosts = settingsRegistry.get("media.allowedHosts");
 
     return (
-      <SettingGroup>
-        <SettingRow
-          id="media.visibilityLevel"
-          title={<Trans>Media Previews</Trans>}
-          description={
-            <Trans>Choose how much external media loads in chat.</Trans>
-          }
-          control={
-            <span
-              className={`text-sm font-semibold ${levelInfo.warning ? "text-yellow-400" : "text-discord-primary"}`}
-            >
-              {levelInfo.label}
-            </span>
-          }
-        >
-          <input
-            type="range"
-            min={0}
-            max={3}
-            step={1}
-            value={level}
-            onChange={(e) =>
-              setGlobal("mediaVisibilityLevel", Number(e.target.value))
+      <>
+        <SettingGroup>
+          <SettingRow
+            id="media.visibilityLevel"
+            title={<Trans>Media Previews</Trans>}
+            description={
+              <Trans>Choose how much external media loads in chat.</Trans>
             }
-            className="media-level-slider w-full h-2 cursor-pointer appearance-none rounded-full outline-none"
-            style={{
-              background: `linear-gradient(to right, #5865f2 ${fillPct}%, #3f4147 ${fillPct}%)`,
-            }}
-          />
-          <div className="mt-2 flex justify-between">
-            {LEVELS.map((l, i) => (
-              <button
-                key={l.label}
-                type="button"
-                onClick={() => setGlobal("mediaVisibilityLevel", i)}
-                className={`text-xs leading-tight transition-colors ${
-                  i === level
-                    ? "font-medium text-discord-text-normal"
-                    : "text-discord-text-muted hover:text-discord-text-normal"
-                }`}
+            control={
+              <span
+                className={`text-sm font-semibold ${levelInfo.warning ? "text-yellow-400" : "text-discord-primary"}`}
               >
-                {l.label}
-              </button>
-            ))}
-          </div>
-          <p
-            className={`mt-4 text-sm leading-relaxed ${levelInfo.warning ? "text-yellow-400" : "text-discord-text-muted"}`}
-          >
-            {levelInfo.warning && (
-              <span className="mr-1 font-semibold">
-                <Trans>Privacy warning:</Trans>
+                {levelInfo.label}
               </span>
-            )}
-            {levelInfo.description}
-          </p>
-        </SettingRow>
-        {allowedHosts && (
-          <SettingField
-            setting={allowedHosts}
-            value={globalValue(allowedHosts)}
-            onChange={(value) => setGlobal(allowedHosts.key, value)}
-          />
+            }
+          >
+            <input
+              type="range"
+              min={0}
+              max={3}
+              step={1}
+              value={level}
+              onChange={(e) =>
+                setGlobal("mediaVisibilityLevel", Number(e.target.value))
+              }
+              className="media-level-slider w-full h-2 cursor-pointer appearance-none rounded-full outline-none"
+              style={{
+                background: `linear-gradient(to right, #5865f2 ${fillPct}%, #3f4147 ${fillPct}%)`,
+              }}
+            />
+            <div className="mt-2 flex justify-between">
+              {LEVELS.map((l, i) => (
+                <button
+                  key={l.label}
+                  type="button"
+                  onClick={() => setGlobal("mediaVisibilityLevel", i)}
+                  className={`text-xs leading-tight transition-colors ${
+                    i === level
+                      ? "font-medium text-discord-text-normal"
+                      : "text-discord-text-muted hover:text-discord-text-normal"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+            <p
+              className={`mt-4 text-sm leading-relaxed ${levelInfo.warning ? "text-yellow-400" : "text-discord-text-muted"}`}
+            >
+              {levelInfo.warning && (
+                <span className="mr-1 font-semibold">
+                  <Trans>Privacy warning:</Trans>
+                </span>
+              )}
+              {levelInfo.description}
+            </p>
+          </SettingRow>
+          {allowedHosts && (
+            <SettingField
+              setting={allowedHosts}
+              value={globalValue(allowedHosts)}
+              onChange={(value) => setGlobal(allowedHosts.key, value)}
+            />
+          )}
+        </SettingGroup>
+        {renderRegistryGroups(
+          settingsRegistry
+            .getByCategory("media")
+            .filter((setting) => setting.subcategory === "File uploads"),
         )}
-      </SettingGroup>
+      </>
     );
   };
 
@@ -672,6 +680,7 @@ const SettingsContent: React.FC<
 
   const renderPrivacy = () => (
     <>
+      {renderRegistryGroups(settingsRegistry.getByCategory("privacy"))}
       <SettingGroup>
         <SettingRow
           title={<Trans>Privacy Policy</Trans>}
@@ -768,8 +777,8 @@ const SettingsContent: React.FC<
     switch (activeSection) {
       case "profile":
         return renderProfile();
-      case "preferences":
-        return renderPreferences();
+      case "general":
+        return renderGeneral();
       case "media":
         return renderMedia();
       case "account":
@@ -790,7 +799,7 @@ const SettingsContent: React.FC<
       title={t`Settings`}
       sections={sections}
       activeSection={activeSection}
-      onSectionChange={(id) => setActiveSection(id as SettingsSection)}
+      onSectionChange={(id) => setActiveSection(normalizeSettingsSection(id))}
       startOnSection={!!page.section}
       columns
     >

@@ -845,6 +845,7 @@ msgstr "Any IdP that publishes /.well-known/openid-configuration and issues JWT 
 msgid "App"
 msgstr "App"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "Appearance"
@@ -1185,6 +1186,10 @@ msgstr "Bridge rules"
 msgid "Bridged users"
 msgstr "Bridged users"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "Bridges"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1481,6 +1486,7 @@ msgstr "Channel-scoped"
 msgid "Channels"
 msgstr "Channels"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "Chat"
@@ -1951,8 +1957,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "Control how much external media is loaded. Off / Safe / Trusted Sources / All Content."
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "Control media display and external content"
+msgid "Control media display, external content and file uploads"
+msgstr "Control media display, external content and file uploads"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2224,8 +2230,8 @@ msgid "Custom…"
 msgstr "Custom…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "Customize your IRC client experience"
+msgid "Data"
+msgstr "Data"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3232,6 +3238,7 @@ msgstr "gateway online"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "General"
 
@@ -3349,6 +3356,10 @@ msgstr "Hostname"
 msgid "Hostname:"
 msgstr "Hostname:"
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "How messages and channel events are shown"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3393,6 +3404,10 @@ msgstr "If {accountName} has a verified email on file, a code has been sent."
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "Ignore list"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3450,6 +3465,7 @@ msgstr "Information regarding who invoked this command is provided by the bot an
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3710,6 +3726,10 @@ msgstr "Kill User"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Language"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "Language and update checks"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5143,6 +5163,10 @@ msgstr "pending"
 msgid "People"
 msgstr "People"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "People relayed by bridge bots"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
@@ -5914,6 +5938,10 @@ msgstr "Saved"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "Saved history"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "Saved history and backups"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7009,6 +7037,10 @@ msgstr "Theme name"
 msgid "Theme Studio"
 msgstr "Theme Studio"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "Theme, colours, fonts and custom CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "There is not enough free space for the update."
@@ -7285,6 +7317,10 @@ msgstr "Type a message..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "Type words to search messages"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "Typing, sending and replies"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7629,10 +7665,6 @@ msgstr "View Full Privacy Policy"
 msgid "View or edit the channel topic"
 msgstr "View or edit the channel topic"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "View our privacy policy and data practices"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7959,6 +7991,10 @@ msgstr "Your default nickname for all servers"
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "Your fingerprint"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "Your ignore list and our privacy policy"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

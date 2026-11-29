@@ -846,6 +846,7 @@ msgstr "/.well-known/openid-configuration を公開し JWT アクセストーク
 msgid "App"
 msgstr "アプリ"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Appearance"
 msgstr "外観"
@@ -1186,6 +1187,10 @@ msgstr "ブリッジルール"
 msgid "Bridged users"
 msgstr "ブリッジ経由のユーザー"
 
+#: src/components/pages/pageSections.tsx
+msgid "Bridges"
+msgstr "ブリッジ"
+
 #: src/lib/mediaDevices.ts
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
@@ -1482,6 +1487,7 @@ msgstr "チャンネル限定"
 msgid "Channels"
 msgstr "チャンネル"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 msgid "Chat"
 msgstr "チャット"
@@ -1952,8 +1958,8 @@ msgid "Control how much external media is loaded. Off / Safe / Trusted Sources /
 msgstr "外部メディアの読み込み範囲を制御します。オフ／安全／信頼できるソース／すべてのコンテンツ。"
 
 #: src/components/pages/pageSections.tsx
-msgid "Control media display and external content"
-msgstr "メディア表示と外部コンテンツを制御する"
+msgid "Control media display, external content and file uploads"
+msgstr "メディアの表示、外部コンテンツ、ファイルのアップロードを管理"
 
 #: src/components/AppErrorBoundary.tsx
 #: src/components/ui/CopyButton.tsx
@@ -2225,8 +2231,8 @@ msgid "Custom…"
 msgstr "カスタム…"
 
 #: src/components/pages/pageSections.tsx
-msgid "Customize your IRC client experience"
-msgstr "IRCクライアントの使い心地をカスタマイズする"
+msgid "Data"
+msgstr "データ"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Data Collection"
@@ -3233,6 +3239,7 @@ msgstr "gateway オンライン"
 
 #: src/components/pages/pageSections.tsx
 #: src/components/pages/pageSections.tsx
+#: src/components/pages/pageSections.tsx
 msgid "General"
 msgstr "一般"
 
@@ -3350,6 +3357,10 @@ msgstr "ホスト名"
 msgid "Hostname:"
 msgstr "ホスト名："
 
+#: src/components/pages/pageSections.tsx
+msgid "How messages and channel events are shown"
+msgstr "メッセージとチャンネルイベントの表示方法"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "https://example.com"
 msgstr "https://example.com"
@@ -3394,6 +3405,10 @@ msgstr "{accountName} に確認済みのメールアドレスが登録されて�
 #: src/components/ui/settings/CustomCssField.tsx
 msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
 msgstr "スタイルシートで Obby が見えなくなった場合は、アドレスに ?nocss を付けてカスタム CSS なしで開き、ここでスタイルシートを修正または削除してください。"
+
+#: src/components/pages/SettingsPage.tsx
+msgid "Ignore list"
+msgstr "無視リスト"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
@@ -3451,6 +3466,7 @@ msgstr "このコマンドを実行したユーザーに関する情報は bot �
 msgid "Inherit whatever the network operators have configured. Most networks default to keeping you online."
 msgstr "ネットワーク運営者の設定に従います。ほとんどのネットワークでは既定でオンラインのままになります。"
 
+#: src/components/pages/pageSections.tsx
 #: src/components/pages/SettingsPage.tsx
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "Input"
@@ -3711,6 +3727,10 @@ msgstr "ユーザーを切断"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "言語"
+
+#: src/components/pages/pageSections.tsx
+msgid "Language and update checks"
+msgstr "言語とアップデートの確認"
 
 #: src/components/ui/UpdateModal.tsx
 msgid "Later"
@@ -5144,6 +5164,10 @@ msgstr "保留中"
 msgid "People"
 msgstr "ユーザー"
 
+#: src/components/pages/pageSections.tsx
+msgid "People relayed by bridge bots"
+msgstr "ブリッジボットが中継する人"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Per-channel anti-flood rules. Format: [N1c1[#action[Ntime]],...]:seconds. Use the Configure button on the legacy view if you're not sure."
 msgstr "チャンネルごとのフラッド対策ルール。形式: [N1c1[#action[Ntime]],...]:seconds。わからない場合は旧画面の「設定」ボタンを使ってください。"
@@ -5915,6 +5939,10 @@ msgstr "保存済み"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Saved history"
 msgstr "保存された履歴"
+
+#: src/components/pages/pageSections.tsx
+msgid "Saved history and backups"
+msgstr "保存された履歴とバックアップ"
 
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageHeader.tsx
@@ -7010,6 +7038,10 @@ msgstr "テーマ名"
 msgid "Theme Studio"
 msgstr "テーマスタジオ"
 
+#: src/components/pages/pageSections.tsx
+msgid "Theme, colours, fonts and custom CSS"
+msgstr "テーマ、色、フォント、カスタム CSS"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "アップデートに必要な空き容量が足りません。"
@@ -7286,6 +7318,10 @@ msgstr "メッセージを入力..."
 #: src/components/ui/QuickActions.tsx
 msgid "Type words to search messages"
 msgstr "単語を入力してメッセージを検索"
+
+#: src/components/pages/pageSections.tsx
+msgid "Typing, sending and replies"
+msgstr "入力、送信、返信"
 
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
@@ -7630,10 +7666,6 @@ msgstr "プライバシーポリシー全文を見る"
 msgid "View or edit the channel topic"
 msgstr "チャンネルトピックを表示または編集する"
 
-#: src/components/pages/pageSections.tsx
-msgid "View our privacy policy and data practices"
-msgstr "プライバシーポリシーとデータ取り扱い方針を見る"
-
 #: src/components/pages/SettingsPage.tsx
 #: src/lib/clientCommands.ts
 msgid "View profile"
@@ -7960,6 +7992,10 @@ msgstr "すべてのサーバーで使用するデフォルトのニックネー
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "Your fingerprint"
 msgstr "あなたのフィンガープリント"
+
+#: src/components/pages/pageSections.tsx
+msgid "Your ignore list and our privacy policy"
+msgstr "あなたの無視リストと当方のプライバシーポリシー"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Your invite links"

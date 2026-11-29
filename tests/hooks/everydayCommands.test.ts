@@ -229,7 +229,7 @@ describe("/ignore", () => {
       expect(run(text)).toBeUndefined();
       expect(actions.openPage).toHaveBeenCalledWith({
         kind: "settings",
-        section: "preferences",
+        section: "privacy",
         highlight: "preferences.ignoreList",
         fromSearch: true,
       });
