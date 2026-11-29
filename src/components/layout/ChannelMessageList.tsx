@@ -48,10 +48,7 @@ import {
 } from "../../store/helpers";
 import { markMentionsSeen, unseenMentions } from "../../store/mentionLog";
 import type { Message as MessageType } from "../../types";
-import {
-  CollapsedEventMessage,
-  EventFloodRow,
-} from "../message/CollapsedEventMessage";
+import { EventRunRow } from "../message/EventRunRow";
 import { MessageItem } from "../message/MessageItem";
 import { MentionJumpBar } from "../ui/MentionJumpBar";
 import { ScrollToBottomButton } from "../ui/ScrollToBottomButton";
@@ -495,7 +492,7 @@ export const ChannelMessageList = forwardRef<
         droppedRowsAnchorRef.current = { id: firstId, top };
     }
 
-    // Our own rows and those of the people we talk to in private never fold into a flood.
+    // Our own rows and those of the people we talk to in private never fold into a run.
     const ownNick = ircClient.getNick(serverId);
     const privateChats = servers.find((s) => s.id === serverId)?.privateChats;
     const keptNicks = useMemo(
@@ -507,13 +504,16 @@ export const ChannelMessageList = forwardRef<
         ),
       [ownNick, privateChats],
     );
-    // A flood counts the rows above the window too, so its numbers do not
-    // depend on how many rows are mounted. Private chats never fold floods.
+    const collapseEvents = useStore(
+      (state) => state.globalSettings.collapseEvents,
+    );
+    // A run counts the rows above the window too, so its line does not
+    // depend on how many rows are mounted. Private chats never fold runs.
     const eventGroups = useMemo(
       () =>
         groupConsecutiveEvents(
           displayedMessages,
-          channelId
+          channelId && collapseEvents
             ? {
                 earlier: channelMessages.slice(
                   0,
@@ -526,28 +526,29 @@ export const ChannelMessageList = forwardRef<
       [
         displayedMessages,
         channelId,
+        collapseEvents,
         channelMessages,
         visibleMessageCount,
         keptNicks,
       ],
     );
-    // The floods the reader expanded, by the id of one of their rows; view state only.
-    const [expandedFloodIds, setExpandedFloodIds] = useState<
-      ReadonlySet<string>
-    >(() => new Set());
-    const isFloodExpanded = (group: EventGroup) =>
-      group.messages.some((m) => expandedFloodIds.has(m.id));
+    // The runs the reader expanded, by the id of one of their rows; view state only.
+    const [expandedRunIds, setExpandedRunIds] = useState<ReadonlySet<string>>(
+      () => new Set(),
+    );
+    const isRunExpanded = (group: EventGroup) =>
+      group.messages.some((m) => expandedRunIds.has(m.id));
     // The clicked row stays where it is on screen, as after a jump.
-    const toggleFlood = (group: EventGroup, row: HTMLButtonElement) => {
+    const toggleRun = (group: EventGroup, row: HTMLButtonElement) => {
       holdRow(row, { keepsOffset: true });
-      const isExpanded = isFloodExpanded(group);
+      const isExpanded = isRunExpanded(group);
       const container = messagesContainerRef.current;
-      const floodRows = () =>
-        container ? [...container.querySelectorAll("[data-event-flood]")] : [];
-      const index = floodRows().indexOf(row);
+      const runRows = () =>
+        container ? [...container.querySelectorAll("[data-event-run]")] : [];
+      const index = runRows().indexOf(row);
       const hadFocus = document.activeElement === row;
       flushSync(() =>
-        setExpandedFloodIds((prev) => {
+        setExpandedRunIds((prev) => {
           const next = new Set(prev);
           if (isExpanded) for (const m of group.messages) next.delete(m.id);
           else next.add(group.messages[group.messages.length - 1].id);
@@ -555,7 +556,7 @@ export const ChannelMessageList = forwardRef<
         }),
       );
       // The row's key changes with its state, so we hold and focus the new button.
-      const replacement = floodRows()[index];
+      const replacement = runRows()[index];
       if (!row.isConnected && replacement instanceof HTMLButtonElement) {
         holdRow(replacement, { keepsOffset: true });
         if (hadFocus) replacement.focus({ preventScroll: true });
@@ -675,8 +676,9 @@ export const ChannelMessageList = forwardRef<
               channelMessages,
               unreadAfter,
               ircClient.getNick(serverId),
+              !!privateChatId,
             ),
-      [channelMessages, unreadAfter, serverId],
+      [channelMessages, unreadAfter, serverId, privateChatId],
     );
     // A page that lands after we opened without it can still bring unread
     // messages, so we place their line before the user reads past them.
@@ -722,7 +724,12 @@ export const ChannelMessageList = forwardRef<
           (!isAwayFromPresent &&
             isAppFocused &&
             !hasGivenUp &&
-            !firstUnreadMessageId(watchedMessages, opening.after, ownNick)))
+            !firstUnreadMessageId(
+              watchedMessages,
+              opening.after,
+              ownNick,
+              !!privateChatId,
+            )))
       )
         setOpening({
           ...opening,
@@ -1539,37 +1546,23 @@ export const ChannelMessageList = forwardRef<
                 <MessageSkeletons isFilling isIdle={isOlderPageRefused} />
               )}
               {eventGroups.map((group) => {
-                if (group.type === "eventFlood") {
-                  const isExpanded = isFloodExpanded(group);
-                  // An expanded flood is keyed by the row that keeps it expanded,
-                  // which stays in it as the flood grows at either end, so an
+                if (group.type === "eventRun") {
+                  const isExpanded = isRunExpanded(group);
+                  // An expanded run is keyed by the row that keeps it expanded,
+                  // which stays in it as the run grows at either end, so an
                   // older page leaves its button, focus and hold in place.
                   const anchorId = isExpanded
-                    ? group.messages.find((m) => expandedFloodIds.has(m.id))?.id
+                    ? group.messages.find((m) => expandedRunIds.has(m.id))?.id
                     : undefined;
                   return (
-                    <Fragment key={`flood-${anchorId ?? group.floodId}`}>
-                      <EventFloodRow
+                    <Fragment key={`run-${anchorId ?? group.runId}`}>
+                      <EventRunRow
                         group={group}
                         isExpanded={isExpanded}
-                        onToggle={(row) => toggleFlood(group, row)}
+                        onToggle={(row) => toggleRun(group, row)}
                       />
                       {isExpanded && group.messages.map(renderRow)}
                     </Fragment>
-                  );
-                }
-                if (group.type === "eventGroup") {
-                  const firstId = group.messages[0]?.id || "";
-                  const lastId =
-                    group.messages[group.messages.length - 1]?.id || "";
-                  const groupKey = `group-${firstId}-${lastId}`;
-                  return (
-                    <CollapsedEventMessage
-                      key={groupKey}
-                      eventGroup={group}
-                      users={channel?.users || []}
-                      onUsernameContextMenu={onUsernameContextMenu}
-                    />
                   );
                 }
                 return renderRow(group.messages[0]);

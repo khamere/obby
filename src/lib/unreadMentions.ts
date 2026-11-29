@@ -2,6 +2,7 @@
 // the chat row, the server list, the window title and the tray. A mark drawn
 // from its own rule ends up lit with nothing beside it to say where it came from.
 
+import { plural } from "@lingui/core/macro";
 import type { Server } from "../types";
 import { isSilenced } from "./mutes";
 
@@ -14,6 +15,10 @@ interface MentionState {
 
 export function hasUnreadMention(buffer: MentionState): boolean {
   return buffer.isMentioned && (buffer.mentionCount ?? 0) > 0;
+}
+
+export function mentionCountLabel(count: number): string {
+  return plural(count, { one: "# mention", other: "# mentions" });
 }
 
 export interface ShownUnread {

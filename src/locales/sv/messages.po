@@ -114,10 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} sänder · {1} tittar"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Laddar upp 1 fil} other {Laddar upp # filer}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 gång} other {{c} gånger}}"
-
 #. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #: src/components/ui/MentionJumpBar.tsx
@@ -125,16 +121,32 @@ msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# anslöt} other {# anslöt}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, one {{names} bytte nick} other {{names} bytte nick}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# lämnade} other {# lämnade}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, one {{names} gick med} other {{names} gick med}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# kopplade från} other {# kopplade från}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, one {{names} lämnade} other {{names} lämnade}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, one {{names} kopplade från} other {{names} kopplade från}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, one {{names} blev utsparkad} other {{names} blev utsparkade}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} satte # läge} other {{setter} satte # lägen}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# omnämnande} other {# omnämnanden}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -164,6 +176,10 @@ msgstr "{done} av {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 uppladdning misslyckades} other {# uppladdningar misslyckades}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Visa # reaktion till} other {Visa # reaktioner till}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# till rad} other {# till rader}}"
@@ -179,10 +195,6 @@ msgstr "{inviter} bjöd in {target} att gå med i {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} bjöd in dig att gå med i {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {gick med} other {gick med {joinCount} gånger}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -245,8 +257,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Nytt fingeravtryck för {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {återanslöt} other {återanslöt {reconnectCount} gånger}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# annan} other {# andra}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +297,18 @@ msgstr "{serverName}, avstängd"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} sessioner anslutna. Logga in med det här kontot eller be en IRC-operatör om att se detaljerna."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} gav {mode} till {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} satte {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} tog {mode} från {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} byt läge"
@@ -318,6 +342,14 @@ msgstr "{userCount} användare"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} tittar"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} sparkade ut dig från {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} sparkade ut dig från {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -869,11 +901,6 @@ msgstr "godkänn för att fortsätta"
 msgid "Approximate"
 msgstr "Ungefärlig"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "är nu känd som **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Är du säker på att du vill ta bort det här meddelandet? Den här åtgärden kan inte ångras."
@@ -1016,6 +1043,11 @@ msgstr "Bak"
 #: src/components/ui/page/PageShell.tsx
 msgid "Back to {0}"
 msgstr "Tillbaka till {0}"
+
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Tillbaka till chatten"
 
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
@@ -1478,6 +1510,8 @@ msgstr "kanalnamn"
 msgid "Channel-scoped"
 msgstr "Kanalspecifik"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1523,6 +1557,14 @@ msgstr "Sök nu"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Kontrollera koden och försök igen"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Kontrollera webbplatsnamnet ovan: det innehåller bokstäver från andra alfabet som kan likna en känd webbplats."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Kontrollera webbplatsnamnet ovan: texten före ”@” i adressen hör inte till det."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1762,6 +1804,10 @@ msgstr "Dölj medlemslistan"
 #: src/components/layout/ServerList.tsx
 msgid "Collapse server names"
 msgstr "Fäll ihop servernamn"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Fäll ihop statusrader"
 
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -2505,6 +2551,10 @@ msgstr "Visningsnamn"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display Name"
 msgstr "Visningsnamn"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Visa när någon ändrar ett kanalläge eller en användares status, till exempel +o eller +v"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
@@ -3658,10 +3708,6 @@ msgstr "Gick med"
 msgid "joined {channelName}"
 msgstr "gick med i {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "gick med och lämnade"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "Gick med i kanalen"
@@ -3774,16 +3820,10 @@ msgstr "Lämna kanal tomt för en allmän nätverksinbjudan. Beskrivningen är b
 msgid "Leave on disconnect"
 msgstr "Lämna vid frånkoppling"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "lämnade"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "lämnade {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "lämnade {channelName} ({reason})"
@@ -4782,6 +4822,10 @@ msgstr "Observera: servern ger samma svar oavsett om kontot har en verifierad e-
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Inget i ignorera-listan matchar {0}. Skriv /ignore för att se listan"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notis"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Aviseringsljud"
@@ -4900,6 +4944,11 @@ msgstr "Endast IRC-operatörer får gå med (kan bara sättas av IRC-operatörer
 msgid "Only logged-in (registered) users may join."
 msgstr "Endast inloggade (registrerade) användare får gå med."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Bara medlemmar med den här rangen eller högre ser det här meddelandet"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Endast säkra websockets stöds"
@@ -4937,16 +4986,6 @@ msgstr "Öppna ett privat meddelande till en användare"
 msgid "Open Android settings"
 msgstr "Öppna Android-inställningar"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Öppna kanalalternativ"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Öppna chattalternativ"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4977,6 +5016,13 @@ msgstr "Öppna kartan"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Öppna nätverksalternativ"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Öppna alternativ för {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5385,8 +5431,6 @@ msgstr "Leverantören returnerade ingen bearer-token."
 msgid "Questions about privacy? Contact us:"
 msgstr "Frågor om integritet? Kontakta oss:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6316,6 +6360,8 @@ msgstr "Hela servern"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Server-omfattande bot, åtkomlig från alla kanaler"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servrar"
@@ -6477,18 +6523,22 @@ msgstr "Visa utsparkningar"
 msgid "show less"
 msgstr "visa mindre"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Visa mindre"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Visa lägesändringar"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "visa mer"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Visa mer"
 
@@ -6544,6 +6594,10 @@ msgstr "Visa installationsfrågan igen"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Visa dagens meddelande"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Visa tre eller fler anslutningar, lämnanden, frånkopplingar, nickbyten, utsparkningar och lägesändringar i rad som en rad som går att fälla ut"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7132,6 +7186,10 @@ msgstr "Det här meddelandet var inte krypterat. Det kan komma från en annan av
 msgid "This network"
 msgstr "Det här nätverket"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Det här nätverket har ingen filvärd. Lägg till din egen under Inställningar > Media > Filuppladdningar."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Det här paketet har inga emojis än. Lägg till en ovan."
@@ -7195,6 +7253,11 @@ msgstr "TLS-certifikatets fingeravtryck"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "till"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "till {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7364,6 +7427,11 @@ msgstr "Lossa privatchatt"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Lossa den här privata meddelandekonversationen"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Olästa meddelanden"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7880,11 +7948,6 @@ msgstr "Gul"
 msgid "Yesterday"
 msgstr "Igår"
 
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Du"
-
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
 msgstr "Du håller på att öppna en extern länk:"
@@ -7908,9 +7971,18 @@ msgstr "Du är inte med i den här kanalen"
 msgid "You are not logged in"
 msgstr "Du är inte inloggad"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Du är nu känd som **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Du kan stänga det här och fortsätta chatta."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Du ändrade ämnet till: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7932,13 +8004,46 @@ msgstr "Du har inte skapat några inbjudningslänkar än. Använd formuläret ov
 msgid "You invited {target} to join {channel}"
 msgstr "Du bjöd in {target} att gå med i {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Du gick med i {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Du lämnade {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Du lämnade {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Du lämnade den här kanalen."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Du kopplade från"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Du kopplade från ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Du sätter läge: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Du har verifierat den här kontakten."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Du blev utsparkad från {channelName} av {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Du blev utsparkad från {channelName} av {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."
