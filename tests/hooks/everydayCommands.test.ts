@@ -516,7 +516,11 @@ describe("a line typed while the connection is down", () => {
 
   it("still leaves a channel on /part", () => {
     expect(run("/part")).toBeUndefined();
-    expect(actions.leaveChannel).toHaveBeenCalledWith("s1", "#lounge");
+    expect(actions.leaveChannel).toHaveBeenCalledWith(
+      "s1",
+      "#lounge",
+      undefined,
+    );
   });
 
   it("still runs a command of the app", () => {
