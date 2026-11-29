@@ -130,6 +130,13 @@ describe("SearchPane", () => {
     expect(screen.getByText("1 result in #general")).toBeTruthy();
   });
 
+  it("highlights a Chinese word inside a sentence", async () => {
+    search.mockResolvedValue({ hits: [hit({ text: "今天天气很好" })] });
+    openPane({ text: "天气" });
+
+    expect((await screen.findByText("天气")).tagName).toBe("MARK");
+  });
+
   it("holds a place for missed messages while fetching them and searches again once they arrive", async () => {
     search.mockResolvedValue({ hits: [] });
     let report: Parameters<typeof fillGapsForSearch>[2] = () => {};
@@ -203,6 +210,29 @@ describe("SearchPane", () => {
       kind: "network",
       serverId: "server1",
     });
+  });
+
+  it("says only saved messages were searched when nothing matches", async () => {
+    const hint = "Only messages saved on this device were searched.";
+    const { globalSettings } = useStore.getState();
+    search.mockResolvedValue({ hits: [] });
+    try {
+      useStore.setState({
+        globalSettings: { ...globalSettings, keepHistory: true },
+      });
+      const { unmount } = openPane();
+      expect(await screen.findByText(hint)).toBeInTheDocument();
+      unmount();
+
+      useStore.setState({
+        globalSettings: { ...globalSettings, keepHistory: false },
+      });
+      openPane();
+      await screen.findByText(/No messages match/);
+      expect(screen.queryByText(hint)).toBeNull();
+    } finally {
+      useStore.setState({ globalSettings });
+    }
   });
 
   it("shows an error and searches again on request", async () => {

@@ -6,6 +6,7 @@ import {
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 import { applyUserModeDelta, getNickFromNuh } from "../utils";
+import { isLiveReply, replyLabel } from "./messages";
 
 export function handleMode(
   ctx: IRCClientContext,
@@ -188,12 +189,38 @@ export function handleListEnd(
   ctx.triggerEvent("LIST_END", { serverId });
 }
 
+// ERR_NOSUCHCHANNEL also answers a kick, part or mode aimed at a missing
+// channel, so we read it as a refused join only for a channel we hold.
+const isHeldChannel = (
+  ctx: IRCClientContext,
+  serverId: string,
+  name: string | undefined,
+) =>
+  !!name &&
+  !!ctx.servers
+    .get(serverId)
+    ?.channels.some((c) => c.name.toLowerCase() === name.toLowerCase());
+
 export function handleJoinRefused(
   ctx: IRCClientContext,
   serverId: string,
+  source: string,
   parv: string[],
+  mtags: Record<string, string> | undefined,
   numeric: string,
 ): void {
+  const label = replyLabel(ctx, serverId, mtags);
+  if (isLiveReply(ctx, serverId, mtags))
+    ctx.triggerEvent("SERVER_REPLY", {
+      serverId,
+      source,
+      numeric,
+      text: parv.slice(1).join(" "),
+      label,
+    });
+  // We send JOIN without a label, so a labelled 403 answers another command.
+  if (numeric === "403" && (label || !isHeldChannel(ctx, serverId, parv[1])))
+    return;
   ctx.triggerEvent("JOIN_REFUSED", {
     serverId,
     channelName: parv[1],

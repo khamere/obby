@@ -1,5 +1,10 @@
 import type React from "react";
-import { type ReactNode, useId } from "react";
+import { createContext, type ReactNode, useContext, useId } from "react";
+
+const SettingTitleIdContext = createContext<string | undefined>(undefined);
+
+// We hand the row title's id to the control inside the row so a screen reader names the control by that title.
+export const useSettingTitleId = () => useContext(SettingTitleIdContext);
 
 export const Switch: React.FC<{
   checked: boolean;
@@ -19,8 +24,8 @@ export const Switch: React.FC<{
     }`}
   >
     <span
-      className={`absolute top-[3px] w-[18px] h-[18px] rounded-full switch-knob shadow transition-[left] duration-150 ${
-        checked ? "left-[19px]" : "left-[3px]"
+      className={`absolute top-[0.1875rem] w-[1.125rem] h-[1.125rem] rounded-full switch-knob shadow transition-[left] duration-150 ${
+        checked ? "left-[1.1875rem]" : "left-[0.1875rem]"
       }`}
     />
   </button>
@@ -40,34 +45,36 @@ export const SettingRow: React.FC<{
 }> = ({ id, title, description, control, field, children }) => {
   const titleId = useId();
   return (
-    <div
-      id={id ? `setting-${id}` : undefined}
-      className="setting-row px-3 py-3 transition-colors duration-300"
-    >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex-[1_1_12rem] min-w-0 flex flex-col gap-0.5">
-          <span id={titleId} className="text-[15px] text-discord-text-strong">
-            {title}
-          </span>
-          {description && (
-            <span className="text-[13px] text-discord-text-muted">
-              {description}
+    <SettingTitleIdContext.Provider value={titleId}>
+      <div
+        id={id ? `setting-${id}` : undefined}
+        className="setting-row px-3 py-3 transition-colors duration-300"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex-[1_1_12rem] min-w-0 flex flex-col gap-0.5">
+            <span id={titleId} className="text-[15px] text-discord-text-strong">
+              {title}
             </span>
+            {description && (
+              <span className="text-[13px] text-discord-text-muted">
+                {description}
+              </span>
+            )}
+          </div>
+          {control}
+          {field && (
+            <fieldset aria-labelledby={titleId} className="setting-field">
+              {field}
+            </fieldset>
           )}
         </div>
-        {control}
-        {field && (
-          <fieldset aria-labelledby={titleId} className="setting-field">
-            {field}
+        {children && (
+          <fieldset aria-labelledby={titleId} className="mt-3 min-w-0">
+            {children}
           </fieldset>
         )}
       </div>
-      {children && (
-        <fieldset aria-labelledby={titleId} className="mt-3 min-w-0">
-          {children}
-        </fieldset>
-      )}
-    </div>
+    </SettingTitleIdContext.Provider>
   );
 };
 

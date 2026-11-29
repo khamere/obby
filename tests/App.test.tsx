@@ -52,6 +52,8 @@ const mockStoreState = {
   connectionError: null,
   messages: {},
   typingUsers: {},
+  replyTargets: {},
+  scrollPositions: {},
   ui: {
     selectedServerId: null,
     perServerSelections: {},
@@ -99,6 +101,8 @@ const mockStoreState = {
       open ?? !mockStoreState.ui.isAddServerModalOpen;
     storeVersion++;
   }),
+  setReplyTarget: vi.fn(),
+  saveScrollPosition: vi.fn(),
   openPage: vi.fn((page: { kind: string }) => {
     mockStoreState.ui.page = page;
     storeVersion++;

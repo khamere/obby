@@ -1,6 +1,12 @@
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
-import { FaCheck, FaPencilAlt, FaSignOutAlt, FaTrash } from "react-icons/fa";
+import {
+  FaCheck,
+  FaPalette,
+  FaPencilAlt,
+  FaSignOutAlt,
+  FaTrash,
+} from "react-icons/fa";
 import BottomSheet from "./BottomSheet";
 
 interface ServerBottomSheetProps {
@@ -13,6 +19,7 @@ interface ServerBottomSheetProps {
   isBouncerNetwork?: boolean;
   // Offered while the server shows unread messages.
   onMarkRead?: () => void;
+  onChangeAccent?: () => void;
 }
 
 const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
@@ -23,6 +30,7 @@ const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
   onDisconnect,
   isBouncerNetwork,
   onMarkRead,
+  onChangeAccent,
 }) => {
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose}>
@@ -62,6 +70,23 @@ const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
             <Trans>Edit Server</Trans>
           </span>
         </button>
+        {onChangeAccent && (
+          <button
+            type="button"
+            className="sheet-row"
+            onClick={() => {
+              onChangeAccent();
+              onClose();
+            }}
+          >
+            <span className="text-lg">
+              <FaPalette />
+            </span>
+            <span>
+              <Trans>Change accent color</Trans>
+            </span>
+          </button>
+        )}
         <button
           type="button"
           className="sheet-row text-red-400"

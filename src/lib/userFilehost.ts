@@ -12,6 +12,7 @@ import { useSyncExternalStore } from "react";
 const URL_KEY = "obby.userFilehost.url";
 const TOKEN_KEY = "obby.userFilehost.token";
 const EXPIRY_KEY = "obby.userFilehost.expiry";
+const PER_UPLOAD_KEY = "obby.userFilehost.perUpload";
 
 /** How long an upload lives, stored as the header value; "" sends no header, so the host's own default applies. */
 export const UPLOAD_EXPIRIES = ["", "1h", "1d", "7d"] as const;
@@ -36,7 +37,10 @@ export interface UserFilehost {
   /** Origin (plus optional path prefix) of the Zipline instance. */
   url: string;
   token: string;
+  /** With `perUpload`, the time each send starts at in the composer. */
   expiry: UploadExpiry;
+  /** The user picks the expiry beside the waiting files of each send. */
+  perUpload: boolean;
 }
 
 export function isValidFilehostUrl(value: string): boolean {
@@ -85,7 +89,9 @@ export function parseZiplineResponse(
 }
 
 export interface UserFilehostUploadOptions {
-  host: UserFilehost;
+  host: Pick<UserFilehost, "url" | "token" | "expiry">;
+  /** The time picked for this send, in place of the saved one. */
+  expiry?: UploadExpiry;
   onProgress?: (loaded: number, total: number) => void;
   signal?: AbortSignal;
 }
@@ -99,7 +105,7 @@ export function uploadToUserFilehost(
   file: File,
   opts: UserFilehostUploadOptions,
 ): Promise<string> {
-  const extra = expiryHeaders(opts.host.expiry);
+  const extra = expiryHeaders(opts.expiry ?? opts.host.expiry);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
 
@@ -179,20 +185,25 @@ export function getUserFilehost(): UserFilehost {
       url,
       token: storageGet(TOKEN_KEY),
       expiry: url ? toUploadExpiry(storageGet(EXPIRY_KEY)) : "",
+      perUpload: url ? storageGet(PER_UPLOAD_KEY) === "1" : false,
     };
   }
   return state;
 }
 
-export function setUserFilehost(next: UserFilehost): void {
+export function setUserFilehost(
+  next: Omit<UserFilehost, "perUpload"> & { perUpload?: boolean },
+): void {
   const url = next.url.trim().replace(/\/+$/, "");
   // A token without a host is useless and a leftover secret.
   const token = url ? next.token.trim() : "";
   const expiry = url ? toUploadExpiry(next.expiry) : "";
-  state = { url, token, expiry };
+  const perUpload = url ? next.perUpload === true : false;
+  state = { url, token, expiry, perUpload };
   storageSet(URL_KEY, url);
   storageSet(TOKEN_KEY, token);
   storageSet(EXPIRY_KEY, expiry);
+  storageSet(PER_UPLOAD_KEY, perUpload ? "1" : "");
   for (const l of listeners) l();
 }
 

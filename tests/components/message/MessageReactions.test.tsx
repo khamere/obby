@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MessageReactions } from "../../../src/components/message/MessageReactions";
 
@@ -61,5 +61,46 @@ describe("MessageReactions", () => {
     expect(
       screen.getByRole("button", { name: "Remove reaction 👍" }),
     ).toBeTruthy();
+  });
+});
+
+// Anyone can add reactions, so a long row of them folds behind one chip
+// instead of pushing the conversation down.
+describe("MessageReactions with many reactions", () => {
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      emoji: `r${i}`,
+      userId: "alice",
+    }));
+  const chips = () =>
+    screen.queryAllByRole("button", { name: /^Add reaction r/ });
+
+  it("shows twelve reactions and folds the rest behind +N", () => {
+    render(
+      <MessageReactions
+        reactions={many(15)}
+        currentUserUsername="bob"
+        onReactionClick={vi.fn()}
+      />,
+    );
+    expect(chips()).toHaveLength(12);
+    const more = screen.getByRole("button", { name: "Show 3 more reactions" });
+    expect(more.textContent).toBe("+3");
+
+    fireEvent.click(more);
+    expect(chips()).toHaveLength(15);
+    expect(screen.queryByRole("button", { name: /more reaction/ })).toBeNull();
+  });
+
+  it("shows twelve reactions without a fold", () => {
+    render(
+      <MessageReactions
+        reactions={many(12)}
+        currentUserUsername="bob"
+        onReactionClick={vi.fn()}
+      />,
+    );
+    expect(chips()).toHaveLength(12);
+    expect(screen.queryByRole("button", { name: /more reaction/ })).toBeNull();
   });
 });

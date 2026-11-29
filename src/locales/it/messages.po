@@ -114,27 +114,57 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} in streaming · {1} in visione"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Caricamento di 1 file} other {Caricamento di # file}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 volta} other {{c} volte}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} non esiste su questo server"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} è pieno. Riprova a entrare più tardi"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} è solo su invito. Chiedi a un operatore del canale di invitarti"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} non è un nome di canale valido"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} accetta solo connessioni sicure. Connettiti con TLS per entrare"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, one {{names} ha cambiato nick} other {{names} hanno cambiato nick}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, one {{names} è entrato} other {{names} sono entrati}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, one {{names} è uscito} other {{names} sono usciti}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, one {{names} si è disconnesso} other {{names} si sono disconnessi}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, one {{names} è stato espulso} other {{names} sono stati espulsi}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} ha impostato # modalità} other {{setter} ha impostato # modalità}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# menzione} other {# menzioni}}"
+
 #: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# è entrato} other {# sono entrati}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# è uscito} other {# sono usciti}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# si è disconnesso} other {# si sono disconnessi}}"
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# nuova menzione} other {# nuove menzioni}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -143,10 +173,6 @@ msgstr "{count, plural, one {# risultato} other {# risultati}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Connesso a # rete} other {Connesso a # reti}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} nuove menzioni"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -164,6 +190,10 @@ msgstr "{done} di {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 caricamento non riuscito} other {# caricamenti non riusciti}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Mostra # altra reazione} other {Mostra altre # reazioni}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# riga in più} other {# righe in più}}"
@@ -180,9 +210,9 @@ msgstr "{inviter} ha invitato {target} a unirsi a {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} ti ha invitato a unirti a {channel}"
 
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {si è unito} other {si è unito {joinCount} volte}}"
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} ti ha invitato in {channel}. Apri Avvisi del server per entrare"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -199,6 +229,10 @@ msgstr "{name} · input"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · output"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -245,8 +279,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Nuova impronta di {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {si è riconnesso} other {si è riconnesso {reconnectCount} volte}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# altro} other {# altri}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +319,18 @@ msgstr "{serverName}, disattivato"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} sessioni connesse. Accedi con questo account o chiedi a un operatore IRC di vederne i dettagli."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} ha dato {mode} a {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} ha impostato {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} ha tolto {mode} a {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} per cambiare modalità"
@@ -318,6 +364,14 @@ msgstr "{userCount} utenti"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} in visione"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} ti ha espulso da {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} ti ha espulso da {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -422,20 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Rischio per la sicurezza!</0> Questa connessione potrebbe essere vulnerabile a intercettazioni o attacchi man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 ora"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 nuova menzione"
-
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 settimana"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 ore"
 
@@ -533,12 +583,14 @@ msgid "Account name"
 msgstr "Nome account"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Nome account"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Password dell'account"
 
@@ -681,6 +733,7 @@ msgstr "Aggiungi regola"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Aggiungi regole che stabiliscono quale attività monitorare e cosa fare quando viene superata una soglia."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Aggiungi server"
@@ -869,11 +922,6 @@ msgstr "approva per continuare"
 msgid "Approximate"
 msgstr "Approssimativa"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "ora è conosciuto come **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Sei sicuro di voler eliminare questo messaggio? Questa azione non può essere annullata."
@@ -894,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Almeno {PASSWORD_MIN_LENGTH} caratteri"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1017,6 +1066,11 @@ msgstr "Posteriore"
 msgid "Back to {0}"
 msgstr "Torna a {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Torna alla chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Torna all'immagine"
@@ -1104,6 +1158,10 @@ msgstr "Prima di caricare un'immagine, rimuovere i dati EXIF, GPS, della fotocam
 msgid "Biometric / security key"
 msgstr "Chiave biometrica / di sicurezza"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Nero"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Blocca codici colore"
@@ -1147,6 +1205,14 @@ msgstr "Blocca il comando /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blocca il comando /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Blu"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Grassetto"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1261,10 @@ msgstr "Bridge"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Porta questa finestra in primo piano e riprova."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Marrone"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1307,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Cambia colore d'accento"
 
@@ -1478,6 +1549,9 @@ msgstr "nome-canale"
 msgid "Channel-scoped"
 msgstr "Limitato al canale"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1504,6 +1578,10 @@ msgstr "Immagine di sfondo della chat"
 msgid "Chat font"
 msgstr "Carattere della chat"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "La cronologia della chat non viene più salvata: lo spazio di archiviazione del browser è pieno"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Chat e reti"
@@ -1523,6 +1601,14 @@ msgstr "Controlla ora"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Controlla il codice e riprova"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Controlla il nome del sito qui sopra: contiene lettere di altri alfabeti che possono sembrare un sito noto."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Controlla il nome del sito qui sopra: il testo prima di «@» nell’indirizzo non ne fa parte."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1553,6 +1639,7 @@ msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Scegli un profilo predefinito di protezione dal flood per gli usi più comuni."
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Scegli una password sicura"
 
@@ -1567,6 +1654,10 @@ msgstr "Scegli il file di backup"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "Scegli file"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Scegli per ogni caricamento"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -1763,6 +1854,10 @@ msgstr "Comprimi lista membri"
 msgid "Collapse server names"
 msgstr "Comprimi i nomi dei server"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Raggruppa le righe di stato"
+
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
 msgid "Collapse workflow"
@@ -1779,6 +1874,10 @@ msgstr "Colore e formattazione"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Nickname colorati"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Colore {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2079,6 +2178,10 @@ msgstr "Impossibile trovare la tua posizione in tempo. Riprova in un luogo con u
 msgid "Could not get your location."
 msgstr "Impossibile ottenere la tua posizione."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Impossibile entrare in {channelName}"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Impossibile caricare le GIF. Cerca di nuovo per riprovare."
@@ -2234,6 +2337,10 @@ msgstr "Personalizzato: {0}"
 msgid "Custom…"
 msgstr "Personalizzato…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Ciano"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Dati"
@@ -2280,6 +2387,10 @@ msgstr "Predefinito"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Predefinito (nessun profilo)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Colore predefinito"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2511,6 +2622,10 @@ msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Mostra quando qualcuno cambia una modalità del canale o lo stato di un utente, come +o o +v"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Mostra quando gli utenti vengono espulsi dai canali"
 
@@ -2651,6 +2766,7 @@ msgstr "Modifica server"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -2997,6 +3113,10 @@ msgstr "Espandi lista membri"
 msgid "Expand workflow"
 msgstr "Espandi flusso di lavoro"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Scade"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Esporta"
@@ -3279,9 +3399,14 @@ msgstr "Vai a {name}"
 msgid "Go to reply"
 msgstr "Vai alla risposta"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Verde"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Grigio"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3598,6 +3723,10 @@ msgstr "URL dell'issuer"
 msgid "Issuer URL is required."
 msgstr "L'URL dell'issuer è obbligatorio."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Corsivo"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "La cronologia delle chat salvata resta su questo dispositivo. Una rete aggiunta di nuovo con lo stesso server, nickname e nome utente di questa la recupera."
@@ -3662,13 +3791,13 @@ msgstr "Entrato"
 msgid "joined {channelName}"
 msgstr "si è unito a {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "è entrato e uscito"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "È entrato nel canale"
+
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Stai entrando troppo in fretta. Attendi un momento, poi entra di nuovo in {channelName}"
 
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
@@ -3728,6 +3857,7 @@ msgid "Kill User"
 msgstr "Espelli utente"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Lingua"
@@ -3778,16 +3908,10 @@ msgstr "Lascia il canale vuoto per un invito generico alla rete. La descrizione 
 msgid "Leave on disconnect"
 msgstr "Esci alla disconnessione"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "è uscito"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "ha lasciato {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "ha lasciato {channelName} ({reason})"
@@ -3823,6 +3947,22 @@ msgstr "Avvisa gli altri quando stai scrivendo"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Azzurro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Ciano chiaro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Verde chiaro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Grigio chiaro"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3938,6 +4078,10 @@ msgstr "Accedi"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Accedi di nuovo"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Accedi a un account registrato per entrare in {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4075,6 +4219,7 @@ msgid "Media"
 msgstr "Media"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Anteprime multimediali"
@@ -4129,6 +4274,7 @@ msgstr "Messaggio"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Messaggio {0}"
 
@@ -4147,6 +4293,7 @@ msgid "Message {username}"
 msgstr "Scrivi a {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Messaggio a @{0}"
@@ -4271,6 +4418,10 @@ msgstr "Modi:"
 msgid "Monochrome"
 msgstr "Monocromatico"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Monospaziato"
+
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4386,7 +4537,7 @@ msgstr "Nome rete"
 msgid "Networks on {0}"
 msgstr "Reti su {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Mai"
 
@@ -4769,6 +4920,10 @@ msgstr "Non inviato. Scrivi il comando su una sola riga"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Non inviato. Riconnettiti o usa una chat in cui il bot offre questo comando"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Non inviato. Scrivi /whisper in un canale"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Accesso non effettuato"
@@ -4785,6 +4940,10 @@ msgstr "Nota: il server restituisce la stessa risposta sia che l'account abbia u
 #: src/hooks/useMessageSending.ts
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niente nella lista di ignorati corrisponde a {0}. Scrivi /ignore per vedere la lista"
+
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Avviso"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
@@ -4896,6 +5055,10 @@ msgstr "Possono entrare solo i client connessi con TLS/SSL."
 msgid "Only connect to servers you choose"
 msgstr "Connettiti solo ai server che scegli"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Solo gli operatori IRC possono entrare in {channelName}"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "Possono entrare solo gli operatori IRC (impostabile solo dagli operatori IRC)."
@@ -4903,6 +5066,15 @@ msgstr "Possono entrare solo gli operatori IRC (impostabile solo dagli operatori
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Possono entrare solo gli utenti autenticati (registrati)."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Solo i membri con questo grado o superiore vedono questo messaggio"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Sono stati cercati solo i messaggi salvati su questo dispositivo."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4941,16 +5113,6 @@ msgstr "Apri un messaggio privato a un utente"
 msgid "Open Android settings"
 msgstr "Apri impostazioni di Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Apri opzioni canale"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Apri opzioni chat"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4981,6 +5143,13 @@ msgstr "Apri mappa"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Apri opzioni di rete"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Apri opzioni di {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5042,6 +5211,10 @@ msgstr "facoltativo"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Segnalazioni di crash opzionali per migliorare l'app"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Arancione"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5235,6 +5408,7 @@ msgstr "Fissa chat privata"
 msgid "Pin this private message conversation"
 msgstr "Fissa questa conversazione privata"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Rosa"
@@ -5385,12 +5559,14 @@ msgstr "Modello di provider"
 msgid "Provider returned no bearer token."
 msgstr "Il provider non ha restituito alcun token bearer."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Viola"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
 msgstr "Domande sulla privacy? Contattaci:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -5574,6 +5750,7 @@ msgstr "Registra messaggio vocale"
 msgid "Recovery failed: {0}"
 msgstr "Recupero non riuscito: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Rosso"
@@ -5888,6 +6065,10 @@ msgstr "in esecuzione · {elapsed}"
 #: src/components/pages/SettingsPage.tsx
 msgid "Safe"
 msgstr "Sicuro"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Uguale per ogni caricamento"
 
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
@@ -6282,6 +6463,7 @@ msgid "Server password"
 msgstr "Password del server"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Password del server"
 
@@ -6320,6 +6502,8 @@ msgstr "A livello di server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot a livello di server, raggiungibile da qualsiasi canale"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Server"
@@ -6342,6 +6526,10 @@ msgstr "Sessioni"
 msgid "Set a topic…"
 msgstr "Imposta un topic…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Imposta quanto spazio su disco può usare, all'incirca, la cronologia salvata. Quando si raggiunge il limite, i messaggi più vecchi vengono eliminati per primi."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Imposta come assente"
@@ -6358,10 +6546,6 @@ msgstr "Impostato da:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Imposta quanti secondi conteggiare l'attività di flood prima che i contatori si azzerino"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Imposta quanto spazio su disco può usare la cronologia salvata. Quando si raggiunge il limite, i messaggi più vecchi vengono eliminati per primi."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6481,18 +6665,22 @@ msgstr "Mostra espulsioni"
 msgid "show less"
 msgstr "mostra meno"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Mostra meno"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Mostra cambi di modalità"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "mostra di più"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Mostra di più"
 
@@ -6548,6 +6736,10 @@ msgstr "Mostra di nuovo la richiesta di installazione"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Mostra il messaggio del giorno"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Mostra tre o più ingressi, uscite, disconnessioni, cambi di nick, espulsioni e cambi di modalità di fila come una sola riga espandibile"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -6794,6 +6986,10 @@ msgstr "Rigido"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Rigoroso – Protezione più aggressiva"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Barrato"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
@@ -7136,6 +7332,10 @@ msgstr "Questo messaggio non era cifrato. Potrebbe provenire da un altro client 
 msgid "This network"
 msgstr "Questa rete"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Questa rete non ha un host dei file. Aggiungi il tuo in Impostazioni > Media > Caricamento file."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Questo pacchetto non ha ancora emoji. Aggiungine una qui sopra."
@@ -7188,6 +7388,7 @@ msgstr "scaduto"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7199,6 +7400,11 @@ msgstr "Impronta del certificato TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "a"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "a {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7316,6 +7522,7 @@ msgid "Type"
 msgstr "Tipo"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Scrivi un messaggio..."
 
@@ -7330,6 +7537,10 @@ msgstr "Scrittura, invio e risposte"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Attiva audio in entrata"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Sottolineato"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7368,6 +7579,11 @@ msgstr "Rimuovi fissaggio chat privata"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Rimuovi il fissaggio di questa conversazione privata"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Messaggi non letti"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7491,6 +7707,10 @@ msgstr "Usa almeno {PASSWORD_MIN_LENGTH} caratteri."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Accedi con OAuth2 (SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Usa solo lettere, numeri, spazi, punti, trattini e trattini bassi. Fino ad allora viene mostrato il carattere predefinito."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7813,6 +8033,10 @@ msgstr "Con cosa schiaffeggiarlo (predefinito: una grossa trota)"
 msgid "What you're doing"
 msgstr "Cosa stai facendo"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Quando scegliere la durata"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
 msgstr "Quando ti disconnetti, resti nei tuoi canali come un fantasma, così puoi riprendere da dove eri rimasto quando ti riconnetti con lo stesso account."
@@ -7828,6 +8052,10 @@ msgstr "WHISPER"
 #: src/lib/clientCommands.ts
 msgid "Whisper to a user in the current channel context"
 msgstr "Sussurra a un utente nel contesto del canale corrente"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Bianco"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
@@ -7876,6 +8104,7 @@ msgstr "Chiave errata, riprova"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Password errata, oppure il file è stato modificato dopo il salvataggio."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Giallo"
@@ -7883,11 +8112,6 @@ msgstr "Giallo"
 #: src/components/search/messageSearchProviders.tsx
 msgid "Yesterday"
 msgstr "Ieri"
-
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Tu"
 
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
@@ -7898,6 +8122,14 @@ msgstr "Stai per aprire un link esterno:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Sei un IRC Operator"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Sei bannato da {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Sei in troppi canali per entrare in {channelName}. Esci prima da uno"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
@@ -7912,9 +8144,18 @@ msgstr "Non sei in questo canale"
 msgid "You are not logged in"
 msgstr "Non hai effettuato l’accesso"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Ora sei conosciuto come **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Puoi chiudere questa finestra e continuare a chattare."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Hai cambiato l'argomento in: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7936,13 +8177,46 @@ msgstr "Non hai ancora creato alcun link di invito. Usa il modulo qui sopra per 
 msgid "You invited {target} to join {channel}"
 msgstr "Hai invitato {target} a unirsi a {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Sei entrato in {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Hai lasciato {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Hai lasciato {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Hai lasciato questo canale."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Sei uscito"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Sei uscito ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Hai impostato la modalità: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Hai verificato questo contatto."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Sei stato espulso da {channelName} da {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Sei stato espulso da {channelName} da {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

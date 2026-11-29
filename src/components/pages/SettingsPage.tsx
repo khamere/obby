@@ -340,24 +340,35 @@ const SettingsContent: React.FC<
           key={subcategory ?? ""}
           title={subcategory && subcategoryLabel(subcategory)}
         >
-          {group.map((setting) => (
-            <SettingField
-              key={setting.id}
-              setting={setting}
-              value={globalValue(setting)}
-              onChange={(value) => setGlobal(setting.key, value)}
-              disabled={setting.dependencies?.some(
-                ({ settingId, condition }) => {
-                  const dependency = settingsRegistry.get(settingId);
-                  return dependency && !condition(globalValue(dependency));
-                },
-              )}
-            >
-              {setting.id === "notifications.enable" && webPushFailure && (
-                <WebPushFailureLine failure={webPushFailure} />
-              )}
-            </SettingField>
-          ))}
+          {group.map((setting) => {
+            const disabled = setting.dependencies?.some(
+              ({ settingId, condition }) => {
+                const dependency = settingsRegistry.get(settingId);
+                return dependency && !condition(globalValue(dependency));
+              },
+            );
+            return (
+              <SettingField
+                key={setting.id}
+                setting={setting}
+                value={globalValue(setting)}
+                onChange={(value) => setGlobal(setting.key, value)}
+                disabled={disabled}
+                error={
+                  disabled
+                    ? undefined
+                    : settingsRegistry.validate(
+                        setting.id,
+                        globalValue(setting),
+                      ).error
+                }
+              >
+                {setting.id === "notifications.enable" && webPushFailure && (
+                  <WebPushFailureLine failure={webPushFailure} />
+                )}
+              </SettingField>
+            );
+          })}
         </SettingGroup>
       ),
     );
@@ -458,6 +469,7 @@ const SettingsContent: React.FC<
           title={<Trans>Language</Trans>}
           control={
             <select
+              aria-label={t`Language`}
               className="field-input w-auto min-w-40"
               value={i18n.locale}
               onChange={(e) => changeLocale(e.target.value)}
@@ -523,6 +535,7 @@ const SettingsContent: React.FC<
           >
             <input
               type="range"
+              aria-label={t`Media Previews`}
               min={0}
               max={3}
               step={1}

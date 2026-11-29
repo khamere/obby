@@ -17,6 +17,7 @@ import { StepStateGlyph } from "../ui/WorkflowStatusBadge";
 interface WorkflowLineProps {
   serverId: string;
   workflowId: string;
+  senderNick: string;
   isPending: boolean;
 }
 
@@ -25,6 +26,7 @@ interface WorkflowLineProps {
 export const WorkflowLine: React.FC<WorkflowLineProps> = ({
   serverId,
   workflowId,
+  senderNick,
   isPending,
 }) => {
   const { t } = useLingui();
@@ -39,6 +41,10 @@ export const WorkflowLine: React.FC<WorkflowLineProps> = ({
       </div>
     ) : null;
   }
+  // Anyone can tag a line with a run's id, so we show the run only on lines
+  // from the bot that runs it.
+  if (workflow.senderNick.toLowerCase() !== senderNick.toLowerCase())
+    return null;
 
   const state = effectiveWorkflowState(workflow);
   const isFinished = isTerminalState(state);

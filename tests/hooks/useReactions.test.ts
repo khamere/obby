@@ -72,6 +72,35 @@ describe("useReactions", () => {
     ]);
   });
 
+  it("reacts to a line for a channel's ranks only to those ranks", () => {
+    const opsLine = { ...message, statusPrefix: "@" };
+    useStore.setState({
+      servers: [
+        {
+          id: "s1",
+          channels: [{ id: "chan1", name: "#a", users: [] }],
+          privateChats: [],
+        },
+      ] as never,
+      messages: { "s1-chan1": [opsLine] },
+    });
+    vi.mocked(ircClient.sendRaw).mockClear();
+    const { result } = renderHook(() =>
+      useReactions({
+        selectedServerId: "s1",
+        currentUser: { id: "u", username: "tester" } as never,
+      }),
+    );
+
+    act(() => result.current.directReaction("👍", opsLine));
+    act(() => result.current.unreact("👍", opsLine));
+
+    const sent = vi
+      .mocked(ircClient.sendRaw)
+      .mock.calls.map(([, line]) => line.slice(line.indexOf(" ") + 1));
+    expect(sent).toEqual(["TAGMSG @#a", "TAGMSG @#a"]);
+  });
+
   // The reaction keeps the spelling of the nick it was made under.
   it("removes our reaction from the picker after the nick changed case", () => {
     const stored = {

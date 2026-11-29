@@ -1,4 +1,5 @@
 import type { IRCClientContext } from "../IRCClientContext";
+import { replyLabel } from "./messages";
 
 export function handleAuthenticate(
   ctx: IRCClientContext,
@@ -53,6 +54,7 @@ export function handleFail(
     target: context[0],
     context,
     message,
+    label: replyLabel(ctx, serverId, mtags),
   });
   // draft/account-recovery typed projections so components don't
   // have to filter the FAIL stream by command on every render.

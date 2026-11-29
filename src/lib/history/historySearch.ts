@@ -173,11 +173,15 @@ export function searchCandidates(
 async function candidateOf(
   rows: IDBObjectStore,
   row: HistoryRow,
+  isIndexing: boolean,
 ): Promise<SearchCandidate> {
-  const fields = row.text === undefined ? searchFieldsOf(row.raw) : undefined;
-  const repliesToOwn = fields?.replyTo
-    ? await isOwnMessage(rows, row.server, row.target, fields.replyTo)
-    : row.replyToOwn === 1;
+  const fields =
+    isIndexing || row.text === undefined ? searchFieldsOf(row.raw) : undefined;
+  // We keep a saved flag, since our message may be pruned after the reply.
+  const repliesToOwn =
+    row.replyToOwn === 1 ||
+    (!!fields?.replyTo &&
+      (await isOwnMessage(rows, row.server, row.target, fields.replyTo)));
   return {
     serverId: row.server,
     target: row.target,
@@ -429,7 +433,7 @@ async function planSearch(
 ): Promise<{ driver: Driver; keep: (id: number) => boolean }> {
   const text = [
     ...filter.terms.exact.map((term) => exactTerm(terms, term, filter)),
-    ...(filter.terms.prefix && isIndexedPrefix(filter.terms.prefix)
+    ...(filter.terms.prefix && isIndexedPrefix(filter.terms)
       ? [prefixTerm(terms, filter.terms.prefix, filter)]
       : []),
   ];
@@ -478,7 +482,8 @@ export function searchMessages(
   if (filter.lower >= filter.upper || limit <= 0)
     return Promise.resolve({ hits: [] });
   // Rows the backfill has not reached yet have no words, sender or reply
-  // flag indexed, so until it finishes we walk the scope and check each row.
+  // flag indexed, so until it finishes we walk the scope and check each row
+  // against the fields read from its line.
   return readSearchIndex<SearchPage>(
     { hits: [] },
     async (rows, terms, isIndexing) => {
@@ -495,7 +500,7 @@ export function searchMessages(
         );
         for (const row of found) {
           if (!row || row.ref !== undefined) continue;
-          const candidate = await candidateOf(rows, row);
+          const candidate = await candidateOf(rows, row, isIndexing);
           if (!matches(candidate, filter) || isShown(candidate.time)) continue;
           hits.push({ ...hitOf(candidate, filter), nick: senderOf(row.raw) });
           if (hits.length === limit) return pageOf(hits, limit, opts);

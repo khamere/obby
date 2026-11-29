@@ -25,6 +25,7 @@ import {
   isJoinableChannelName,
   joinKeyArgument,
   parseMessageTags,
+  statusmsgOf,
 } from "../ircUtils";
 import {
   byteLength,
@@ -35,6 +36,7 @@ import {
 } from "../messageProtocol";
 import { createSocket, type ISocket } from "../socket";
 import { IRC_DISPATCH } from "./handlers";
+import { isLiveReply, replyLabel } from "./handlers/messages";
 import type { IRCClientContext } from "./IRCClientContext";
 import {
   chunkForMultiline,
@@ -112,6 +114,7 @@ export interface EventMap {
     reason: string;
     batchTag?: string;
     time?: string;
+    account?: string; // From account-tag
   };
   JOIN: BaseUserActionEvent & {
     channelName: string;
@@ -151,12 +154,15 @@ export interface EventMap {
   };
   CHANMSG: BaseMessageEvent & {
     channelName: string;
+    // The rank signs of a STATUSMSG target such as `@#chan`.
+    statusPrefix?: string;
   };
   USERMSG: BaseMessageEvent & {
     target: string; // The recipient of the PRIVMSG (for whispers)
   };
   CHANNNOTICE: BaseMessageEvent & {
     channelName: string;
+    statusPrefix?: string;
   };
   USERNOTICE: BaseMessageEvent;
   TAGMSG: EventWithTags & {
@@ -221,6 +227,7 @@ export interface EventMap {
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
     target: string; // raw BATCH recipient (channel name or username)
+    statusPrefix?: string;
     lines: string[];
     messageIds: string[]; // All message IDs that make up this multiline message
   };
@@ -267,6 +274,8 @@ export interface EventMap {
     target?: string;
     context: string[];
     message: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   WARN: EventWithTags & {
     command: string;
@@ -346,6 +355,8 @@ export interface EventMap {
     source: string;
     numeric: string;
     text: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   // ERR_NOMOTD that answers nothing we asked: a bouncer's "use /motd" on connect.
   MOTD_UNSOLICITED: BaseIRCEvent;
@@ -1763,7 +1774,9 @@ export class IRCClient implements IRCClientContext {
     this.joinsDuringReady.get(serverId)?.add(channelName.toLowerCase());
     const server = this.servers.get(serverId);
     if (server) {
-      const existing = server.channels.find((c) => c.name === channelName);
+      const existing = server.channels.find(
+        (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+      );
       if (existing) {
         // The cached entry persists across reconnects and through ircd
         // restarts, but the server-side membership doesn't. Re-send the
@@ -1952,6 +1965,10 @@ export class IRCClient implements IRCClientContext {
     return isChannelTarget(name, this.chantypes(serverId));
   }
 
+  statusmsg(serverId: string): string {
+    return statusmsgOf(this.isupportValues.get(serverId));
+  }
+
   // We prefix a bare name with the server's first channel type, so `/join foo` reaches a channel the server allows.
   withChannelPrefix(serverId: string, name: string): string {
     if (this.isChannel(serverId, name)) return name;
@@ -2033,19 +2050,24 @@ export class IRCClient implements IRCClientContext {
       this.sendSeparately(serverId, target, line, tags, splitToBytes);
   }
 
-  setTopic(serverId: string, channelName: string, topic: string): void {
+  setTopic(
+    serverId: string,
+    channelName: string,
+    topic: string,
+    tags = "",
+  ): void {
     // Send TOPIC command to set the channel topic
     // Format: TOPIC #channel :New topic text
     this.sendRaw(
       serverId,
-      `TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
+      `${tags}TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
     );
   }
 
-  getTopic(serverId: string, channelName: string): void {
+  getTopic(serverId: string, channelName: string, tags = ""): void {
     // Send TOPIC command without parameters to get current topic
     // Format: TOPIC #channel
-    this.sendRaw(serverId, `TOPIC ${channelName}`);
+    this.sendRaw(serverId, `${tags}TOPIC ${channelName}`);
   }
 
   whois(serverId: string, nickname: string): void {
@@ -2794,13 +2816,14 @@ export class IRCClient implements IRCClientContext {
       if (command === "BATCH") this.trackNestedDiskOnlyBatch(serverId, parv);
     } else if (handler) {
       handler(this, serverId, source, parv, mtags, trailing);
-    } else if (/^\d{3}$/.test(command) && !mtags.batch) {
+    } else if (/^\d{3}$/.test(command) && isLiveReply(this, serverId, mtags)) {
       // parv[0] is our own nick; the rest is what the server has to say.
       this.triggerEvent("SERVER_REPLY", {
         serverId,
         source,
         numeric: command,
         text: parv.slice(1).join(" "),
+        label: replyLabel(this, serverId, mtags),
       });
     }
   }

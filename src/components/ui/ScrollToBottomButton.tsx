@@ -27,7 +27,7 @@ export const ScrollToBottomButton: React.FC<ScrollToBottomButtonProps> = ({
           aria-label={t`Scroll to bottom`}
         >
           <FaArrowDown className="w-4 h-4" />
-          {unreadCount && unreadCount > 0 && (
+          {unreadCount !== undefined && unreadCount > 0 && (
             <span className="absolute -top-2 -right-2 bg-discord-primary text-discord-text-strong text-xs font-bold rounded-full h-5 min-w-5 flex items-center justify-center px-1">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
