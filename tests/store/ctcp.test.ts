@@ -122,6 +122,12 @@ describe("CTCP requests", () => {
     expect(channelRows()).toEqual([]);
   });
 
+  it("does not answer or note a request sent to the operators of a channel", () => {
+    feed(":bob!u@h PRIVMSG @#chan :\u0001VERSION\u0001");
+    expect(sent()).toEqual([]);
+    expect(notices()).toEqual([]);
+  });
+
   it("still shows a channel action", () => {
     feed(":bob!u@h PRIVMSG #chan :\u0001ACTION waves\u0001");
     expect(channelRows().map((m) => m.content)).toEqual([

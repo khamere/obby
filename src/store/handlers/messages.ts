@@ -1040,8 +1040,12 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     const ctcp = ctcpRequest(message);
     if (ctcp) {
       if (replayed || !server) return;
+      // We answer only a request addressed to our nick alone, so neither our
+      // own echoed request nor one sent to a channel's operators gets a reply.
+      const ownNick = ircClient.getNick(server.id)?.toLowerCase();
       if (
-        sender.toLowerCase() === ircClient.getNick(server.id)?.toLowerCase() ||
+        sender.toLowerCase() === ownNick ||
+        target.toLowerCase() !== ownNick ||
         isUserIgnored(
           sender,
           undefined,
