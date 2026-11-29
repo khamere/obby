@@ -7141,6 +7141,10 @@ msgstr "Det här meddelandet var inte krypterat. Det kan komma från en annan av
 msgid "This network"
 msgstr "Det här nätverket"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Det här nätverket har ingen filvärd. Lägg till din egen under Inställningar > Media > Filuppladdningar."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Det här paketet har inga emojis än. Lägg till en ovan."

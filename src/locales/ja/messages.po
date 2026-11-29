@@ -7141,6 +7141,10 @@ msgstr "このメッセージは暗号化されていません。暗号化を使
 msgid "This network"
 msgstr "このネットワーク"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "このネットワークにはファイルホストがありません。設定 > メディア > ファイルのアップロード で自分のホストを追加してください。"
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "このパックにはまだ絵文字がありません。上から追加してください。"

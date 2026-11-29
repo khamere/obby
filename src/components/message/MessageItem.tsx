@@ -28,6 +28,7 @@ import {
   isUserVerified,
   type LinkLabels,
   makeLinkLabels,
+  mircToHtml,
   processMarkdownInText,
   serverFilehosts,
 } from "../../lib/ircUtils";
@@ -42,6 +43,7 @@ import {
 } from "../../lib/mediaUtils";
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isWhisper } from "../../lib/messageGrouping";
+import { actionText } from "../../lib/messageProtocol";
 import { nickColor, useNickColor } from "../../lib/nickColor";
 import {
   buildNickMatcher,
@@ -807,11 +809,11 @@ export const MessageItem = memo((props: MessageItemProps) => {
         message.replyMessage?.userId.toLowerCase() ===
           ircCurrentUser.username.toLowerCase()));
 
-  // Handle ACTION messages
-  if (message.content.substring(0, 7) === "\u0001ACTION") {
-    const actionText = highlightNicks(
+  const actionBody = actionText(message.content);
+  if (actionBody !== undefined) {
+    const actionNode = highlightNicks(
       highlightNames(
-        message.content.substring(7, message.content.length - 1),
+        mircToHtml(actionBody, `${message.id}-action`),
         message.mentioned,
       ),
       nickMatcher,
@@ -833,7 +835,8 @@ export const MessageItem = memo((props: MessageItemProps) => {
             showDate={false}
             messageUser={messageUser}
             isAimedAtUs={isAimedAtUs}
-            actionText={actionText}
+            actionText={actionNode}
+            onIrcLinkClick={onIrcLinkClick}
             onUsernameContextMenu={onUsernameContextMenu}
             setReplyTo={setReplyTo}
             onReactClick={onReactClick}
@@ -1087,6 +1090,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
                     <WorkflowLine
                       serverId={message.serverId}
                       workflowId={workflowId}
+                      senderNick={message.userId}
                       isPending={!!message.botToolsPending}
                     />
                   )}

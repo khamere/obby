@@ -72,6 +72,7 @@ import {
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
+import { gapFillKey, isOpenChat, sendPaced } from "../pacedRequests";
 
 export const BYTES_PER_MB = 1_000_000;
 const PRUNE_EVERY_WRITES = 200;
@@ -91,8 +92,9 @@ type GapFill = {
 };
 
 // `msgid` is the line a request named and `msgidTime` its time, and `before`
-// the time an older page was asked from.
-type PendingRequest =
+// the time an older page was asked from. `sent` counts the requests sent
+// before it.
+type PendingRequest = { sent: number } & (
   | { kind: "latest"; newestStored: Promise<HistoryRow | undefined> }
   | {
       kind: "before" | "after" | "around";
@@ -100,10 +102,12 @@ type PendingRequest =
       msgid?: string;
       msgidTime?: number;
       before?: number;
-    };
+    }
+);
 
 const recorders = new Map<string, HistoryRecorder>();
 const pendingRequests = new Map<string, PendingRequest[]>();
+let requestsSent = 0;
 // Servers whose history pages carry no msgids (soju's file store). The
 // recorder cannot match such lines back by msgid, so it saves none of them,
 // and an older channel page fetched for the disk would never show. Those
@@ -929,22 +933,23 @@ const FINAL_REFUSALS = new Set([
   "UNKNOWN_COMMAND",
 ]);
 
-// Some servers name only the subcommand in a refusal, or nothing at all, so
-// we take it for the one chat that waits for a reply it can be for.
-function onlyChatAwaiting(
+// Some servers name only the subcommand in a refusal, or nothing at all. A
+// server answers our requests in the order we sent them, so we take such a
+// refusal for the chat that sent the oldest request it can answer.
+function firstChatAwaiting(
   serverId: string,
   subcommand: string | undefined,
 ): string | undefined {
   const kind = subcommand?.toLowerCase();
-  const waiting = [...pendingRequests]
+  const [first] = [...pendingRequests]
     .filter(
       ([key, [request]]) =>
         key.startsWith(`${serverId}\n`) &&
         request &&
         (!kind || request.kind === kind),
     )
-    .map(([key]) => key.slice(serverId.length + 1));
-  return waiting.length === 1 ? waiting[0] : undefined;
+    .sort(([, [a]], [, [b]]) => a.sent - b.sent);
+  return first?.[0].slice(serverId.length + 1);
 }
 
 // We show a chat as loading only while it waits for a LATEST or a BEFORE page, so a refusal of one of these ends no chat's loading.
@@ -1153,6 +1158,7 @@ function settleGap(
   target: string,
   gap: HistoryGap,
   pagesLeft: number,
+  canWait = true,
 ) {
   const conversation = findConversation(store, serverId, target);
   if (!conversation) return;
@@ -1172,6 +1178,17 @@ function settleGap(
     void showOnlyAfterGap(store, serverId, target, gap, !isBehindWindow);
     return;
   }
+  // Servers throttle CHATHISTORY, so the gaps of chats in the background wait
+  // their turn behind the other paced requests, and we settle each gap again
+  // as saved and shown when its turn comes.
+  if (canWait && !isOpenChat(state, serverId, target)) {
+    sendPaced(
+      serverId,
+      gapFillKey(target),
+      () => void settleGapAgain(store, serverId, target, gap, pagesLeft),
+    );
+    return;
+  }
   requestPageBefore(
     serverId,
     target,
@@ -1180,6 +1197,20 @@ function settleGap(
     false,
     gapEdgeMsgid(gap, "to", gap.to),
   );
+}
+
+async function settleGapAgain(
+  store: StoreApi<AppState>,
+  serverId: string,
+  target: string,
+  started: HistoryGap,
+  pagesLeft: number,
+) {
+  const gap = findFilledGap(
+    await gapsFor(started.server, started.target),
+    started,
+  );
+  if (gap) settleGap(store, serverId, target, gap, pagesLeft, false);
 }
 
 // A gap longer than we fill at once goes above the messages on screen, where
@@ -1296,21 +1327,29 @@ function trackOutgoing(
   serverId: string,
   line: string,
 ) {
-  const request = /^CHATHISTORY (LATEST|BEFORE|AFTER|AROUND) (\S+)/.exec(line);
+  // Servers take a command in any case, so we track a request the user typed in lowercase too.
+  const request = /^CHATHISTORY (LATEST|BEFORE|AFTER|AROUND) (\S+)/i.exec(line);
   if (request) {
     const target = request[2].toLowerCase();
     const queue = pendingRequests.get(conversationKey(serverId, target)) ?? [];
-    const kind = request[1].toLowerCase() as "before" | "after" | "around";
-    const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/.exec(line) ?? [];
+    const kind = request[1].toLowerCase() as
+      | "latest"
+      | "before"
+      | "after"
+      | "around";
+    const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/i.exec(line) ?? [];
+    const sent = requestsSent++;
     queue.push(
-      request[1] === "LATEST"
+      kind === "latest"
         ? {
+            sent,
             kind: "latest",
             newestStored: newestEventRows(serverId, target, 1).then(
               ([row]) => row,
             ),
           }
         : {
+            sent,
             kind,
             fill: nextGapFill,
             ...(msgid ? { msgid, msgidTime: nextMsgidTime } : {}),
@@ -1387,7 +1426,7 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     const target =
       context.find(
         (part) => pendingRequests.get(conversationKey(serverId, part))?.length,
-      ) ?? onlyChatAwaiting(serverId, subcommand);
+      ) ?? firstChatAwaiting(serverId, subcommand);
     const refused =
       context.find((part) => findConversation(store, serverId, part)) ?? target;
     const request = target

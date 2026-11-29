@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-import React from "react";
+import type React from "react";
 import { ChannelLink } from "../components/message/ChannelLink";
 /* eslint-disable no-control-regex */
 import type { Server, User } from "../types";
@@ -519,7 +519,7 @@ function extractIrcColorMap(text: string): {
 
   const regex =
     // biome-ignore lint/suspicious/noControlCharactersInRegex: IRC control codes
-    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x11\x0F])/g;
+    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x16\x11\x0F])/g;
 
   const parts = text.split(regex);
   let cleaned = "";
@@ -1024,6 +1024,7 @@ export function mircToHtml(
     italic: false,
     strikethrough: false,
     monospace: false,
+    reverse: false,
     hexFg: undefined as string | undefined,
     hexBg: undefined as string | undefined,
     fg: ircColors.length, // Default foreground (no color set)
@@ -1031,25 +1032,33 @@ export function mircToHtml(
   };
 
   function buildStyle(): React.CSSProperties {
+    const background =
+      state.hexBg ??
+      (state.bg < ircColors.length ? ircColors[state.bg] : undefined);
+    const foreground =
+      state.hexFg ??
+      (state.fg < ircColors.length ? ircColors[state.fg] : undefined);
+    const named = (colour?: string) =>
+      colour === "inherit" ? undefined : colour;
     return {
       fontWeight: state.bold ? "bold" : undefined,
-      textDecoration: state.underline
-        ? "underline"
-        : state.strikethrough
-          ? "line-through"
-          : undefined,
+      textDecoration:
+        [state.underline && "underline", state.strikethrough && "line-through"]
+          .filter(Boolean)
+          .join(" ") || undefined,
       fontStyle: state.italic ? "italic" : undefined,
       fontFamily: state.monospace ? "monospace" : undefined,
-      backgroundColor:
-        state.hexBg ??
-        (state.bg < ircColors.length ? ircColors[state.bg] : undefined),
-      color:
-        state.hexFg ??
-        (state.fg < ircColors.length ? ircColors[state.fg] : undefined),
+      // Reverse swaps the colours, and the theme supplies whichever one the text left unset or set to the default.
+      backgroundColor: state.reverse
+        ? (named(foreground) ?? "rgb(var(--obby-fg))")
+        : background,
+      color: state.reverse
+        ? (named(background) ?? "rgb(var(--obby-bg-base))")
+        : foreground,
     };
   }
 
-  const result: React.ReactNode[] = [];
+  const segments: StyledText[] = [];
   let currentStyle = buildStyle();
   let currentText = "";
 
@@ -1058,6 +1067,7 @@ export function mircToHtml(
     String.fromCharCode(31), // \x1f
     String.fromCharCode(29), // \x1d
     String.fromCharCode(30), // \x1e
+    String.fromCharCode(22), // \x16
     String.fromCharCode(17), // \x11
     String.fromCharCode(15), // \x0f
   ].join("");
@@ -1074,12 +1084,7 @@ export function mircToHtml(
     } else {
       // Control codes
       if (currentText) {
-        // Push the accumulated text with the current style
-        result.push(
-          <span key={result.length} style={currentStyle}>
-            {currentText}
-          </span>,
-        );
+        segments.push({ text: currentText, style: currentStyle });
         currentText = "";
       }
 
@@ -1099,6 +1104,9 @@ export function mircToHtml(
         case "\x11":
           state.monospace = !state.monospace;
           break;
+        case "\x16":
+          state.reverse = !state.reverse;
+          break;
         case "\x0f":
           Object.assign(state, {
             bold: false,
@@ -1106,28 +1114,34 @@ export function mircToHtml(
             italic: false,
             strikethrough: false,
             monospace: false,
+            reverse: false,
             fg: ircColors.length,
             bg: ircColors.length,
             hexFg: undefined,
             hexBg: undefined,
           });
           break;
-        default:
-          if (part.startsWith("\x04")) {
-            const [foreground, background] = part.slice(1).split(",");
-            state.hexFg = foreground ? `#${foreground}` : undefined;
-            state.hexBg = background ? `#${background}` : undefined;
-            state.fg = state.bg = ircColors.length;
-          } else if (part.startsWith("\x03")) {
-            state.hexFg = state.hexBg = undefined;
-            const [fg, bg] =
-              part.length > 1
-                ? part.slice(1).split(",").map(Number)
-                : [ircColors.length, ircColors.length];
-            state.fg = fg >= 0 && fg < ircColors.length ? fg : ircColors.length;
-            state.bg = bg >= 0 && bg < ircColors.length ? bg : ircColors.length;
+        default: {
+          const [foreground, background] = part.slice(1).split(",");
+          const isHex = part.startsWith("\x04");
+          if (!foreground) {
+            Object.assign(state, {
+              fg: ircColors.length,
+              bg: ircColors.length,
+              hexFg: undefined,
+              hexBg: undefined,
+            });
+            break;
+          }
+          state.hexFg = isHex ? `#${foreground}` : undefined;
+          state.fg = isHex ? ircColors.length : Number(foreground);
+          // A code that names only a foreground leaves the background as it was.
+          if (background !== undefined) {
+            state.hexBg = isHex ? `#${background}` : undefined;
+            state.bg = isHex ? ircColors.length : Number(background);
           }
           break;
+        }
       }
 
       // Update the current style
@@ -1137,42 +1151,12 @@ export function mircToHtml(
 
   // Push any remaining text
   if (currentText) {
-    result.push(
-      <span key={result.length} style={currentStyle}>
-        {currentText}
-      </span>,
-    );
+    segments.push({ text: currentText, style: currentStyle });
   }
 
-  // Process URLs in the result
-  const processedResult: React.ReactNode[] = [];
-  const elementIndexRef = { current: 0 };
-  result.forEach((node, index) => {
-    if (React.isValidElement(node) && node.type === "span") {
-      const props = node.props as {
-        children?: React.ReactNode;
-        style?: React.CSSProperties;
-      };
-      const textContent = props.children;
-      if (typeof textContent === "string") {
-        const urlProcessed = processUrlsInText(
-          textContent,
-          props.style,
-          keyPrefix,
-          elementIndexRef,
-          linkLabels,
-          isInteractive,
-        );
-        processedResult.push(...urlProcessed);
-      } else {
-        processedResult.push(node);
-      }
-    } else {
-      processedResult.push(node);
-    }
-  });
-
-  return <>{processedResult}</>;
+  return (
+    <>{processUrlsInText(segments, keyPrefix, linkLabels, isInteractive)}</>
+  );
 }
 
 /** Splits a run of plain text so every channel name in it becomes a link.
@@ -1248,39 +1232,71 @@ export function findFirstUrl(text: string): string | null {
   return null;
 }
 
+/** A run of text with the formatting its codes switched on. */
+interface StyledText {
+  text: string;
+  style?: React.CSSProperties;
+}
+
+// We look for links in the text with its formatting codes removed, so a code
+// inside an address still leaves one whole link.
 function processUrlsInText(
-  text: string,
-  style?: React.CSSProperties,
+  segments: StyledText[],
   keyPrefix = "",
-  elementIndexRef?: { current: number },
   linkLabels?: LinkLabels,
   isInteractive = true,
 ): React.ReactNode[] {
   // Check if running in Tauri native environment
   const isTauriEnv = isTauri();
-  const renderPlainText = (plainText: string) =>
-    isInteractive
-      ? processChannelsInText(plainText, style, keyPrefix, () => elementIndex++)
-      : [
-          <span key={`${keyPrefix}text-${elementIndex++}`} style={style}>
-            {plainText}
-          </span>,
-        ];
+  const text = segments.map((segment) => segment.text).join("");
+  const segmentStarts: number[] = [];
+  segments.reduce((start, segment) => {
+    segmentStarts.push(start);
+    return start + segment.text.length;
+  }, 0);
+  const styleAt = (at: number) => {
+    let i = segments.length - 1;
+    while (i > 0 && segmentStarts[i] > at) i--;
+    return segments[i]?.style;
+  };
+  const renderPlainText = (from: number, to: number): React.ReactNode[] =>
+    segments.flatMap<React.ReactNode>((segment, i) => {
+      const start = Math.max(from, segmentStarts[i]);
+      const end = Math.min(to, segmentStarts[i] + segment.text.length);
+      if (start >= end) return [];
+      const plainText = text.slice(start, end);
+      return isInteractive
+        ? processChannelsInText(
+            plainText,
+            segment.style,
+            keyPrefix,
+            () => elementIndex++,
+          )
+        : [
+            <span
+              key={`${keyPrefix}text-${elementIndex++}`}
+              style={segment.style}
+            >
+              {plainText}
+            </span>,
+          ];
+    });
 
   const urlRegex = makeUrlRegex();
 
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
-  let elementIndex = elementIndexRef ? elementIndexRef.current : 0;
+  let elementIndex = 0;
   let match: RegExpExecArray | null = urlRegex.exec(text);
 
   while (match !== null) {
     // Add text before the URL
     if (match.index > lastIndex) {
-      parts.push(...renderPlainText(text.slice(lastIndex, match.index)));
+      parts.push(...renderPlainText(lastIndex, match.index));
     }
 
     const url = match[0];
+    const style = styleAt(match.index);
     const isIrcLink = url.startsWith("irc://") || url.startsWith("ircs://");
 
     // Ensure URL has protocol
@@ -1341,24 +1357,10 @@ function processUrlsInText(
 
   // Add remaining text
   if (lastIndex < text.length) {
-    parts.push(...renderPlainText(text.slice(lastIndex)));
+    parts.push(...renderPlainText(lastIndex, text.length));
   }
 
-  // Update the shared elementIndex if provided
-  if (elementIndexRef) {
-    elementIndexRef.current = elementIndex;
-  }
-
-  return parts.length > 0
-    ? parts
-    : [
-        <span
-          key={`${keyPrefix}text-${elementIndexRef ? elementIndexRef.current++ : 0}`}
-          style={style}
-        >
-          {text}
-        </span>,
-      ];
+  return parts;
 }
 
 // Utility function to get color style from metadata color value

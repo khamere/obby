@@ -1,4 +1,4 @@
-import { v5 as uuidv5 } from "uuid";
+import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
 import type { Channel, Message, Server, ServerConfig, User } from "../types";
 import type { AppState } from "./index";
 import type { HistoryWindow } from "./types";
@@ -123,6 +123,16 @@ export function generateDeterministicId(
   name: string,
 ): string {
   return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
+}
+
+// A private chat keeps its id when its peer changes nick, so the next holder of that nick gets an id no open chat holds.
+export function newPrivateChatId(
+  serverId: string,
+  nick: string,
+  chats: readonly { id: string }[] | undefined,
+): string {
+  const id = generateDeterministicId(serverId, nick);
+  return chats?.some((chat) => chat.id === id) ? uuidv4() : id;
 }
 
 /**

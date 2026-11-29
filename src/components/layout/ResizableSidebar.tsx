@@ -14,7 +14,6 @@ interface ResizableSidebarProps {
   minWidth: number;
   maxWidth: number;
   side: "left" | "right";
-  bypass: boolean;
   onMinReached?: () => void;
   initialWidth?: number;
   onWidthChange?: (width: number) => void;
@@ -28,14 +27,9 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
   maxWidth,
   side,
   onMinReached,
-  bypass,
   initialWidth,
   onWidthChange,
 }) => {
-  if (bypass) {
-    return children;
-  }
-
   const validateWidth = useCallback(
     (width: number, min: number, max: number, fallback: number): number => {
       if (Number.isNaN(width) || width < min || width > max) {
@@ -58,6 +52,7 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
   const resizeStartX = useRef<number>(0);
   const resizeStartWidth = useRef<number>(0);
   const wasVisible = useRef(isVisible);
+  const shutByDrag = useRef(false);
 
   // If we are toggling visibility back on, reset the width
   useEffect(() => {
@@ -84,6 +79,7 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
   const handleResizeStart = useCallback(
     (e: React.MouseEvent) => {
       setIsResizing(true);
+      shutByDrag.current = false;
       resizeStartX.current = e.clientX;
       resizeStartWidth.current = width;
       e.preventDefault();
@@ -105,6 +101,7 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
         maxWidth,
       );
       if (newWidth <= minWidth && onMinReached) {
+        shutByDrag.current = true;
         onMinReached();
       }
       setWidth(newWidth);
@@ -116,6 +113,8 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
 
   const handleResizeEnd = useCallback(() => {
     setIsResizing(false);
+    // A drag that reached the minimum shut the sidebar, so we keep the width it reopens at.
+    if (shutByDrag.current) return;
     onWidthChange?.(width);
   }, [width, onWidthChange]);
 

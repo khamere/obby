@@ -285,6 +285,92 @@ describe("JOIN, PART and QUIT replayed from chathistory", () => {
     expect(lines("quit").map((m) => m.userId)).toEqual(["bob"]);
   });
 
+  // History keeps the nick we had when we joined or quit, which can be one we
+  // have changed from since; the account the server tags the line with is ours.
+  function replayPage(page: string[]) {
+    useStore.setState({ activeBatches: {} });
+    (
+      ircClient as unknown as {
+        handleMessage(data: string, serverId: string): void;
+      }
+    ).handleMessage(
+      `${[
+        ":irc.test BATCH +9 chathistory #help",
+        ...page.map((line) => `@batch=9;${line}`),
+        ":irc.test BATCH -9",
+      ].join("\r\n")}\r\n`,
+      serverId,
+    );
+  }
+  const logIn = (account: string | undefined) =>
+    useStore.setState((s) => ({
+      servers: s.servers.map((srv) => ({ ...srv, account })),
+    }));
+
+  test("our JOIN and QUIT under an earlier nick of our account post no line", () => {
+    logIn("me");
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=me :oldnick!~u@host JOIN #help me :Me",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=me :oldnick!~u@host QUIT :Quit: bye",
+      "msgid=c;time=2026-10-20T07:22:00.000Z;account=bob :bob!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join")).toHaveLength(0);
+    expect(lines("quit").map((m) => m.userId)).toEqual(["bob"]);
+  });
+
+  test("our account matches in any letter case", () => {
+    logIn("Me");
+    replayPage([
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=me :oldnick!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("quit")).toHaveLength(0);
+  });
+
+  test("lines of an account under another nick are shown while we are logged out", () => {
+    logIn(undefined);
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=me :oldnick!~u@host JOIN #help me :Me",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=me :oldnick!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join")).toHaveLength(1);
+    expect(lines("quit")).toHaveLength(1);
+  });
+
+  test("the JOIN and QUIT of an earlier holder of our nick under another account are shown", () => {
+    logIn("me");
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=bob :me!~u@host JOIN #help bob :Bob",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=bob :me!~u@host QUIT :Quit: bye",
+      "msgid=c;time=2026-10-20T07:22:00.000Z;account=me :me!~u@host QUIT :Quit: bye",
+      "msgid=d;time=2026-10-20T07:23:00.000Z :me!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join").map((m) => m.timestamp.toISOString())).toEqual([
+      "2026-10-20T07:20:00.000Z",
+    ]);
+    expect(lines("quit").map((m) => m.timestamp.toISOString())).toEqual([
+      "2026-10-20T07:21:00.000Z",
+    ]);
+  });
+
+  // A bouncer network carries the bouncer's login, while the server behind it
+  // tags each line with the account on that network, which can be someone else's.
+  test("on a bouncer network the lines of an account named like our bouncer login are shown", () => {
+    useStore.setState((s) => ({
+      servers: s.servers.map((srv) => ({
+        ...srv,
+        account: "me",
+        bouncerServerId: "bouncer-control",
+      })),
+    }));
+    replayPage([
+      "msgid=a;time=2026-10-20T07:20:00.000Z;account=me :other!~u@host JOIN #help me :Other",
+      "msgid=b;time=2026-10-20T07:21:00.000Z;account=me :other!~u@host QUIT :Quit: bye",
+      "msgid=c;time=2026-10-20T07:22:00.000Z :me!~u@host QUIT :Quit: bye",
+    ]);
+    expect(lines("join").map((m) => m.userId)).toEqual(["other"]);
+    expect(lines("quit").map((m) => m.userId)).toEqual(["other"]);
+  });
+
   // The nick we hold now may have belonged to someone who renamed away from
   // it. Their replayed NICK is about them, so it must leave our nick alone
   // and their later QUIT must still be told apart from ours.

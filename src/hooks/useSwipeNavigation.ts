@@ -16,6 +16,7 @@ interface SwipeNavigationReturn {
   handleTouchStart: (e: React.TouchEvent) => void;
   handleTouchMove: (e: React.TouchEvent) => void;
   handleTouchEnd: (e: React.TouchEvent) => void;
+  handleTouchCancel: () => void;
 }
 
 interface TouchState {
@@ -52,10 +53,6 @@ export function useSwipeNavigation({
   });
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (document.documentElement.dataset.keyboardVisible) {
-      return;
-    }
-
     const touch = e.touches[0];
     touchState.current = {
       startX: touch.clientX,
@@ -65,7 +62,8 @@ export function useSwipeNavigation({
       isDragging: false,
       isHorizontal: null,
       target: e.target as HTMLElement,
-      ignored: isGestureClaimed(e.target),
+      // A focused field alone leaves swiping on; only a keyboard that covers the screen stops it.
+      ignored: !!document.documentElement.dataset.keyboardOpen,
     };
   }, []);
 
@@ -82,7 +80,8 @@ export function useSwipeNavigation({
         const absY = Math.abs(deltaY);
 
         if (absX > 10 || absY > 10) {
-          touchState.current.isHorizontal = absX > absY;
+          touchState.current.isHorizontal =
+            absX > absY && !isGestureClaimed(touchState.current.target, deltaX);
         }
       }
 
@@ -172,13 +171,21 @@ export function useSwipeNavigation({
     }, 300);
   }, [currentPage, totalPages, threshold, onPageChange]);
 
+  // The system can take a touch over (an edge gesture, a call), so we slide back to the page we were on.
+  // A second finger restarts the touch state mid-drag, so we settle whether or not it shows a drag.
+  const handleTouchCancel = useCallback(() => {
+    offsetRef.current = 0;
+    touchState.current.isDragging = true;
+    handleTouchEnd();
+  }, [handleTouchEnd]);
+
   // React synthetic touchmove is passive and can't call preventDefault.
   // A native non-passive listener blocks inner scroll while a horizontal page swipe is active.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     function onNativeTouchMove(e: TouchEvent) {
-      if (touchState.current.isHorizontal === true) {
+      if (e.cancelable && touchState.current.isHorizontal === true) {
         e.preventDefault();
       }
     }
@@ -195,5 +202,6 @@ export function useSwipeNavigation({
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
+    handleTouchCancel,
   };
 }
