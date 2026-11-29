@@ -20,6 +20,7 @@ import {
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
+import { splitStatusTarget } from "../../lib/ircUtils";
 import { isSilenced } from "../../lib/mutes";
 import { upstreamHostForServer } from "../../lib/networkHost";
 import {
@@ -145,8 +146,11 @@ function ownEchoChat(
       )
   )
     return chat;
-  if (storage.closedChats.closedAt(server.id, target))
-    return { id: generateDeterministicId(server.id, target) };
+  if (storage.closedChats.closedAt(server.id, target)) {
+    const id = generateDeterministicId(server.id, target);
+    // A chat whose peer changed nick keeps the id its first nick gave, and this line is not for that peer.
+    return server.privateChats?.some((pc) => pc.id === id) ? undefined : { id };
+  }
   return privateChatForOwnMessage(server.id, target);
 }
 
@@ -160,6 +164,21 @@ function ctcpRequest(message: string): { name: string; arg: string } | null {
   return { name: name.toUpperCase(), arg: rest.join(" ") };
 }
 
+// Our replies share the network's send queue with what the user types, so we
+// take only a few requests per server and drop a flood of them unanswered.
+const CTCP_REPLIES_PER_WINDOW = 3;
+const CTCP_WINDOW_MS = 10_000;
+const ctcpTakenAt = new Map<string, number[]>();
+
+function takeCtcpRequest(serverId: string, now: number): boolean {
+  const recent = (ctcpTakenAt.get(serverId) ?? []).filter(
+    (at) => now - at < CTCP_WINDOW_MS,
+  );
+  if (recent.length >= CTCP_REPLIES_PER_WINDOW) return false;
+  ctcpTakenAt.set(serverId, [...recent, now]);
+  return true;
+}
+
 function answerCtcp(
   serverId: string,
   sender: string,
@@ -168,7 +187,7 @@ function answerCtcp(
   const reply = (body: string) =>
     ircClient.sendRaw(serverId, `NOTICE ${sender} :\u0001${body}\u0001`);
   if (request.name === "VERSION") reply(`VERSION Obby v${ircClient.version}`);
-  else if (request.name === "PING") reply(`PING ${request.arg}`);
+  else if (request.name === "PING") reply(`PING ${request.arg.slice(0, 32)}`);
   else if (request.name === "TIME") reply(`TIME ${new Date().toUTCString()}`);
 }
 
@@ -208,7 +227,11 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
   ircClient.on("SEND_REFUSED", ({ serverId, target, reason, label }) => {
     const server = store.getState().servers.find((s) => s.id === serverId);
     if (!server) return;
-    const lower = target.toLowerCase();
+    const lower = splitStatusTarget(
+      target,
+      ircClient.statusmsg(serverId),
+      ircClient.chantypes(serverId),
+    ).target.toLowerCase();
     const bufferId =
       server.channels.find((c) => c.name.toLowerCase() === lower)?.id ??
       server.privateChats?.find((p) => p.username.toLowerCase() === lower)?.id;
@@ -290,6 +313,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANMSG", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+
+    // A CTCP request to a whole channel is a question for every client in it,
+    // not a line anyone wrote, so we neither show nor answer it.
+    if (ctcpRequest(message)) return;
 
     // Check for duplicate messages based on msgid
     if (
@@ -434,6 +461,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
           ...bridgedFields,
         };
 
@@ -539,19 +567,16 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           const channelKey = `${newMessage.serverId}-${newMessage.channelId}`;
           const currentMessages = state.messages[channelKey] || [];
 
-          // Check for duplicate messages
-          const isDuplicate = currentMessages.some((existingMessage) => {
-            return (
-              existingMessage.id === newMessage.id ||
-              (existingMessage.content === newMessage.content &&
-                existingMessage.timestamp === newMessage.timestamp &&
-                existingMessage.userId === newMessage.userId)
-            );
-          });
-
-          if (isDuplicate) {
+          // We match by id only, so a pasted run of identical lines keeps
+          // every row on a server that sends no msgids.
+          if (
+            currentMessages.some(
+              (m) =>
+                m.id === newMessage.id ||
+                (!!m.msgid && m.msgid === newMessage.msgid),
+            )
+          )
             return state;
-          }
 
           const updatedMessages = [...currentMessages, newMessage].sort(
             compareMessageOrder,
@@ -719,6 +744,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
         };
 
         if (!replayed && mtags?.bot !== undefined) {
@@ -1021,6 +1047,21 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     const ctcp = ctcpRequest(message);
     if (ctcp) {
       if (replayed || !server) return;
+      // We answer only a request addressed to our nick alone, so neither our
+      // own echoed request nor one sent to a channel's operators gets a reply.
+      const ownNick = ircClient.getNick(server.id)?.toLowerCase();
+      if (
+        sender.toLowerCase() === ownNick ||
+        target.toLowerCase() !== ownNick ||
+        isUserIgnored(
+          sender,
+          undefined,
+          undefined,
+          store.getState().globalSettings.ignoreList,
+        ) ||
+        !takeCtcpRequest(server.id, Date.now())
+      )
+        return;
       answerCtcp(server.id, sender, ctcp);
       store.getState().addMessage({
         id: uuidv4(),
@@ -1405,9 +1446,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANNNOTICE", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+    const replayed = isHistoryEvent(store.getState(), response.serverId, mtags);
 
-    // Check for duplicate messages based on msgid
-    if (mtags?.msgid) {
+    // History is deduplicated at batch end so cached pages still count as nonempty.
+    if (!replayed && mtags?.msgid) {
       const currentState = store.getState();
       if (isAlreadyProcessed(currentState, response.serverId, mtags)) {
         console.log(
@@ -1440,6 +1482,48 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
     // Check if this is a JSON log notice
     const isJsonLog = mtags?.["unrealircd.org/json-log"];
+    // A member or bot speaks to everyone in the channel, while a server's own
+    // notice and its log entries belong with the other server text.
+    const channel =
+      isJsonLog || response.sender.includes(".")
+        ? undefined
+        : server.channels.find(
+            (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+          );
+    if (channel) {
+      const notice: Message = {
+        id: uuidv4(),
+        msgid: mtags?.msgid,
+        type: "notice",
+        content: message,
+        timestamp,
+        userId: response.sender,
+        channelId: channel.id,
+        serverId: server.id,
+        reactions: [],
+        replyMessage: null,
+        mentioned: [],
+        tags: mtags,
+        ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
+      };
+      if (replayed && mtags?.batch) {
+        bufferChathistoryMessage(server.id, mtags.batch, notice);
+        return;
+      }
+      if (mtags?.msgid)
+        store.setState((state) => ({
+          processedMessageIds: rememberMsgId(
+            state.processedMessageIds,
+            server.id,
+            mtags.msgid,
+          ),
+        }));
+      store.getState().addMessage(notice);
+      return;
+    }
+    // A history page names its own chat, and Server Notices is none.
+    if (replayed) return;
+
     let jsonLogData = null;
     if (isJsonLog) {
       try {
@@ -1763,23 +1847,6 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         return { servers: updatedServers };
       });
     }
-  });
-
-  // CTCPs lol
-  ircClient.on("CHANMSG", (response) => {
-    if (isHistoryEvent(store.getState(), response.serverId, response.mtags))
-      return;
-    const { channelName, message, timestamp } = response;
-
-    // Find the server and channel
-    const server = store
-      .getState()
-      .servers.find((s) => s.id === response.serverId);
-
-    if (!server) return;
-
-    const request = ctcpRequest(message);
-    if (request) answerCtcp(server.id, response.sender, request);
   });
 
   // TAGMSG typing

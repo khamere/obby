@@ -16,6 +16,7 @@ import "./index.css";
 import { RecordingControlsOverlay } from "./components/ui/RecordingControlsOverlay";
 import { RegionMarkerOverlay } from "./components/ui/RegionMarkerOverlay";
 import { RegionSelectOverlay } from "./components/ui/RegionSelectOverlay";
+import { activateLocale } from "./lib/activateLocale";
 import { loadBridgeRules } from "./lib/bridgeRules";
 import { applyChatLook } from "./lib/chatLook";
 import { loadCustomCss } from "./lib/customCss";
@@ -157,15 +158,13 @@ async function loadCatalog(locale: string) {
   const key = `./locales/${locale}/messages.mjs`;
   try {
     const { messages } = (await catalogs[key]()) as { messages: Messages };
-    i18n.load(locale, messages);
-    i18n.activate(locale);
+    activateLocale(locale, messages);
   } catch {
     // Catalog missing or failed — fall back to English
     if (locale !== "en") {
       const enKey = "./locales/en/messages.mjs";
       const { messages } = (await catalogs[enKey]()) as { messages: Messages };
-      i18n.load("en", messages);
-      i18n.activate("en");
+      activateLocale("en", messages);
     }
   }
 }

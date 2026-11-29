@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-import React from "react";
+import type React from "react";
 import { ChannelLink } from "../components/message/ChannelLink";
 /* eslint-disable no-control-regex */
 import type { Server, User } from "../types";
@@ -36,6 +36,15 @@ export function chantypesOf(isupport: Map<string, string> | undefined): string {
   return isupport?.get("CHANTYPES") || KNOWN_CHANTYPES;
 }
 
+// The rank signs servers commonly accept before a channel name. We use them
+// while the server's ISUPPORT is unknown, so a saved `@#chan` line read back
+// before registration or after a disconnect still lands in its channel.
+export const KNOWN_STATUSMSG = "~&@%+";
+
+export function statusmsgOf(isupport: Map<string, string> | undefined): string {
+  return isupport ? (isupport.get("STATUSMSG") ?? "") : KNOWN_STATUSMSG;
+}
+
 /** True when `name` is a channel as opposed to a nick: it starts with one of
  * `chantypes`, the server's CHANTYPES when the caller has it. */
 export function isChannelTarget(
@@ -43,6 +52,34 @@ export function isChannelTarget(
   chantypes: string = KNOWN_CHANTYPES,
 ): boolean {
   return !!name && chantypes.includes(name[0]);
+}
+
+/** A target such as `@#chan` reaches only the channel's members of that rank
+ * or higher (ISUPPORT STATUSMSG), so we split the rank signs off the channel.
+ * A name the signs leave without a channel is a channel or nick of its own. */
+export function splitStatusTarget(
+  target: string,
+  statusmsg: string,
+  chantypes: string = KNOWN_CHANTYPES,
+): { target: string; statusPrefix?: string } {
+  for (let at = 0; at < target.length && statusmsg.includes(target[at]); ) {
+    at += 1;
+    if (isChannelTarget(target.slice(at), chantypes))
+      return { target: target.slice(at), statusPrefix: target.slice(0, at) };
+  }
+  return { target };
+}
+
+/** The rank signs a reply in `channel` goes out with: a reply to a line only
+ * some ranks of the channel received goes to those ranks again, so it never
+ * reaches the whole channel. */
+export function replyStatusPrefix(
+  channel: { id: string } | null | undefined,
+  replyTo: { channelId: string; statusPrefix?: string } | null | undefined,
+): string {
+  return channel && replyTo?.channelId === channel.id
+    ? (replyTo.statusPrefix ?? "")
+    : "";
 }
 
 // A space or comma starts another argument or list entry in a JOIN line, and
@@ -482,7 +519,7 @@ function extractIrcColorMap(text: string): {
 
   const regex =
     // biome-ignore lint/suspicious/noControlCharactersInRegex: IRC control codes
-    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x11\x0F])/g;
+    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x16\x11\x0F])/g;
 
   const parts = text.split(regex);
   let cleaned = "";
@@ -675,61 +712,38 @@ export function renderMarkdown(
 
   // Custom image renderer that respects external content settings
   renderer.image = ({ href, title, text }) => {
-    // Sanitize URL to prevent javascript: and other malicious protocols.
+    const webHref = webLinkHref(href);
     // marked accepts quotes in a destination, so the href is escaped for
     // the attribute too; a quote in it would otherwise start new attributes.
-    const sanitizedHref = escapeHtml(
-      href.replace(/^(javascript|data|vbscript):/i, "#"),
-    );
+    const sanitizedHref = escapeHtml(webHref ?? href);
+    const label = `[Image: ${escapeHtml(text || "") || revealHiddenChars(sanitizedHref)}]`;
+    if (!webHref) return label;
 
+    const linkClass =
+      "text-blue-500 hover:text-blue-700 underline external-link-security";
     if (!showExternalContent) {
-      // Return a placeholder or link instead of the image
-      const isExternalLink =
-        sanitizedHref.startsWith("http://") ||
-        sanitizedHref.startsWith("https://");
-      const linkClass = isExternalLink
-        ? "text-blue-500 hover:text-blue-700 underline external-link-security"
-        : "text-blue-500 hover:text-blue-700 underline";
-      return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">[Image: ${escapeHtml(text || "") || revealHiddenChars(sanitizedHref)}]</a>`;
+      return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${label}</a>`;
     }
     // Allow the image to render normally, but make it clickable
     const titleAttr = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
     const altAttr = ` alt="${(text || "").replace(/"/g, "&quot;")}"`;
     const imageHtml = `<img src="${sanitizedHref}"${altAttr}${titleAttr} class="max-w-full h-auto rounded-lg cursor-pointer" style="${IMAGE_STYLE}" />`;
 
-    // Add special class for external links that need security warnings
-    const isExternalLink =
-      sanitizedHref.startsWith("http://") ||
-      sanitizedHref.startsWith("https://");
-    const linkClass = isExternalLink ? "external-link-security" : "";
-
-    return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${imageHtml}</a>`;
+    return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="external-link-security">${imageHtml}</a>`;
   };
 
-  // Custom link renderer to sanitize URLs
   renderer.link = ({ href, title, text }) => {
-    // Sanitize URL to prevent javascript: and other malicious protocols, and
-    // escape it for the attribute so a quote cannot add attributes.
-    const sanitizedHref = escapeHtml(
-      href.replace(/^(javascript|data|vbscript):/i, "#"),
-    );
+    const webHref = webLinkHref(href);
+    if (!webHref) return text;
     const titleAttr = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
 
-    // Add special class for external links that need security warnings
-    const isExternalLink =
-      sanitizedHref.startsWith("http://") ||
-      sanitizedHref.startsWith("https://");
-    const linkClass = isExternalLink
-      ? "text-blue-500 hover:text-blue-700 underline external-link-security"
-      : "text-blue-500 hover:text-blue-700 underline";
-
     // We compact only bare links; a link written as [text](url) keeps its text.
-    const isBareLink = isExternalLink && text === href;
+    const isBareLink = text === href;
     const linkText = isBareLink
       ? escapeHtml(labelFor(linkLabels, href) ?? compactUrl(href))
       : text;
     const compactClass = isBareLink ? " link-compact" : "";
-    return `<a href="${sanitizedHref}"${titleAttr} target="_blank" rel="noopener noreferrer" class="${linkClass}${compactClass}">${linkText}</a>`;
+    return `<a href="${escapeHtml(webHref)}"${titleAttr} target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-700 underline external-link-security${compactClass}">${linkText}</a>`;
   };
 
   // Custom code renderer for inline code
@@ -987,6 +1001,7 @@ export function mircToHtml(
     italic: false,
     strikethrough: false,
     monospace: false,
+    reverse: false,
     hexFg: undefined as string | undefined,
     hexBg: undefined as string | undefined,
     fg: ircColors.length, // Default foreground (no color set)
@@ -994,25 +1009,33 @@ export function mircToHtml(
   };
 
   function buildStyle(): React.CSSProperties {
+    const background =
+      state.hexBg ??
+      (state.bg < ircColors.length ? ircColors[state.bg] : undefined);
+    const foreground =
+      state.hexFg ??
+      (state.fg < ircColors.length ? ircColors[state.fg] : undefined);
+    const named = (colour?: string) =>
+      colour === "inherit" ? undefined : colour;
     return {
       fontWeight: state.bold ? "bold" : undefined,
-      textDecoration: state.underline
-        ? "underline"
-        : state.strikethrough
-          ? "line-through"
-          : undefined,
+      textDecoration:
+        [state.underline && "underline", state.strikethrough && "line-through"]
+          .filter(Boolean)
+          .join(" ") || undefined,
       fontStyle: state.italic ? "italic" : undefined,
       fontFamily: state.monospace ? "monospace" : undefined,
-      backgroundColor:
-        state.hexBg ??
-        (state.bg < ircColors.length ? ircColors[state.bg] : undefined),
-      color:
-        state.hexFg ??
-        (state.fg < ircColors.length ? ircColors[state.fg] : undefined),
+      // Reverse swaps the colours, and the theme supplies whichever one the text left unset or set to the default.
+      backgroundColor: state.reverse
+        ? (named(foreground) ?? "rgb(var(--obby-fg))")
+        : background,
+      color: state.reverse
+        ? (named(background) ?? "rgb(var(--obby-bg-base))")
+        : foreground,
     };
   }
 
-  const result: React.ReactNode[] = [];
+  const segments: StyledText[] = [];
   let currentStyle = buildStyle();
   let currentText = "";
 
@@ -1021,6 +1044,7 @@ export function mircToHtml(
     String.fromCharCode(31), // \x1f
     String.fromCharCode(29), // \x1d
     String.fromCharCode(30), // \x1e
+    String.fromCharCode(22), // \x16
     String.fromCharCode(17), // \x11
     String.fromCharCode(15), // \x0f
   ].join("");
@@ -1037,12 +1061,7 @@ export function mircToHtml(
     } else {
       // Control codes
       if (currentText) {
-        // Push the accumulated text with the current style
-        result.push(
-          <span key={result.length} style={currentStyle}>
-            {currentText}
-          </span>,
-        );
+        segments.push({ text: currentText, style: currentStyle });
         currentText = "";
       }
 
@@ -1062,6 +1081,9 @@ export function mircToHtml(
         case "\x11":
           state.monospace = !state.monospace;
           break;
+        case "\x16":
+          state.reverse = !state.reverse;
+          break;
         case "\x0f":
           Object.assign(state, {
             bold: false,
@@ -1069,28 +1091,34 @@ export function mircToHtml(
             italic: false,
             strikethrough: false,
             monospace: false,
+            reverse: false,
             fg: ircColors.length,
             bg: ircColors.length,
             hexFg: undefined,
             hexBg: undefined,
           });
           break;
-        default:
-          if (part.startsWith("\x04")) {
-            const [foreground, background] = part.slice(1).split(",");
-            state.hexFg = foreground ? `#${foreground}` : undefined;
-            state.hexBg = background ? `#${background}` : undefined;
-            state.fg = state.bg = ircColors.length;
-          } else if (part.startsWith("\x03")) {
-            state.hexFg = state.hexBg = undefined;
-            const [fg, bg] =
-              part.length > 1
-                ? part.slice(1).split(",").map(Number)
-                : [ircColors.length, ircColors.length];
-            state.fg = fg >= 0 && fg < ircColors.length ? fg : ircColors.length;
-            state.bg = bg >= 0 && bg < ircColors.length ? bg : ircColors.length;
+        default: {
+          const [foreground, background] = part.slice(1).split(",");
+          const isHex = part.startsWith("\x04");
+          if (!foreground) {
+            Object.assign(state, {
+              fg: ircColors.length,
+              bg: ircColors.length,
+              hexFg: undefined,
+              hexBg: undefined,
+            });
+            break;
+          }
+          state.hexFg = isHex ? `#${foreground}` : undefined;
+          state.fg = isHex ? ircColors.length : Number(foreground);
+          // A code that names only a foreground leaves the background as it was.
+          if (background !== undefined) {
+            state.hexBg = isHex ? `#${background}` : undefined;
+            state.bg = isHex ? ircColors.length : Number(background);
           }
           break;
+        }
       }
 
       // Update the current style
@@ -1100,42 +1128,12 @@ export function mircToHtml(
 
   // Push any remaining text
   if (currentText) {
-    result.push(
-      <span key={result.length} style={currentStyle}>
-        {currentText}
-      </span>,
-    );
+    segments.push({ text: currentText, style: currentStyle });
   }
 
-  // Process URLs in the result
-  const processedResult: React.ReactNode[] = [];
-  const elementIndexRef = { current: 0 };
-  result.forEach((node, index) => {
-    if (React.isValidElement(node) && node.type === "span") {
-      const props = node.props as {
-        children?: React.ReactNode;
-        style?: React.CSSProperties;
-      };
-      const textContent = props.children;
-      if (typeof textContent === "string") {
-        const urlProcessed = processUrlsInText(
-          textContent,
-          props.style,
-          keyPrefix,
-          elementIndexRef,
-          linkLabels,
-          isInteractive,
-        );
-        processedResult.push(...urlProcessed);
-      } else {
-        processedResult.push(node);
-      }
-    } else {
-      processedResult.push(node);
-    }
-  });
-
-  return <>{processedResult}</>;
+  return (
+    <>{processUrlsInText(segments, keyPrefix, linkLabels, isInteractive)}</>
+  );
 }
 
 /** Splits a run of plain text so every channel name in it becomes a link.
@@ -1211,47 +1209,79 @@ export function findFirstUrl(text: string): string | null {
   return null;
 }
 
+/** A run of text with the formatting its codes switched on. */
+interface StyledText {
+  text: string;
+  style?: React.CSSProperties;
+}
+
+// We look for links in the text with its formatting codes removed, so a code
+// inside an address still leaves one whole link.
 function processUrlsInText(
-  text: string,
-  style?: React.CSSProperties,
+  segments: StyledText[],
   keyPrefix = "",
-  elementIndexRef?: { current: number },
   linkLabels?: LinkLabels,
   isInteractive = true,
 ): React.ReactNode[] {
   // Check if running in Tauri native environment
   const isTauriEnv = isTauri();
-  const renderPlainText = (plainText: string) =>
-    isInteractive
-      ? processChannelsInText(plainText, style, keyPrefix, () => elementIndex++)
-      : [
-          <span key={`${keyPrefix}text-${elementIndex++}`} style={style}>
-            {plainText}
-          </span>,
-        ];
+  const text = segments.map((segment) => segment.text).join("");
+  const segmentStarts: number[] = [];
+  segments.reduce((start, segment) => {
+    segmentStarts.push(start);
+    return start + segment.text.length;
+  }, 0);
+  const styleAt = (at: number) => {
+    let i = segments.length - 1;
+    while (i > 0 && segmentStarts[i] > at) i--;
+    return segments[i]?.style;
+  };
+  const renderPlainText = (from: number, to: number): React.ReactNode[] =>
+    segments.flatMap<React.ReactNode>((segment, i) => {
+      const start = Math.max(from, segmentStarts[i]);
+      const end = Math.min(to, segmentStarts[i] + segment.text.length);
+      if (start >= end) return [];
+      const plainText = text.slice(start, end);
+      return isInteractive
+        ? processChannelsInText(
+            plainText,
+            segment.style,
+            keyPrefix,
+            () => elementIndex++,
+          )
+        : [
+            <span
+              key={`${keyPrefix}text-${elementIndex++}`}
+              style={segment.style}
+            >
+              {plainText}
+            </span>,
+          ];
+    });
 
   const urlRegex = makeUrlRegex();
 
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
-  let elementIndex = elementIndexRef ? elementIndexRef.current : 0;
+  let elementIndex = 0;
   let match: RegExpExecArray | null = urlRegex.exec(text);
 
   while (match !== null) {
     // Add text before the URL
     if (match.index > lastIndex) {
-      parts.push(...renderPlainText(text.slice(lastIndex, match.index)));
+      parts.push(...renderPlainText(lastIndex, match.index));
     }
 
     const url = match[0];
-    const isIrcLink = url.startsWith("irc://") || url.startsWith("ircs://");
-
-    // Ensure URL has protocol
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const style = styleAt(match.index);
+    const isIrcLink = /^ircs?:\/\//i.test(url);
+    const webHref = isIrcLink
+      ? undefined
+      : webLinkHref(/^www\./i.test(url) ? `https://${url}` : url);
     const shownUrl = revealHiddenChars(url);
 
     // IRC links: only make clickable on Tauri, otherwise show as plain text
-    if (isIrcLink && !isTauriEnv) {
+    if ((isIrcLink && !isTauriEnv) || (!isIrcLink && !webHref)) {
       parts.push(
         <span
           key={`${keyPrefix}text-${elementIndex++}`}
@@ -1272,28 +1302,27 @@ function processUrlsInText(
         </span>,
       );
     } else {
-      // Add appropriate class based on link type
-      const isExternalLink =
-        fullUrl.startsWith("http://") || fullUrl.startsWith("https://");
       const linkClass = isIrcLink
         ? "text-blue-500 hover:text-blue-700 underline irc-link"
-        : isExternalLink
-          ? "text-blue-500 hover:text-blue-700 underline external-link-security link-compact"
-          : "text-blue-500 hover:text-blue-700 underline";
+        : "text-blue-500 hover:text-blue-700 underline external-link-security link-compact";
 
       parts.push(
         <a
           key={`${keyPrefix}url-${elementIndex++}`}
-          href={isIrcLink ? url : fullUrl}
+          href={
+            isIrcLink
+              ? url.replace(/^ircs?/i, (scheme) => scheme.toLowerCase())
+              : webHref
+          }
           target="_blank"
           rel="noopener noreferrer"
           className={`${linkClass} inline-block max-w-[min(40ch,100%)] truncate align-bottom`}
           style={style}
-          title={isExternalLink ? undefined : shownUrl}
+          title={isIrcLink ? shownUrl : undefined}
         >
-          {isExternalLink
-            ? (labelFor(linkLabels, url) ?? compactUrl(url))
-            : shownUrl}
+          {isIrcLink
+            ? shownUrl
+            : (labelFor(linkLabels, url) ?? compactUrl(url))}
         </a>,
       );
     }
@@ -1304,24 +1333,10 @@ function processUrlsInText(
 
   // Add remaining text
   if (lastIndex < text.length) {
-    parts.push(...renderPlainText(text.slice(lastIndex)));
+    parts.push(...renderPlainText(lastIndex, text.length));
   }
 
-  // Update the shared elementIndex if provided
-  if (elementIndexRef) {
-    elementIndexRef.current = elementIndex;
-  }
-
-  return parts.length > 0
-    ? parts
-    : [
-        <span
-          key={`${keyPrefix}text-${elementIndexRef ? elementIndexRef.current++ : 0}`}
-          style={style}
-        >
-          {text}
-        </span>,
-      ];
+  return parts;
 }
 
 // Utility function to get color style from metadata color value
@@ -1414,6 +1429,21 @@ export function hasOpPermission(userStatus?: string): boolean {
 export function isAbsoluteHttpUrl(url: string): boolean {
   const u = url.replace(/^[\t\n\f\r ]+/, "").toLowerCase();
   return u.startsWith("https://") || u.startsWith("http://");
+}
+
+const WEB_SCHEME = /^https?:\/\//i;
+
+/** The href a chat link gets: an absolute http(s) URL with its scheme in
+ * lower case, or undefined for any other destination, which chat shows as
+ * text so nothing opens without the external-link warning. */
+export function webLinkHref(url: string): string | undefined {
+  if (!WEB_SCHEME.test(url)) return undefined;
+  try {
+    new URL(url);
+  } catch {
+    return undefined;
+  }
+  return url.replace(WEB_SCHEME, (scheme) => scheme.toLowerCase());
 }
 
 /**

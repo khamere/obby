@@ -151,8 +151,68 @@ function setLeftReason(
   return isChanged;
 }
 
+// We save a private chat by its peer's nick, so the next page load reopens the chat under the nick its peer has now.
+function carrySavedPrivateChatNick(
+  serverId: string,
+  host: string,
+  oldNick: string,
+  newNick: string,
+): void {
+  const isOld = (nick: string | null | undefined) =>
+    nick?.toLowerCase() === oldNick.toLowerCase();
+  try {
+    const selections = storage.uiSelections.load();
+    const selection = selections.perServerSelections?.[serverId];
+    const last = selections.lastSelection;
+    const isLast =
+      !!last && last.serverHost === host && isOld(last.privateChatUsername);
+    if (isOld(selection?.selectedPrivateChatUsername) || isLast)
+      storage.uiSelections.save({
+        ...selections,
+        perServerSelections:
+          selection && isOld(selection.selectedPrivateChatUsername)
+            ? {
+                ...selections.perServerSelections,
+                [serverId]: {
+                  ...selection,
+                  selectedPrivateChatUsername: newNick,
+                },
+              }
+            : selections.perServerSelections,
+        lastSelection: isLast
+          ? { ...last, privateChatUsername: newNick }
+          : last,
+      });
+    const pinned = storage.pinnedChats.load();
+    if (pinned[serverId]?.some((pin) => isOld(pin.username)))
+      storage.pinnedChats.save({
+        ...pinned,
+        [serverId]: pinned[serverId].map((pin) =>
+          isOld(pin.username) ? { ...pin, username: newNick } : pin,
+        ),
+      });
+  } catch {
+    // Storage is full or closed to us, and the open chat still carries the new nick until the page reloads.
+  }
+}
+
 function isOwnNick(serverId: string, nick: string): boolean {
   return ircClient.getNick(serverId)?.toLowerCase() === nick.toLowerCase();
+}
+
+// History keeps the nick each line was sent under, which may have changed hands since, so the account decides whose line it is where both are known.
+function isOwnHistoryLine(
+  state: AppState,
+  serverId: string,
+  nick: string,
+  account: string | undefined,
+): boolean {
+  const server = state.servers.find((s) => s.id === serverId);
+  // A bouncer network carries the bouncer's login, which names no account on the network behind it.
+  const ownAccount = server?.bouncerServerId ? undefined : server?.account;
+  if (account && ownAccount)
+    return account.toLowerCase() === ownAccount.toLowerCase();
+  return isOwnNick(serverId, nick);
 }
 
 // We save only a nick the user asked for, so a nick the server assigns us never sticks.
@@ -192,6 +252,7 @@ function makeEventMessage(
   serverId: string,
   timestamp: Date,
   fromHistory?: boolean,
+  isOwnEvent?: boolean,
 ): Message {
   return {
     id: uuidv4(),
@@ -205,7 +266,39 @@ function makeEventMessage(
     replyMessage: null,
     mentioned: [],
     fromHistory,
+    ...(isOwnEvent && { isOwnEvent }),
   };
+}
+
+function partContent(
+  channelName: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You left ${{ channelName: channel }} (${reason})`
+      : t`You left ${{ channelName: channel }}`;
+  return reason
+    ? t`left ${{ channelName: channel }} (${reason})`
+    : t`left ${{ channelName: channel }}`;
+}
+
+function kickContent(
+  channelName: string,
+  username: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You were kicked from ${{ channelName: channel }} by ${username} (${reason})`
+      : t`You were kicked from ${{ channelName: channel }} by ${username}`;
+  return reason
+    ? t`was kicked from ${{ channelName: channel }} by ${username} (${reason})`
+    : t`was kicked from ${{ channelName: channel }} by ${username}`;
 }
 
 // Our own JOINs this soon after registration only restore membership: a
@@ -274,7 +367,7 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             const batchChannelName = batch.parameters?.[0];
             if (
               batchChannelName &&
-              !isOwnNick(serverId, username) &&
+              !isOwnHistoryLine(state, serverId, username, account) &&
               state.globalSettings.showEvents &&
               state.globalSettings.showJoinsParts
             ) {
@@ -477,11 +570,15 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             channel.id,
             makeEventMessage(
               "join",
-              t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
+              isOurJoin
+                ? t`You joined ${{ channelName: voiceDisplayName(channelName) }}`
+                : t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
               username,
               channel.id,
               serverId,
               time ? new Date(time) : new Date(),
+              undefined,
+              isOurJoin,
             ),
           );
         }
@@ -506,9 +603,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               (c) => c.name.toLowerCase() === channelName.toLowerCase(),
             );
             if (channel) {
-              const ourNick = ircClient.getNick(serverId);
               const isOurNickChange =
-                oldNick === ourNick || newNick === ourNick;
+                isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
               appendMessage(
                 store,
                 serverId,
@@ -516,13 +612,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 makeEventMessage(
                   "nick",
                   isOurNickChange
-                    ? t`are now known as **${newNick}**`
+                    ? t`You are now known as **${newNick}**`
                     : t`is now known as **${newNick}**`,
                   oldNick,
                   channel.id,
                   serverId,
                   mtags?.time ? new Date(mtags.time) : new Date(),
                   true,
+                  isOurNickChange,
                 ),
               );
             }
@@ -535,6 +632,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     noteMemberRenamed(serverId, oldNick, newNick);
     moveChatMute(serverId, "dm", oldNick, newNick);
     moveDraft(serverId, oldNick, newNick);
+    const renamedServer = store
+      .getState()
+      .servers.find((s) => s.id === serverId);
+    const renamedChat = renamedServer?.privateChats?.find(
+      (pc) => pc.username.toLowerCase() === oldNick.toLowerCase(),
+    );
+    if (renamedServer && renamedChat)
+      carrySavedPrivateChatNick(serverId, renamedServer.host, oldNick, newNick);
     store.setState((state) => {
       const updatedServers = state.servers.map((server) => {
         if (server.id === serverId) {
@@ -581,9 +686,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         updatedCurrentUser = { ...state.currentUser, username: newNick };
       }
 
+      const selection = state.ui.perServerSelections[serverId];
       return {
         servers: updatedServers,
         currentUser: updatedCurrentUser,
+        ...(renamedChat &&
+          selection?.selectedPrivateChatId === renamedChat.id && {
+            ui: {
+              ...state.ui,
+              perServerSelections: {
+                ...state.ui.perServerSelections,
+                [serverId]: {
+                  ...selection,
+                  selectedPrivateChatUsername: newNick,
+                },
+              },
+            },
+          }),
         // The profile stays on the old nick, which no one holds now; a change of case only keeps the same nick.
         whoisData:
           oldNick.toLowerCase() === newNick.toLowerCase()
@@ -599,10 +718,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       state.globalSettings.showEvents &&
       state.globalSettings.showNickChanges
     ) {
-      const ourNick = ircClient.getNick(serverId);
-      const isOurNickChange = oldNick === ourNick || newNick === ourNick;
+      const isOurNickChange =
+        isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
       const nickContent = isOurNickChange
-        ? t`are now known as **${newNick}**`
+        ? t`You are now known as **${newNick}**`
         : t`is now known as **${newNick}**`;
       const nickTime = mtags?.time ? new Date(mtags.time) : new Date();
 
@@ -622,6 +741,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               serverId,
               nickTime,
+              undefined,
+              isOurNickChange,
             ),
           );
         }
@@ -642,149 +763,163 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             privateChat.id,
             serverId,
             nickTime,
+            undefined,
+            isOurNickChange,
           ),
         );
       }
     }
   });
 
-  ircClient.on("QUIT", ({ serverId, username, reason, batchTag, time }) => {
-    if (batchTag) {
-      const state = store.getState();
-      const batch = state.activeBatches[serverId]?.[batchTag];
-      if (batch) {
-        if (batch.type === "chathistory") {
-          // Historical quit from event-playback — create a message record, skip live mutation.
-          // Our own quit ended a connection we have since replaced, and history leaves out the JOIN that brought us back, so we leave the quit out with it.
-          if (
-            !isOwnNick(serverId, username) &&
-            state.globalSettings.showEvents &&
-            state.globalSettings.showQuits
-          ) {
-            const channelName = batch.parameters?.[0];
-            if (channelName) {
-              const server = state.servers.find((s) => s.id === serverId);
-              const channel = server?.channels.find(
-                (c) => c.name.toLowerCase() === channelName.toLowerCase(),
-              );
-              if (channel) {
-                appendMessage(
-                  store,
-                  serverId,
-                  channel.id,
-                  makeEventMessage(
-                    "quit",
-                    reason ? t`quit (${reason})` : t`quit`,
-                    username,
-                    channel.id,
-                    serverId,
-                    time ? new Date(time) : new Date(),
-                    true,
-                  ),
+  ircClient.on(
+    "QUIT",
+    ({ serverId, username, reason, batchTag, time, account }) => {
+      if (batchTag) {
+        const state = store.getState();
+        const batch = state.activeBatches[serverId]?.[batchTag];
+        if (batch) {
+          if (batch.type === "chathistory") {
+            // Historical quit from event-playback — create a message record, skip live mutation.
+            // Our own quit ended a connection we have since replaced, and history leaves out the JOIN that brought us back, so we leave the quit out with it.
+            if (
+              !isOwnHistoryLine(state, serverId, username, account) &&
+              state.globalSettings.showEvents &&
+              state.globalSettings.showQuits
+            ) {
+              const channelName = batch.parameters?.[0];
+              if (channelName) {
+                const server = state.servers.find((s) => s.id === serverId);
+                const channel = server?.channels.find(
+                  (c) => c.name.toLowerCase() === channelName.toLowerCase(),
                 );
+                if (channel) {
+                  appendMessage(
+                    store,
+                    serverId,
+                    channel.id,
+                    makeEventMessage(
+                      "quit",
+                      reason ? t`quit (${reason})` : t`quit`,
+                      username,
+                      channel.id,
+                      serverId,
+                      time ? new Date(time) : new Date(),
+                      true,
+                    ),
+                  );
+                }
               }
             }
+            return;
           }
+          // Netsplit/netjoin batch — defer to batch handler
+          batch.events.push({
+            type: "QUIT",
+            data: { serverId, username, reason },
+          });
           return;
         }
-        // Netsplit/netjoin batch — defer to batch handler
-        batch.events.push({
-          type: "QUIT",
-          data: { serverId, username, reason },
-        });
-        return;
       }
-    }
 
-    noteMemberLeft(serverId, undefined, username);
-    // Capture which channels the user was in before the store mutation removes them
-    const state = store.getState();
-    const server = state.servers.find((s) => s.id === serverId);
-    const channelsUserWasIn: string[] = [];
+      noteMemberLeft(serverId, undefined, username);
+      // Capture which channels the user was in before the store mutation removes them
+      const state = store.getState();
+      const server = state.servers.find((s) => s.id === serverId);
+      const channelsUserWasIn: string[] = [];
 
-    if (server) {
-      server.channels.forEach((channel) => {
-        const userWasInChannel = channel.users.some(
-          (user) => user.username === username,
-        );
-        if (userWasInChannel) {
-          channelsUserWasIn.push(channel.id);
-        }
-      });
-    }
-
-    store.setState((state) => {
-      const updatedServers = state.servers.map((server) => {
-        if (server.id === serverId) {
-          const updatedChannels = server.channels.map((channel) => {
-            const updatedUsers = channel.users.filter(
-              (user) => user.username !== username,
-            );
-            return { ...channel, users: updatedUsers };
-          });
-
-          return { ...server, channels: updatedChannels };
-        }
-        return server;
-      });
-
-      return {
-        servers: updatedServers,
-        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
-      };
-    });
-
-    if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
       if (server) {
-        const quitContent = reason ? t`quit (${reason})` : t`quit`;
         server.channels.forEach((channel) => {
-          if (channelsUserWasIn.includes(channel.id)) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
-                "quit",
-                quitContent,
-                username,
-                channel.id,
-                serverId,
-                time ? new Date(time) : new Date(),
-              ),
-            );
+          const userWasInChannel = channel.users.some(
+            (user) => user.username === username,
+          );
+          if (userWasInChannel) {
+            channelsUserWasIn.push(channel.id);
           }
         });
       }
-    }
 
-    if (server) {
-      channelsUserWasIn.forEach((channelId) => {
-        const key = `${serverId}-${channelId}`;
-        store.setState((state) => {
-          const currentUsers = state.typingUsers[key] || [];
-          const currentTimers = state.typingTimers[key] || {};
+      store.setState((state) => {
+        const updatedServers = state.servers.map((server) => {
+          if (server.id === serverId) {
+            const updatedChannels = server.channels.map((channel) => {
+              const updatedUsers = channel.users.filter(
+                (user) => user.username !== username,
+              );
+              return { ...channel, users: updatedUsers };
+            });
 
-          if (currentTimers[username]) {
-            clearTimeout(currentTimers[username]);
+            return { ...server, channels: updatedChannels };
           }
-
-          const { [username]: removedTimer, ...remainingTimers } =
-            currentTimers;
-
-          return {
-            typingUsers: {
-              ...state.typingUsers,
-              [key]: currentUsers.filter((u) => u.username !== username),
-            },
-            typingTimers: {
-              ...state.typingTimers,
-              [key]: remainingTimers,
-            },
-          };
+          return server;
         });
+
+        return {
+          servers: updatedServers,
+          whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+        };
       });
-    }
-  });
+
+      if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
+        if (server) {
+          const isOurQuit = isOwnNick(serverId, username);
+          const quitContent = isOurQuit
+            ? reason
+              ? t`You quit (${reason})`
+              : t`You quit`
+            : reason
+              ? t`quit (${reason})`
+              : t`quit`;
+          server.channels.forEach((channel) => {
+            if (channelsUserWasIn.includes(channel.id)) {
+              appendMessage(
+                store,
+                serverId,
+                channel.id,
+                makeEventMessage(
+                  "quit",
+                  quitContent,
+                  username,
+                  channel.id,
+                  serverId,
+                  time ? new Date(time) : new Date(),
+                  undefined,
+                  isOurQuit,
+                ),
+              );
+            }
+          });
+        }
+      }
+
+      if (server) {
+        channelsUserWasIn.forEach((channelId) => {
+          const key = `${serverId}-${channelId}`;
+          store.setState((state) => {
+            const currentUsers = state.typingUsers[key] || [];
+            const currentTimers = state.typingTimers[key] || {};
+
+            if (currentTimers[username]) {
+              clearTimeout(currentTimers[username]);
+            }
+
+            const { [username]: removedTimer, ...remainingTimers } =
+              currentTimers;
+
+            return {
+              typingUsers: {
+                ...state.typingUsers,
+                [key]: currentUsers.filter((u) => u.username !== username),
+              },
+              typingTimers: {
+                ...state.typingTimers,
+                [key]: remainingTimers,
+              },
+            };
+          });
+        });
+      }
+    },
+  );
 
   ircClient.on(
     "PART",
@@ -810,14 +945,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 channel.id,
                 makeEventMessage(
                   "part",
-                  reason
-                    ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                    : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                  partContent(
+                    channelName,
+                    reason,
+                    isOwnNick(serverId, username),
+                  ),
                   username,
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
                   true,
+                  isOwnNick(serverId, username),
                 ),
               );
             }
@@ -857,7 +995,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       ) {
         const server = state.servers.find((s) => s.id === serverId);
         if (server) {
-          const channel = server.channels.find((c) => c.name === channelName);
+          const channel = server.channels.find(
+            (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+          );
           if (channel) {
             appendMessage(
               store,
@@ -865,13 +1005,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               makeEventMessage(
                 "part",
-                reason
-                  ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                  : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                partContent(channelName, reason, isOwnNick(serverId, username)),
                 username,
                 channel.id,
                 serverId,
                 time ? new Date(time) : new Date(),
+                undefined,
+                isOwnNick(serverId, username),
               ),
             );
           }
@@ -880,7 +1020,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       const server = state.servers.find((s) => s.id === serverId);
       if (server) {
-        const channel = server.channels.find((c) => c.name === channelName);
+        const channel = server.channels.find(
+          (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+        );
         if (channel) {
           const key = `${serverId}-${channel.id}`;
           store.setState((state) => {
@@ -936,8 +1078,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
           return { servers: updatedServers };
         });
       }
-      if (!historical && isOwnNick(serverId, target))
+      if (!historical && isOwnNick(serverId, target)) {
         setLeftReason(store, serverId, channelName, "kicked");
+        // A kick can land while another chat is open or the app is in the background, so we tell the user wherever they are.
+        if (!isOwnNick(serverId, username)) {
+          const channel = voiceDisplayName(channelName);
+          store.getState().addGlobalNotification({
+            type: "warn",
+            command: "KICK",
+            code: "KICKED",
+            message: reason
+              ? t`${username} kicked you from ${channel}: ${reason}`
+              : t`${username} kicked you from ${channel}`,
+            target: channelName,
+            serverId,
+          });
+        }
+      }
 
       const state = store.getState();
       if (state.globalSettings.showEvents && state.globalSettings.showKicks) {
@@ -947,22 +1104,25 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             (c) => c.name.toLowerCase() === channelName.toLowerCase(),
           );
           if (channel) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
+            appendMessage(store, serverId, channel.id, {
+              ...makeEventMessage(
                 "kick",
-                reason
-                  ? t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username} (${reason})`
-                  : t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username}`,
+                kickContent(
+                  channelName,
+                  username,
+                  reason,
+                  isOwnNick(serverId, target),
+                ),
                 target,
                 channel.id,
                 serverId,
                 mtags?.time ? new Date(mtags.time) : new Date(),
                 historical,
+                isOwnNick(serverId, target),
               ),
-            );
+              actor: username,
+              ...(isOwnNick(serverId, username) && { involvesUs: true }),
+            });
           }
         }
       }
@@ -970,7 +1130,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       const server = state.servers.find((s) => s.id === serverId);
       if (server) {
-        const channel = server.channels.find((c) => c.name === channelName);
+        const channel = server.channels.find(
+          (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+        );
         if (channel) {
           const key = `${serverId}-${channel.id}`;
           store.setState((state) => {

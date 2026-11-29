@@ -197,6 +197,7 @@ describe("receive time", () => {
       isOpenConversation: () => true,
       hasChathistory: () => false,
       chantypes: () => "#",
+      statusmsg: () => "",
       isEncryptedPm: () => false,
       now: () => Date.now(),
     });
@@ -232,6 +233,7 @@ describe("receive time", () => {
       isOpenConversation: () => true,
       hasChathistory: () => false,
       chantypes: () => "#",
+      statusmsg: () => "",
       isEncryptedPm: () => false,
       now: () => Date.now(),
     });

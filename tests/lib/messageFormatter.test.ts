@@ -111,6 +111,18 @@ describe("messageFormatter", () => {
       expect(result).toBe("\x0304hello");
     });
 
+    it("keeps a comma and digits that start a coloured message as text", () => {
+      const sent = formatMessageForIrc(",12 is the answer", {
+        color: "#FF0000",
+        formatting: [],
+      });
+
+      expect(stripIrcFormatting(sent)).toBe(",12 is the answer");
+      const { container } = render(mircToHtml(sent) as ReactElement);
+      expect(container.textContent).toBe(",12 is the answer");
+      expect(container.querySelector("span")?.style.backgroundColor).toBe("");
+    });
+
     it("should format message with formatting only", () => {
       const options: MessageFormatting = {
         formatting: ["bold", "italic"],
@@ -487,6 +499,113 @@ console.log('test');
       expect(resultString).toContain("https://example.com");
       // Should have color styling
       expect(resultString).toContain("color");
+    });
+
+    const spanWithText = (container: HTMLElement, text: string) =>
+      Array.from(container.querySelectorAll("span")).find(
+        (span) => span.textContent === text,
+      );
+
+    it("keeps the background when a colour code sets only the foreground", () => {
+      const { container } = render(
+        mircToHtml(
+          "\x0301,04black on red\x0302blue on red\x04000000,00FF00x\x04FF00FFy",
+        ) as ReactElement,
+      );
+
+      const blue = spanWithText(container, "blue on red");
+      expect(blue?.style.color).toBe("rgb(0, 0, 127)");
+      expect(blue?.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      const hex = spanWithText(container, "y");
+      expect(hex?.style.color).toBe("rgb(255, 0, 255)");
+      expect(hex?.style.backgroundColor).toBe("rgb(0, 255, 0)");
+    });
+
+    it("clears both colours on a bare colour code", () => {
+      const { container } = render(
+        mircToHtml("\x0301,04on red\x03plain") as ReactElement,
+      );
+
+      const plain = spanWithText(container, "plain");
+      expect(plain?.style.color).toBe("");
+      expect(plain?.style.backgroundColor).toBe("");
+    });
+
+    it("shows underline and strikethrough together", () => {
+      const { container } = render(
+        mircToHtml("\x1f\x1eboth\x1f struck") as ReactElement,
+      );
+
+      expect(spanWithText(container, "both")?.style.textDecoration).toBe(
+        "underline line-through",
+      );
+      expect(spanWithText(container, " struck")?.style.textDecoration).toBe(
+        "line-through",
+      );
+    });
+
+    it("swaps the colours on reverse and drops the code from the text", () => {
+      const { container } = render(
+        mircToHtml("\x0304,01x\x16y\x16z \x0f\x16plain") as ReactElement,
+      );
+
+      expect(container.textContent).toBe("xyz plain");
+      const reversed = spanWithText(container, "y");
+      expect(reversed?.style.color).toBe("rgb(0, 0, 0)");
+      expect(reversed?.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      expect(spanWithText(container, "z ")?.style.color).toBe("rgb(255, 0, 0)");
+      const themed = spanWithText(container, "plain");
+      expect(themed?.style.color).not.toBe("");
+      expect(themed?.style.backgroundColor).not.toBe("");
+    });
+
+    it("reverses colour 99 as the theme's default colour", () => {
+      const { container } = render(
+        mircToHtml("\x0399,99\x16default\x0f \x16plain") as ReactElement,
+      );
+
+      const fromDefault = spanWithText(container, "default");
+      const themed = spanWithText(container, "plain");
+      expect(themed?.style.color).not.toBe("");
+      expect(fromDefault?.style.color).toBe(themed?.style.color);
+      expect(fromDefault?.style.backgroundColor).toBe(
+        themed?.style.backgroundColor,
+      );
+    });
+
+    it("drops reverse from text rendered as markdown", () => {
+      const { container } = render(
+        renderMarkdown("**bold** \x16reversed") as ReactElement,
+      );
+
+      expect(container.textContent).not.toContain("\x16");
+      expect(container.textContent).toContain("reversed");
+    });
+
+    it("keeps a link whole when a formatting code sits inside it", () => {
+      const { container } = render(
+        mircToHtml(
+          "see \x0304https://exa\x02mple.com\x02/a\x03/b\x0f ok",
+        ) as ReactElement,
+      );
+
+      const links = container.querySelectorAll("a");
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute("href")).toBe("https://example.com/a/b");
+      expect(links[0].style.color).toBe("rgb(255, 0, 0)");
+      expect(container.textContent).toBe("see example.com/a/b ok");
+    });
+
+    it("keeps the formatting of the text around a link", () => {
+      const { container } = render(
+        mircToHtml("\x02bold https://example.com\x02 plain") as ReactElement,
+      );
+
+      expect(spanWithText(container, "bold ")?.style.fontWeight).toBe("bold");
+      expect(spanWithText(container, " plain")?.style.fontWeight).toBe("");
+      expect(container.querySelector("a")?.getAttribute("href")).toBe(
+        "https://example.com",
+      );
     });
 
     it("renders links and channels as plain text when not interactive", () => {

@@ -87,5 +87,6 @@ goes back to the message box. Choosing **Never** brings back the old request.
 Anyone with the token can upload as you. Only enter it on devices you
 control, and regenerate it in Zipline if a device is lost.
 
-Images from your host count as a trusted source for previews, the same as a
-network's own file host.
+Links to files on your host preview at Safe and Trusted Sources, the same as
+a site under Allowed Sites: a link on it that redirects to another site shows
+as a plain link.
