@@ -6400,6 +6400,11 @@ msgstr "Зупинити трансляцію"
 msgid "Stop video"
 msgstr "Вимкнути відео"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Сховище заповнене. Видаліть тло чату або власний CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Збережені паролі"
@@ -6669,6 +6674,10 @@ msgstr "Студія тем"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Недостатньо вільного місця для оновлення."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Ця резервна копія завелика для сховища цього браузера. Нічого не змінено."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

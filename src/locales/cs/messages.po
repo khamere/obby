@@ -6400,6 +6400,11 @@ msgstr "Zastavit streamování"
 msgid "Stop video"
 msgstr "Vypnout video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Úložiště je plné. Odstraňte pozadí chatu nebo vlastní CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Uložená hesla"
@@ -6669,6 +6674,10 @@ msgstr "Studio motivů"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Pro aktualizaci není dost volného místa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tato záloha je pro úložiště tohoto prohlížeče příliš velká. Nic se nezměnilo."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

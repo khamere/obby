@@ -6400,6 +6400,11 @@ msgstr "Stop met streamen"
 msgid "Stop video"
 msgstr "Video stoppen"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "De opslag is vol. Verwijder de chatachtergrond of eigen CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Opgeslagen wachtwoorden"
@@ -6669,6 +6674,10 @@ msgstr "Themastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Er is niet genoeg vrije ruimte voor de update."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Deze back-up is te groot voor de opslag van deze browser. Er is niets gewijzigd."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

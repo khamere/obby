@@ -6400,6 +6400,11 @@ msgstr "停止直播"
 msgid "Stop video"
 msgstr "关闭视频"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "存储空间已满。请删除聊天背景或自定义 CSS。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "已保存的密码"
@@ -6669,6 +6674,10 @@ msgstr "主题工作室"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "可用空间不足，无法更新。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "此备份太大，此浏览器的存储空间放不下。未做任何更改。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

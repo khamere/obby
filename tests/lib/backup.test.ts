@@ -39,7 +39,10 @@ class MemoryStorage {
 
 describe("encrypted backup", () => {
   beforeEach(() => vi.stubGlobal("localStorage", new MemoryStorage()));
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   it("round-trips every entry under the right password", async () => {
     const text = await encryptBackup(entries, "correct horse battery");
@@ -82,6 +85,34 @@ describe("encrypted backup", () => {
     }
   });
 
+  it.each([0, -1, 1.5, 150_000.5, 99_999, 10_000_001, 2_000_000_000])(
+    "refuses a file with a key cost of %d before deriving a key",
+    async (iterations) => {
+      const file = JSON.parse(await encryptBackup(entries, "pw-long-enough"));
+      file.kdf.iterations = iterations;
+      const derive = vi.spyOn(crypto.subtle, "deriveKey");
+      await expect(
+        decryptBackup(JSON.stringify(file), "pw-long-enough"),
+      ).rejects.toMatchObject({ code: "not-a-backup" });
+      expect(derive).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([100_000, 10_000_000])(
+    "derives a key for a file with a key cost of %d",
+    async (iterations) => {
+      const file = JSON.parse(await encryptBackup(entries, "pw-long-enough"));
+      file.kdf.iterations = iterations;
+      const derive = vi
+        .spyOn(crypto.subtle, "deriveKey")
+        .mockRejectedValue(new Error("derived"));
+      await expect(
+        decryptBackup(JSON.stringify(file), "pw-long-enough"),
+      ).rejects.toThrow("derived");
+      expect(derive.mock.calls[0][0]).toMatchObject({ iterations });
+    },
+  );
+
   it("refuses a newer format", async () => {
     const file = JSON.parse(await encryptBackup(entries, "pw-long-enough"));
     file.version = 99;
@@ -95,6 +126,23 @@ describe("encrypted backup", () => {
     restoreStorage(entries);
     expect(localStorage.getItem("stale")).toBeNull();
     expect(snapshotStorage()).toEqual(entries);
+  });
+
+  it("leaves the device as it was when the backup does not fit", () => {
+    localStorage.setItem("savedServers", '["mine"]');
+    localStorage.setItem("drafts", "{}");
+    const setItem = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, "setItem").mockImplementation((k, v) => {
+      if (k === "huge") throw new DOMException("full", "QuotaExceededError");
+      setItem(k, v);
+    });
+
+    expect(() =>
+      restoreStorage({ first: "x", huge: "y", savedServers: "[]" }),
+    ).toThrow("full");
+    expect(localStorage.getItem("savedServers")).toBe('["mine"]');
+    expect(localStorage.getItem("drafts")).toBe("{}");
+    expect(localStorage.getItem("first")).toBeNull();
   });
 
   it("leaves the unsent drafts out of the snapshot", () => {

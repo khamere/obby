@@ -6400,6 +6400,11 @@ msgstr "Lopeta suoratoisto"
 msgid "Stop video"
 msgstr "Pysäytä video"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "Tallennustila on täynnä. Poista keskustelun tausta tai oma CSS."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "Tallennetut salasanat"
@@ -6669,6 +6674,10 @@ msgstr "Teemastudio"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "Päivitykselle ei ole tarpeeksi vapaata tilaa."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "Tämä varmuuskopio on liian suuri tämän selaimen tallennustilaan. Mitään ei muutettu."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."

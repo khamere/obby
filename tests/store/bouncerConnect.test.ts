@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ircClient from "../../src/lib/ircClient";
 import useStore, { type AppState } from "../../src/store";
+import { STORAGE_FULL_COMMAND } from "../../src/store/localStorage";
 import {
   installLocalStorageBacking,
   lsBacking,
@@ -153,6 +154,22 @@ describe("bouncerConnectNetwork action", () => {
     }>;
     const matches = saved.filter((s) => s.bouncerNetid === "42");
     expect(matches).toHaveLength(1);
+  });
+
+  test("says that storage is full when the new network cannot be stored", async () => {
+    useStore.setState({ globalNotifications: [] } as Partial<AppState>);
+    vi.mocked(window.localStorage.setItem).mockImplementation(() => {
+      throw new DOMException("exceeded the quota", "QuotaExceededError");
+    });
+
+    await useStore.getState().bouncerConnectNetwork(BOUNCER_ID, "42");
+
+    expect(
+      useStore.getState().servers.some((s) => s.bouncerNetid === "42"),
+    ).toBe(true);
+    expect(
+      useStore.getState().globalNotifications.map((n) => n.command),
+    ).toEqual([STORAGE_FULL_COMMAND]);
   });
 
   test("returns undefined when the parent bouncer has no saved config", async () => {
