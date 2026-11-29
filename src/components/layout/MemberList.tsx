@@ -78,7 +78,7 @@ const UserItem: React.FC<{
   channelId: string;
   currentUser: User | null;
   onContextMenu: (
-    e: React.MouseEvent,
+    e: React.MouseEvent | React.KeyboardEvent,
     username: string,
     serverId: string,
     channelId: string,
@@ -147,18 +147,31 @@ const UserItem: React.FC<{
     canShowAvatarUrl(avatarUrl, serverFilehosts(server), mediaSettings) &&
     avatarUrl !== failedAvatarUrl;
 
-  const openMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+  const openMenu = (
+    e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>,
+  ) => {
     const avatarElement = e.currentTarget.querySelector(".w-10.h-10");
     onContextMenu(e, user.username, serverId, channelId, avatarElement);
   };
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: The row lays out block content that a button may not hold.
     <div
       ref={refMeasure}
       data-username={user.username}
+      role="button"
+      tabIndex={0}
+      aria-haspopup="menu"
       className="flex items-center gap-3 py-2 px-3 mx-2 mb-1 rounded cursor-pointer bg-discord-dark-400/30 hover:bg-discord-dark-400/50 transition-colors"
       onClick={openMenu}
       onContextMenu={openMenu}
+      onKeyDown={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          (e.key === "Enter" || e.key === " ")
+        )
+          openMenu(e);
+      }}
     >
       {/* Avatar with status indicator */}
       <div className="relative shrink-0">
@@ -486,7 +499,7 @@ export const MemberList: React.FC = () => {
   }, [selectedChannelId, shownNicks]);
 
   const handleUsernameClick = (
-    e: React.MouseEvent,
+    e: React.MouseEvent | React.KeyboardEvent,
     username: string,
     serverId: string,
     channelId: string,
@@ -500,8 +513,8 @@ export const MemberList: React.FC = () => {
     //   return;
     // }
 
-    let x = e.clientX;
-    let y = e.clientY;
+    let x = "clientX" in e ? e.clientX : 0;
+    let y = "clientY" in e ? e.clientY : 0;
 
     // If avatar element is provided, position menu relative to it
     if (avatarElement) {
