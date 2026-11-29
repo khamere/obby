@@ -1000,9 +1000,11 @@ function requestTargets(
   });
   const to = new Date();
   const from = new Date(to.getTime() - windowMs);
+  // Servers apply the limit from the first bound, so we name the newer one
+  // first and a cut list drops the least recently active conversations.
   ircClient.sendRaw(
     serverId,
-    `CHATHISTORY TARGETS timestamp=${from.toISOString()} timestamp=${to.toISOString()} ${CHATHISTORY_TARGETS_LIMIT}`,
+    `CHATHISTORY TARGETS timestamp=${to.toISOString()} timestamp=${from.toISOString()} ${CHATHISTORY_TARGETS_LIMIT}`,
   );
 }
 

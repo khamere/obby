@@ -88,6 +88,15 @@ describe("CHATHISTORY TARGETS on connect", () => {
     );
   });
 
+  it("names the newer bound first, so a cut list keeps the most recent conversations", () => {
+    vi.setSystemTime(new Date("2026-11-29T12:00:00.000Z"));
+    register();
+    vi.runOnlyPendingTimers();
+    expect(sent().filter((l) => l.startsWith("CHATHISTORY TARGETS"))).toEqual([
+      "CHATHISTORY TARGETS timestamp=2026-11-29T12:00:00.050Z timestamp=2026-10-30T12:00:00.050Z 100",
+    ]);
+  });
+
   it("does not ask when the server lacks draft/chathistory", () => {
     seed([]);
     register();
