@@ -125,6 +125,18 @@ msgstr "{c, plural, one {1 raz} few {{c} razy} many {{c} razy} other {{c} razy}}
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, one {# dołączył} few {# dołączyło} many {# dołączyło} other {# dołączyło}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# wyszedł} few {# wyszło} many {# wyszło} other {# wyszło}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, one {# rozłączył się} few {# rozłączyło się} many {# rozłączyło się} other {# rozłączyło się}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ryzyko bezpieczeństwa!</0> To połączenie może być podatne na przechwycenie lub ataki typu man-in-the-middle."
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 godzina"
 
@@ -398,7 +411,12 @@ msgstr "1 godzina"
 msgid "1 new mention"
 msgstr "1 nowa wzmianka"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 tydzień"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 godziny"
 
@@ -425,6 +443,10 @@ msgstr "Czcionka zainstalowana na tym urządzeniu. Używana, gdy Czcionka czatu 
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "Miesiąc temu"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "Odpowiedź do zmostkowanego użytkownika albo na wiadomość bez ID, do którego można się odwołać, jest wysyłana jako „imię: twój tekst”, aby czytelnicy, którzy nie widzą odnośnika odpowiedzi, wiedzieli, komu odpowiadasz."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "Nie udało się wczytać tego linku. Musi wskazywać bezpośrednio na pl
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "Nie udało się połączyć z hostem plików. Sprawdź połączenie i spróbuj ponownie."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "Nie udało się połączyć z hostem plików. Sprawdź połączenie albo zezwól na nagłówki expires-at i x-zipline-deletes-at na hoście (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Nie udało się zarejestrować. Spróbuj ponownie"
@@ -2220,6 +2246,10 @@ msgstr "Usuń to zaproszenie"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "Usunąć tę wiadomość? Tej operacji nie można cofnąć."
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "Usuwaj przesłane pliki po"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3781,6 +3811,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "Oznacz jako bota – zazwyczaj 'on' lub puste"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "Oznacz jako przeczytane"
 
@@ -3788,6 +3821,8 @@ msgstr "Oznacz jako przeczytane"
 msgid "Mark as verified"
 msgstr "Oznacz jako zweryfikowane"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "Oznacz wszystkie czaty we wszystkich sieciach jako przeczytane"
@@ -4141,6 +4176,10 @@ msgstr "Nazwa sieci"
 msgid "Networks on {0}"
 msgstr "Sieci na {0}"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "Nigdy"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "Nowe"
@@ -4391,12 +4430,12 @@ msgid "No slash commands yet"
 msgstr "Brak poleceń slash"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "Bez dźwięku, powiadomienia i czerwonej kropki dla wiadomości od tej osoby."
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "Bez dźwięku, powiadomienia i znacznika nieprzeczytanych dla wiadomości od tej osoby."
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "Bez dźwięku, powiadomienia i czerwonej kropki z tego kanału, nawet gdy ktoś cię wspomni."
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "Bez dźwięku, powiadomienia i znacznika nieprzeczytanych z tego kanału, nawet gdy ktoś cię wspomni."
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5191,7 @@ msgstr "Zareaguj"
 msgid "reacted to this message"
 msgstr "zareagował na tę wiadomość"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5864,6 +5904,10 @@ msgstr "Wysyłanie"
 msgid "Sending…"
 msgstr "Wysyłanie…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "Zostanie wysłane jako <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "Wysłano bez szyfrowania, ponieważ OTR szyfruje tylko tekst"
@@ -6111,6 +6155,7 @@ msgstr "Pokaż wyrzucenia"
 msgid "show less"
 msgstr "pokaż mniej"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6120,6 +6165,7 @@ msgstr "Pokaż mniej"
 msgid "show more"
 msgstr "pokaż więcej"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "Pokaż więcej"
@@ -6207,8 +6253,8 @@ msgid "Signed on"
 msgstr "Zalogowano"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "Wycisza wszystko na tym serwerze, w tym wzmianki i wiadomości prywatne, i ukrywa jego czerwoną kropkę."
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "Wycisza wszystko na tym serwerze, w tym wzmianki i wiadomości prywatne, i ukrywa jego znaczniki nieprzeczytanych."
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6274,6 +6320,10 @@ msgstr "Głośnik {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "Wybór głośnika nie jest obsługiwany w tej przeglądarce."
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "Zaczynaj odpowiedź od imienia osoby"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7186,6 +7236,7 @@ msgstr "Bardzo łagodny"
 msgid "Very Strict"
 msgstr "Bardzo rygorystyczny"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

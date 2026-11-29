@@ -93,6 +93,82 @@ describe("parseBridgeRules", () => {
   });
 });
 
+describe("bbcode flag", () => {
+  it("keeps a boolean on a bot rule and skips a bad or nick-rule flag", () => {
+    const out = parseBridgeRules(
+      file([
+        { ...ALDER, bbcode: true },
+        { ...ALDER, bbcode: false },
+        { ...ALDER, bbcode: "yes" },
+        { ...LANTERN, bbcode: true },
+        { ...LANTERN, bbcode: false },
+        ALDER,
+      ]),
+    );
+    expect(out.skipped).toBe(2);
+    expect(out.rules).toEqual([
+      { ...ALDER, bbcode: true },
+      { ...ALDER, bbcode: false },
+      LANTERN,
+      ALDER,
+    ]);
+    expect("bbcode" in out.rules[3]).toBe(false);
+  });
+
+  const apply = (rules: ReturnType<typeof compiled>, line: string) =>
+    applyBridgeRules(rules, "irc.alder.example", "#alder", "Bot", line) as {
+      text: string;
+    } | null;
+
+  it("converts the text of a flagged rule only", () => {
+    expect(
+      apply(compiled([{ ...ALDER, bbcode: true }]), "[mara] [b]hi[/b]"),
+    ).toEqual({ kind: "bot", nick: "mara", text: "\x02hi\x02", via: "Bot" });
+    expect(apply(compiled([ALDER]), "[mara] [b]hi[/b]")?.text).toBe(
+      "[b]hi[/b]",
+    );
+  });
+
+  it("never converts the name", () => {
+    expect(
+      apply(compiled([{ ...ALDER, bbcode: true }]), "[b] [b]x[/b]"),
+    ).toEqual({ kind: "bot", nick: "b", text: "\x02x\x02", via: "Bot" });
+  });
+
+  it("keeps each rule's flag when one bot has several rules", () => {
+    const rules = compiled([
+      {
+        ...ALDER,
+        label: "web",
+        bbcode: true,
+        formats: ["[{nick}] (WEB): {text}"],
+      },
+      { ...ALDER, label: "mtx", formats: ["[{nick}] (MTX): {text}"] },
+    ]);
+    expect(apply(rules, "[mara] (WEB): [b]hi[/b]")?.text).toBe("\x02hi\x02");
+    expect(apply(rules, "[mara] (MTX): [b]hi[/b]")?.text).toBe("[b]hi[/b]");
+  });
+
+  it("converts a line the bot coloured", () => {
+    expect(
+      apply(
+        compiled([{ ...ALDER, bbcode: true }]),
+        "\x0304[mara]\x03 [b]hi[/b]",
+      )?.text,
+    ).toBe("\x02hi\x02");
+  });
+
+  it("follows an own rule that replaces the linked one", () => {
+    const rules = compileBridgeRules(
+      mergeBridgeRules(
+        parseBridgeRules(file([ALDER])).rules,
+        parseBridgeRules(file([{ ...ALDER, bbcode: true }])).rules,
+      ),
+    );
+    expect(apply(rules, "[mara] [b]hi[/b]")?.text).toBe("\x02hi\x02");
+  });
+});
+
 describe("mergeBridgeRules", () => {
   it("lets an own rule replace the linked one for the same host and bot", () => {
     const own = { ...ALDER, formats: ["<{nick}> {text}"] };
