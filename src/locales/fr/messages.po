@@ -114,10 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} en direct · {1} spectateurs"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Envoi d'1 fichier} other {Envoi de # fichiers}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 fois} other {{c} fois}}"
-
 #. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #: src/components/ui/MentionJumpBar.tsx
@@ -125,16 +121,28 @@ msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# a rejoint} other {# ont rejoint}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, one {{names} a changé de pseudo} other {{names} ont changé de pseudo}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# est parti} other {# sont partis}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, one {{names} a rejoint} other {{names} ont rejoint}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# s’est déconnecté} other {# se sont déconnectés}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, one {{names} est parti} other {{names} sont partis}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, one {{names} a quitté le serveur} other {{names} ont quitté le serveur}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, one {{names} a été expulsé} other {{names} ont été expulsés}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} a défini # mode} other {{setter} a défini # modes}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -183,10 +191,6 @@ msgstr "{inviter} a invité {target} à rejoindre {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} vous a invité à rejoindre {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {a rejoint} other {a rejoint {joinCount} fois}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -249,8 +253,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Nouvelle empreinte de {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {s'est reconnecté} other {s'est reconnecté {reconnectCount} fois}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# autre} other {# autres}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -289,6 +293,18 @@ msgstr "{serverName}, désactivé"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} sessions connectées. Connectez-vous avec ce compte ou demandez à un opérateur IRC d'afficher leurs détails."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} a donné {mode} à {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} a défini {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} a retiré {mode} à {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} pour changer de mode"
@@ -322,6 +338,14 @@ msgstr "{userCount} utilisateurs"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} spectateurs"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} vous a expulsé de {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} vous a expulsé de {channel} : {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -872,11 +896,6 @@ msgstr "approuver pour continuer"
 #: src/components/ui/LocationShareModal.tsx
 msgid "Approximate"
 msgstr "Approximative"
-
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "est maintenant connu sous le nom de **{newNick}**"
 
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
@@ -1775,6 +1794,10 @@ msgstr "Réduire la liste des membres"
 msgid "Collapse server names"
 msgstr "Replier les noms des serveurs"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Regrouper les lignes d'état"
+
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
 msgid "Collapse workflow"
@@ -2517,6 +2540,10 @@ msgstr "Nom affiché"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display Name"
 msgstr "Nom d'affichage"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Afficher quand quelqu'un change un mode du salon ou le statut d'un utilisateur, comme +o ou +v"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
@@ -3670,10 +3697,6 @@ msgstr "Rejoint le"
 msgid "joined {channelName}"
 msgstr "a rejoint {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "a rejoint et quitté"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "A rejoint le canal"
@@ -3786,16 +3809,10 @@ msgstr "Laissez le canal vide pour une invitation générique au réseau. La des
 msgid "Leave on disconnect"
 msgstr "Partir à la déconnexion"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "a quitté"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "a quitté {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "a quitté {channelName} ({reason})"
@@ -5397,8 +5414,6 @@ msgstr "Le fournisseur n'a renvoyé aucun jeton bearer."
 msgid "Questions about privacy? Contact us:"
 msgstr "Questions sur la confidentialité ? Contactez-nous :"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6489,18 +6504,22 @@ msgstr "Afficher les expulsions"
 msgid "show less"
 msgstr "afficher moins"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Afficher moins"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Afficher les changements de mode"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "afficher plus"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Afficher plus"
 
@@ -6556,6 +6575,10 @@ msgstr "Afficher à nouveau la demande d'installation"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Afficher le message du jour"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Afficher trois arrivées, départs, déconnexions, changements de pseudo, expulsions ou changements de mode ou plus à la suite sur une seule ligne dépliable"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7896,11 +7919,6 @@ msgstr "Jaune"
 msgid "Yesterday"
 msgstr "Hier"
 
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Vous"
-
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
 msgstr "Vous êtes sur le point d'ouvrir un lien externe :"
@@ -7924,9 +7942,18 @@ msgstr "Vous n'êtes pas dans ce canal"
 msgid "You are not logged in"
 msgstr "Vous n’êtes pas connecté"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Vous êtes maintenant connu sous le nom de **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Tu peux fermer ceci et continuer à discuter."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Vous avez changé le sujet en : {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7948,13 +7975,46 @@ msgstr "Vous n'avez encore créé aucun lien d'invitation. Utilisez le formulair
 msgid "You invited {target} to join {channel}"
 msgstr "Vous avez invité {target} à rejoindre {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Vous avez rejoint {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Vous avez quitté {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Vous avez quitté {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Vous avez quitté ce canal."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Vous avez quitté le serveur"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Vous avez quitté le serveur ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Vous avez défini le mode : {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Vous avez vérifié ce contact."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Vous avez été expulsé de {channelName} par {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Vous avez été expulsé de {channelName} par {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

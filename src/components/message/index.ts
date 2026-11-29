@@ -1,12 +1,9 @@
 export { StandardReplyNotification } from "../ui/StandardReplyNotification";
 export { ActionMessage } from "./ActionMessage";
-export {
-  CollapsedEventMessage,
-  EventFloodRow,
-} from "./CollapsedEventMessage";
 export { CollapsibleMessage } from "./CollapsibleMessage";
 export { DateSeparator } from "./DateSeparator";
 export { EventMessage } from "./EventMessage";
+export { EventRunRow } from "./EventRunRow";
 export { JsonLogMessage } from "./JsonLogMessage";
 export { LinkPreview } from "./LinkPreview";
 export { MessageActions } from "./MessageActions";
