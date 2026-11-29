@@ -241,12 +241,17 @@ export function registerChannelHandlers(store: StoreApi<AppState>): void {
       (c) => c.name.toLowerCase() === channelName.toLowerCase(),
     );
     if (channel) {
+      const isOwn =
+        ircClient.getNick(serverId)?.toLowerCase() === sender.toLowerCase();
       const topicMessage: Message = {
         id: `topic-${mtags?.msgid ?? Date.now()}`,
         msgid: mtags?.msgid,
         channelId: channel.id,
         userId: sender,
-        content: t`changed the topic to: ${topic}`,
+        content: isOwn
+          ? t`You changed the topic to: ${topic}`
+          : t`changed the topic to: ${topic}`,
+        ...(isOwn ? { isOwnEvent: true } : { actor: sender }),
         timestamp: mtags?.time ? new Date(mtags.time) : new Date(),
         serverId: serverId,
         reactions: [],

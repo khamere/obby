@@ -7909,6 +7909,10 @@ msgstr "Jesteś teraz znany jako **{newNick}**"
 msgid "You can close this and keep chatting."
 msgstr "Możesz to zamknąć i dalej rozmawiać."
 
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Zmieniłeś temat na: {topic}"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
 msgstr "Masz wersję {current}"

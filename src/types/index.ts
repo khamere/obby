@@ -492,6 +492,8 @@ export interface Message {
   // An event line about us: its text is a whole sentence with "You" as the
   // subject, so the line shows no nick before it.
   isOwnEvent?: boolean;
+  // The nick a system line is about, shown before its text.
+  actor?: string;
   // Server text (MOTD, numeric replies): shown as is, in a monospace block,
   // never as markdown, so ASCII art and indented lines survive.
   preformatted?: boolean;

@@ -163,3 +163,24 @@ describe("our own mode, kick, join, part and quit", () => {
     expect(lines("part")[0].isOwnEvent).toBeUndefined();
   });
 });
+
+describe("topic changes", () => {
+  function topicLines() {
+    return lines("system").filter((m) => m.id.startsWith("topic-"));
+  }
+
+  test("someone else's topic change names them", () => {
+    handle(`@time=${TIME};msgid=t1 :op!~u@host TOPIC #help :welcome`);
+    const [row] = topicLines();
+    expect(row.actor).toBe("op");
+    expect(row.content).toBe("changed the topic to: welcome");
+  });
+
+  test("our own topic change reads as ours", () => {
+    handle(`@time=${TIME};msgid=t2 :me!~u@host TOPIC #help :welcome`);
+    const [row] = topicLines();
+    expect(row.content).toBe("You changed the topic to: welcome");
+    expect(row.isOwnEvent).toBe(true);
+    expect(row.actor).toBeUndefined();
+  });
+});

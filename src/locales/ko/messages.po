@@ -7909,6 +7909,10 @@ msgstr "이제 **{newNick}**(으)로 알려져 있습니다"
 msgid "You can close this and keep chatting."
 msgstr "이 창을 닫고 계속 채팅할 수 있습니다."
 
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "주제를 다음으로 변경했습니다: {topic}"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
 msgstr "현재 버전: {current}"

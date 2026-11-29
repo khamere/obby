@@ -7909,6 +7909,10 @@ msgstr "Olet nyt nimellä **{newNick}**"
 msgid "You can close this and keep chatting."
 msgstr "Voit sulkea tämän ja jatkaa keskustelua."
 
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Vaihdoit aiheeksi: {topic}"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
 msgstr "Sinulla on {current}"

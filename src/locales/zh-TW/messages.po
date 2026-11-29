@@ -7909,6 +7909,10 @@ msgstr "您現在稱為 **{newNick}**"
 msgid "You can close this and keep chatting."
 msgstr "你可以關閉此視窗，繼續聊天。"
 
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "您將主題變更為：{topic}"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
 msgstr "你目前的版本是 {current}"
