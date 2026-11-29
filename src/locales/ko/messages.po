@@ -206,6 +206,10 @@ msgstr "{name} · 입력"
 msgid "{name} · output"
 msgstr "{name} · 출력"
 
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
+
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
 msgstr "{nick}님이 암호화를 거부했습니다."
@@ -555,12 +559,14 @@ msgid "Account name"
 msgstr "계정 이름"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "계정 이름"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "계정 비밀번호"
 
@@ -703,6 +709,7 @@ msgstr "규칙 추가"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "감시할 활동과 임계값을 넘었을 때의 동작을 정하는 규칙을 추가하세요."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "서버 추가"
@@ -1329,6 +1336,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "강조 색상 변경"
 
@@ -1589,6 +1597,7 @@ msgstr "더 긴 비밀번호를 선택하세요"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "일반적인 용도에 맞는 미리 정의된 도배 방지 프로필을 선택하세요."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "안전한 비밀번호를 선택하세요"
@@ -2692,6 +2701,7 @@ msgstr "서버 편집"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "이메일"
 
@@ -6321,6 +6331,7 @@ msgid "Server password"
 msgstr "서버 비밀번호"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "서버 비밀번호"
 
@@ -7240,6 +7251,7 @@ msgid "timed out"
 msgstr "시간 초과"
 
 #: src/components/layout/ProfilePane.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"

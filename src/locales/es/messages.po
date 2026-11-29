@@ -206,6 +206,10 @@ msgstr "{name} · entrada"
 msgid "{name} · output"
 msgstr "{name} · salida"
 
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
+
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
 msgstr "{nick} rechazó el cifrado."
@@ -555,12 +559,14 @@ msgid "Account name"
 msgstr "Nombre de cuenta"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Nombre de cuenta"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Contraseña de la cuenta"
 
@@ -703,6 +709,7 @@ msgstr "Añadir regla"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Añade reglas que definan qué actividad vigilar y qué hacer cuando se supere un umbral."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Agregar servidor"
@@ -1329,6 +1336,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Cambiar color de acento"
 
@@ -1589,6 +1597,7 @@ msgstr "Elige una contraseña más larga"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Elige un perfil de protección contra flood predefinido para los casos de uso habituales."
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Elige una contraseña segura"
@@ -2692,6 +2701,7 @@ msgstr "Editar servidor"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -6321,6 +6331,7 @@ msgid "Server password"
 msgstr "Contraseña del servidor"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Contraseña del servidor"
 
@@ -7240,6 +7251,7 @@ msgid "timed out"
 msgstr "tiempo agotado"
 
 #: src/components/layout/ProfilePane.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"

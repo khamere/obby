@@ -206,6 +206,10 @@ msgstr "{name} · 输入"
 msgid "{name} · output"
 msgstr "{name} · 输出"
 
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
+
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
 msgstr "{nick} 拒绝了加密。"
@@ -555,12 +559,14 @@ msgid "Account name"
 msgstr "账户名"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "账户名称"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "账户密码"
 
@@ -703,6 +709,7 @@ msgstr "添加规则"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "添加规则，设定要监视的活动以及超过阈值时的处理方式。"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "添加服务器"
@@ -1329,6 +1336,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "更改强调色"
 
@@ -1589,6 +1597,7 @@ msgstr "请选择更长的密码"
 msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "为常见场景选择预设的防刷屏配置。"
 
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "选择一个安全密码"
@@ -2692,6 +2701,7 @@ msgstr "编辑服务器"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "邮箱"
 
@@ -6321,6 +6331,7 @@ msgid "Server password"
 msgstr "服务器密码"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "服务器密码"
 
@@ -7240,6 +7251,7 @@ msgid "timed out"
 msgstr "已超时"
 
 #: src/components/layout/ProfilePane.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"

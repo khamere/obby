@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { FaPalette, FaPencilAlt, FaRedo, FaTrash } from "react-icons/fa";
 import { GiGlassShot } from "react-icons/gi";
 import { useLongPress } from "../../hooks/useLongPress";
+import { useServerDisplayName } from "../../hooks/useServerDisplayName";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
@@ -129,6 +130,7 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
         onEdit={() => onEdit(control.id)}
         onDelete={() => onDelete(control.id)}
         onReconnect={() => onReconnect(control.id)}
+        onChangeAccent={() => colorInputRef.current?.click()}
       />
 
       {hasGroupMentions && !isAnyMemberSelected && (
@@ -139,15 +141,18 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
         <div className="obby-server-unread-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-blue-500 rounded-full border-[1.5px] border-discord-dark-600 pointer-events-none" />
       )}
 
-      <button
-        type="button"
-        className="absolute -top-1 -left-1 z-30 w-5 h-5 rounded-full border border-discord-dark-600 shadow-md flex items-center justify-center opacity-0 group-hover/pill:opacity-100 transition-opacity duration-200"
-        style={{ backgroundColor: accent }}
-        onClick={() => colorInputRef.current?.click()}
-        title={t`Change accent color`}
-      >
-        <FaPalette className="text-discord-dark-600 text-[9px]" />
-      </button>
+      {/* Touch has no hover to reveal this button, so the bouncer's long-press sheet offers the colour there. */}
+      {!isTouchDevice && (
+        <button
+          type="button"
+          className="absolute -top-1 -left-1 z-30 w-5 h-5 rounded-full border border-discord-dark-600 shadow-md flex items-center justify-center opacity-0 group-hover/pill:opacity-100 focus-visible:opacity-100 transition-opacity duration-200"
+          style={{ backgroundColor: accent }}
+          onClick={() => colorInputRef.current?.click()}
+          title={t`Change accent color`}
+        >
+          <FaPalette className="text-discord-dark-600 text-[9px]" />
+        </button>
+      )}
       <input
         ref={colorInputRef}
         type="color"
@@ -171,6 +176,7 @@ interface GroupedAvatarProps {
   onEdit: () => void;
   onDelete: () => void;
   onReconnect: () => void;
+  onChangeAccent?: () => void;
 }
 
 const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
@@ -184,6 +190,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
   onEdit,
   onDelete,
   onReconnect,
+  onChangeAccent,
 }) => {
   const { t } = useLingui();
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
@@ -193,7 +200,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
       : undefined,
   );
-  const displayName = serverDisplayName(server, network);
+  const displayName = useServerDisplayName(server);
   const host = networkHost(server, network);
 
   const iconUrl = server.icon;
@@ -351,7 +358,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
         )}
 
         {isSelected && !isTouchDevice && (
-          <div className="absolute -bottom-1 -right-2 flex space-x-1 group-hover:opacity-100 opacity-0 transition-opacity duration-200 z-20">
+          <div className="absolute -bottom-1 -right-2 flex space-x-1 group-hover:opacity-100 group-focus-visible:opacity-100 has-[:focus-visible]:opacity-100 opacity-0 transition-opacity duration-200 z-20">
             <button
               type="button"
               className="w-4 h-4 bg-discord-dark-300 hover:bg-blue-500 rounded-full flex items-center justify-center text-white text-[8px] shadow-md"
@@ -402,6 +409,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
           }
           onEdit={onEdit}
           onDisconnect={onDelete}
+          onChangeAccent={onChangeAccent}
           isBouncerNetwork={!isControl}
         />
       )}
