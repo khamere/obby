@@ -712,61 +712,38 @@ export function renderMarkdown(
 
   // Custom image renderer that respects external content settings
   renderer.image = ({ href, title, text }) => {
-    // Sanitize URL to prevent javascript: and other malicious protocols.
+    const webHref = webLinkHref(href);
     // marked accepts quotes in a destination, so the href is escaped for
     // the attribute too; a quote in it would otherwise start new attributes.
-    const sanitizedHref = escapeHtml(
-      href.replace(/^(javascript|data|vbscript):/i, "#"),
-    );
+    const sanitizedHref = escapeHtml(webHref ?? href);
+    const label = `[Image: ${escapeHtml(text || "") || revealHiddenChars(sanitizedHref)}]`;
+    if (!webHref) return label;
 
+    const linkClass =
+      "text-blue-500 hover:text-blue-700 underline external-link-security";
     if (!showExternalContent) {
-      // Return a placeholder or link instead of the image
-      const isExternalLink =
-        sanitizedHref.startsWith("http://") ||
-        sanitizedHref.startsWith("https://");
-      const linkClass = isExternalLink
-        ? "text-blue-500 hover:text-blue-700 underline external-link-security"
-        : "text-blue-500 hover:text-blue-700 underline";
-      return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">[Image: ${escapeHtml(text || "") || revealHiddenChars(sanitizedHref)}]</a>`;
+      return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${label}</a>`;
     }
     // Allow the image to render normally, but make it clickable
     const titleAttr = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
     const altAttr = ` alt="${(text || "").replace(/"/g, "&quot;")}"`;
     const imageHtml = `<img src="${sanitizedHref}"${altAttr}${titleAttr} class="max-w-full h-auto rounded-lg cursor-pointer" style="${IMAGE_STYLE}" />`;
 
-    // Add special class for external links that need security warnings
-    const isExternalLink =
-      sanitizedHref.startsWith("http://") ||
-      sanitizedHref.startsWith("https://");
-    const linkClass = isExternalLink ? "external-link-security" : "";
-
-    return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${imageHtml}</a>`;
+    return `<a href="${sanitizedHref}" target="_blank" rel="noopener noreferrer" class="external-link-security">${imageHtml}</a>`;
   };
 
-  // Custom link renderer to sanitize URLs
   renderer.link = ({ href, title, text }) => {
-    // Sanitize URL to prevent javascript: and other malicious protocols, and
-    // escape it for the attribute so a quote cannot add attributes.
-    const sanitizedHref = escapeHtml(
-      href.replace(/^(javascript|data|vbscript):/i, "#"),
-    );
+    const webHref = webLinkHref(href);
+    if (!webHref) return text;
     const titleAttr = title ? ` title="${title.replace(/"/g, "&quot;")}"` : "";
 
-    // Add special class for external links that need security warnings
-    const isExternalLink =
-      sanitizedHref.startsWith("http://") ||
-      sanitizedHref.startsWith("https://");
-    const linkClass = isExternalLink
-      ? "text-blue-500 hover:text-blue-700 underline external-link-security"
-      : "text-blue-500 hover:text-blue-700 underline";
-
     // We compact only bare links; a link written as [text](url) keeps its text.
-    const isBareLink = isExternalLink && text === href;
+    const isBareLink = text === href;
     const linkText = isBareLink
       ? escapeHtml(labelFor(linkLabels, href) ?? compactUrl(href))
       : text;
     const compactClass = isBareLink ? " link-compact" : "";
-    return `<a href="${sanitizedHref}"${titleAttr} target="_blank" rel="noopener noreferrer" class="${linkClass}${compactClass}">${linkText}</a>`;
+    return `<a href="${escapeHtml(webHref)}"${titleAttr} target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-700 underline external-link-security${compactClass}">${linkText}</a>`;
   };
 
   // Custom code renderer for inline code
@@ -1297,14 +1274,14 @@ function processUrlsInText(
 
     const url = match[0];
     const style = styleAt(match.index);
-    const isIrcLink = url.startsWith("irc://") || url.startsWith("ircs://");
-
-    // Ensure URL has protocol
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const isIrcLink = /^ircs?:\/\//i.test(url);
+    const webHref = isIrcLink
+      ? undefined
+      : webLinkHref(/^www\./i.test(url) ? `https://${url}` : url);
     const shownUrl = revealHiddenChars(url);
 
     // IRC links: only make clickable on Tauri, otherwise show as plain text
-    if (isIrcLink && !isTauriEnv) {
+    if ((isIrcLink && !isTauriEnv) || (!isIrcLink && !webHref)) {
       parts.push(
         <span
           key={`${keyPrefix}text-${elementIndex++}`}
@@ -1325,28 +1302,27 @@ function processUrlsInText(
         </span>,
       );
     } else {
-      // Add appropriate class based on link type
-      const isExternalLink =
-        fullUrl.startsWith("http://") || fullUrl.startsWith("https://");
       const linkClass = isIrcLink
         ? "text-blue-500 hover:text-blue-700 underline irc-link"
-        : isExternalLink
-          ? "text-blue-500 hover:text-blue-700 underline external-link-security link-compact"
-          : "text-blue-500 hover:text-blue-700 underline";
+        : "text-blue-500 hover:text-blue-700 underline external-link-security link-compact";
 
       parts.push(
         <a
           key={`${keyPrefix}url-${elementIndex++}`}
-          href={isIrcLink ? url : fullUrl}
+          href={
+            isIrcLink
+              ? url.replace(/^ircs?/i, (scheme) => scheme.toLowerCase())
+              : webHref
+          }
           target="_blank"
           rel="noopener noreferrer"
           className={`${linkClass} inline-block max-w-[min(40ch,100%)] truncate align-bottom`}
           style={style}
-          title={isExternalLink ? undefined : shownUrl}
+          title={isIrcLink ? shownUrl : undefined}
         >
-          {isExternalLink
-            ? (labelFor(linkLabels, url) ?? compactUrl(url))
-            : shownUrl}
+          {isIrcLink
+            ? shownUrl
+            : (labelFor(linkLabels, url) ?? compactUrl(url))}
         </a>,
       );
     }
@@ -1453,6 +1429,21 @@ export function hasOpPermission(userStatus?: string): boolean {
 export function isAbsoluteHttpUrl(url: string): boolean {
   const u = url.replace(/^[\t\n\f\r ]+/, "").toLowerCase();
   return u.startsWith("https://") || u.startsWith("http://");
+}
+
+const WEB_SCHEME = /^https?:\/\//i;
+
+/** The href a chat link gets: an absolute http(s) URL with its scheme in
+ * lower case, or undefined for any other destination, which chat shows as
+ * text so nothing opens without the external-link warning. */
+export function webLinkHref(url: string): string | undefined {
+  if (!WEB_SCHEME.test(url)) return undefined;
+  try {
+    new URL(url);
+  } catch {
+    return undefined;
+  }
+  return url.replace(WEB_SCHEME, (scheme) => scheme.toLowerCase());
 }
 
 /**
