@@ -1312,6 +1312,36 @@ describe("ChannelMessageList history window", () => {
     expect(container.querySelector('[data-message-id="now-2"]')).not.toBeNull();
   });
 
+  it("counts the unread lines on the way back to the present", () => {
+    useStore.setState({
+      servers: [
+        {
+          ...server(),
+          privateChats: [
+            { ...server().privateChats[0], readMarker: "2023-06-01T00:00:00Z" },
+          ],
+        },
+      ] as never,
+    });
+    const { getByRole } = render(<ChannelMessageList {...props} />);
+
+    showPast();
+
+    expect(getByRole("button", { name: "Scroll to bottom" }).textContent).toBe(
+      "2",
+    );
+  });
+
+  it("shows no count on the way back to the present when nothing is unread", () => {
+    const { getByRole } = render(<ChannelMessageList {...props} />);
+
+    showPast();
+
+    expect(getByRole("button", { name: "Scroll to bottom" }).textContent).toBe(
+      "",
+    );
+  });
+
   it("still jumps while a history request never finished", () => {
     useStore.setState({ servers: [server(true)] as never });
     const { container } = render(<ChannelMessageList {...props} />);
