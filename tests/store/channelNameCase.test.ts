@@ -129,3 +129,24 @@ describe("metadata", () => {
     expect(channel()?.users[0].metadata?.avatar).toBeUndefined();
   });
 });
+
+const KEY = `${SERVER}-chan-id`;
+const typingNames = () =>
+  (useStore.getState().typingUsers[KEY] ?? []).map((u) => u.username);
+const eventLines = () =>
+  (useStore.getState().messages[KEY] ?? []).map((m) => `${m.type} ${m.userId}`);
+
+function typing(nick: string) {
+  receive(`@+typing=active :${nick}!u@h TAGMSG ${SERVER_NAME}`);
+}
+
+describe("members leaving", () => {
+  test("a part under the server's spelling shows the left line and ends the typing", () => {
+    seed(["friend"]);
+    typing("friend");
+    expect(typingNames()).toEqual(["friend"]);
+    receive(`:friend!u@h PART ${SERVER_NAME} :bye`);
+    expect(eventLines()).toContain("part friend");
+    expect(typingNames()).toEqual([]);
+  });
+});
