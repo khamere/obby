@@ -56,7 +56,10 @@ import { withReplyName } from "../lib/replyName";
 import useStore, { serverSupportsMultiline } from "../store";
 import { routeOutgoingPM } from "../store/handlers/e2eeOutbound";
 import { showPresent } from "../store/handlers/history";
-import { showCommandReply } from "../store/handlers/serverReplies";
+import {
+  showCommandReply,
+  typedCommandTags,
+} from "../store/handlers/serverReplies";
 import type { BotCommand, Channel, Message, PrivateChat, User } from "../types";
 import { canCarryPassword } from "./useMessageHistory";
 
@@ -613,6 +616,9 @@ export function useMessageSending({
           );
         }
       } else if (lowerName === "topic") {
+        const tags = chatId
+          ? typedCommandTags(selectedServerId, chatId, commandName)
+          : "";
         // The topic is the trailing parameter, so a topic with spaces reaches
         // the server whole.
         const rest = command.slice(commandName.length).trimStart();
@@ -621,12 +627,13 @@ export function useMessageSending({
         const channelName = named ? first : selectedChannel?.name;
         if (!channelName) {
           // Outside a channel we send the line as typed, so the server tells the reader why it fails.
-          ircClient.sendRaw(selectedServerId, command);
+          ircClient.sendRaw(selectedServerId, `${tags}${command}`);
           return;
         }
         const topic = named ? rest.slice(first.length).trimStart() : rest;
-        if (topic) ircClient.setTopic(selectedServerId, channelName, topic);
-        else ircClient.getTopic(selectedServerId, channelName);
+        if (topic)
+          ircClient.setTopic(selectedServerId, channelName, topic, tags);
+        else ircClient.getTopic(selectedServerId, channelName, tags);
       } else if (lowerName === "away") {
         const message = args.join(" ");
         if (message) {
@@ -651,9 +658,14 @@ export function useMessageSending({
       } else {
         const fullCommand =
           args.length > 0 ? `${commandName} ${args.join(" ")}` : commandName;
+        // A line the user starts with tags of their own goes out as typed.
+        const tags =
+          chatId && !commandName.startsWith("@")
+            ? typedCommandTags(selectedServerId, chatId, commandName)
+            : "";
         ircClient.sendRaw(
           selectedServerId,
-          fullCommand.replace(/[\r\n]+/g, " "),
+          `${tags}${fullCommand.replace(/[\r\n]+/g, " ")}`,
         );
       }
     },

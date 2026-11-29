@@ -28,6 +28,29 @@ function inheritLabelFromBatch(
   return { ...mtags, label };
 }
 
+/** The label of the command a line answers, read from the line itself or
+ *  from the labeled-response batch around it. */
+export function replyLabel(
+  ctx: IRCClientContext,
+  serverId: string,
+  mtags: Record<string, string> | undefined,
+): string | undefined {
+  return inheritLabelFromBatch(mtags, ctx, serverId)?.label;
+}
+
+// A server answers a labelled command of several lines inside a labeled-response batch, and those lines answer us now as much as unbatched ones.
+export function isLiveReply(
+  ctx: IRCClientContext,
+  serverId: string,
+  mtags: Record<string, string> | undefined,
+): boolean {
+  if (!mtags?.batch) return true;
+  return (
+    ctx.activeBatches.get(serverId)?.get(mtags.batch)?.type ===
+    "labeled-response"
+  );
+}
+
 /** ERR_CANNOTSENDTOCHAN (404): "<target> :Cannot send to channel" */
 export function handleCannotSendToChan(
   ctx: IRCClientContext,
@@ -55,14 +78,15 @@ export function handleUnknownError(
   parv: string[],
   mtags: Record<string, string> | undefined,
 ): void {
-  if (!mtags?.batch)
+  const label = replyLabel(ctx, serverId, mtags);
+  if (isLiveReply(ctx, serverId, mtags))
     ctx.triggerEvent("SERVER_REPLY", {
       serverId,
       source,
       numeric: "400",
       text: parv.slice(1).join(" "),
+      label,
     });
-  const label = inheritLabelFromBatch(mtags, ctx, serverId)?.label;
   if (label)
     ctx.triggerEvent("SEND_FAILED", {
       serverId,

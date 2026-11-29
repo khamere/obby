@@ -6,6 +6,7 @@ import {
 } from "../../ircUtils";
 import type { IRCClientContext } from "../IRCClientContext";
 import { applyUserModeDelta, getNickFromNuh } from "../utils";
+import { isLiveReply, replyLabel } from "./messages";
 
 export function handleMode(
   ctx: IRCClientContext,
@@ -208,12 +209,13 @@ export function handleJoinRefused(
   mtags: Record<string, string> | undefined,
   numeric: string,
 ): void {
-  if (!mtags?.batch)
+  if (isLiveReply(ctx, serverId, mtags))
     ctx.triggerEvent("SERVER_REPLY", {
       serverId,
       source,
       numeric,
       text: parv.slice(1).join(" "),
+      label: replyLabel(ctx, serverId, mtags),
     });
   if (numeric === "403" && !isHeldChannel(ctx, serverId, parv[1])) return;
   ctx.triggerEvent("JOIN_REFUSED", {
