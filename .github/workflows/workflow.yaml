@@ -3,6 +3,11 @@ name: Lint and Tests
 on:
   push:
 
+# A newer push to the same branch makes an older run of it pointless, so we cancel the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 # Every lint/format job is a thin wrapper around `lefthook run pre-commit`
 # so lefthook.yml stays the single source of truth for what runs locally and in CI.
 
