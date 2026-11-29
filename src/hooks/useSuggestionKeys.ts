@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isInputMethodKey } from "../lib/focus";
 
 interface UseSuggestionKeysOptions {
   isActive: boolean;
@@ -34,6 +35,7 @@ export function useSuggestionKeys({
   useEffect(() => {
     if (!isActive || count === 0) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isInputMethodKey(e)) return;
       const isCycle = cycleKeys.includes(e.key);
       let next: number | null = null;
       if (e.key === "ArrowDown" || (isCycle && !e.shiftKey))

@@ -17,7 +17,7 @@ import type {
 const MAX_EMOJIS = 10;
 const MAX_SLASH_COMMANDS = 10;
 const CYCLE_KEYS = ["Tab"];
-const SLASH_ACCEPT_KEYS = ["Tab", "Enter"];
+const LIST_ACCEPT_KEYS = ["Tab", "Enter"];
 const EMOJI_CLOSE_KEYS = ["Escape", " "];
 
 // Someone who writes through a bridge bot and so has no nick in the channel.
@@ -59,6 +59,47 @@ export function ViaLabel({ via }: { via: string }) {
   );
 }
 
+// IRC convention: "nick: " addresses someone at the start of a line. We add
+// no space before text that already starts with one.
+export function addressNick(
+  username: string,
+  before: string,
+  after: string,
+): string {
+  const named = before.trim() ? username : `${username}:`;
+  return /^\s/.test(after) ? named : `${named} `;
+}
+
+export interface MentionSlot {
+  start: number;
+  end: number;
+  // A space that keeps the nick apart from the word before the caret.
+  lead: string;
+  // Whether an @ typed before the caret already marks the mention.
+  afterAt: boolean;
+}
+
+// A nick picked from the @ list completes an @word typed before the caret, or
+// goes in at the caret as a word of its own.
+export function mentionSlot(
+  text: string,
+  start: number,
+  end = start,
+): MentionSlot {
+  const before = text.slice(0, start);
+  const typed = /(?:^|\s)@([^\s@]*)$/.exec(before);
+  if (typed)
+    return { start: start - typed[1].length, end, lead: "", afterAt: true };
+  const lead = before === "" || /\s$/.test(before) ? "" : " ";
+  return { start, end, lead, afterAt: false };
+}
+
+// We complete past an @ or an opening mark that no nick or channel name can start with.
+function typedName(text: string, caret: number): string {
+  const word = text.slice(0, caret).split(/\s+/).pop() ?? "";
+  return word.replace(/^[@("'<]+/, "");
+}
+
 function byUsername(a: User, b: User): number {
   return a.username.toLowerCase().localeCompare(b.username.toLowerCase());
 }
@@ -87,10 +128,8 @@ export function nickProvider(
     quietFirstStep: true,
     cycleKeys: CYCLE_KEYS,
     match: (text, caret) => {
-      const word = text.slice(0, caret).split(/\s+/).pop() ?? "";
-      return word
-        ? { query: word, start: caret - word.length, end: caret }
-        : null;
+      const query = typedName(text, caret);
+      return query ? { query, start: caret - query.length, end: caret } : null;
     },
     getItems: (query) => {
       const needle = query.toLowerCase();
@@ -114,9 +153,66 @@ export function nickProvider(
         )}
       </>
     ),
-    // IRC convention: "nick: " addresses someone at the start of a line.
     accept: (user, range, text) =>
-      `${user.username}${text.slice(0, range.start).trim() ? " " : ": "}`,
+      addressNick(
+        user.username,
+        text.slice(0, range.start),
+        text.slice(range.end),
+      ),
+  };
+}
+
+// Touch keyboards have no Tab, so we open the nick list as soon as a name follows an @.
+export function typedMentionProvider(
+  nicks: CompletionProvider<NickCandidate>,
+): CompletionProvider<NickCandidate> {
+  return {
+    ...nicks,
+    manual: false,
+    quietFirstStep: false,
+    cycleKeys: undefined,
+    acceptKeys: LIST_ACCEPT_KEYS,
+    match: (text, caret) => {
+      const typed = /(?:^|\s)@([^\s@]+)$/.exec(text.slice(0, caret));
+      if (!typed) return null;
+      const query = typed[1];
+      return { query, start: caret - query.length, end: caret };
+    },
+  };
+}
+
+export function channelProvider(
+  names: readonly string[],
+  isChannel: (name: string) => boolean,
+): CompletionProvider<string> {
+  const candidates = (query: string) => {
+    const needle = query.toLowerCase();
+    return names
+      .filter((name) => {
+        const lower = name.toLowerCase();
+        return lower.startsWith(needle) && lower !== needle;
+      })
+      .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  };
+  return {
+    title: <Trans>Channels</Trans>,
+    manual: true,
+    quietFirstStep: true,
+    cycleKeys: CYCLE_KEYS,
+    // A nick may start with a channel prefix such as ^, so we pass on a word no channel name continues.
+    match: (text, caret) => {
+      const query = typedName(text, caret);
+      return isChannel(query) && candidates(query).length > 0
+        ? { query, start: caret - query.length, end: caret }
+        : null;
+    },
+    getItems: candidates,
+    getKey: (name) => name,
+    renderItem: (name) => (
+      <span className="flex-1 min-w-0 truncate">{name}</span>
+    ),
+    accept: (name, range, text) =>
+      /^\s/.test(text.slice(range.end)) ? name : `${name} `,
   };
 }
 
@@ -362,7 +458,7 @@ export function slashProvider(
 ): CompletionProvider<SlashSuggestion> {
   return {
     title: <Trans>Slash commands</Trans>,
-    acceptKeys: SLASH_ACCEPT_KEYS,
+    acceptKeys: LIST_ACCEPT_KEYS,
     match: (text, caret) => {
       const query = getActiveSlashQuery(text, caret);
       return query === null ? null : { query, start: 0, end: text.length };

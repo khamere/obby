@@ -14,6 +14,7 @@ import {
   matchChoices,
   needsArguments,
 } from "../lib/commandInvocation";
+import { isInputMethodKey } from "../lib/focus";
 import type { BotCommand, Channel } from "../types";
 import type { BotCommandRun } from "./useMessageHistory";
 import { sendBotCommand } from "./useMessageSending";
@@ -211,7 +212,7 @@ export function useCommandInvocation({
 
   const handleKey = (e: React.KeyboardEvent): boolean => {
     if (!invocation) return false;
-    if (e.nativeEvent.isComposing) return true;
+    if (isInputMethodKey(e.nativeEvent)) return true;
     const input = inputRef.current;
     if (e.key === "Enter") {
       e.preventDefault();

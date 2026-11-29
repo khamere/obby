@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivateChatRow } from "../../../src/components/layout/PrivateChatRow";
 import { resetDraftsForTests, setDraft } from "../../../src/lib/drafts";
@@ -62,12 +63,12 @@ describe("PrivateChatRow", () => {
       leading: <button type="button">grip</button>,
     });
     expect(screen.getByText("grip")).toBeTruthy();
-    expect(screen.queryByLabelText("Open chat options")).toBeNull();
+    expect(screen.queryByLabelText("Open options for alice")).toBeNull();
   });
 
   it("opens the menu from the options button when selected", () => {
     const { onOpenMenu, onSelect } = renderRow({ isSelected: true });
-    fireEvent.click(screen.getByLabelText("Open chat options"));
+    fireEvent.click(screen.getByLabelText("Open options for alice"));
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -153,5 +154,85 @@ describe("PrivateChatRow unread mark", () => {
     muteServer("server1", null);
     renderRow({ privateChat: { ...privateChat, unreadCount: 3 } });
     expect(marks().dot).toBeNull();
+  });
+});
+
+describe("PrivateChatRow keyboard and screen reader access", () => {
+  afterEach(() => resetMutesForTests());
+
+  it("is reached with Tab and opens the chat on Enter and Space", async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderRow({});
+    await user.tab();
+    expect(screen.getByRole("button", { name: /^alice/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks the open chat as the current one", () => {
+    renderRow({ isSelected: true });
+    expect(screen.getByRole("button", { name: /^alice/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("names the mention count and the unread mark", () => {
+    resetMutesForTests();
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        unreadCount: 1,
+        mentionCount: 1,
+        isMentioned: true,
+      },
+    });
+    expect(screen.getByRole("img", { name: "1 mention" })).toBeInTheDocument();
+  });
+
+  it("names the unread mark", () => {
+    resetMutesForTests();
+    renderRow({ privateChat: { ...privateChat, unreadCount: 4 } });
+    expect(
+      screen.getByRole("img", { name: "Unread messages" }),
+    ).toBeInTheDocument();
+  });
+
+  it("is at least 44px high on touch", () => {
+    renderRow({ isTouch: true });
+    expect(
+      screen.getByRole("button", { name: /^alice/ }).parentElement,
+    ).toHaveClass("min-h-11");
+  });
+
+  it("opens the menu from the context menu key on the focused row, so focus can return there", async () => {
+    const user = userEvent.setup();
+    const { onOpenMenu } = renderRow({});
+    await user.tab();
+    const button = screen.getByRole("button", { name: /^alice/ });
+    fireEvent.contextMenu(button);
+    expect(onOpenMenu).toHaveBeenCalledWith(button);
+  });
+
+  it("shows links and channel names in the real name as plain text inside the row", () => {
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        realname: "see https://example.com/x in #chan",
+      },
+    });
+    const button = screen.getByRole("button", { name: /^alice/ });
+    expect(button).toHaveTextContent("example.com/x");
+    expect(within(button).queryByRole("link")).toBeNull();
+    expect(within(button).queryByRole("button")).toBeNull();
+  });
+
+  it("opens the menu beside the whole row on a right click", async () => {
+    const user = userEvent.setup();
+    const { onOpenMenu } = renderRow({});
+    const button = screen.getByRole("button", { name: /^alice/ });
+    await user.pointer({ keys: "[MouseRight]", target: button });
+    expect(onOpenMenu).toHaveBeenCalledWith(button.parentElement);
   });
 });

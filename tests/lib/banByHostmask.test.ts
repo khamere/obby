@@ -139,7 +139,7 @@ describe("Ban by hostmask functionality", () => {
     );
   });
 
-  it("should fallback to wildcard when hostname is not available", () => {
+  it("bans only the nick when the user's hostname is not known", () => {
     // Setup a server with a user that has no hostname
     useStore.setState({
       servers: [
@@ -179,8 +179,11 @@ describe("Ban by hostmask functionality", () => {
       .getState()
       .banUserByHostmask("server1", "#test", "testuser", "no reason");
 
-    // Verify the correct IRC commands were sent with wildcard fallback
     expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "MODE #test +b testuser!*@*",
+    );
+    expect(ircClient.sendRaw).not.toHaveBeenCalledWith(
       "server1",
       "MODE #test +b *!*@*",
     );
@@ -241,6 +244,78 @@ describe("Ban by hostmask functionality", () => {
     expect(ircClient.sendRaw).toHaveBeenCalledWith(
       "server1",
       "MODE #test +b *!*@channel-host.com",
+    );
+  });
+
+  function serverWithChannelUser(channelName: string, nick: string) {
+    useStore.setState({
+      servers: [
+        {
+          id: "server1",
+          name: "Test Server",
+          host: "irc.test.com",
+          port: 6667,
+          channels: [
+            {
+              id: "channel1",
+              name: channelName,
+              serverId: "server1",
+              isPrivate: false,
+              unreadCount: 0,
+              isMentioned: false,
+              messages: [],
+              users: [
+                {
+                  id: "user1",
+                  username: nick,
+                  hostname: "example.com",
+                  isOnline: true,
+                },
+              ],
+            },
+          ],
+          privateChats: [],
+          isConnected: true,
+          users: [],
+        },
+      ],
+    });
+  }
+
+  it("finds the user's hostname when the nick differs in letter case", () => {
+    serverWithChannelUser("#test", "Alice");
+
+    useStore.getState().banUserByHostmask("server1", "#test", "alice", "spam");
+
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "MODE #test +b *!*@example.com",
+    );
+  });
+
+  it("finds the user's hostname when the channel differs in letter case", () => {
+    serverWithChannelUser("#Test", "alice");
+
+    useStore.getState().banUserByHostmask("server1", "#test", "alice", "spam");
+
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "MODE #test +b *!*@example.com",
+    );
+  });
+
+  it("bans only the nick when the user is not in any user list", () => {
+    serverWithChannelUser("#test", "bob");
+
+    useStore.getState().banUserByHostmask("server1", "#test", "alice", "spam");
+
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "MODE #test +b alice!*@*",
+    );
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      "KICK #test alice :spam",
     );
   });
 });

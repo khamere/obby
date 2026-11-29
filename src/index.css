@@ -307,6 +307,7 @@
   --obby-font-ui: 'Roboto Mono', monospace;
   --obby-font-chat: 'Roboto Mono', monospace;
   --obby-font-size: 14px;
+  --obby-font-scale: 1;
   --obby-line-height: 1.5;
 
   /* Chat look (lib/chatLook) */
@@ -404,6 +405,12 @@ html[data-appearance="light"][data-nick-palette="mono"] {
   --obby-nick-15: #6d6d6d;
 }
 
+/* We scale rem with the font size setting so every text size and spacing grows
+   with it, starting from the browser's own size at the default. */
+html {
+  font-size: calc(var(--obby-font-scale) * 100%);
+}
+
 body {
   font-family: var(--obby-font-ui);
   width: 100%;
@@ -430,9 +437,16 @@ html[data-appearance="dark"] {
   color-scheme: dark;
 }
 
-/* Chat text uses its own font and spacing */
+/* Chat text uses its own font and spacing, on every row of the message list */
+.obby-chat-area,
 .obby-message-row {
   font-family: var(--obby-font-chat);
+  line-height: var(--obby-line-height);
+}
+
+/* Tailwind's text-sm carries its own line height, so we set the line spacing
+   on it for the event and notice rows of the message list. */
+.obby-chat-area .text-sm:not([class*="leading-"]) {
   line-height: var(--obby-line-height);
 }
 
@@ -839,6 +853,11 @@ html.window-blurred .group:hover .message-actions-container {
   50% {
     opacity: 0.5;
   }
+}
+
+/* We isolate every link and name in chat text, so a sender's bidi control characters cannot reverse what they show. */
+[data-link-wrapper] :is(a, button, .obby-mention-self, .addressed-name) {
+  unicode-bidi: isolate;
 }
 
 /* Markdown styling */

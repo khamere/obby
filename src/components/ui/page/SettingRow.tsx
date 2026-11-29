@@ -24,8 +24,8 @@ export const Switch: React.FC<{
     }`}
   >
     <span
-      className={`absolute top-[3px] w-[18px] h-[18px] rounded-full switch-knob shadow transition-[left] duration-150 ${
-        checked ? "left-[19px]" : "left-[3px]"
+      className={`absolute top-[0.1875rem] w-[1.125rem] h-[1.125rem] rounded-full switch-knob shadow transition-[left] duration-150 ${
+        checked ? "left-[1.1875rem]" : "left-[0.1875rem]"
       }`}
     />
   </button>

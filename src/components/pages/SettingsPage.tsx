@@ -340,24 +340,35 @@ const SettingsContent: React.FC<
           key={subcategory ?? ""}
           title={subcategory && subcategoryLabel(subcategory)}
         >
-          {group.map((setting) => (
-            <SettingField
-              key={setting.id}
-              setting={setting}
-              value={globalValue(setting)}
-              onChange={(value) => setGlobal(setting.key, value)}
-              disabled={setting.dependencies?.some(
-                ({ settingId, condition }) => {
-                  const dependency = settingsRegistry.get(settingId);
-                  return dependency && !condition(globalValue(dependency));
-                },
-              )}
-            >
-              {setting.id === "notifications.enable" && webPushFailure && (
-                <WebPushFailureLine failure={webPushFailure} />
-              )}
-            </SettingField>
-          ))}
+          {group.map((setting) => {
+            const disabled = setting.dependencies?.some(
+              ({ settingId, condition }) => {
+                const dependency = settingsRegistry.get(settingId);
+                return dependency && !condition(globalValue(dependency));
+              },
+            );
+            return (
+              <SettingField
+                key={setting.id}
+                setting={setting}
+                value={globalValue(setting)}
+                onChange={(value) => setGlobal(setting.key, value)}
+                disabled={disabled}
+                error={
+                  disabled
+                    ? undefined
+                    : settingsRegistry.validate(
+                        setting.id,
+                        globalValue(setting),
+                      ).error
+                }
+              >
+                {setting.id === "notifications.enable" && webPushFailure && (
+                  <WebPushFailureLine failure={webPushFailure} />
+                )}
+              </SettingField>
+            );
+          })}
         </SettingGroup>
       ),
     );

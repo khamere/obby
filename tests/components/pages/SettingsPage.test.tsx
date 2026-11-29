@@ -122,6 +122,36 @@ describe("SettingsPage", () => {
     });
   });
 
+  it("offers Show Mode Changes under Events and saves it when switched off", () => {
+    state.current = {
+      ...makeState(),
+      globalSettings: { showEvents: true, showModeChanges: true },
+    };
+    render(<SettingsPage page={{ kind: "settings", section: "chat" }} />);
+
+    fireEvent.click(screen.getByRole("switch", { name: "Show Mode Changes" }));
+
+    expect(state.current.updateGlobalSettings).toHaveBeenCalledWith({
+      showModeChanges: false,
+    });
+  });
+
+  it("offers Collapse Status Rows under Events and saves it when switched off", () => {
+    state.current = {
+      ...makeState(),
+      globalSettings: { showEvents: true, collapseEvents: true },
+    };
+    render(<SettingsPage page={{ kind: "settings", section: "chat" }} />);
+
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Collapse Status Rows" }),
+    );
+
+    expect(state.current.updateGlobalSettings).toHaveBeenCalledWith({
+      collapseEvents: false,
+    });
+  });
+
   it("shows the allowed sites under the media level and saves an added site", () => {
     state.current.globalSettings = {
       mediaVisibilityLevel: 1,
@@ -659,6 +689,33 @@ describe("SettingsPage", () => {
     expect(
       screen.getByLabelText("Color", { selector: 'input[type="color"]' }),
     ).toBeTruthy();
+  });
+
+  it("says why a custom font name is not used", () => {
+    const hint =
+      "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then.";
+    state.current.globalSettings = {
+      fontFamily: "custom",
+      fontFamilyCustom: "Fira Code; color: red",
+      chatFontFamily: "custom",
+      chatFontFamilyCustom: "Inter",
+    };
+    const { container, unmount } = render(
+      <SettingsPage page={{ kind: "settings", section: "appearance" }} />,
+    );
+    const row = (id: string) =>
+      container.querySelector(`[id="setting-${id}"]`)?.textContent ?? "";
+    expect(row("preferences.fontFamilyCustom")).toContain(hint);
+    expect(row("preferences.chatFontFamilyCustom")).not.toContain(hint);
+    unmount();
+
+    // A name that is not in use while the font is a preset needs no hint.
+    state.current.globalSettings = {
+      fontFamily: "roboto-mono",
+      fontFamilyCustom: "Fira Code; color: red",
+    };
+    render(<SettingsPage page={{ kind: "settings", section: "appearance" }} />);
+    expect(screen.queryByText(hint)).toBeNull();
   });
 
   it("shows the default profile color while none is set", () => {
