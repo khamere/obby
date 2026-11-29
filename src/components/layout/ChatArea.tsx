@@ -116,6 +116,7 @@ import {
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  matchEmojiShortcode,
   NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
@@ -622,7 +623,9 @@ export const ChatArea: React.FC<{
     [customEmojiShortcodes],
   );
 
-  const emojiItems = useEmojiItems(customEmojiShortcodes);
+  const { items: emojiItems, load: loadEmojiItems } = useEmojiItems(
+    customEmojiShortcodes,
+  );
 
   // Typing notification hook
   const typingNotification = useTypingNotification({
@@ -2030,6 +2033,8 @@ export const ChatArea: React.FC<{
 
     cursorPositionRef.current = newCursorPosition;
     handleUpdatedText(newText);
+
+    if (matchEmojiShortcode(newText, newCursorPosition)) loadEmojiItems();
 
     // We re-render on keystrokes only while the user types a slash command
     // name, and once after that to close any open completion.
