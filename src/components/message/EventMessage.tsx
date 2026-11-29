@@ -1,7 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
-import ircClient from "../../lib/ircClient";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { formatMessageTime } from "../../lib/messageTime";
 import { useNickColor } from "../../lib/nickColor";
@@ -49,8 +48,6 @@ export const EventMessage: React.FC<EventMessageProps> = ({
     .getState()
     .servers.find((s) => s.id === message.serverId);
 
-  const currentUser = ircClient.getCurrentUser(message.serverId);
-
   // Reset image load failed state when avatar URL changes
   useEffect(() => {
     setImageLoadFailed(false);
@@ -73,8 +70,6 @@ export const EventMessage: React.FC<EventMessageProps> = ({
   const userColor =
     useNickColor(message.userId, messageUser?.metadata?.color?.value) ??
     "#888888";
-  const isCurrentUser = currentUser?.username === username;
-  const displayText = isCurrentUser ? t`You` : displayName;
   const eventHint = {
     join: t`Joined the channel`,
     part: t`Left the channel`,
@@ -116,14 +111,18 @@ export const EventMessage: React.FC<EventMessageProps> = ({
       </div>
 
       {/* Event content */}
-      <div className="flex-1 min-w-0">
-        <span
-          className="text-sm italic text-discord-text-muted font-bold cursor-pointer hover:underline"
-          style={{ color: userColor }}
-          onClick={handleAvatarClick}
-        >
-          {displayText}
-        </span>{" "}
+      <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+        {!message.isOwnEvent && (
+          <>
+            <span
+              className="text-sm italic text-discord-text-muted font-bold cursor-pointer hover:underline"
+              style={{ color: userColor }}
+              onClick={handleAvatarClick}
+            >
+              {displayName}
+            </span>{" "}
+          </>
+        )}
         <span className="text-sm italic text-discord-text-muted">
           {message.type === "nick"
             ? withBoldNick(message.content)
@@ -132,7 +131,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
       </div>
 
       {/* Timestamp */}
-      <div className="opacity-70 transition-opacity text-xs text-discord-text-muted ml-2">
+      <div className="shrink-0 whitespace-nowrap opacity-70 transition-opacity text-xs text-discord-text-muted ml-2">
         {formatMessageTime(new Date(message.timestamp))}
       </div>
     </div>

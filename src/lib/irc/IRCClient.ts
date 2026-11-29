@@ -112,6 +112,7 @@ export interface EventMap {
     reason: string;
     batchTag?: string;
     time?: string;
+    account?: string; // From account-tag
   };
   JOIN: BaseUserActionEvent & {
     channelName: string;
@@ -1763,7 +1764,9 @@ export class IRCClient implements IRCClientContext {
     this.joinsDuringReady.get(serverId)?.add(channelName.toLowerCase());
     const server = this.servers.get(serverId);
     if (server) {
-      const existing = server.channels.find((c) => c.name === channelName);
+      const existing = server.channels.find(
+        (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+      );
       if (existing) {
         // The cached entry persists across reconnects and through ircd
         // restarts, but the server-side membership doesn't. Re-send the

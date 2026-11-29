@@ -2,9 +2,9 @@ import { i18n } from "@lingui/core";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionMessage } from "../../../src/components/message/ActionMessage";
-import { CollapsedEventMessage } from "../../../src/components/message/CollapsedEventMessage";
 import { DateSeparator } from "../../../src/components/message/DateSeparator";
 import { EventMessage } from "../../../src/components/message/EventMessage";
+import { EventRunRow } from "../../../src/components/message/EventRunRow";
 import { InviteMessage } from "../../../src/components/message/InviteMessage";
 import { MessageHeader } from "../../../src/components/message/MessageHeader";
 import { SystemMessage } from "../../../src/components/message/SystemMessage";
@@ -68,9 +68,10 @@ const join = {
   userId: "alice",
 } as unknown as MessageType;
 const group: EventGroup = {
-  type: "eventGroup",
+  type: "eventRun",
   messages: [join, { ...join, id: "m-join2", userId: "bob" }],
-  usernames: ["alice", "bob"],
+  runId: "m-join",
+  runParts: [{ kind: "join", nicks: ["alice", "bob"] }],
   timestamp: at,
 } as unknown as EventGroup;
 
@@ -95,11 +96,7 @@ function rows() {
         showDate={false}
         onUsernameContextMenu={() => {}}
       />
-      <CollapsedEventMessage
-        eventGroup={group}
-        users={[]}
-        onUsernameContextMenu={() => {}}
-      />
+      <EventRunRow group={group} isExpanded={false} onToggle={() => {}} />
     </>
   );
 }

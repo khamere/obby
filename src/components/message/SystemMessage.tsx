@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { isE2EEWarningNotice } from "../../lib/e2ee/messageFlags";
 import {
@@ -20,6 +20,8 @@ export const SystemMessage: React.FC<SystemMessageProps> = ({
   message,
   onIrcLinkClick,
 }) => {
+  const { i18n } = useLingui();
+
   const htmlContent = processMarkdownInText(
     message.content,
     true,
@@ -39,7 +41,7 @@ export const SystemMessage: React.FC<SystemMessageProps> = ({
     >
       <div className="flex items-center gap-2">
         <div
-          className={`w-1 h-1 rounded-full ${isWarning ? "bg-amber-400" : "bg-discord-text-muted"}`}
+          className={`w-1 h-1 shrink-0 rounded-full ${isWarning ? "bg-amber-400" : "bg-discord-text-muted"}`}
         />
         {message.tags?.[LOCAL_HISTORY_TAG] === HISTORY_GAP_CODE ? (
           <span>
@@ -54,12 +56,19 @@ export const SystemMessage: React.FC<SystemMessageProps> = ({
             <Trans>This message has been deleted by a member of staff</Trans>
           </span>
         ) : (
-          <EnhancedLinkWrapper onIrcLinkClick={onIrcLinkClick}>
-            {htmlContent}
-          </EnhancedLinkWrapper>
+          <span className="min-w-0 [overflow-wrap:anywhere] [&>[data-link-wrapper]]:inline">
+            {message.actor && (
+              <>
+                <span className="font-semibold">{message.actor}</span>{" "}
+              </>
+            )}
+            <EnhancedLinkWrapper onIrcLinkClick={onIrcLinkClick}>
+              {htmlContent}
+            </EnhancedLinkWrapper>
+          </span>
         )}
-        <div className="text-xs opacity-70">
-          {formatMessageTime(new Date(message.timestamp))}
+        <div className="text-xs opacity-70 shrink-0 whitespace-nowrap">
+          {formatMessageTime(new Date(message.timestamp), i18n.locale)}
         </div>
       </div>
     </div>

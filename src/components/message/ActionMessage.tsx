@@ -2,8 +2,10 @@ import { t } from "@lingui/core/macro";
 import type React from "react";
 import type { ReactNode } from "react";
 import ircClient from "../../lib/ircClient";
+import { actionText as actionTextOf } from "../../lib/messageProtocol";
 import { formatMessageDate, formatMessageTime } from "../../lib/messageTime";
 import type { MessageType, User } from "../../types";
+import { EnhancedLinkWrapper } from "../ui/LinkWrapper";
 import { BotInvocationChip } from "./BotInvocationChip";
 import { MessageAvatar } from "./MessageAvatar";
 import { MessageReply } from "./MessageReply";
@@ -17,6 +19,7 @@ interface ActionMessageProps {
   isAimedAtUs?: boolean;
   /** What the sender did, with names marked the way a regular message marks them. */
   actionText?: ReactNode;
+  onIrcLinkClick?: (url: string) => void;
   onUsernameContextMenu: (
     e: React.MouseEvent,
     username: string,
@@ -36,6 +39,7 @@ export const ActionMessage: React.FC<ActionMessageProps> = ({
   messageUser,
   isAimedAtUs = false,
   actionText,
+  onIrcLinkClick,
   onUsernameContextMenu,
   setReplyTo,
   onReactClick,
@@ -103,18 +107,19 @@ export const ActionMessage: React.FC<ActionMessageProps> = ({
           {message.replyMessage && (
             <MessageReply replyMessage={message.replyMessage} theme="discord" />
           )}
-          <span className="italic text-discord-text-strong">
-            {message.userId === "system" ? (
-              t`System`
-            ) : (
-              <>
-                {(displayName || username) +
-                  (displayName ? ` (${username})` : "")}
-                {actionText ??
-                  message.content.substring(7, message.content.length - 1)}
-              </>
-            )}
-          </span>
+          <EnhancedLinkWrapper onIrcLinkClick={onIrcLinkClick}>
+            <span className="italic text-discord-text-strong">
+              {message.userId === "system" ? (
+                t`System`
+              ) : (
+                <>
+                  {(displayName || username) +
+                    (displayName ? ` (${username})` : "")}
+                  {actionText ?? actionTextOf(message.content)}
+                </>
+              )}
+            </span>
+          </EnhancedLinkWrapper>
           <ReactionsWithActions
             message={message}
             currentUserUsername={currentUser?.username ?? currentUser?.id}

@@ -41,16 +41,24 @@ function setup() {
       applyText(text);
       hook.result.current.onInput(text);
     });
-  const key = (k: string, shiftKey = false) => {
+  const key = (
+    k: string,
+    shiftKey = false,
+    nativeEvent: { isComposing: boolean; keyCode?: number } = {
+      isComposing: false,
+    },
+  ) => {
     const preventDefault = vi.fn();
+    let handled = false;
     act(() => {
-      hook.result.current.handleKey({
+      handled = hook.result.current.handleKey({
         key: k,
         shiftKey,
         preventDefault,
-        nativeEvent: { isComposing: false },
+        nativeEvent,
       } as unknown as React.KeyboardEvent);
     });
+    return handled;
   };
   const pressOnDocument = (k: string) =>
     act(() => {
@@ -172,6 +180,27 @@ describe("useCommandInvocation", () => {
       botNick: "bot",
       command: say,
       values: { message: "hello" },
+    });
+  });
+
+  it.each([
+    ["while it composes", { isComposing: true, keyCode: 229 }],
+    // WebKit sends the key that confirms a candidate after the composition has ended.
+    ["as it confirms a candidate", { isComposing: false, keyCode: 229 }],
+  ])("leaves Enter and Tab to an input method %s", (_when, nativeEvent) => {
+    const { hook, type, key } = setup();
+    act(() => hook.result.current.begin("bot", say));
+    key("Enter");
+    type("hello");
+
+    expect(key("Enter", false, nativeEvent)).toBe(true);
+    expect(key("Tab", false, nativeEvent)).toBe(true);
+    expect(sendBotCommand).not.toHaveBeenCalled();
+    expect(hook.result.current.activeParam?.name).toBe("message");
+
+    key("Enter");
+    expect(sendBotCommand).toHaveBeenCalledWith("srv", null, "bot", say, {
+      message: "hello",
     });
   });
 
