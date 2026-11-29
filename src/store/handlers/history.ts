@@ -91,8 +91,9 @@ type GapFill = {
 };
 
 // `msgid` is the line a request named and `msgidTime` its time, and `before`
-// the time an older page was asked from.
-type PendingRequest =
+// the time an older page was asked from. `sent` counts the requests sent
+// before it.
+type PendingRequest = { sent: number } & (
   | { kind: "latest"; newestStored: Promise<HistoryRow | undefined> }
   | {
       kind: "before" | "after" | "around";
@@ -100,10 +101,12 @@ type PendingRequest =
       msgid?: string;
       msgidTime?: number;
       before?: number;
-    };
+    }
+);
 
 const recorders = new Map<string, HistoryRecorder>();
 const pendingRequests = new Map<string, PendingRequest[]>();
+let requestsSent = 0;
 // Servers whose history pages carry no msgids (soju's file store). The
 // recorder cannot match such lines back by msgid, so it saves none of them,
 // and an older channel page fetched for the disk would never show. Those
@@ -928,22 +931,23 @@ const FINAL_REFUSALS = new Set([
   "UNKNOWN_COMMAND",
 ]);
 
-// Some servers name only the subcommand in a refusal, or nothing at all, so
-// we take it for the one chat that waits for a reply it can be for.
-function onlyChatAwaiting(
+// Some servers name only the subcommand in a refusal, or nothing at all. A
+// server answers our requests in the order we sent them, so we take such a
+// refusal for the chat that sent the oldest request it can answer.
+function firstChatAwaiting(
   serverId: string,
   subcommand: string | undefined,
 ): string | undefined {
   const kind = subcommand?.toLowerCase();
-  const waiting = [...pendingRequests]
+  const [first] = [...pendingRequests]
     .filter(
       ([key, [request]]) =>
         key.startsWith(`${serverId}\n`) &&
         request &&
         (!kind || request.kind === kind),
     )
-    .map(([key]) => key.slice(serverId.length + 1));
-  return waiting.length === 1 ? waiting[0] : undefined;
+    .sort(([, [a]], [, [b]]) => a.sent - b.sent);
+  return first?.[0].slice(serverId.length + 1);
 }
 
 // We show a chat as loading only while it waits for a LATEST or a BEFORE page, so a refusal of one of these ends no chat's loading.
@@ -1301,15 +1305,18 @@ function trackOutgoing(
     const queue = pendingRequests.get(conversationKey(serverId, target)) ?? [];
     const kind = request[1].toLowerCase() as "before" | "after" | "around";
     const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/.exec(line) ?? [];
+    const sent = requestsSent++;
     queue.push(
       request[1] === "LATEST"
         ? {
+            sent,
             kind: "latest",
             newestStored: newestEventRows(serverId, target, 1).then(
               ([row]) => row,
             ),
           }
         : {
+            sent,
             kind,
             fill: nextGapFill,
             ...(msgid ? { msgid, msgidTime: nextMsgidTime } : {}),
@@ -1386,7 +1393,7 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     const target =
       context.find(
         (part) => pendingRequests.get(conversationKey(serverId, part))?.length,
-      ) ?? onlyChatAwaiting(serverId, subcommand);
+      ) ?? firstChatAwaiting(serverId, subcommand);
     const refused =
       context.find((part) => findConversation(store, serverId, part)) ?? target;
     const request = target

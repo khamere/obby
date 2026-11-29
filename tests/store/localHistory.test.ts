@@ -713,7 +713,7 @@ describe("local history with a chathistory server", () => {
       expect(w.channel()?.historyRefusedAt).toBeUndefined();
     });
 
-    it("leaves a chat alone when a refusal without a target could be for either of two", async () => {
+    it("takes a refusal without a target for the chat that asked first, and matches each later reply to its own request", async () => {
       w.ircClient.sendRaw(
         SERVER,
         `CHATHISTORY BEFORE #other timestamp=${at(1)} 50`,
@@ -723,9 +723,18 @@ describe("local history with a chathistory server", () => {
       );
       await w.drain();
 
-      expect(w.channel()?.isLoadingHistory).toBe(true);
-      expect(w.channel()?.historyRefusedAt).toBeUndefined();
+      expect(w.channel()?.isLoadingHistory).toBe(false);
+      expect(w.channel()?.historyRefusedAt).toEqual(expect.any(Number));
       expect(w.channel()?.hasMoreHistory).toBe(true);
+      w.feed(...inBatch("o1", "#other", []));
+      w.sent.length = 0;
+      expect(await w.loadOlder(BASE + 1000)).toBe(true);
+      expect(w.chathistoryRequests()).toEqual([request]);
+      w.feed(...inBatch("r1", "#chan", [privmsg("m0", 0, "zero")]));
+      await vi.waitFor(() =>
+        expect(w.channelMessages()[0]?.content).toBe("zero"),
+      );
+      expect(w.channel()?.isLoadingHistory).toBe(false);
     });
 
     it("stops loading after the server answers the request as an unknown command", async () => {
