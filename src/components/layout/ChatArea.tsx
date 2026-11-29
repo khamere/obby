@@ -2905,6 +2905,15 @@ export const ChatArea: React.FC<{
                 isNarrowView={isNarrowView}
                 provider={memberProvider}
                 isOpen={showMembersDropdown}
+                initialFilter={() => {
+                  const input = inputRef.current;
+                  if (!input) return "";
+                  const start = mentionSlot(
+                    input.value,
+                    input.selectionStart,
+                  ).start;
+                  return input.value.slice(start, input.selectionStart);
+                }}
                 onSelect={(username) => {
                   const input = inputRef.current;
                   if (input) {

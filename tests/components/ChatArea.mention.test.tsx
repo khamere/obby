@@ -184,6 +184,18 @@ describe("a member picked from the @ list", () => {
     expect(composer().value).toBe("hi @alice ");
   });
 
+  it("lists the members an @word typed before the caret names", () => {
+    renderChat();
+    fill("hi @b", 5);
+    openMentions();
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Bbob",
+    ]);
+    pick("bob");
+    expect(composer().value).toBe("hi @bob ");
+    expect(document.activeElement).toBe(composer());
+  });
+
   it("lands at the caret through the narrow sheet", () => {
     setMedia({ narrow: true, touch: true });
     renderChat();

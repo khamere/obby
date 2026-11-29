@@ -1,6 +1,13 @@
 import { t } from "@lingui/core/macro";
-import { useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { CompletionProvider } from "../../hooks/useCompletion";
+import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useSuggestionKeys } from "../../hooks/useSuggestionKeys";
 import { BaseModal } from "../../lib/modal/BaseModal";
 import { type NickCandidate, ViaLabel } from "../chat/completionProviders";
@@ -11,6 +18,8 @@ interface MemberPickerProps {
   provider: CompletionProvider<NickCandidate>;
   isOpen: boolean;
   isNarrowView: boolean;
+  // Reads the name typed so far, which the filter starts from when the list opens.
+  initialFilter?: () => string;
   onSelect: (username: string) => void;
   onClose: () => void;
 }
@@ -21,18 +30,23 @@ export function MemberPicker({
   provider,
   isOpen,
   isNarrowView,
+  initialFilter,
   onSelect,
   onClose,
 }: MemberPickerProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [filterText, setFilterText] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
+  const isTouch = useIsTouchInput();
 
   const members = provider.getItems("");
   const needle = filterText.toLowerCase();
+  const matching = members.filter((u) =>
+    u.username.toLowerCase().includes(needle),
+  );
   const shown = isNarrowView
-    ? members.filter((u) => u.username.toLowerCase().includes(needle))
-    : members.slice(0, MAX_FLOATING_MEMBERS);
+    ? matching
+    : matching.slice(0, MAX_FLOATING_MEMBERS);
 
   useSuggestionKeys({
     isActive: isOpen,
@@ -61,11 +75,27 @@ export function MemberPicker({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, isNarrowView, onClose]);
 
-  useEffect(() => {
-    if (isOpen) return;
-    setFilterText("");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: we read the typed name once, as the list opens
+  useLayoutEffect(() => {
+    setFilterText(isOpen ? (initialFilter?.() ?? "") : "");
     setSelectedIndex(0);
   }, [isOpen]);
+
+  const filterField = (
+    className: string,
+    props: ComponentProps<typeof TextInput> = {},
+  ) => (
+    <TextInput
+      {...props}
+      placeholder={t`Filter members…`}
+      value={filterText}
+      onChange={(e) => {
+        setFilterText(e.target.value);
+        setSelectedIndex(0);
+      }}
+      className={`w-full bg-discord-dark-400 text-discord-text-strong text-sm rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-text-link flex-shrink-0 ${className}`}
+    />
+  );
 
   if (!isOpen || members.length === 0) return null;
 
@@ -80,12 +110,7 @@ export function MemberPicker({
         closeOnEsc={true}
       >
         <div className="p-3 flex flex-col flex-1 min-h-0">
-          <TextInput
-            placeholder={t`Filter members…`}
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            className="w-full bg-discord-dark-400 text-discord-text-strong text-sm rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-text-link mb-3 flex-shrink-0"
-          />
+          {filterField("mb-3")}
           <div className="flex-1 overflow-y-auto min-h-0">
             {shown.map((user, index) => (
               <button
@@ -114,7 +139,19 @@ export function MemberPicker({
   }
 
   return (
-    <div ref={listRef}>
+    <div
+      ref={listRef}
+      className="surface-floating absolute bottom-16 right-4 z-[9999] min-w-56 max-w-md"
+    >
+      <div className="px-2 pt-2">
+        {filterField("", {
+          autoFocus: !isTouch,
+          // The list keys stop while no member matches, so we close here then.
+          onKeyDown: (e) => {
+            if (e.key === "Escape") onClose();
+          },
+        })}
+      </div>
       <SuggestionList
         title={provider.title}
         items={shown}
@@ -122,8 +159,8 @@ export function MemberPicker({
         selectedIndex={selectedIndex}
         onHover={setSelectedIndex}
         onPick={(user) => onSelect(user.username)}
-        className="absolute bottom-16 right-4"
         renderItem={provider.renderItem}
+        embedded
       />
     </div>
   );
