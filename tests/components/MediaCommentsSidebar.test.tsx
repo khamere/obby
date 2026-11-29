@@ -43,7 +43,7 @@ vi.mock("@tauri-apps/plugin-os", () => ({
 const mockChannel = {
   id: "c1",
   name: "#test",
-  users: [],
+  users: [{ id: "u2", username: "bob", isOnline: true }],
   isLoadingHistory: false,
 };
 
@@ -257,5 +257,38 @@ describe("MediaCommentsSidebar", () => {
   test("image label shown when isAlbum=false", () => {
     render(<MediaCommentsSidebar {...defaultProps} isAlbum={false} />);
     expect(screen.getByText(/^Image/)).toBeInTheDocument();
+  });
+});
+
+describe("MediaCommentsSidebar mentions", () => {
+  function mention(text: string) {
+    render(<MediaCommentsSidebar {...defaultProps} />);
+    const textarea = screen.getByPlaceholderText(
+      /Reply in/,
+    ) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: text } });
+    textarea.setSelectionRange(text.length, text.length);
+    fireEvent.keyUp(textarea);
+    fireEvent.click(screen.getByRole("button", { name: "Mention someone" }));
+    fireEvent.click(screen.getByRole("option", { name: /bob/ }));
+    return textarea.value;
+  }
+
+  test("keeps the text after an earlier @ when the @ button adds a nick", () => {
+    expect(mention("mail me at alice@example.com and ping ")).toBe(
+      "mail me at alice@example.com and ping @bob ",
+    );
+  });
+
+  test("completes an @word typed before the caret", () => {
+    expect(mention("hi @b")).toBe("hi @bob ");
+  });
+
+  test("completes a bare @ typed before the caret", () => {
+    expect(mention("hi @")).toBe("hi @bob ");
+  });
+
+  test("keeps the nick apart from the word before the caret", () => {
+    expect(mention("hello")).toBe("hello @bob ");
   });
 });

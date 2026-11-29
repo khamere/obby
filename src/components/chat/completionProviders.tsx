@@ -75,6 +75,8 @@ export interface MentionSlot {
   end: number;
   // A space that keeps the nick apart from the word before the caret.
   lead: string;
+  // Whether an @ typed before the caret already marks the mention.
+  afterAt: boolean;
 }
 
 // A nick picked from the @ list completes an @word typed before the caret, or
@@ -86,9 +88,10 @@ export function mentionSlot(
 ): MentionSlot {
   const before = text.slice(0, start);
   const typed = /(?:^|\s)@([^\s@]*)$/.exec(before);
-  if (typed) return { start: start - typed[1].length, end, lead: "" };
+  if (typed)
+    return { start: start - typed[1].length, end, lead: "", afterAt: true };
   const lead = before === "" || /\s$/.test(before) ? "" : " ";
-  return { start, end, lead };
+  return { start, end, lead, afterAt: false };
 }
 
 // We complete past an @ or an opening mark that no nick or channel name can start with.

@@ -31,7 +31,7 @@ import { isMobileDevice, isTauriMobile } from "../../lib/platformUtils";
 import useStore from "../../store";
 import { isReactionBy } from "../../store/helpers";
 import type { Message } from "../../types";
-import { nickProvider } from "../chat/completionProviders";
+import { mentionSlot, nickProvider } from "../chat/completionProviders";
 import { MessageItem } from "../message/MessageItem";
 import { MessageReactions } from "../message/MessageReactions";
 import ColorPicker from "./ColorPicker";
@@ -249,15 +249,11 @@ export function MediaCommentsSidebar({
   };
 
   const handleUsernameSelect = (username: string) => {
-    // Replace the @-word before cursor (or just insert @username if @ button triggered)
-    const before = commentText.slice(0, cursorPosition);
-    const after = commentText.slice(cursorPosition);
-    const atIndex = before.lastIndexOf("@");
-    const newText =
-      atIndex >= 0
-        ? `${before.slice(0, atIndex)}@${username} ${after}`
-        : `${before}@${username} ${after}`;
-    setCommentText(newText);
+    const slot = mentionSlot(commentText, cursorPosition);
+    const mention = `${slot.lead}${slot.afterAt ? "" : "@"}${username} `;
+    setCommentText(
+      commentText.slice(0, slot.start) + mention + commentText.slice(slot.end),
+    );
     setShowMentionDropdown(false);
     textareaRef.current?.focus();
   };

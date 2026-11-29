@@ -148,6 +148,7 @@ describe("mentionSlot", () => {
       start: 5,
       end: 5,
       lead: " ",
+      afterAt: false,
     });
     expect(mentionSlot("hello ", 6).lead).toBe("");
     expect(mentionSlot("", 0).lead).toBe("");
@@ -162,8 +163,18 @@ describe("mentionSlot", () => {
   });
 
   it("completes an @word typed before the caret and keeps its @", () => {
-    expect(mentionSlot("hi @al", 6)).toEqual({ start: 4, end: 6, lead: "" });
-    expect(mentionSlot("@", 1)).toEqual({ start: 1, end: 1, lead: "" });
+    expect(mentionSlot("hi @al", 6)).toEqual({
+      start: 4,
+      end: 6,
+      lead: "",
+      afterAt: true,
+    });
+    expect(mentionSlot("@", 1)).toEqual({
+      start: 1,
+      end: 1,
+      lead: "",
+      afterAt: true,
+    });
   });
 
   it("leaves an @ inside a word alone", () => {
@@ -171,8 +182,14 @@ describe("mentionSlot", () => {
       start: 32,
       end: 32,
       lead: "",
+      afterAt: false,
     });
-    expect(mentionSlot("mail a@b", 8)).toEqual({ start: 8, end: 8, lead: " " });
+    expect(mentionSlot("mail a@b", 8)).toEqual({
+      start: 8,
+      end: 8,
+      lead: " ",
+      afterAt: false,
+    });
   });
 });
 
