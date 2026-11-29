@@ -251,8 +251,10 @@ export function registerBouncerHandlers(store: StoreApi<AppState>): void {
       // when the network is back, and dropping the child would lose its
       // buffers and throw the user onto the bouncer's network list, in the
       // middle of typing. We only forget the auto-bind memory, so a bind is
-      // tried again if the child is ever gone when it reconnects. A network
-      // the bouncer deleted takes its child with it.
+      // tried again if the child is ever gone when it reconnects. Its
+      // finished WHOIS answers stay too: our connection stays registered, so
+      // nothing would ask again and an open profile would wait for ever. A
+      // network the bouncer deleted takes its child with it.
       if (attributes.state === "disconnected")
         autoBindAttempted.delete(generateDeterministicId(serverId, netid));
       if (batchTag) snapshots.get(`${serverId}:${batchTag}`)?.add(netid);

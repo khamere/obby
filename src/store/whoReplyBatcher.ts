@@ -246,7 +246,7 @@ function applyBucket(store: StoreApi<AppState>, bucket: ChannelBucket): void {
           ...pm,
           username: entry.nick, // case correction
           realname: entry.realname ?? pm.realname,
-          account: entry.account ?? pm.account,
+          account: whoAccount(entry, pm.account),
           isOnline: true,
           isAway: entry.isAway ?? pm.isAway,
           isBot: (pm.isBot || entry.isBot) ?? pm.isBot,
@@ -275,13 +275,21 @@ function applyBucket(store: StoreApi<AppState>, bucket: ChannelBucket): void {
   });
 }
 
+// A WHOX account of 0 says the user is logged out, so it clears the account we knew.
+function whoAccount(
+  entry: BufferedWhoEntry,
+  known: string | undefined,
+): string | undefined {
+  return entry.account === null ? undefined : (entry.account ?? known);
+}
+
 function mergeUser(prev: User, entry: BufferedWhoEntry): User {
   return {
     ...prev,
     username: entry.nick, // server-authoritative casing
     hostname: entry.host ?? prev.hostname,
     realname: entry.realname ?? prev.realname,
-    account: entry.account ?? prev.account,
+    account: whoAccount(entry, prev.account),
     isOnline: true,
     isAway: entry.isAway ?? prev.isAway,
     isBot: entry.isBot ?? prev.isBot,

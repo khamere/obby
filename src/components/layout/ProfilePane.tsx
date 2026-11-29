@@ -295,6 +295,7 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
   const [activeSessionIdx, setActiveSessionIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
 
   const whoisData = useStore((s) => findWhois(s.whoisData[serverId], username));
@@ -329,19 +330,30 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
   const metadataKeys = useObby ? METADATA_KEYS : LEGACY_METADATA_KEYS;
 
   const user = findServerUser(server, username);
+  const chat = server?.privateChats?.find(
+    (pm) => pm.username.toLowerCase() === username.toLowerCase(),
+  );
   const isOwnProfile =
     ircClient.getNick(serverId)?.toLowerCase() === username.toLowerCase();
 
+  // A connection change drops the WHOIS answers, so an open profile asks again once the server takes commands.
+  const isUnregistered = server?.isRegistered === false;
   // biome-ignore lint/correctness/useExhaustiveDependencies: whoisData is read once per target so cached WHOIS data does not refire the request
   useEffect(() => {
+    if (isUnregistered) return;
     const age = whoisData?.timestamp
       ? Date.now() - whoisData.timestamp
       : Number.POSITIVE_INFINITY;
-    if (!whoisData?.isComplete || age > WHOIS_CACHE_TTL) {
+    // We ask again for a nick that was missing last time, since it may be back.
+    if (
+      !whoisData?.isComplete ||
+      !whoisData.username ||
+      age > WHOIS_CACHE_TTL
+    ) {
       ircClient.whois(serverId, username);
     }
     useStore.getState().metadataGet(serverId, username, metadataKeys);
-  }, [serverId, username]);
+  }, [serverId, username, isUnregistered]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new target starts on its first session
   useEffect(() => {
@@ -393,16 +405,25 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
     [whoisData?.channels],
   );
 
-  const presenceClass = user?.isAway
+  // We see a user who shares no channel with us only through the private chat or the WHOIS answer, and the server reports the chat partner going offline after any answer.
+  const isOnline = user
+    ? true
+    : chat?.isOnline === false
+      ? false
+      : whoisData?.isComplete
+        ? !!whoisData.username
+        : !!chat?.isOnline;
+  const presence = user ?? (isOnline ? chat : undefined);
+  const presenceClass = presence?.isAway
     ? "bg-yellow-400"
-    : user
+    : isOnline
       ? "bg-discord-green"
       : "bg-discord-dark-500";
   const presenceText = userStatus
     ? userStatus
-    : user?.isAway
+    : presence?.isAway
       ? t`Away`
-      : user
+      : isOnline
         ? t`Online`
         : t`Offline`;
 
@@ -554,25 +575,18 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 flex flex-col gap-6">
         <section className="flex flex-col items-center gap-2 text-center">
           <div className="w-20 h-20 rounded-full overflow-hidden flex items-center justify-center bg-discord-dark-400 shrink-0">
-            {canShowAvatar ? (
+            {canShowAvatar && avatarUrl !== failedAvatarUrl ? (
               <img
                 src={avatarUrl}
                 alt={displayName}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  const fallback = e.currentTarget
-                    .nextElementSibling as HTMLElement | null;
-                  if (fallback) fallback.style.display = "flex";
-                }}
+                onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
               />
-            ) : null}
-            <div
-              className="w-full h-full items-center justify-center text-3xl font-bold text-white"
-              style={{ display: canShowAvatar ? "none" : "flex" }}
-            >
-              {displayName[0]?.toUpperCase()}
-            </div>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-white">
+                {displayName[0]?.toUpperCase()}
+              </div>
+            )}
           </div>
 
           <h3 className="mt-1 text-xl font-bold text-discord-text-strong flex items-center gap-2 flex-wrap justify-center">
@@ -909,15 +923,15 @@ const ProfilePane: React.FC<{ target: ProfilePaneTarget }> = ({
           />
         )}
 
-        {(user?.isAway || statusMessages.length > 0) && (
+        {(presence?.isAway || statusMessages.length > 0) && (
           <SettingGroup title={<Trans>Status</Trans>}>
             <div className="flex flex-col gap-2 p-4">
-              {user?.isAway && (
+              {presence?.isAway && (
                 <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg p-3 text-sm text-yellow-200">
                   <span className="font-semibold mr-2">
                     <Trans>Away:</Trans>
                   </span>
-                  {user.awayMessage || (
+                  {presence.awayMessage || (
                     <span className="italic">
                       <Trans>no message</Trans>
                     </span>

@@ -152,6 +152,25 @@ export function handleWhoisEnd(
   ctx.triggerEvent("WHOIS_END", { serverId, nick });
 }
 
+// ERR_NOSUCHNICK also answers a message or mode sent to a missing nick, so we still show it as a server reply.
+export function handleNoSuchNick(
+  ctx: IRCClientContext,
+  serverId: string,
+  source: string,
+  parv: string[],
+  mtags: Record<string, string> | undefined,
+): void {
+  const nick = parv[1];
+  if (nick) ctx.triggerEvent("NO_SUCH_NICK", { serverId, nick });
+  if (mtags?.batch) return;
+  ctx.triggerEvent("SERVER_REPLY", {
+    serverId,
+    source,
+    numeric: "401",
+    text: parv.slice(1).join(" "),
+  });
+}
+
 export function handleWhoisChannels(
   ctx: IRCClientContext,
   serverId: string,

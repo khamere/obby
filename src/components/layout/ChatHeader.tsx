@@ -151,7 +151,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         ?.length ?? 0,
   );
   const nativeMobile = isTauriMobile();
-  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  // We keep the address that failed to load, so another chat's avatar still loads.
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [isOverflowMenuOpen, setIsOverflowMenuOpen] = useState(false);
   const [isMuteModalOpen, setIsMuteModalOpen] = useState(false);
   useMutes(); // re-render when mutes change
@@ -490,28 +491,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               const selectedServer = servers.find(
                 (s) => s.id === selectedServerId,
               );
-              const shouldShowAvatar = canShowAvatarUrl(
-                avatarUrl,
-                serverFilehosts(selectedServer),
-                mediaSettings,
-              );
+              const shouldShowAvatar =
+                canShowAvatarUrl(
+                  avatarUrl,
+                  serverFilehosts(selectedServer),
+                  mediaSettings,
+                ) && avatarUrl !== failedAvatarUrl;
 
               return shouldShowAvatar ? (
                 <img
                   src={avatarUrl}
                   alt={selectedChannel.name}
                   className="w-10 h-10 rounded-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                    const parent = e.currentTarget.parentElement;
-                    const fallbackIcon = parent?.querySelector(
-                      ".fallback-hash-icon",
-                    );
-                    if (fallbackIcon) {
-                      (fallbackIcon as HTMLElement).style.display =
-                        "inline-block";
-                    }
-                  }}
+                  onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
                 />
               ) : null;
             })()}
@@ -537,7 +529,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         avatarUrl,
                         serverFilehosts(selectedServer),
                         mediaSettings,
-                      )
+                      ) && avatarUrl !== failedAvatarUrl
                         ? "none"
                         : "inline-block";
                     })(),
@@ -733,14 +725,16 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       privateChatAvatar,
                       serverFilehosts(selectedServer),
                       mediaSettings,
-                    ) && !avatarLoadFailed;
+                    ) && privateChatAvatar !== failedAvatarUrl;
 
                   return shouldShowAvatar ? (
                     <img
                       src={privateChatAvatar}
                       alt={selectedPrivateChat.username}
                       className="w-full h-full rounded-full object-cover"
-                      onError={() => setAvatarLoadFailed(true)}
+                      onError={() =>
+                        setFailedAvatarUrl(privateChatAvatar ?? null)
+                      }
                     />
                   ) : (
                     <span className="w-full h-full rounded-full bg-discord-dark-400 flex items-center justify-center">

@@ -110,6 +110,7 @@ import {
   handleSetname,
 } from "./users";
 import {
+  handleNoSuchNick,
   handleWhoEnd,
   handleWhoisAccount,
   handleWhoisAsn,
@@ -347,6 +348,8 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
     handleWhoisIdle(ctx, serverId, source, parv, mtags),
   "318": (ctx, serverId, source, parv, mtags) =>
     handleWhoisEnd(ctx, serverId, source, parv, mtags),
+  "401": (ctx, serverId, source, parv, mtags) =>
+    handleNoSuchNick(ctx, serverId, source, parv, mtags),
   "319": (ctx, serverId, source, parv, mtags) =>
     handleWhoisChannels(ctx, serverId, source, parv, mtags),
   "320": (ctx, serverId, source, parv, mtags) =>

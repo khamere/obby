@@ -17,6 +17,7 @@ import {
   resolveUserMetadata,
   serverSupportsMetadata,
   setUserAway,
+  whoisWithNickGone,
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
@@ -540,6 +541,11 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       return {
         servers: updatedServers,
         currentUser: updatedCurrentUser,
+        // The profile stays on the old nick, which no one holds now; a change of case only keeps the same nick.
+        whoisData:
+          oldNick.toLowerCase() === newNick.toLowerCase()
+            ? state.whoisData
+            : whoisWithNickGone(state.whoisData, serverId, oldNick),
       };
     });
 
@@ -679,7 +685,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
         return server;
       });
 
-      return { servers: updatedServers };
+      return {
+        servers: updatedServers,
+        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+      };
     });
 
     if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
@@ -1398,7 +1407,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             }
             return pm;
           });
-          return { ...s, privateChats: updatedPrivateChats };
+          // WHO flags tell us only that a member is away, so we take the text from this reply for the member lists too.
+          return setUserAway(
+            { ...s, privateChats: updatedPrivateChats },
+            nick,
+            true,
+            awayMessage || undefined,
+            ircClient.getNick(serverId),
+          );
         }
         return s;
       });

@@ -41,6 +41,39 @@ export function findWhois<T>(
   return key === undefined ? undefined : byNick[key];
 }
 
+// A finished WHOIS answer would keep showing a user who left as online, so we keep only that the nick is gone, which also makes the profile ask again.
+export function whoisWithNickGone(
+  whoisData: AppState["whoisData"],
+  serverId: string,
+  nick: string,
+): AppState["whoisData"] {
+  const serverWhois = whoisData[serverId];
+  const key = findWhois(serverWhois, nick)?.nick;
+  if (!key) return whoisData;
+  return {
+    ...whoisData,
+    [serverId]: {
+      ...serverWhois,
+      [key]: {
+        nick: key,
+        specialMessages: [],
+        timestamp: Date.now(),
+        isComplete: true,
+      },
+    },
+  };
+}
+
+// A finished WHOIS answer stops being true once the connection to the network changes, since a user who left meanwhile may reach us only in replayed history or not at all.
+export function whoisWithoutServer(
+  whoisData: AppState["whoisData"],
+  serverId: string,
+): AppState["whoisData"] {
+  if (!whoisData[serverId]) return whoisData;
+  const { [serverId]: _dropped, ...rest } = whoisData;
+  return rest;
+}
+
 // The store's currentUser is a copy of one connection's user, so we compare that connection's id before a server's event changes it.
 export function isCurrentUserOf(
   currentUser: User | null,

@@ -161,6 +161,38 @@ describe("whoReplyBatcher", () => {
     expect(users[0].hostname).toBe("h.example");
   });
 
+  test("a logged-out account (WHOX 0) clears the account we knew", () => {
+    const store = makeMockStore();
+    const s = store.snapshot();
+    s.servers[0].channels[0].users.push({
+      id: "alice",
+      username: "alice",
+      metadata: {},
+      account: "alice",
+    });
+    s.servers[0].privateChats = [{ username: "alice", account: "alice" }];
+    bufferWhoReply(store, "s1", "#room", { nick: "alice", account: null });
+    vi.advanceTimersByTime(70);
+    const after = store.snapshot().servers[0];
+    expect(after.channels[0].users[0].account).toBeUndefined();
+    expect(after.privateChats?.[0].account).toBeUndefined();
+  });
+
+  test("a reply without an account keeps the account we knew", () => {
+    const store = makeMockStore();
+    store.snapshot().servers[0].channels[0].users.push({
+      id: "alice",
+      username: "alice",
+      metadata: {},
+      account: "alice",
+    });
+    bufferWhoReply(store, "s1", "#room", { nick: "alice", host: "h.example" });
+    vi.advanceTimersByTime(70);
+    expect(store.snapshot().servers[0].channels[0].users[0].account).toBe(
+      "alice",
+    );
+  });
+
   test("buckets are scoped per (serverId, channel)", () => {
     const store = makeMockStore();
     bufferWhoReply(store, "s1", "#room", { nick: "alice" });
