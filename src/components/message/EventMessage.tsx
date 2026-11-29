@@ -117,7 +117,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
       </div>
 
       {/* Event content */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
         {!message.isOwnEvent && (
           <>
             <span
@@ -137,7 +137,7 @@ export const EventMessage: React.FC<EventMessageProps> = ({
       </div>
 
       {/* Timestamp */}
-      <div className="opacity-70 transition-opacity text-xs text-discord-text-muted ml-2">
+      <div className="shrink-0 whitespace-nowrap opacity-70 transition-opacity text-xs text-discord-text-muted ml-2">
         {formatTime(new Date(message.timestamp))}
       </div>
     </div>

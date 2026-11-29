@@ -110,3 +110,31 @@ describe("EventMessage subject", () => {
     }
   });
 });
+
+describe("EventMessage layout", () => {
+  it("wraps a long unbroken channel name and keeps the time beside it", () => {
+    const { container } = render(
+      <EventMessage
+        message={{
+          id: "e3",
+          timestamp: new Date("2026-10-20T07:21:00.000Z"),
+          channelId: "c1",
+          serverId: "s1",
+          reactions: [],
+          replyMessage: null,
+          mentioned: [],
+          type: "join",
+          userId: "bob",
+          content: `joined #${"a".repeat(60)}`,
+        }}
+        showDate={false}
+        onUsernameContextMenu={() => {}}
+      />,
+    );
+    const text = container.querySelector(".flex-1");
+    expect(text?.className).toContain("[overflow-wrap:anywhere]");
+    const time = text?.nextElementSibling;
+    expect(time?.className).toContain("shrink-0");
+    expect(time?.className).toContain("whitespace-nowrap");
+  });
+});
