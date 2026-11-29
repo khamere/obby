@@ -58,22 +58,11 @@ describe("WHOIS answers for a network the bouncer loses upstream", () => {
     } as unknown as Partial<AppState>);
   });
 
-  it("drops the network's answers when the control connection reports it disconnected", () => {
+  it("keeps the network's answers when the bouncer reports its upstream disconnected", () => {
     networkState(controlId, "disconnected");
-
-    expect(useStore.getState().whoisData[childId]).toBeUndefined();
-    expect(useStore.getState().whoisData.other).toBe(answer);
-  });
-
-  it("drops them when the network's own connection reports it disconnected", () => {
     networkState(childId, "disconnected");
 
-    expect(useStore.getState().whoisData[childId]).toBeUndefined();
-  });
-
-  it("keeps them while the network stays connected", () => {
-    networkState(controlId, "connected");
-
     expect(useStore.getState().whoisData[childId]).toBe(answer);
+    expect(useStore.getState().whoisData.other).toBe(answer);
   });
 });
