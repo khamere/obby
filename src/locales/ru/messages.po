@@ -3221,6 +3221,10 @@ msgstr "Не активен"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Если у {accountName} есть подтверждённая почта, код отправлен."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Если таблица стилей скрывает Obby, добавьте ?nocss к адресу, чтобы открыть его без своего CSS, а затем исправьте или удалите таблицу стилей здесь."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Список игнорирования"

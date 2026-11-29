@@ -48,6 +48,11 @@ describe("CustomCssField", () => {
     vi.restoreAllMocks();
   });
 
+  it("says how to start without custom CSS", () => {
+    render(<CustomCssField {...props} />);
+    expect(screen.getByText(/add \?nocss to the address/)).toBeTruthy();
+  });
+
   it("confirms own CSS that was stored", () => {
     const editor = saveOwn(".a{color:red}");
     expect(screen.getByText(SAVED)).toBeTruthy();

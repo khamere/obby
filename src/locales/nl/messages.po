@@ -3221,6 +3221,10 @@ msgstr "Inactief"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "Als {accountName} een geverifieerd e-mailadres heeft, is er een code verstuurd."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Als een stylesheet Obby verbergt, voeg dan ?nocss aan het adres toe om Obby zonder eigen CSS te openen en herstel of verwijder het stylesheet hier."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Negeerlijst"

@@ -32,3 +32,19 @@ describe("InputToolbar emoji button", () => {
     expect(button).not.toHaveAttribute("title");
   });
 });
+
+describe("InputToolbar format button", () => {
+  it("draws its circle in the button's own colour", () => {
+    render(
+      <InputToolbar
+        selectedColor={null}
+        onEmojiClick={noop}
+        onColorPickerClick={noop}
+        onAtClick={noop}
+      />,
+    );
+    const circle = screen.getByRole("button", { name: "Format text" })
+      .firstElementChild as HTMLElement;
+    expect(circle.className.split(" ")).toContain("border-current");
+  });
+});

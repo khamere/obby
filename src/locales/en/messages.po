@@ -3220,6 +3220,10 @@ msgstr "Idle"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "If {accountName} has a verified email on file, a code has been sent."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Ignore List"

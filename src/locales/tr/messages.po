@@ -3221,6 +3221,10 @@ msgstr "Boşta"
 msgid "If {accountName} has a verified email on file, a code has been sent."
 msgstr "{accountName} hesabında doğrulanmış bir e-posta kayıtlıysa bir kod gönderildi."
 
+#: src/components/ui/settings/CustomCssField.tsx
+msgid "If a stylesheet hides Obby, add ?nocss to the address to open it without custom CSS, then fix or remove the stylesheet here."
+msgstr "Bir stil sayfası Obby'yi gizlerse, özel CSS olmadan açmak için adrese ?nocss ekleyin, ardından stil sayfasını burada düzeltin veya kaldırın."
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Ignore List"
 msgstr "Engelleme Listesi"
