@@ -62,6 +62,7 @@ import {
   emojiPickerShortcutLabel,
   isEmojiPickerShortcut,
 } from "../../lib/emojiPickerShortcut";
+import { isInputMethodKey } from "../../lib/focus";
 import { locationSharingSupported } from "../../lib/geolocation";
 import { findMessageRow } from "../../lib/highlightRow";
 import { stripImageFile } from "../../lib/imageMetadata";
@@ -1860,6 +1861,7 @@ export const ChatArea: React.FC<{
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isInputMethodKey(e.nativeEvent)) return;
     const isModKey = isMac ? e.metaKey || e.ctrlKey : e.ctrlKey;
 
     const isHistoryKey = e.key === "ArrowUp" || e.key === "ArrowDown";

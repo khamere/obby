@@ -214,6 +214,48 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("");
   });
 
+  it("keeps the text when Enter confirms an input method candidate", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    await userEvent.type(input, "konnichiwa");
+
+    fireEvent.keyDown(input, {
+      key: "Enter",
+      code: "Enter",
+      isComposing: true,
+    });
+    // WebKit sends the confirming key after the composition has ended.
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("konnichiwa");
+    expect(ircClient.sendRaw).not.toHaveBeenCalledWith(
+      "server1",
+      expect.stringContaining("PRIVMSG"),
+    );
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      expect.stringContaining("PRIVMSG #general :konnichiwa"),
+    );
+  });
+
+  it("leaves an open suggestion list alone when Enter confirms an input method candidate", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    await userEvent.type(input, "/joi");
+
+    fireEvent.keyDown(input, {
+      key: "Enter",
+      code: "Enter",
+      isComposing: true,
+    });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("/joi");
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(input).toHaveValue("/join ");
+  });
+
   it("shows the unsent draft again when the message box comes back after a kick and a rejoin", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
     await userEvent.type(
