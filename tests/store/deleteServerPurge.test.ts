@@ -14,6 +14,7 @@ import { generateDeterministicId } from "../../src/store/helpers";
 import * as storage from "../../src/store/localStorage";
 import type { MentionEntry } from "../../src/store/mentionLog";
 import { appendRawLog, getRawLog } from "../../src/store/rawLog";
+import type { Message } from "../../src/types";
 import {
   installLocalStorageBacking,
   lsBacking,
@@ -37,6 +38,20 @@ const mention = (serverId: string): MentionEntry => ({
   timestamp: "2026-01-01T00:00:00.000Z",
   seen: false,
 });
+
+const reply = (serverId: string) =>
+  ({
+    id: `r-${serverId}`,
+    type: "message",
+    content: "hi",
+    timestamp: new Date("2026-01-01T00:00:00.000Z"),
+    userId: "bob",
+    channelId: "chan",
+    serverId,
+    reactions: [],
+    replyMessage: null,
+    mentioned: [],
+  }) as Message;
 
 const server = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -101,6 +116,10 @@ function seed() {
       [`${NETWORK}-chan`]: [],
       [`${KEPT}-chan`]: [],
     },
+    replyTargets: {
+      [`${NETWORK}-chan`]: reply(NETWORK),
+      [`${KEPT}-chan`]: reply(KEPT),
+    },
     whoisData: perServer({}),
     ui: {
       ...state.ui,
@@ -116,6 +135,7 @@ function expectOnlyKeptLeft() {
   expect(Object.keys(state.channelOrder)).toEqual([KEPT]);
   expect(state.mentionLog.map((m) => m.serverId)).toEqual([KEPT]);
   expect(Object.keys(state.messages)).toEqual([`${KEPT}-chan`]);
+  expect(Object.keys(state.replyTargets)).toEqual([`${KEPT}-chan`]);
   expect(Object.keys(state.whoisData)).toEqual([KEPT]);
   expect(Object.keys(state.ui.perServerSelections)).toEqual([KEPT]);
   expect(Object.keys(useChannelFolders.getState().folders)).toEqual([KEPT]);
@@ -151,6 +171,7 @@ describe("removing a server forgets what we kept for it", () => {
       channelOrder: {},
       mentionLog: [],
       messages: {},
+      replyTargets: {},
       whoisData: {},
       ui: { ...state.ui, perServerSelections: {} },
     }));

@@ -743,6 +743,7 @@ describe("ChatArea reply keyboard navigation", () => {
       messages: {
         [NAV_CHANNEL_KEY]: [makeMsg("msg-old"), makeMsg("msg-new")],
       },
+      replyTargets: {},
       ui: {
         messageJump: null,
         selectedServerId: "server1",
@@ -860,6 +861,61 @@ describe("ChatArea reply keyboard navigation", () => {
     // A regular key press exits nav mode (highlight removed) but localReplyTo stays
     fireEvent.keyDown(input, { key: "h" });
     expect(container.querySelector(".rounded-t-lg")).not.toBeNull();
+  });
+
+  const cancelReply = () => screen.queryByTitle("Cancel reply");
+  const selectChannel = (selectedChannelId: string) =>
+    act(() =>
+      useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            server1: { selectedChannelId, selectedPrivateChatId: null },
+          },
+        },
+      })),
+    );
+
+  it("keeps a chat's reply while another chat is open", () => {
+    useStore.setState({
+      servers: [
+        {
+          ...mockServer,
+          channels: [
+            mockChannel,
+            { ...mockChannel, id: "channel2", name: "#random" },
+          ],
+        },
+      ],
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    fireEvent.keyDown(screen.getByPlaceholderText(/Message #general/i), {
+      key: "ArrowUp",
+      ctrlKey: true,
+    });
+    expect(cancelReply()).not.toBeNull();
+
+    selectChannel("channel2");
+    expect(screen.getByPlaceholderText(/Message #random/i)).toBeInTheDocument();
+    expect(cancelReply()).toBeNull();
+
+    selectChannel("channel1");
+    expect(cancelReply()).not.toBeNull();
+  });
+
+  it("keeps the reply when the chat area is shown again, as after a rotation", () => {
+    const first = render(
+      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
+    );
+    fireEvent.keyDown(screen.getByPlaceholderText(/Message #general/i), {
+      key: "ArrowUp",
+      ctrlKey: true,
+    });
+    expect(cancelReply()).not.toBeNull();
+    first.unmount();
+
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    expect(cancelReply()).not.toBeNull();
   });
 
   it("ignores Ctrl+↑ when there are no repliable messages", () => {

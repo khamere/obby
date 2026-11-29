@@ -152,6 +152,7 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
     useStore.setState({
       servers: [server],
       currentUser: { id: "user1", username: "testuser", isOnline: true },
+      replyTargets: {},
       messages: {
         "server1-channel1": Array.from({ length: MESSAGE_COUNT }, (_, i) =>
           makeMsg(`msg-${i}`),

@@ -223,7 +223,6 @@ export const ChatArea: React.FC<{
   topSlot?: React.ReactNode;
 }> = ({ onToggleChanList, isChanListVisible, topSlot }) => {
   const { t } = useLingui();
-  const [localReplyTo, setLocalReplyTo] = useState<MessageType | null>(null);
   const [navHighlightedMsgId, setNavHighlightedMsgId] = useState<string | null>(
     null,
   );
@@ -517,6 +516,19 @@ export const ChatArea: React.FC<{
     selectedPrivateChatId: null,
   };
   const { selectedChannelId, selectedPrivateChatId } = currentSelection;
+
+  // Get messages for current channel or private chat - memoized
+  const channelKey = useMemo(
+    () =>
+      selectedServerId && (selectedChannelId || selectedPrivateChatId)
+        ? `${selectedServerId}-${selectedChannelId || selectedPrivateChatId}`
+        : "",
+    [selectedServerId, selectedChannelId, selectedPrivateChatId],
+  );
+  const localReplyTo =
+    useStore((state) => state.replyTargets[channelKey]) ?? null;
+  const setLocalReplyTo = (message: MessageType | null) =>
+    useStore.getState().setReplyTarget(channelKey, message);
   const {
     isMemberListVisible,
     isAddServerModalOpen,
@@ -530,9 +542,8 @@ export const ChatArea: React.FC<{
   const isMobile = useMediaQuery(NARROW_VIEW_QUERY);
   const isCompactInput = useMediaQuery("(max-width: 900px)");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear reply state whenever the active channel/server changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — clear keyboard reply navigation whenever the active channel/server changes
   useEffect(() => {
-    setLocalReplyTo(null);
     setNavHighlightedMsgId(null);
     navWasActiveRef.current = false;
     wasAtBottomBeforeNavRef.current = false;
@@ -659,7 +670,8 @@ export const ChatArea: React.FC<{
     // Focus synchronously before the state update so iOS treats it as a
     // direct user-gesture response and opens the keyboard immediately.
     inputRef.current?.focus();
-    setLocalReplyTo(message);
+    const chat = openChatRef.current;
+    if (chat) useStore.getState().setReplyTarget(chat.key, message);
   }, []);
 
   // Load saved settings from local storage on mount
@@ -1084,15 +1096,6 @@ export const ChatArea: React.FC<{
     [selectedColor, selectedFormatting],
   );
 
-  // Get messages for current channel or private chat - memoized
-  const channelKey = useMemo(
-    () =>
-      selectedServerId && (selectedChannelId || selectedPrivateChatId)
-        ? `${selectedServerId}-${selectedChannelId || selectedPrivateChatId}`
-        : "",
-    [selectedServerId, selectedChannelId, selectedPrivateChatId],
-  );
-
   const openChatName = selectedChannelId
     ? selectedChannel?.name
     : selectedPrivateChat?.username;
@@ -1364,12 +1367,11 @@ export const ChatArea: React.FC<{
           (outcome) => {
             if (outcome === "failed") {
               updateAttachments(channelKey, () => held);
-              // The words go back to the chat they were written in, which may no longer be the open one.
-              // The reply goes back only into its own chat, since it names a person and a message from there.
-              if (openChatRef.current?.key === sentFrom?.key) {
+              // The words and the reply go back to the chat they were written in, which may no longer be the open one.
+              setLocalReplyTo(replyTo);
+              if (openChatRef.current?.key === sentFrom?.key)
                 applyText(caption);
-                setLocalReplyTo(replyTo);
-              } else if (sentFrom)
+              else if (sentFrom)
                 setDraft(sentFrom.serverId, sentFrom.name, caption);
               return;
             }
