@@ -91,6 +91,7 @@ describe("a file sent from the composer", () => {
     useStore.setState((state) => ({
       servers: [server],
       currentUser: { id: "user1", username: "tester", isOnline: true },
+      replyTargets: {},
       messages: { "server1-channel1": [replied] },
       typingUsers: {},
       ui: {
@@ -291,6 +292,7 @@ describe("a file whose upload never starts", () => {
       currentUser: { id: "user1", username: "tester", isOnline: true },
       messages: {},
       typingUsers: {},
+      replyTargets: {},
       ui: {
         ...state.ui,
         ...defaultUIExtensions,
@@ -348,7 +350,7 @@ describe("a file whose upload never starts", () => {
     );
   });
 
-  it("does not carry its reply into the chat opened meanwhile", async () => {
+  it("hands its reply back to the chat it was written in, not the chat opened meanwhile", async () => {
     useStore.setState({
       messages: {
         "server1-channel1": [{ ...replied, userId: "mara", bridgedVia: "Bot" }],
@@ -373,6 +375,9 @@ describe("a file whose upload never starts", () => {
     expect(screen.getByPlaceholderText(/Message #random/i)).toBeInTheDocument();
     expect(document.querySelector("[data-reply-sent-as]")).toBeNull();
     expect(screen.queryByLabelText("Cancel reply")).toBeNull();
+
+    act(() => selectChannel("channel1"));
+    expect(screen.getByLabelText("Cancel reply")).toBeInTheDocument();
   });
 });
 
