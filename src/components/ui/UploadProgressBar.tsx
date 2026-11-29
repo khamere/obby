@@ -133,11 +133,12 @@ export const UploadProgressBar: React.FC<Props> = ({ jobs, onCancel }) => {
     activeCount > 0 ? "uploading" : failedCount > 0 ? "failed" : "done";
   // Files that all failed for one reason share it on the collapsed line, so
   // the reader learns what to do without opening every row.
-  const sharedError =
-    failedCount === jobs.length &&
-    jobs.every((job) => job.error && job.error === jobs[0].error)
-      ? jobs[0].error
-      : undefined;
+  const failedJobs = jobs.filter((job) => job.status === "failed");
+  const sharedError = failedJobs.every(
+    (job) => job.error && job.error === failedJobs[0].error,
+  )
+    ? failedJobs[0]?.error
+    : undefined;
 
   return (
     <div className="shrink-0 border-b border-discord-dark-400 bg-discord-dark-300 animate-in slide-in-from-top-2 duration-200">
