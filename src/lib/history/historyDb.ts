@@ -622,6 +622,7 @@ export function orderRowsAtPageEdge(
   pageMsgids: string[],
   held: "ahead" | "behind" | undefined,
   anchor?: { msgid: string; kind: "before" | "after" },
+  repeated: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const rank = new Map(pageMsgids.map((msgid, index) => [msgid, index]));
   return enqueue(undefined, (db) =>
@@ -647,13 +648,25 @@ export function orderRowsAtPageEdge(
             : held === "behind"
               ? 0
               : firstRepeated;
-      const places = new Map(
-        rows.map((row, index) => [
+      // A row the page leaves out between two rows it repeats stays behind the repeated row before it, as the chat shows it.
+      const isRepeated = (row: HistoryRow) =>
+        row.msgid !== undefined && repeated.has(row.msgid);
+      const lastRepeatedAt = rows.map(isRepeated).lastIndexOf(true);
+      let repeatedRank: number | undefined;
+      const places = new Map<HistoryRow, number>();
+      rows.forEach((row, index) => {
+        const own = row.msgid ? rank.get(row.msgid) : undefined;
+        if (own !== undefined && isRepeated(row)) repeatedRank = own;
+        places.set(
           row,
-          (row.msgid ? rank.get(row.msgid) : undefined) ??
-            (index < firstBehind ? -1 : pageMsgids.length),
-        ]),
-      );
+          own ??
+            (repeatedRank !== undefined && index < lastRepeatedAt
+              ? repeatedRank + 0.5
+              : index < firstBehind
+                ? -1
+                : pageMsgids.length),
+        );
+      });
       const ordered = [...rows].sort(
         (a, b) => (places.get(a) ?? 0) - (places.get(b) ?? 0),
       );
