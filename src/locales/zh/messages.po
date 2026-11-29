@@ -476,16 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>安全风险！</0>此连接可能遭受拦截或中间人攻击。"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 小时"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 周"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 小时"
 
@@ -1654,6 +1654,10 @@ msgstr "选择备份文件"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "选择文件"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "每次上传时选择"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -3105,6 +3109,10 @@ msgstr "展开成员列表"
 msgid "Expand workflow"
 msgstr "展开工作流"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "过期时间"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "导出"
@@ -4525,7 +4533,7 @@ msgstr "网络名称"
 msgid "Networks on {0}"
 msgstr "{0} 上的网络"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "永不"
 
@@ -6053,6 +6061,10 @@ msgstr "运行中 · {elapsed}"
 #: src/components/pages/SettingsPage.tsx
 msgid "Safe"
 msgstr "安全"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "所有上传使用相同时间"
 
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
@@ -8016,6 +8028,10 @@ msgstr "用什么拍打（默认是一条大鳟鱼）"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "您正在做什么"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "何时选择时间"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

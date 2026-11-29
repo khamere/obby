@@ -476,16 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취약할 수 있습니다."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1시간"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1주"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24시간"
 
@@ -1654,6 +1654,10 @@ msgstr "백업 파일 선택"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "파일 선택"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "업로드할 때마다 선택"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -3105,6 +3109,10 @@ msgstr "멤버 목록 펼치기"
 msgid "Expand workflow"
 msgstr "워크플로우 확장"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "만료"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "내보내기"
@@ -4525,7 +4533,7 @@ msgstr "네트워크 이름"
 msgid "Networks on {0}"
 msgstr "{0}의 네트워크"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "안 함"
 
@@ -6053,6 +6061,10 @@ msgstr "실행 중 · {elapsed}"
 #: src/components/pages/SettingsPage.tsx
 msgid "Safe"
 msgstr "안전"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "모든 업로드에 동일하게"
 
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
@@ -8016,6 +8028,10 @@ msgstr "때릴 물건 (기본값: 큰 송어)"
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "현재 하고 있는 일"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "기간을 선택할 시점"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."

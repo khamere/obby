@@ -476,16 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Угроза безопасности!</0> Это соединение может быть уязвимо для перехвата и атак «человек посередине»."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 час"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 неделя"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 часа"
 
@@ -1654,6 +1654,10 @@ msgstr "Выбрать файл копии"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "Выбрать файл"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Выбирать для каждой загрузки"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -3105,6 +3109,10 @@ msgstr "Развернуть список участников"
 msgid "Expand workflow"
 msgstr "Развернуть рабочий процесс"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Срок хранения"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Экспорт"
@@ -4525,7 +4533,7 @@ msgstr "Название сети"
 msgid "Networks on {0}"
 msgstr "Сети на {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Никогда"
 
@@ -6053,6 +6061,10 @@ msgstr "выполняется · {elapsed}"
 #: src/components/pages/SettingsPage.tsx
 msgid "Safe"
 msgstr "Безопасно"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Одинаково для всех загрузок"
 
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
@@ -8016,6 +8028,10 @@ msgstr "Чем отхлестать (по умолчанию — большой 
 #: src/lib/clientCommands.ts
 msgid "What you're doing"
 msgstr "Что вы делаете"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Когда выбирать срок"
 
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
