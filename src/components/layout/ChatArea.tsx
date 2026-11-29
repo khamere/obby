@@ -75,7 +75,7 @@ import { findMessageRow } from "../../lib/highlightRow";
 import { stripImageFile } from "../../lib/imageMetadata";
 import ircClient from "../../lib/ircClient";
 import { parseIrcUrl } from "../../lib/ircUrlParser";
-import { serverFilehosts } from "../../lib/ircUtils";
+import { replyStatusPrefix, serverFilehosts } from "../../lib/ircUtils";
 import { listDevices, screenCaptureSupported } from "../../lib/mediaDevices";
 import {
   describeUploadFailure,
@@ -120,16 +120,20 @@ import type { Channel, Message as MessageType, User } from "../../types";
 import { COMMAND_DETAIL_ID, CommandArgHint } from "../chat/CommandArgHint";
 import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
+  addressNick,
   bridgedSenders,
+  channelProvider,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
   slashSuggestions,
   typedBotCommand,
+  typedMentionProvider,
   useEmojiItems,
 } from "../chat/completionProviders";
 import { MessageItem } from "../message/MessageItem";
@@ -983,23 +987,51 @@ export const ChatArea: React.FC<{
       ),
     [selectedServer, selectedChannel, command.begin],
   );
-  const completionProviders = useMemo(
-    () => [slashCommandProvider, emojiProvider(emojiItems), memberProvider],
-    [slashCommandProvider, emojiItems, memberProvider],
+  const serverChannels = selectedServer?.channels;
+  const channelNameProvider = useMemo(
+    () =>
+      channelProvider(
+        serverChannels?.map((c) => c.name) ?? [],
+        (name) =>
+          !!selectedServerId && ircClient.isChannel(selectedServerId, name),
+      ),
+    [serverChannels, selectedServerId],
   );
-  const completion = useCompletion<SlashSuggestion | EmojiItem | User>({
-    providers: completionProviders,
-    text: completionInput.text,
-    caret: completionInput.caret,
-    onReplace: (text, caret) => {
-      applyText(text);
-      setCompletionInput({ text, caret });
-      setTimeout(() => {
-        inputRef.current?.setSelectionRange(caret, caret);
-        inputRef.current?.focus();
-      }, 0);
+  const touchMentionProvider = useMemo(
+    () => (isTouch ? typedMentionProvider(memberProvider) : null),
+    [isTouch, memberProvider],
+  );
+  const completionProviders = useMemo(
+    () => [
+      slashCommandProvider,
+      emojiProvider(emojiItems),
+      channelNameProvider,
+      ...(touchMentionProvider ? [touchMentionProvider] : []),
+      memberProvider,
+    ],
+    [
+      slashCommandProvider,
+      emojiItems,
+      channelNameProvider,
+      touchMentionProvider,
+      memberProvider,
+    ],
+  );
+  const completion = useCompletion<SlashSuggestion | EmojiItem | User | string>(
+    {
+      providers: completionProviders,
+      text: completionInput.text,
+      caret: completionInput.caret,
+      onReplace: (text, caret) => {
+        applyText(text);
+        setCompletionInput({ text, caret });
+        setTimeout(() => {
+          inputRef.current?.setSelectionRange(caret, caret);
+          inputRef.current?.focus();
+        }, 0);
+      },
     },
-  });
+  );
 
   const onBeforeInputGuard = useMentionAutocorrectGuard(
     selectedChannel?.users.map((u) => u.username) ?? [],
@@ -1071,6 +1103,7 @@ export const ChatArea: React.FC<{
     selectedChannel && !selectedPrivateChat && globalSettings.nameInReplies
       ? replyNameFor(localReplyTo, currentUser?.username)
       : null;
+  const replyRanks = replyStatusPrefix(selectedChannel, localReplyTo);
 
   // Reactions hook
   const {
@@ -2093,10 +2126,13 @@ export const ChatArea: React.FC<{
 
     if (!command.invocation) beginTypedBotCommand(newText, newCursorPosition);
 
-    if (
+    const isTypingSlash =
       !command.invocation &&
-      getActiveSlashQuery(newText, newCursorPosition) !== null
-    ) {
+      getActiveSlashQuery(newText, newCursorPosition) !== null;
+    const isTypingMention =
+      !command.invocation &&
+      !!touchMentionProvider?.match(newText, newCursorPosition);
+    if (isTypingSlash) {
       // The first slash in this channel asks the +B users we have no schema
       // for, so their commands join the list as soon as they answer.
       const wasCompletingSlash =
@@ -2105,6 +2141,8 @@ export const ChatArea: React.FC<{
       if (!wasCompletingSlash && selectedServerId && selectedChannel) {
         queryUncachedBotsInChannel(selectedServerId, selectedChannel.name);
       }
+    }
+    if (isTypingSlash || isTypingMention) {
       setCompletionInput({ text: newText, caret: newCursorPosition });
     } else if (completionInput !== NO_COMPLETION_INPUT) {
       setCompletionInput(NO_COMPLETION_INPUT);
@@ -2410,6 +2448,7 @@ export const ChatArea: React.FC<{
       if (newValue) {
         setIsEmojiSelectorOpen(false);
         setIsColorPickerOpen(false);
+        clearCompletion();
         completion.stopCycling();
       }
       return newValue;
@@ -2652,6 +2691,11 @@ export const ChatArea: React.FC<{
                   replyMessage={localReplyTo}
                   theme="discord"
                   sentAs={replyName}
+                  statusTarget={
+                    replyRanks && selectedChannel
+                      ? `${replyRanks}${selectedChannel.name}`
+                      : undefined
+                  }
                   onClose={() => {
                     setLocalReplyTo(null);
                     setNavHighlightedMsgId(null);
@@ -2930,10 +2974,32 @@ export const ChatArea: React.FC<{
                 isNarrowView={isNarrowView}
                 provider={memberProvider}
                 isOpen={showMembersDropdown}
+                initialFilter={() => {
+                  const input = inputRef.current;
+                  if (!input) return "";
+                  const start = mentionSlot(
+                    input.value,
+                    input.selectionStart,
+                  ).start;
+                  return input.value.slice(start, input.selectionStart);
+                }}
                 onSelect={(username) => {
-                  const isAtMessageStart = messageTextRef.current.trim() === "";
-                  const suffix = isAtMessageStart ? ": " : " ";
-                  applyText(messageTextRef.current + username + suffix);
+                  const input = inputRef.current;
+                  if (input) {
+                    const text = input.value;
+                    const slot = mentionSlot(
+                      text,
+                      input.selectionStart,
+                      input.selectionEnd,
+                    );
+                    const before = text.slice(0, slot.start) + slot.lead;
+                    input.setSelectionRange(slot.start, slot.end);
+                    insertText(
+                      input,
+                      slot.lead +
+                        addressNick(username, before, text.slice(slot.end)),
+                    );
+                  }
                   setShowMembersDropdown(false);
                   inputRef.current?.focus();
                 }}

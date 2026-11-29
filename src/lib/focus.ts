@@ -25,6 +25,16 @@ if (typeof document !== "undefined") {
 // click never draws a focus ring.
 export const wasLastInputKeyboard = (): boolean => isKeyboardInput;
 
+// We hang a context menu opened from the keyboard off the focused control, so
+// the menu hands focus back to that control when it closes.
+export const contextMenuAnchor = (e: {
+  target: EventTarget;
+  currentTarget: HTMLElement;
+}): HTMLElement =>
+  isKeyboardInput && e.target instanceof HTMLElement
+    ? e.target
+    : e.currentTarget;
+
 export function findTextField(root: ParentNode): HTMLElement | null {
   return root.querySelector<HTMLElement>(TEXT_FIELD_SELECTOR);
 }

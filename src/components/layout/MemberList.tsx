@@ -13,11 +13,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { getStatusPriority } from "../../lib/channelStatus";
 import { filterMembers } from "../../lib/filterMembers";
 import ircClient from "../../lib/ircClient";
-import {
-  getColorStyle,
-  processMarkdownInText,
-  serverFilehosts,
-} from "../../lib/ircUtils";
+import { getColorStyle, mircToHtml, serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useNickColor } from "../../lib/nickColor";
 import { useUserFilehost } from "../../lib/userFilehost";
@@ -79,7 +75,7 @@ const UserItem = memo<{
   channelId: string;
   filehosts: string[];
   onContextMenu: (
-    e: React.MouseEvent,
+    e: React.MouseEvent | React.KeyboardEvent,
     username: string,
     serverId: string,
     channelId: string,
@@ -146,18 +142,31 @@ const UserItem = memo<{
     canShowAvatarUrl(avatarUrl, filehosts, mediaSettings) &&
     avatarUrl !== failedAvatarUrl;
 
-  const openMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+  const openMenu = (
+    e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>,
+  ) => {
     const avatarElement = e.currentTarget.querySelector(".w-10.h-10");
     onContextMenu(e, user.username, serverId, channelId, avatarElement);
   };
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: The row lays out block content that a button may not hold.
     <div
       ref={refMeasure}
       data-username={user.username}
+      role="button"
+      tabIndex={0}
+      aria-haspopup="menu"
       className="flex items-center gap-3 py-2 px-3 mx-2 mb-1 rounded cursor-pointer bg-discord-dark-400/30 hover:bg-discord-dark-400/50 transition-colors"
       onClick={openMenu}
       onContextMenu={openMenu}
+      onKeyDown={(e) => {
+        if (
+          e.target === e.currentTarget &&
+          (e.key === "Enter" || e.key === " ")
+        )
+          openMenu(e);
+      }}
     >
       {/* Avatar with status indicator */}
       <div className="relative shrink-0">
@@ -247,13 +256,14 @@ const UserItem = memo<{
               )}
             </>
           )}
+          {/* The whole row is one button, so links and channel names in it stay plain text. */}
           {user.realname && (
             <span className="truncate text-discord-text-muted">
-              {processMarkdownInText(
+              {mircToHtml(
                 user.realname,
-                true,
-                false,
                 `member-${user.id}-realname`,
+                undefined,
+                false,
               )}
             </span>
           )}
@@ -262,11 +272,11 @@ const UserItem = memo<{
           )}
           {metadataStatus && (
             <span className="truncate text-discord-text-muted">
-              {processMarkdownInText(
+              {mircToHtml(
                 metadataStatus,
-                true,
-                false,
                 `member-${user.id}-status`,
+                undefined,
+                false,
               )}
             </span>
           )}
@@ -482,6 +492,7 @@ export const MemberList: React.FC = () => {
   const isSearching = query.trim() !== "";
   const isTouch = useIsTouchInput();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const menuOpenerRef = useRef<HTMLElement | null>(null);
   // Keep an order ref so flushVisible (a stable useCallback) can find
   // each visible nick's on-screen position without going back into the
   // store. Updated synchronously during render -- read in callbacks
@@ -502,7 +513,7 @@ export const MemberList: React.FC = () => {
 
   const handleUsernameClick = useCallback(
     (
-      e: React.MouseEvent,
+      e: React.MouseEvent | React.KeyboardEvent,
       username: string,
       serverId: string,
       channelId: string,
@@ -510,14 +521,16 @@ export const MemberList: React.FC = () => {
     ) => {
       e.preventDefault();
       e.stopPropagation();
+      menuOpenerRef.current =
+        "key" in e ? (e.currentTarget as HTMLElement) : null;
 
       // Don't show context menu for own username
       // if (currentUser?.username === username) {
       //   return;
       // }
 
-      let x = e.clientX;
-      let y = e.clientY;
+      let x = "clientX" in e ? e.clientX : 0;
+      let y = "clientY" in e ? e.clientY : 0;
 
       // If avatar element is provided, position menu relative to it
       if (avatarElement) {
@@ -562,6 +575,13 @@ export const MemberList: React.FC = () => {
   }, []);
 
   const handleCloseUserContextMenu = () => {
+    const opener = menuOpenerRef.current;
+    menuOpenerRef.current = null;
+    // The menu opens at a point, so we hand focus back to the row a keyboard user opened it from.
+    if (opener)
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) opener.focus();
+      });
     setUserContextMenu({
       isOpen: false,
       x: 0,
@@ -601,8 +621,11 @@ export const MemberList: React.FC = () => {
     >
       {isMobileView && (
         <button
+          type="button"
           onClick={() => toggleMemberList(false)}
-          className="text-discord-channels-default hover:text-discord-text-strong mb-5"
+          className={`icon-button text-discord-channels-default mb-5 ${isTouch ? "w-11 h-11" : ""}`}
+          aria-label={t`Back to chat`}
+          title={t`Back to chat`}
         >
           <FaChevronLeft />
         </button>

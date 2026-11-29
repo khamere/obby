@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelList } from "../../../src/components/layout/ChannelList";
 import useStore from "../../../src/store";
@@ -27,7 +28,7 @@ const notice = (content: string) => ({
 });
 
 const row = () =>
-  screen.getByText("Server Notices").closest("div") as HTMLElement;
+  screen.getByText("Server Notices").closest("button") as HTMLElement;
 
 describe("the Server Notices row", () => {
   beforeEach(() => {
@@ -78,5 +79,33 @@ describe("the Server Notices row", () => {
     expect(
       screen.getByTitle("Open Server Notices to see what went wrong"),
     ).toHaveTextContent("1");
+  });
+
+  it("opens Server Notices from the keyboard and marks it current", async () => {
+    const user = userEvent.setup();
+    render(<ChannelList />);
+    const notices = screen.getByRole("button", { name: /Server Notices/ });
+    notices.focus();
+    await user.keyboard("{Enter}");
+    expect(
+      useStore.getState().ui.perServerSelections[SID]?.selectedChannelId,
+    ).toBe("server-notices");
+    expect(notices).toHaveAttribute("aria-current", "page");
+  });
+
+  it("is at least 44px high on touch", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      media: query,
+      matches: query === "(pointer: coarse)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(<ChannelList />);
+      expect(row()).toHaveClass("min-h-11");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

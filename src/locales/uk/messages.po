@@ -144,6 +144,10 @@ msgstr "{count, plural, =1 {{names} був вигнаний} other {{names} бу
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} встановив # режим} few {{setter} встановив # режими} many {{setter} встановив # режимів} other {{setter} встановив # режиму}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# згадка} few {# згадки} many {# згадок} other {# згадки}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}"
@@ -171,6 +175,10 @@ msgstr "{done} з {all}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {Не вдалося завантажити 1 файл} few {Не вдалося завантажити # файли} many {Не вдалося завантажити # файлів} other {Не вдалося завантажити # файлу}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Показати ще # реакцію} few {Показати ще # реакції} many {Показати ще # реакцій} other {Показати ще # реакції}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "Задня"
 msgid "Back to {0}"
 msgstr "Назад до {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Назад до чату"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Назад до зображення"
@@ -1497,6 +1510,9 @@ msgstr "назва-каналу"
 msgid "Channel-scoped"
 msgstr "Для каналу"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "Перевірити"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Перевірте код і спробуйте ще раз"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Перевірте назву сайту вище: у ній є літери інших абеток, які можуть виглядати як знайомий сайт."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Перевірте назву сайту вище: текст перед «@» в адресі не є її частиною."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "Примітка: сервер повертає однакову від�
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "У списку ігнорування немає записів, що відповідають {0}. Введіть /ignore, щоб побачити список"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Сповіщення"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Звук сповіщення"
@@ -4917,6 +4945,11 @@ msgstr "Увійти можуть лише IRC-оператори (встано�
 msgid "Only logged-in (registered) users may join."
 msgstr "Увійти можуть лише користувачі, що увійшли в обліковий запис (зареєстровані)."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Це повідомлення бачать лише учасники з цим рангом або вищим"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Підтримуються лише захищені websocket-з'єднання"
@@ -4954,16 +4987,6 @@ msgstr "Відкрити приватне повідомлення з корис
 msgid "Open Android settings"
 msgstr "Відкрити налаштування Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Відкрити параметри каналу"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Відкрити параметри чату"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "Відкрити карту"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Відкрити параметри мережі"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Відкрити параметри: {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "По всьому серверу"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Бот на рівні сервера, доступний з будь-якого каналу"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Сервери"
@@ -7223,6 +7255,11 @@ msgstr "Відбиток TLS-сертифіката"
 msgid "to"
 msgstr "до"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "для {statusTarget}"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "Сьогодні"
@@ -7391,6 +7428,11 @@ msgstr "Відкріпити приватну розмову"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Відкріпити цю приватну розмову"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Непрочитані повідомлення"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

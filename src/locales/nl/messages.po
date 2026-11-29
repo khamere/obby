@@ -144,6 +144,10 @@ msgstr "{count, plural, one {{names} is gekickt} other {{names} zijn gekickt}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} stelt # modus in} other {{setter} stelt # modi in}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# vermelding} other {# vermeldingen}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultaat} other {# resultaten}}"
@@ -171,6 +175,10 @@ msgstr "{done} van {all}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 upload mislukt} other {# uploads mislukt}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Nog # reactie tonen} other {Nog # reacties tonen}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "Achtercamera"
 msgid "Back to {0}"
 msgstr "Terug naar {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Terug naar de chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Terug naar afbeelding"
@@ -1497,6 +1510,9 @@ msgstr "kanaalnaam"
 msgid "Channel-scoped"
 msgstr "Kanaalgebonden"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "Nu controleren"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Controleer de code en probeer het opnieuw"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Controleer de sitenaam hierboven: die bevat letters uit andere alfabetten die op een bekende site kunnen lijken."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Controleer de sitenaam hierboven: de tekst vóór ‘@’ in het adres hoort er niet bij."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "Let op: de server geeft hetzelfde antwoord, ongeacht of het account een 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niets op de negeerlijst komt overeen met {0}. Typ /ignore om de lijst te zien"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Mededeling"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Meldingsgeluid"
@@ -4917,6 +4945,11 @@ msgstr "Alleen IRC-operators mogen binnenkomen (alleen in te stellen door IRC-op
 msgid "Only logged-in (registered) users may join."
 msgstr "Alleen ingelogde (geregistreerde) gebruikers mogen binnenkomen."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Alleen leden met deze rang of hoger zien dit bericht"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Alleen beveiligde WebSockets worden ondersteund"
@@ -4954,16 +4987,6 @@ msgstr "Open een privébericht naar een gebruiker"
 msgid "Open Android settings"
 msgstr "Android-instellingen openen"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Kanaalopties openen"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Chatopties openen"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "Kaart openen"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Netwerkopties openen"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Opties voor {chatName} openen"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "Serverbreed"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Serverwijd bot, bereikbaar vanuit elk kanaal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servers"
@@ -7223,6 +7255,11 @@ msgstr "TLS-certificaatvingerafdruk"
 msgid "to"
 msgstr "aan"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "aan {statusTarget}"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "Vandaag"
@@ -7391,6 +7428,11 @@ msgstr "Privégesprek losmaken"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Dit privéberichtgesprek losmaken"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Ongelezen berichten"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

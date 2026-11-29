@@ -144,6 +144,10 @@ msgstr "{count, plural, one {{names} è stato espulso} other {{names} sono stati
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} ha impostato # modalità} other {{setter} ha impostato # modalità}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# menzione} other {# menzioni}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# risultato} other {# risultati}}"
@@ -171,6 +175,10 @@ msgstr "{done} di {all}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 caricamento non riuscito} other {# caricamenti non riusciti}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Mostra # altra reazione} other {Mostra altre # reazioni}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "Posteriore"
 msgid "Back to {0}"
 msgstr "Torna a {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Torna alla chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Torna all'immagine"
@@ -1497,6 +1510,9 @@ msgstr "nome-canale"
 msgid "Channel-scoped"
 msgstr "Limitato al canale"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "Controlla ora"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Controlla il codice e riprova"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Controlla il nome del sito qui sopra: contiene lettere di altri alfabeti che possono sembrare un sito noto."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Controlla il nome del sito qui sopra: il testo prima di «@» nell’indirizzo non ne fa parte."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "Nota: il server restituisce la stessa risposta sia che l'account abbia u
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niente nella lista di ignorati corrisponde a {0}. Scrivi /ignore per vedere la lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Avviso"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Suono di notifica"
@@ -4917,6 +4945,11 @@ msgstr "Possono entrare solo gli operatori IRC (impostabile solo dagli operatori
 msgid "Only logged-in (registered) users may join."
 msgstr "Possono entrare solo gli utenti autenticati (registrati)."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Solo i membri con questo grado o superiore vedono questo messaggio"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sono supportati solo websocket sicuri"
@@ -4954,16 +4987,6 @@ msgstr "Apri un messaggio privato a un utente"
 msgid "Open Android settings"
 msgstr "Apri impostazioni di Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Apri opzioni canale"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Apri opzioni chat"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "Apri mappa"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Apri opzioni di rete"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Apri opzioni di {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "A livello di server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot a livello di server, raggiungibile da qualsiasi canale"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Server"
@@ -7223,6 +7255,11 @@ msgstr "Impronta del certificato TLS"
 msgid "to"
 msgstr "a"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "a {statusTarget}"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "Oggi"
@@ -7391,6 +7428,11 @@ msgstr "Rimuovi fissaggio chat privata"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Rimuovi il fissaggio di questa conversazione privata"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Messaggi non letti"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

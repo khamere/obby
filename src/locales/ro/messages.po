@@ -144,6 +144,10 @@ msgstr "{count, plural, =1 {{names} a fost dat afară} other {{names} au fost da
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} a setat # mod} few {{setter} a setat # moduri} other {{setter} a setat # de moduri}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# mențiune} few {# mențiuni} other {# de mențiuni}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# rezultat} few {# rezultate} other {# de rezultate}}"
@@ -171,6 +175,10 @@ msgstr "{done} din {all}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 încărcare a eșuat} other {# încărcări au eșuat}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Arată încă # reacție} few {Arată încă # reacții} other {Arată încă # de reacții}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "Spate"
 msgid "Back to {0}"
 msgstr "Înapoi la {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Înapoi la chat"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Înapoi la imagine"
@@ -1497,6 +1510,9 @@ msgstr "nume-canal"
 msgid "Channel-scoped"
 msgstr "Specific canalului"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "Verifică acum"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Verifică codul și încearcă din nou"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Verifică numele site-ului de mai sus: conține litere din alte alfabete care pot imita un site cunoscut."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Verifică numele site-ului de mai sus: textul dinaintea „@” din adresă nu face parte din el."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "Notă: serverul returnează același răspuns indiferent dacă contul ar
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Nimic din lista de ignorați nu se potrivește cu {0}. Scrie /ignore pentru a vedea lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notificare"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Sunet de notificare"
@@ -4917,6 +4945,11 @@ msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
 msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"
@@ -4954,16 +4987,6 @@ msgstr "Deschide un mesaj privat către un utilizator"
 msgid "Open Android settings"
 msgstr "Deschide setările Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Deschide opțiunile canalului"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Deschide opțiunile chatului"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "Deschide harta"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Deschide opțiunile de rețea"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Deschide opțiunile pentru {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "La nivel de server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot la nivel de server, accesibil din orice canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servere"
@@ -7223,6 +7255,11 @@ msgstr "Amprenta certificatului TLS"
 msgid "to"
 msgstr "către"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "către {statusTarget}"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "Azi"
@@ -7391,6 +7428,11 @@ msgstr "Anulează fixarea conversației private"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Anulează fixarea acestei conversații private"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Mesaje necitite"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

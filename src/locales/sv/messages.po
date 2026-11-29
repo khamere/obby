@@ -144,6 +144,10 @@ msgstr "{count, plural, one {{names} blev utsparkad} other {{names} blev utspark
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, one {{setter} satte # läge} other {{setter} satte # lägen}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# omnämnande} other {# omnämnanden}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultat} other {# resultat}}"
@@ -171,6 +175,10 @@ msgstr "{done} av {all}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 uppladdning misslyckades} other {# uppladdningar misslyckades}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Visa # reaktion till} other {Visa # reaktioner till}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "Bak"
 msgid "Back to {0}"
 msgstr "Tillbaka till {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Tillbaka till chatten"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Tillbaka till bild"
@@ -1497,6 +1510,9 @@ msgstr "kanalnamn"
 msgid "Channel-scoped"
 msgstr "Kanalspecifik"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "Sök nu"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Kontrollera koden och försök igen"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Kontrollera webbplatsnamnet ovan: det innehåller bokstäver från andra alfabet som kan likna en känd webbplats."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Kontrollera webbplatsnamnet ovan: texten före ”@” i adressen hör inte till det."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "Observera: servern ger samma svar oavsett om kontot har en verifierad e-
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Inget i ignorera-listan matchar {0}. Skriv /ignore för att se listan"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notis"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Aviseringsljud"
@@ -4917,6 +4945,11 @@ msgstr "Endast IRC-operatörer får gå med (kan bara sättas av IRC-operatörer
 msgid "Only logged-in (registered) users may join."
 msgstr "Endast inloggade (registrerade) användare får gå med."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Bara medlemmar med den här rangen eller högre ser det här meddelandet"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Endast säkra websockets stöds"
@@ -4954,16 +4987,6 @@ msgstr "Öppna ett privat meddelande till en användare"
 msgid "Open Android settings"
 msgstr "Öppna Android-inställningar"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Öppna kanalalternativ"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Öppna chattalternativ"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "Öppna kartan"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Öppna nätverksalternativ"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Öppna alternativ för {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "Hela servern"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Server-omfattande bot, åtkomlig från alla kanaler"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servrar"
@@ -7223,6 +7255,11 @@ msgstr "TLS-certifikatets fingeravtryck"
 msgid "to"
 msgstr "till"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "till {statusTarget}"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "Idag"
@@ -7391,6 +7428,11 @@ msgstr "Lossa privatchatt"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Lossa den här privata meddelandekonversationen"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Olästa meddelanden"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

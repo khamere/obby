@@ -236,11 +236,11 @@ describe("read markers", () => {
   it("puts the new messages line above the first message from someone else after the marker", async () => {
     const { helpers } = await boot({ selected: false });
     const messages = [message(1), message(2, "tester"), message(3)];
-    expect(helpers.firstUnreadMessageId(messages, BASE + 1000, "Tester")).toBe(
-      "m3",
-    );
     expect(
-      helpers.firstUnreadMessageId(messages, BASE + 3000, "tester"),
+      helpers.firstUnreadMessageId(messages, BASE + 1000, "Tester", false),
+    ).toBe("m3");
+    expect(
+      helpers.firstUnreadMessageId(messages, BASE + 3000, "tester", false),
     ).toBeUndefined();
   });
 

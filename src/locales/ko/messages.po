@@ -144,6 +144,10 @@ msgstr "{count, plural, other {{names}님이 추방되었습니다}}"
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
 msgstr "{count, plural, other {{setter}님이 모드 #개를 설정했습니다}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, other {멘션 #개}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {결과 #개}}"
@@ -171,6 +175,10 @@ msgstr "{all} 중 {done}"
 #: src/components/ui/UploadProgressBar.tsx
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {업로드 1건 실패} other {업로드 #건 실패}}"
+
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {반응 #개 더 보기}}"
 
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1036,6 +1044,11 @@ msgstr "후면"
 msgid "Back to {0}"
 msgstr "{0}(으)로 돌아가기"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "채팅으로 돌아가기"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "이미지로 돌아가기"
@@ -1497,6 +1510,9 @@ msgstr "채널-이름"
 msgid "Channel-scoped"
 msgstr "채널 전용"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1542,6 +1558,14 @@ msgstr "지금 확인"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "코드를 확인하고 다시 시도하세요"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "위의 사이트 이름을 확인하세요. 익숙한 사이트처럼 보일 수 있는 다른 문자 체계의 글자가 들어 있습니다."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "위의 사이트 이름을 확인하세요. 주소에서 “@” 앞의 텍스트는 사이트 이름이 아닙니다."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4799,6 +4823,10 @@ msgstr "참고: 계정에 인증된 이메일이 있든 없든 서버는 같은 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "무시 목록에 {0}와(과) 일치하는 항목이 없습니다. 목록을 보려면 /ignore를 입력하세요"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "알림"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "알림 소리"
@@ -4917,6 +4945,11 @@ msgstr "IRC 운영자만 입장할 수 있습니다(IRC 운영자만 설정 가�
 msgid "Only logged-in (registered) users may join."
 msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "이 등급 이상의 멤버만 이 메시지를 볼 수 있습니다"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "보안 웹소켓만 지원됩니다"
@@ -4954,16 +4987,6 @@ msgstr "사용자에게 개인 메시지 열기"
 msgid "Open Android settings"
 msgstr "Android 설정 열기"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "채널 옵션 열기"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "채팅 옵션 열기"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4994,6 +5017,13 @@ msgstr "지도 열기"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "네트워크 옵션 열기"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "{chatName} 옵션 열기"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -6331,6 +6361,8 @@ msgstr "서버 전체"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "모든 채널에서 접근 가능한 서버 전체 봇"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "서버"
@@ -7223,6 +7255,11 @@ msgstr "TLS 인증서 지문"
 msgid "to"
 msgstr "받는 사람"
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "{statusTarget}에게"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
 msgstr "오늘"
@@ -7391,6 +7428,11 @@ msgstr "비공개 채팅 고정 해제"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "이 비공개 메시지 대화 고정 해제"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "읽지 않은 메시지"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

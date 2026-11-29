@@ -846,6 +846,11 @@ html.window-blurred .group:hover .message-actions-container {
   }
 }
 
+/* We isolate every link and name in chat text, so a sender's bidi control characters cannot reverse what they show. */
+[data-link-wrapper] :is(a, button, .obby-mention-self, .addressed-name) {
+  unicode-bidi: isolate;
+}
+
 /* Markdown styling */
 .markdown-content {
   line-height: 1.35;

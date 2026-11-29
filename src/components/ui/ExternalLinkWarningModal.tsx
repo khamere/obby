@@ -27,30 +27,36 @@ const ExternalLinkWarningModal: React.FC<ExternalLinkWarningModalProps> = ({
   const { t } = useLingui();
   const [copied, setCopied] = useState(false);
 
+  // Only web links become an anchor or go to the system browser; anything
+  // else (javascript:, data:, custom schemes) is closed without opening.
+  const webLink = (() => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "http:" || parsed.protocol === "https:"
+        ? parsed
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+  const webUrl = webLink?.href;
+  // We show the address as the browser parsed it, so a look-alike host reads
+  // in its xn-- form and the path holds no character that reorders the text.
+  const shownUrl = revealHiddenChars(webUrl ?? url);
+  const hasUserInfo = !!(webLink?.username || webLink?.password);
+  const hasForeignLetters = !!webLink?.hostname
+    .split(".")
+    .some((label) => label.startsWith("xn--"));
+
   const handleCopy = () => {
-    copyToClipboard(url).then((isCopied) => {
+    copyToClipboard(webUrl ?? url).then((isCopied) => {
       if (!isCopied) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
   };
 
-  const shownUrl = revealHiddenChars(url);
-  const displayUrl =
-    shownUrl.length > 80 ? `${shownUrl.substring(0, 80)}...` : shownUrl;
   const inApp = isTauri();
-  // Only web links become an anchor or go to the system browser; anything
-  // else (javascript:, data:, custom schemes) is closed without opening.
-  const webUrl = (() => {
-    try {
-      const parsed = new URL(url);
-      return parsed.protocol === "http:" || parsed.protocol === "https:"
-        ? parsed.href
-        : undefined;
-    } catch {
-      return undefined;
-    }
-  })();
   const handleConfirm = () => {
     if (inApp && webUrl) void openExternalUrl(webUrl);
     onConfirm();
@@ -75,9 +81,21 @@ const ExternalLinkWarningModal: React.FC<ExternalLinkWarningModalProps> = ({
           <Trans>You are about to open an external link:</Trans>
         </p>
 
+        {webLink && (
+          <p
+            data-testid="link-warning-site"
+            className="text-lg font-semibold text-discord-text-strong break-all"
+          >
+            {webLink.host}
+          </p>
+        )}
+
         <div className="bg-discord-dark-400 rounded p-3 break-all flex items-center gap-2">
-          <code className="text-sm text-discord-text-link flex-1">
-            {displayUrl}
+          <code
+            data-testid="link-warning-url"
+            className="text-sm text-discord-text-link flex-1 max-h-32 overflow-y-auto"
+          >
+            {shownUrl}
           </code>
           <button
             type="button"
@@ -88,6 +106,24 @@ const ExternalLinkWarningModal: React.FC<ExternalLinkWarningModalProps> = ({
             {copied ? <FaCheck className="text-green-400" /> : <FaCopy />}
           </button>
         </div>
+
+        {hasUserInfo && (
+          <p className="text-sm text-yellow-200">
+            <Trans>
+              Check the site name above: the text before “@” in the address is
+              not part of it.
+            </Trans>
+          </p>
+        )}
+
+        {hasForeignLetters && (
+          <p className="text-sm text-yellow-200">
+            <Trans>
+              Check the site name above: it has letters from other alphabets
+              that can look like a familiar site.
+            </Trans>
+          </p>
+        )}
 
         <div className="bg-yellow-500 bg-opacity-10 border border-yellow-500 border-opacity-30 rounded p-3">
           <p className="text-sm text-yellow-200">
