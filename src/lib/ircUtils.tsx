@@ -482,7 +482,7 @@ function extractIrcColorMap(text: string): {
 
   const regex =
     // biome-ignore lint/suspicious/noControlCharactersInRegex: IRC control codes
-    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x11\x0F])/g;
+    /(\x04(?:[0-9A-Fa-f]{6}(?:,[0-9A-Fa-f]{6})?)?|\x03(?:\d{1,2}(?:,\d{1,2})?)?|[\x02\x1D\x1F\x1E\x16\x11\x0F])/g;
 
   const parts = text.split(regex);
   let cleaned = "";
@@ -987,6 +987,7 @@ export function mircToHtml(
     italic: false,
     strikethrough: false,
     monospace: false,
+    reverse: false,
     hexFg: undefined as string | undefined,
     hexBg: undefined as string | undefined,
     fg: ircColors.length, // Default foreground (no color set)
@@ -994,6 +995,12 @@ export function mircToHtml(
   };
 
   function buildStyle(): React.CSSProperties {
+    const background =
+      state.hexBg ??
+      (state.bg < ircColors.length ? ircColors[state.bg] : undefined);
+    const foreground =
+      state.hexFg ??
+      (state.fg < ircColors.length ? ircColors[state.fg] : undefined);
     return {
       fontWeight: state.bold ? "bold" : undefined,
       textDecoration:
@@ -1002,12 +1009,13 @@ export function mircToHtml(
           .join(" ") || undefined,
       fontStyle: state.italic ? "italic" : undefined,
       fontFamily: state.monospace ? "monospace" : undefined,
-      backgroundColor:
-        state.hexBg ??
-        (state.bg < ircColors.length ? ircColors[state.bg] : undefined),
-      color:
-        state.hexFg ??
-        (state.fg < ircColors.length ? ircColors[state.fg] : undefined),
+      // Reverse swaps the colours, and the theme supplies whichever one the text left unset.
+      backgroundColor: state.reverse
+        ? (foreground ?? "rgb(var(--obby-fg))")
+        : background,
+      color: state.reverse
+        ? (background ?? "rgb(var(--obby-bg-base))")
+        : foreground,
     };
   }
 
@@ -1020,6 +1028,7 @@ export function mircToHtml(
     String.fromCharCode(31), // \x1f
     String.fromCharCode(29), // \x1d
     String.fromCharCode(30), // \x1e
+    String.fromCharCode(22), // \x16
     String.fromCharCode(17), // \x11
     String.fromCharCode(15), // \x0f
   ].join("");
@@ -1061,6 +1070,9 @@ export function mircToHtml(
         case "\x11":
           state.monospace = !state.monospace;
           break;
+        case "\x16":
+          state.reverse = !state.reverse;
+          break;
         case "\x0f":
           Object.assign(state, {
             bold: false,
@@ -1068,6 +1080,7 @@ export function mircToHtml(
             italic: false,
             strikethrough: false,
             monospace: false,
+            reverse: false,
             fg: ircColors.length,
             bg: ircColors.length,
             hexFg: undefined,

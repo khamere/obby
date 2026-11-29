@@ -544,6 +544,30 @@ console.log('test');
       );
     });
 
+    it("swaps the colours on reverse and drops the code from the text", () => {
+      const { container } = render(
+        mircToHtml("\x0304,01x\x16y\x16z \x0f\x16plain") as ReactElement,
+      );
+
+      expect(container.textContent).toBe("xyz plain");
+      const reversed = spanWithText(container, "y");
+      expect(reversed?.style.color).toBe("rgb(0, 0, 0)");
+      expect(reversed?.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      expect(spanWithText(container, "z ")?.style.color).toBe("rgb(255, 0, 0)");
+      const themed = spanWithText(container, "plain");
+      expect(themed?.style.color).not.toBe("");
+      expect(themed?.style.backgroundColor).not.toBe("");
+    });
+
+    it("drops reverse from text rendered as markdown", () => {
+      const { container } = render(
+        renderMarkdown("**bold** \x16reversed") as ReactElement,
+      );
+
+      expect(container.textContent).not.toContain("\x16");
+      expect(container.textContent).toContain("reversed");
+    });
+
     it("renders links and channels as plain text when not interactive", () => {
       const { container } = render(
         mircToHtml(
