@@ -1629,6 +1629,7 @@ export const ChatArea: React.FC<{
                   // biome-ignore lint/style/noNonNullAssertion: filehostUrl is set when neither userHost nor tokenlessEndpoint is (guarded above)
                   filehostUrl: filehostUrl!,
                   bearerToken: tokens[jobIdx],
+                  info,
                   signal: ac.signal,
                   onProgress,
                 });
