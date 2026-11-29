@@ -22,6 +22,28 @@ const ColorPicker: React.FC<{
   isNarrowView = false,
 }) => {
   const pickerRef = useRef<HTMLDivElement>(null);
+  const standardColorNames = [
+    t`White`,
+    t`Black`,
+    t`Blue`,
+    t`Green`,
+    t`Red`,
+    t`Brown`,
+    t`Purple`,
+    t`Orange`,
+    t`Yellow`,
+    t`Light green`,
+    t`Cyan`,
+    t`Light cyan`,
+    t`Light blue`,
+    t`Pink`,
+    t`Grey`,
+    t`Light grey`,
+  ];
+  const swatchLabel = (color: string, index: number) =>
+    color === "inherit"
+      ? t`Default colour`
+      : (standardColorNames[index] ?? t`Colour ${index}`);
 
   useEffect(() => {
     if (isNarrowView) return;
@@ -47,6 +69,8 @@ const ColorPicker: React.FC<{
         return (
           <button
             key={keyToken}
+            aria-label={swatchLabel(color, index)}
+            aria-pressed={isSelected}
             className={`${isNarrowView ? "w-9 h-9" : "w-6 h-6"} rounded border-2 flex items-center justify-center ${
               isSelected
                 ? "border-purple-500 shadow-md shadow-purple-500"
@@ -77,6 +101,8 @@ const ColorPicker: React.FC<{
             : "bg-discord-dark-400 text-discord-text-muted hover:bg-discord-dark-300 border-discord-surface-raised"
         }`}
         onClick={() => toggleFormatting("bold")}
+        aria-label={t`Bold`}
+        aria-pressed={selectedFormatting.includes("bold")}
       >
         <span className="font-bold">B</span>
       </button>
@@ -87,6 +113,8 @@ const ColorPicker: React.FC<{
             : "bg-discord-dark-400 text-discord-text-muted hover:bg-discord-dark-300 border-discord-surface-raised"
         }`}
         onClick={() => toggleFormatting("italic")}
+        aria-label={t`Italic`}
+        aria-pressed={selectedFormatting.includes("italic")}
       >
         <span className="italic">I</span>
       </button>
@@ -97,6 +125,8 @@ const ColorPicker: React.FC<{
             : "bg-discord-dark-400 text-discord-text-muted hover:bg-discord-dark-300 border-discord-surface-raised"
         }`}
         onClick={() => toggleFormatting("underline")}
+        aria-label={t`Underline`}
+        aria-pressed={selectedFormatting.includes("underline")}
       >
         <span className="underline">U</span>
       </button>
@@ -107,6 +137,8 @@ const ColorPicker: React.FC<{
             : "bg-discord-dark-400 text-discord-text-muted hover:bg-discord-dark-300 border-discord-surface-raised"
         }`}
         onClick={() => toggleFormatting("strikethrough")}
+        aria-label={t`Strikethrough`}
+        aria-pressed={selectedFormatting.includes("strikethrough")}
       >
         <span className="line-through">S</span>
       </button>
@@ -117,6 +149,8 @@ const ColorPicker: React.FC<{
             : "bg-discord-dark-400 text-discord-text-muted hover:bg-discord-dark-300 border-discord-surface-raised"
         }`}
         onClick={() => toggleFormatting("monospace")}
+        aria-label={t`Monospace`}
+        aria-pressed={selectedFormatting.includes("monospace")}
       >
         <span className="font-mono text-xs">M</span>
       </button>

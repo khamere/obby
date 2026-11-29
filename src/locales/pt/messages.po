@@ -895,6 +895,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Pelo menos {PASSWORD_MIN_LENGTH} caracteres"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1104,6 +1105,10 @@ msgstr "Antes de enviar uma imagem, remover dados EXIF, GPS, de câmera, coment�
 msgid "Biometric / security key"
 msgstr "Chave biométrica / de segurança"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Preto"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Bloquear códigos de cor"
@@ -1147,6 +1152,14 @@ msgstr "Bloquear o comando /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Bloquear o comando /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Azul"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Negrito"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1208,10 @@ msgstr "Pontes"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Traga esta janela para a frente e tente novamente."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Castanho"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1780,6 +1797,10 @@ msgstr "Cor e Formatação"
 msgid "Colored Nicknames"
 msgstr "Alcunhas coloridas"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Cor {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "Cores de toda a aplicação. O seu CSS personalizado continua a aplicar-se por cima."
@@ -2230,6 +2251,10 @@ msgstr "Personalizado: {0}"
 msgid "Custom…"
 msgstr "Personalizada…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Ciano"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Dados"
@@ -2276,6 +2301,10 @@ msgstr "Padrão"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Padrão (sem perfil)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Cor predefinida"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3275,9 +3304,14 @@ msgstr "Ir para {name}"
 msgid "Go to reply"
 msgstr "Ir para resposta"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Verde"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Cinzento"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3628,10 @@ msgstr "URL do emissor"
 msgid "Issuer URL is required."
 msgstr "A URL do emissor é obrigatória."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Itálico"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "O histórico de conversas salvo permanece neste dispositivo. Uma rede adicionada novamente com o mesmo servidor, apelido e nome de usuário desta o recupera."
@@ -3820,6 +3858,22 @@ msgstr "Avisar outros quando você está digitando"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Azul-claro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Ciano-claro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Verde-claro"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Cinzento-claro"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4127,6 +4181,7 @@ msgstr "Mensagem"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Mensagem {0}"
 
@@ -4145,6 +4200,7 @@ msgid "Message {username}"
 msgstr "Enviar mensagem para {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Mensagem @{0}"
@@ -4268,6 +4324,10 @@ msgstr "Modos:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Monocromático"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Monoespaçado"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5041,6 +5101,10 @@ msgstr "opcional"
 msgid "Optional crash reports to improve the app"
 msgstr "Relatórios de falha opcionais para melhorar o app"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Laranja"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "As outras sessões abertas desta conta serão terminadas como parte da alteração. As definições de autenticação de dois fatores, se existirem, permanecem inalteradas."
@@ -5233,6 +5297,7 @@ msgstr "Fixar Conversa Privada"
 msgid "Pin this private message conversation"
 msgstr "Fixar esta conversa de mensagem privada"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Rosa"
@@ -5382,6 +5447,10 @@ msgstr "Modelo de provedor"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "O fornecedor não devolveu nenhum token bearer."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Roxo"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5572,6 +5641,7 @@ msgstr "Gravar mensagem de voz"
 msgid "Recovery failed: {0}"
 msgstr "Falha na recuperação: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Vermelho"
@@ -6793,6 +6863,10 @@ msgstr "Estrito"
 msgid "Strict - More aggressive protection"
 msgstr "Estrito – Proteção mais agressiva"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Rasurado"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Remover códigos de cor"
@@ -7314,6 +7388,7 @@ msgid "Type"
 msgstr "Tipo"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Digite uma mensagem..."
 
@@ -7328,6 +7403,10 @@ msgstr "Digitação, envio e respostas"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Reativar áudio"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Sublinhado"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7827,6 +7906,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "Sussurrar para um usuário no contexto do canal atual"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Branco"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Servidor inteiro: {serverName}"
@@ -7874,6 +7957,7 @@ msgstr "Chave incorreta, tente novamente"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Palavra-passe errada, ou o ficheiro foi alterado desde que foi guardado."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Amarelo"

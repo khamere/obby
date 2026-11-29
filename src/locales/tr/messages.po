@@ -895,6 +895,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "En az {PASSWORD_MIN_LENGTH} karakter"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1104,6 +1105,10 @@ msgstr "Bir görsel yüklenmeden önce PNG, JPEG ve WebP dosyalarından EXIF, GP
 msgid "Biometric / security key"
 msgstr "Biyometrik / güvenlik anahtarı"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Siyah"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Renk kodlarını engelle"
@@ -1147,6 +1152,14 @@ msgstr "/INVITE komutunu engelle."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "/KNOCK komutunu engelle."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Mavi"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Kalın"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1208,10 @@ msgstr "Köprüler"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Bu pencereyi öne getirip tekrar dene."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Kahverengi"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1780,6 +1797,10 @@ msgstr "Renk ve Biçimlendirme"
 msgid "Colored Nicknames"
 msgstr "Renkli takma adlar"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Renk {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "Tüm uygulamanın renkleri. Özel CSS'iniz yine de üstüne uygulanır."
@@ -2230,6 +2251,10 @@ msgstr "Özel: {0}"
 msgid "Custom…"
 msgstr "Özel…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Camgöbeği"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Veriler"
@@ -2276,6 +2301,10 @@ msgstr "Varsayılan"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Varsayılan (profil yok)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Varsayılan renk"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3275,9 +3304,14 @@ msgstr "{name} kanalına git"
 msgid "Go to reply"
 msgstr "Yanıta git"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Yeşil"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Gri"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3628,10 @@ msgstr "Yayıncı URL'si"
 msgid "Issuer URL is required."
 msgstr "Yayıncı URL'si gerekli."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "İtalik"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Kayıtlı sohbet geçmişi bu cihazda kalır. Bununla aynı sunucu, takma ad ve kullanıcı adıyla yeniden eklediğiniz ağ, geçmişi geri alır."
@@ -3820,6 +3858,22 @@ msgstr "Yazarken diğerlerini bilgilendir"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Açık mavi"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Açık camgöbeği"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Açık yeşil"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Açık gri"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4127,6 +4181,7 @@ msgstr "Mesaj"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "{0} için mesaj"
 
@@ -4145,6 +4200,7 @@ msgid "Message {username}"
 msgstr "{username} kullanıcısına mesaj gönder"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "@{0}'a mesaj"
@@ -4268,6 +4324,10 @@ msgstr "Modlar:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Tek renkli"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Eş aralıklı"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5041,6 +5101,10 @@ msgstr "isteğe bağlı"
 msgid "Optional crash reports to improve the app"
 msgstr "Uygulamayı geliştirmek için isteğe bağlı çökme raporları"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Turuncu"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "Bu hesabın diğer açık oturumları değişiklik kapsamında kapatılacak. İki adımlı doğrulama ayarları varsa değiştirilmeden kalır."
@@ -5233,6 +5297,7 @@ msgstr "Özel Sohbeti Sabitle"
 msgid "Pin this private message conversation"
 msgstr "Bu özel mesaj konuşmasını sabitle"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Pembe"
@@ -5382,6 +5447,10 @@ msgstr "Sağlayıcı şablonu"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Sağlayıcı bearer belirteci döndürmedi."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Mor"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5572,6 +5641,7 @@ msgstr "Sesli mesaj kaydet"
 msgid "Recovery failed: {0}"
 msgstr "Kurtarma başarısız: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Kırmızı"
@@ -6793,6 +6863,10 @@ msgstr "Katı"
 msgid "Strict - More aggressive protection"
 msgstr "Katı - Daha agresif koruma"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Üstü çizili"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Renk kodlarını kaldır"
@@ -7314,6 +7388,7 @@ msgid "Type"
 msgstr "Tür"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Mesaj yazın..."
 
@@ -7328,6 +7403,10 @@ msgstr "Yazma, gönderme ve yanıtlar"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Sesi aç"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Altı çizili"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7827,6 +7906,10 @@ msgstr "FISISALTI"
 msgid "Whisper to a user in the current channel context"
 msgstr "Geçerli kanal bağlamında bir kullanıcıya fısılda"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Beyaz"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Tüm sunucu: {serverName}"
@@ -7874,6 +7957,7 @@ msgstr "Yanlış anahtar, tekrar deneyin"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Yanlış parola ya da dosya kaydedildikten sonra değiştirilmiş."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Sarı"

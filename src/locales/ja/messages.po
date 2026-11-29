@@ -895,6 +895,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "{PASSWORD_MIN_LENGTH}文字以上"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1104,6 +1105,10 @@ msgstr "画像をアップロードする前に、PNG、JPEG、WebP ファイル
 msgid "Biometric / security key"
 msgstr "生体認証 / セキュリティキー"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "黒"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "カラーコードをブロック"
@@ -1147,6 +1152,14 @@ msgstr "/INVITE コマンドをブロック"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "/KNOCK コマンドをブロック"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "青"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "太字"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1208,10 @@ msgstr "ブリッジ"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "このウィンドウを前面に出してからもう一度お試しください。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "茶色"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1780,6 +1797,10 @@ msgstr "カラーと書式設定"
 msgid "Colored Nicknames"
 msgstr "ニックネームの色分け"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "色 {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "アプリ全体の配色。カスタム CSS はこの上に適用されます。"
@@ -2230,6 +2251,10 @@ msgstr "カスタム: {0}"
 msgid "Custom…"
 msgstr "カスタム…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "シアン"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "データ"
@@ -2276,6 +2301,10 @@ msgstr "デフォルト"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "デフォルト（プロファイルなし）"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "既定の色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3275,9 +3304,14 @@ msgstr "{name} に移動"
 msgid "Go to reply"
 msgstr "返信に移動"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "緑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "灰色"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3628,10 @@ msgstr "発行者 URL"
 msgid "Issuer URL is required."
 msgstr "発行者 URL は必須です。"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "斜体"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "保存済みのチャット履歴はこの端末に残ります。このネットワークと同じサーバー、ニックネーム、ユーザー名でネットワークを追加し直すと、履歴が戻ります。"
@@ -3820,6 +3858,22 @@ msgstr "入力中であることを他のユーザーに知らせる"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "水色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "明るいシアン"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "黄緑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "明るい灰色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4127,6 +4181,7 @@ msgstr "メッセージ"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "{0} にメッセージ"
 
@@ -4145,6 +4200,7 @@ msgid "Message {username}"
 msgstr "{username} にメッセージ"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "@{0} へメッセージ"
@@ -4268,6 +4324,10 @@ msgstr "モード："
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "モノクロ"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "等幅"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5041,6 +5101,10 @@ msgstr "任意"
 msgid "Optional crash reports to improve the app"
 msgstr "アプリ改善のための任意のクラッシュレポート"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "オレンジ"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "この変更に伴い、このアカウントの他の開いているセッションはサインアウトされます。2 要素認証の設定がある場合は変更されません。"
@@ -5233,6 +5297,7 @@ msgstr "プライベートチャットをピン留め"
 msgid "Pin this private message conversation"
 msgstr "このプライベートメッセージの会話をピン留めする"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "ピンク"
@@ -5382,6 +5447,10 @@ msgstr "プロバイダーのプリセット"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "プロバイダーがベアラートークンを返しませんでした。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "紫"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5572,6 +5641,7 @@ msgstr "音声メッセージを録音"
 msgid "Recovery failed: {0}"
 msgstr "復旧に失敗しました: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "赤"
@@ -6793,6 +6863,10 @@ msgstr "厳格"
 msgid "Strict - More aggressive protection"
 msgstr "厳格 — より積極的な保護"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "取り消し線"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "カラーコードを除去"
@@ -7314,6 +7388,7 @@ msgid "Type"
 msgstr "種類"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "メッセージを入力..."
 
@@ -7328,6 +7403,10 @@ msgstr "入力、送信、返信"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "スピーカーミュートを解除"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "下線"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7827,6 +7906,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "現在のチャンネルのコンテキストでユーザーにささやく"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "白"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "サーバー全体: {serverName}"
@@ -7874,6 +7957,7 @@ msgstr "キーが違います。もう一度お試しください"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "パスワードが違うか、保存後にファイルが変更されています。"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "黄"

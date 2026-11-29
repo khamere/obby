@@ -895,6 +895,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Alespoň {PASSWORD_MIN_LENGTH} znaků"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1104,6 +1105,10 @@ msgstr "Před nahráním obrázku odstranit z PNG, JPEG a WebP souborů EXIF, GP
 msgid "Biometric / security key"
 msgstr "Biometrický klíč / bezpečnostní klíč"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Černá"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Blokovat barevné kódy"
@@ -1147,6 +1152,14 @@ msgstr "Blokovat příkaz /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blokovat příkaz /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Modrá"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Tučné"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1208,10 @@ msgstr "Mosty"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Přepněte se do tohoto okna a zkuste to znovu."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Hnědá"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1780,6 +1797,10 @@ msgstr "Barva a formátování"
 msgid "Colored Nicknames"
 msgstr "Barevné přezdívky"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Barva {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "Barvy celé aplikace. Vaše vlastní CSS se stále použije navrch."
@@ -2230,6 +2251,10 @@ msgstr "Vlastní: {0}"
 msgid "Custom…"
 msgstr "Vlastní…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Azurová"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Data"
@@ -2276,6 +2301,10 @@ msgstr "Výchozí"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Výchozí (bez profilu)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Výchozí barva"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3275,9 +3304,14 @@ msgstr "Přejít na {name}"
 msgid "Go to reply"
 msgstr "Jít na odpověď"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Zelená"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Šedá"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3628,10 @@ msgstr "URL vydavatele"
 msgid "Issuer URL is required."
 msgstr "URL vydavatele je povinná."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Kurzíva"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Uložená historie chatu zůstane v tomto zařízení. Znovu přidaná síť se stejným serverem, přezdívkou a uživatelským jménem jako tato ji získá zpět."
@@ -3820,6 +3858,22 @@ msgstr "Informovat ostatní, když píšete"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Světle modrá"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Světle azurová"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Světle zelená"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Světle šedá"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4127,6 +4181,7 @@ msgstr "Zpráva"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Zpráva pro {0}"
 
@@ -4145,6 +4200,7 @@ msgid "Message {username}"
 msgstr "Napsat {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Zpráva @{0}"
@@ -4268,6 +4324,10 @@ msgstr "Režimy:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Jednobarevné"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Neproporcionální písmo"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5041,6 +5101,10 @@ msgstr "volitelné"
 msgid "Optional crash reports to improve the app"
 msgstr "Volitelné zprávy o pádu pro zlepšení aplikace"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Oranžová"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "Ostatní otevřené relace tohoto účtu budou v rámci změny odhlášeny. Nastavení dvoufázového ověření, pokud nějaké je, zůstane beze změny."
@@ -5233,6 +5297,7 @@ msgstr "Připnout soukromou konverzaci"
 msgid "Pin this private message conversation"
 msgstr "Připnout tuto soukromou konverzaci"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Růžová"
@@ -5382,6 +5447,10 @@ msgstr "Šablona poskytovatele"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Poskytovatel nevrátil žádný bearer token."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Fialová"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5572,6 +5641,7 @@ msgstr "Nahrát hlasovou zprávu"
 msgid "Recovery failed: {0}"
 msgstr "Obnovení se nezdařilo: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Červená"
@@ -6793,6 +6863,10 @@ msgstr "Přísný"
 msgid "Strict - More aggressive protection"
 msgstr "Přísný - agresivnější ochrana"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Přeškrtnuté"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Odstraňovat barevné kódy"
@@ -7314,6 +7388,7 @@ msgid "Type"
 msgstr "Typ"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Napište zprávu..."
 
@@ -7328,6 +7403,10 @@ msgstr "Psaní, odesílání a odpovědi"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Zapnout poslech"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Podtržené"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7827,6 +7906,10 @@ msgstr "ŠEPOT"
 msgid "Whisper to a user in the current channel context"
 msgstr "Šeptat uživateli v kontextu aktuálního kanálu"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Bílá"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Celý server: {serverName}"
@@ -7874,6 +7957,7 @@ msgstr "Špatný klíč, zkuste to znovu"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Špatné heslo, nebo byl soubor od uložení změněn."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Žlutá"

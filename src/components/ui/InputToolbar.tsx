@@ -30,6 +30,8 @@ export function InputToolbar({
   emojiShortcut,
 }: InputToolbarProps) {
   const emojiLabel = t`Insert emoji`;
+  const formatLabel = t`Format text`;
+  const mentionLabel = t`Mention someone`;
   return (
     <div className="flex shrink-0 items-center">
       {!hideEmoji && !hideFormatting && (
@@ -44,7 +46,8 @@ export function InputToolbar({
       )}
       {!hideFormatting && (
         <button
-          aria-label={t`Format text`}
+          aria-label={formatLabel}
+          title={formatLabel}
           className="flex h-[52px] w-9 shrink-0 items-center justify-center text-discord-text-muted hover:text-discord-text-normal"
           onClick={onColorPickerClick}
         >
@@ -61,7 +64,8 @@ export function InputToolbar({
       )}
       {!hideFormatting && (
         <button
-          aria-label={t`Mention someone`}
+          aria-label={mentionLabel}
+          title={mentionLabel}
           className="flex h-[52px] w-9 shrink-0 items-center justify-center text-discord-text-muted hover:text-discord-text-normal"
           onClick={onAtClick}
         >
