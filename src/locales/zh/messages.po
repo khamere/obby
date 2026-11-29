@@ -4900,6 +4900,10 @@ msgstr "只有 IRC 管理员才能加入（仅 IRC 管理员可设置）。"
 msgid "Only logged-in (registered) users may join."
 msgstr "只有已登录（已注册）的用户才能加入。"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "仅搜索了保存在此设备上的消息。"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "仅支持安全的 WebSocket 连接"

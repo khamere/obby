@@ -182,6 +182,9 @@ export const SearchPane: React.FC<{ query: SearchQuery }> = ({ query }) => {
   const { i18n } = useLingui();
   const servers = useStore((s) => s.servers);
   const isNarrowView = useStore((s) => s.ui.isNarrowView);
+  const isHistorySaved = useStore(
+    (s) => s.globalSettings.keepHistory !== false,
+  );
   const closeSearchResults = useStore((s) => s.closeSearchResults);
   const requestChatInputFocus = useStore((s) => s.requestChatInputFocus);
   const isTouch = useIsTouchInput();
@@ -477,6 +480,11 @@ export const SearchPane: React.FC<{ query: SearchQuery }> = ({ query }) => {
             <Trans>
               No messages match. Search more chats or change the filters
             </Trans>
+            {isHistorySaved && (
+              <span>
+                <Trans>Only messages saved on this device were searched.</Trans>
+              </span>
+            )}
             {query.scope.kind !== "everywhere" && (
               <button
                 type="button"

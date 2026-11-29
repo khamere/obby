@@ -4900,6 +4900,10 @@ msgstr "Yalnızca IRC operatörleri katılabilir (yalnızca IRC operatörleri ay
 msgid "Only logged-in (registered) users may join."
 msgstr "Yalnızca oturum açmış (kayıtlı) kullanıcılar katılabilir."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Yalnızca bu cihazda kayıtlı mesajlar arandı."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Yalnızca güvenli websocket'ler desteklenmektedir"

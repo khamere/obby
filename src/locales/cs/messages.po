@@ -4900,6 +4900,10 @@ msgstr "Připojit se mohou jen operátoři IRC (nastavit mohou jen operátoři I
 msgid "Only logged-in (registered) users may join."
 msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Prohledány byly jen zprávy uložené v tomto zařízení."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Jsou podporovány pouze zabezpečené websocket připojení"

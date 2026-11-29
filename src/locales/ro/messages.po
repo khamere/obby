@@ -4900,6 +4900,10 @@ msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
 msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Au fost căutate doar mesajele salvate pe acest dispozitiv."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"

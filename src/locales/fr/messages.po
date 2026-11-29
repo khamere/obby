@@ -4900,6 +4900,10 @@ msgstr "Seuls les opérateurs IRC peuvent rejoindre (réglable uniquement par le
 msgid "Only logged-in (registered) users may join."
 msgstr "Seuls les utilisateurs connectés (enregistrés) peuvent rejoindre."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Seuls les messages enregistrés sur cet appareil ont été recherchés."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Seuls les websockets sécurisés sont pris en charge"

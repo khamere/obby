@@ -212,6 +212,29 @@ describe("SearchPane", () => {
     });
   });
 
+  it("says only saved messages were searched when nothing matches", async () => {
+    const hint = "Only messages saved on this device were searched.";
+    const { globalSettings } = useStore.getState();
+    search.mockResolvedValue({ hits: [] });
+    try {
+      useStore.setState({
+        globalSettings: { ...globalSettings, keepHistory: true },
+      });
+      const { unmount } = openPane();
+      expect(await screen.findByText(hint)).toBeInTheDocument();
+      unmount();
+
+      useStore.setState({
+        globalSettings: { ...globalSettings, keepHistory: false },
+      });
+      openPane();
+      await screen.findByText(/No messages match/);
+      expect(screen.queryByText(hint)).toBeNull();
+    } finally {
+      useStore.setState({ globalSettings });
+    }
+  });
+
   it("shows an error and searches again on request", async () => {
     search.mockRejectedValueOnce(new Error("disk")).mockResolvedValue({
       hits: [hit()],

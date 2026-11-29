@@ -4900,6 +4900,10 @@ msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat aset
 msgid "Only logged-in (registered) users may join."
 msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Haku kattoi vain tälle laitteelle tallennetut viestit."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Vain suojatut WebSocket-yhteydet ovat tuettuja"

@@ -4900,6 +4900,10 @@ msgstr "Alleen IRC-operators mogen binnenkomen (alleen in te stellen door IRC-op
 msgid "Only logged-in (registered) users may join."
 msgstr "Alleen ingelogde (geregistreerde) gebruikers mogen binnenkomen."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Alleen berichten die op dit apparaat zijn opgeslagen, zijn doorzocht."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Alleen beveiligde WebSockets worden ondersteund"

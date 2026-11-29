@@ -4900,6 +4900,10 @@ msgstr "Войти могут только IRC-операторы (устана�
 msgid "Only logged-in (registered) users may join."
 msgstr "Войти могут только вошедшие в аккаунт (зарегистрированные) пользователи."
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Поиск выполнен только по сообщениям, сохранённым на этом устройстве."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Поддерживаются только защищённые WebSocket-соединения"
