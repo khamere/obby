@@ -172,8 +172,10 @@ export function useSwipeNavigation({
   }, [currentPage, totalPages, threshold, onPageChange]);
 
   // The system can take a touch over (an edge gesture, a call), so we slide back to the page we were on.
+  // A second finger restarts the touch state mid-drag, so we settle whether or not it shows a drag.
   const handleTouchCancel = useCallback(() => {
     offsetRef.current = 0;
+    touchState.current.isDragging = true;
     handleTouchEnd();
   }, [handleTouchEnd]);
 

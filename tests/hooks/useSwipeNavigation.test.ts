@@ -333,6 +333,33 @@ describe("useSwipeNavigation", () => {
       });
       expect(result.current.isTransitioning).toBe(false);
     });
+
+    it("slides back when a second finger lands mid-drag and the system cancels", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 200, 102));
+      });
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 200, 102),
+        );
+      });
+      expect(result.current.offset).toBe(-100);
+
+      act(() => {
+        result.current.handleTouchCancel();
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(onPageChange).not.toHaveBeenCalled();
+    });
   });
 
   describe("Page changes", () => {
