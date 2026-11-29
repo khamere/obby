@@ -311,3 +311,27 @@ describe("rows above the window", () => {
     expect(shape(groups)).toEqual(["message:alice", "join:x"]);
   });
 });
+
+describe("long runs", () => {
+  it("summarises a run of thousands of nicks in time linear in its rows", () => {
+    const rows = Array.from({ length: 4000 }, (_, i) =>
+      ev("join", `u${i}`, i / 100),
+    );
+    // A spy would keep every call, so we only count them.
+    const original = String.prototype.toLowerCase;
+    let calls = 0;
+    String.prototype.toLowerCase = function (this: string) {
+      calls++;
+      return original.call(this);
+    };
+    let groups: EventGroup[];
+    try {
+      groups = groupConsecutiveEvents(rows, base);
+    } finally {
+      String.prototype.toLowerCase = original;
+    }
+    expect(shape(groups)).toEqual(["run:4000"]);
+    expect(summary(groups)).toBe("u0, u1, and 3,998 others joined");
+    expect(calls).toBeLessThan(rows.length * 20);
+  });
+});

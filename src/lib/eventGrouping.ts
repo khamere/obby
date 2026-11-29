@@ -141,14 +141,17 @@ function findRuns(
 
 export function summarizeRun(rows: Message[]): RunPart[] {
   const parts = new Map<string, RunPart>();
+  // A run can hold thousands of rows, so we look nicks up in a set rather than scanning the list.
+  const seen = new Map<string, Set<string>>();
   const addNick = (key: string, make: () => RunPart, nick: string) => {
     const part = parts.get(key) ?? make();
     parts.set(key, part);
-    if (
-      "nicks" in part &&
-      !part.nicks.some((known) => lower(known) === lower(nick))
-    )
+    const known = seen.get(key) ?? new Set<string>();
+    seen.set(key, known);
+    if ("nicks" in part && !known.has(lower(nick))) {
+      known.add(lower(nick));
       part.nicks.push(nick);
+    }
   };
   for (const row of rows) {
     if (row.type !== "mode") {
