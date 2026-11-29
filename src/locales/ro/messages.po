@@ -200,6 +200,10 @@ msgstr "{name} · intrare"
 msgid "{name} · output"
 msgstr "{name} · ieșire"
 
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
+
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
 msgstr "{nick} a refuzat criptarea."

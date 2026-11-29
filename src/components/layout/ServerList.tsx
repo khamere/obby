@@ -14,6 +14,7 @@ import { GiGlassShot } from "react-icons/gi";
 import { useShallow } from "zustand/react/shallow";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { useLongPress } from "../../hooks/useLongPress";
+import { useServerDisplayName } from "../../hooks/useServerDisplayName";
 import ircClient from "../../lib/ircClient";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
@@ -65,7 +66,7 @@ const ServerIcon: React.FC<ServerIconProps> = ({
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
       : undefined,
   );
-  const displayName = serverDisplayName(server, network);
+  const displayName = useServerDisplayName(server);
   const host = networkHost(server, network);
 
   useMutes(); // re-render when mutes change

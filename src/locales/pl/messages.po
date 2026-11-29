@@ -200,6 +200,10 @@ msgstr "{name} · wejście"
 msgid "{name} · output"
 msgstr "{name} · wyjście"
 
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
+
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
 msgstr "{nick} odrzucił szyfrowanie."

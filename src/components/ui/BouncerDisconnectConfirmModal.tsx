@@ -3,6 +3,7 @@ import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { FaCrown, FaPlug } from "react-icons/fa";
 import { GiGlassShot } from "react-icons/gi";
+import { useServerDisplayName } from "../../hooks/useServerDisplayName";
 import BaseModal from "../../lib/modal/BaseModal";
 import { Button, ModalBody, ModalFooter } from "../../lib/modal/components";
 import useStore, { loadSavedServers } from "../../store";
@@ -101,7 +102,7 @@ export const BouncerDisconnectConfirmModal: React.FC = () => {
 };
 
 const NetworkCard: React.FC<{ server: Server }> = ({ server }) => {
-  const label = server.networkName || server.name;
+  const label = useServerDisplayName(server);
   return (
     <div className="flex items-center gap-3 px-3 py-2 rounded bg-discord-dark-300 border border-discord-dark-500">
       <div className="w-8 h-8 rounded-md bg-discord-dark-400 flex items-center justify-center relative">

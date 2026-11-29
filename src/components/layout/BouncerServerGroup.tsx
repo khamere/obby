@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { FaPalette, FaPencilAlt, FaRedo, FaTrash } from "react-icons/fa";
 import { GiGlassShot } from "react-icons/gi";
 import { useLongPress } from "../../hooks/useLongPress";
+import { useServerDisplayName } from "../../hooks/useServerDisplayName";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
@@ -199,7 +200,7 @@ const GroupedAvatar: React.FC<GroupedAvatarProps> = ({
       ? s.bouncers[server.bouncerServerId]?.networks[server.bouncerNetid]
       : undefined,
   );
-  const displayName = serverDisplayName(server, network);
+  const displayName = useServerDisplayName(server);
   const host = networkHost(server, network);
 
   const iconUrl = server.icon;
