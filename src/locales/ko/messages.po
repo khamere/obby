@@ -1873,6 +1873,7 @@ msgstr "복사됨"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "복사 실패, 재시도하려면 선택"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "복사 실패, 재시도하려면 탭"
@@ -6399,6 +6401,11 @@ msgstr "스트리밍 중지"
 msgid "Stop video"
 msgstr "비디오 중지"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "저장 공간이 가득 찼습니다. 채팅 배경이나 사용자 CSS를 삭제하세요."
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "저장된 비밀번호"
@@ -6668,6 +6675,10 @@ msgstr "테마 스튜디오"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "업데이트에 필요한 저장 공간이 부족합니다."
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "이 백업은 이 브라우저의 저장 공간에 비해 너무 큽니다. 아무것도 변경되지 않았습니다."
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7067,6 +7078,7 @@ msgid "Use /{0}"
 msgstr "/{0} 사용"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "공백이나 쉼표가 없는 이름을 사용하세요"
 

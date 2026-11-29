@@ -1873,6 +1873,7 @@ msgstr "コピーしました"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/layout/ProfilePane.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 #: src/components/ui/CopyButton.tsx
 #: src/components/ui/InvitationsPanel.tsx
@@ -1910,6 +1911,7 @@ msgid "Copy failed, select to retry"
 msgstr "コピー失敗、再試行するには選択"
 
 #: src/components/AppErrorBoundary.tsx
+#: src/components/mobile/MessageBottomSheet.tsx
 #: src/components/mobile/MessageReaderSheet.tsx
 msgid "Copy failed, tap to retry"
 msgstr "コピー失敗、再試行するにはタップ"
@@ -6399,6 +6401,11 @@ msgstr "配信を停止"
 msgid "Stop video"
 msgstr "ビデオを停止"
 
+#: src/components/ui/GlobalNotifications.tsx
+#: src/store/index.ts
+msgid "Storage is full. Remove the chat background or custom CSS."
+msgstr "ストレージがいっぱいです。チャットの背景かカスタム CSS を削除してください。"
+
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Stored passwords"
 msgstr "保存されたパスワード"
@@ -6668,6 +6675,10 @@ msgstr "テーマスタジオ"
 #: src/components/ui/UpdateSheet.tsx
 msgid "There is not enough free space for the update."
 msgstr "アップデートに必要な空き容量が足りません。"
+
+#: src/components/ui/settings/BackupField.tsx
+msgid "This backup is too large for this browser's storage. Nothing was changed."
+msgstr "このバックアップはこのブラウザーのストレージには大きすぎます。何も変更されていません。"
 
 #: src/components/ui/settings/BackupField.tsx
 msgid "This backup was made by a newer Obby. Update first."
@@ -7067,6 +7078,7 @@ msgid "Use /{0}"
 msgstr "/{0} を使う"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "スペースやカンマを含まない名前を使ってください"
 

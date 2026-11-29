@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MediaPreview } from "../../src/components/message/MediaPreview";
 import type { MediaEntry } from "../../src/lib/mediaUtils";
@@ -156,6 +157,16 @@ describe("MediaPreview", () => {
     );
 
     expect(await findByText("%E2%80%AE4pm.exe")).toBeTruthy();
+  });
+
+  // The worker comes from the installed pdfjs-dist so it always matches the library that loads it.
+  test("an inline PDF preview loads the pdf.js worker bundled with pdfjs-dist", async () => {
+    const { findByTestId } = render(
+      <MediaPreview entry={makeEntry("pdf", "https://example.com/doc.pdf")} />,
+    );
+    await findByTestId("pdf-document");
+    const { pdfjs } = await import("react-pdf");
+    expect(pdfjs.GlobalWorkerOptions.workerSrc).toBe(pdfWorkerUrl);
   });
 
   test("audio entry renders play button, not audio element", () => {
