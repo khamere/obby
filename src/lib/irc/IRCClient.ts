@@ -2677,7 +2677,11 @@ export class IRCClient implements IRCClientContext {
     this.sendRaw(serverId, `USER ${nickname} 0 * :${nickname}`);
   }
 
-  private handleMessage(data: string, serverId: string): void {
+  private handleMessage(
+    data: string,
+    serverId: string,
+    isReplay = false,
+  ): void {
     // We end a line at any CR or LF so no parsed parameter carries one into a line we send.
     const lines = data.split(/[\r\n]+/);
     for (const line of lines) {
@@ -2730,10 +2734,11 @@ export class IRCClient implements IRCClientContext {
       if (l[i][0] !== ":") {
         const thisServ = this.servers.get(serverId);
         const thisServName = thisServ?.name;
-        if (!thisServName) {
+        // We also replay saved rows for a server the user switched off and we no longer hold, so a replayed batch line still opens and closes its batch.
+        if (!thisServName && !isReplay) {
           continue;
         }
-        source = thisServName;
+        source = thisServName ?? "";
       } else {
         source = l[i].substring(1);
         i++;
@@ -2839,7 +2844,7 @@ export class IRCClient implements IRCClientContext {
   }
 
   replayLines(serverId: string, lines: string[]): void {
-    this.handleMessage(lines.join("\r\n"), serverId);
+    this.handleMessage(lines.join("\r\n"), serverId, true);
   }
 
   onCapLs(serverId: string, cliCaps: string, isFinal: boolean): void {

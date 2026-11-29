@@ -743,6 +743,69 @@ describe("history windows", { timeout: 2 * WRITE_TIMEOUT_MS }, () => {
     await vi.waitFor(() => expect(w.shown()).toEqual(ids(90, 120)));
   });
 
+  describe("a read marker between two lines", () => {
+    const page = (id: string, from: number, count: number) => [
+      `:irc.test BATCH +${id} chathistory #chan`,
+      ...Array.from({ length: count }, (_, index) =>
+        line(from + index).replace("@", `@batch=${id};`),
+      ),
+      `:irc.test BATCH -${id}`,
+    ];
+    const marker = timeOf(100) + 500;
+    const missingNotices = (w: Awaited<ReturnType<typeof boot>>) =>
+      [
+        ...(w.useStore.getState().messages[KEY] ?? []),
+        ...(w.window()?.present ?? []),
+      ].filter((m) => m.id.startsWith("history-gap-"));
+
+    async function openOn(w: Awaited<ReturnType<typeof boot>>) {
+      const opened = w.history.showMessagesFromReadMarker(
+        w.useStore,
+        SERVER,
+        "#chan",
+        marker,
+      );
+      await vi.waitFor(() =>
+        expect(w.sent.at(-1)).toBe(
+          `CHATHISTORY AROUND #chan timestamp=${new Date(marker).toISOString()} 50`,
+        ),
+      );
+      return { opened };
+    }
+
+    it("says nothing is missing when the server still holds lines from before the marker", async () => {
+      const w = await boot(["draft/chathistory", "message-tags"]);
+      const { opened } = await openOn(w);
+      w.feed(...page("around", 95, 11));
+      expect(await opened).toBe(true);
+      expect(missingNotices(w)).toEqual([]);
+    });
+
+    it("says messages may be missing when the page ends before the first unread line we saved", async () => {
+      const w = await boot(["draft/chathistory", "message-tags"]);
+      w.feed(line(120));
+      await vi.waitFor(
+        async () =>
+          expect(await w.db.newestEventRows(SERVER, "#chan", 2)).toHaveLength(
+            1,
+          ),
+        { timeout: WRITE_TIMEOUT_MS },
+      );
+      const { opened } = await openOn(w);
+      w.feed(...page("around", 90, 11));
+      expect(await opened).toBe(true);
+      expect(missingNotices(w)).toHaveLength(1);
+    });
+
+    it("says messages may be missing when the server no longer holds the marker", async () => {
+      const w = await boot(["draft/chathistory", "message-tags"]);
+      const { opened } = await openOn(w);
+      w.feed(...page("around", 200, 11));
+      expect(await opened).toBe(true);
+      expect(missingNotices(w)).toHaveLength(1);
+    });
+  });
+
   describe("after a night offline", () => {
     const page = (id: string, from: number, count: number) => [
       `:irc.test BATCH +${id} chathistory #chan`,

@@ -25,6 +25,8 @@ const registeredAt = new Map<string, string>();
 const unsentMarkers = new Map<string, string>();
 // We send a waiting marker once per connection, whatever the server answers.
 const resentMarkers = new Map<string, Set<string>>();
+// A channel the user never read starts at our JOIN in the server's time, since our clock can run ahead of or behind the server's.
+const joinedAt = new Map<string, string>();
 
 const NOTHING_UNREAD: UnreadCounts = {
   unreadCount: 0,
@@ -330,9 +332,13 @@ export function registerReadMarkerHandlers(store: StoreApi<AppState>): void {
           // A channel the user never read has no marker on the server, so we
           // count what arrives from now on, leave its backlog read and store
           // that start on the server, so the next session counts from there.
+          const joined = joinedAt.get(`${serverId} ${target.toLowerCase()}`);
           const readMarker = isWaiting
             ? unsent
-            : (timestamp ?? chat.readMarker ?? new Date().toISOString());
+            : (timestamp ??
+              chat.readMarker ??
+              joined ??
+              new Date().toISOString());
           if (timestamp === null && !isWaiting) toSend = readMarker;
           return chat.readMarker === readMarker
             ? chat
@@ -408,6 +414,8 @@ export function registerReadMarkerHandlers(store: StoreApi<AppState>): void {
     if (connectionState === "connected") return setRefused(serverId, false);
     registeredAt.delete(serverId);
     resentMarkers.delete(serverId);
+    for (const key of joinedAt.keys())
+      if (key.startsWith(`${serverId} `)) joinedAt.delete(key);
     for (const batch of openMultilineTargets.keys())
       if (batch.startsWith(`${serverId} `)) openMultilineTargets.delete(batch);
     askPrivateMarkersAgain(serverId);
@@ -420,6 +428,18 @@ export function registerReadMarkerHandlers(store: StoreApi<AppState>): void {
     startMissingMarkers(store);
     askWaitingChannelMarkers(store, serverId);
   });
+  ircClient.on(
+    "JOIN",
+    ({ serverId, username, channelName, batchTag, time }) => {
+      if (
+        batchTag ||
+        !time ||
+        !eqIC(username, ircClient.getNick(serverId) ?? "")
+      )
+        return;
+      joinedAt.set(`${serverId} ${channelName.toLowerCase()}`, time);
+    },
+  );
   // Markers need an account, so a login after the welcome is when we first
   // learn where the user left off.
   ircClient.on("LOGGED_IN", ({ serverId }) => {
