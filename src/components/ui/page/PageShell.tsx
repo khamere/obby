@@ -57,7 +57,14 @@ export function goBackInPage(): boolean {
   return true;
 }
 
-const TEXT_FIELD = "input, textarea, select, [contenteditable='true']";
+const TEXT_FIELD = [
+  "input:not([type])",
+  ...["text", "search", "email", "url", "tel", "password", "number"].map(
+    (type) => `input[type='${type}']`,
+  ),
+  "textarea",
+  "[contenteditable='true']",
+].join(", ");
 const HIGHLIGHT_WAIT_MS = 1500;
 
 function useBackLabel(): string {

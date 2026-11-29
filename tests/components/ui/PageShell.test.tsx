@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   goBackInPage,
@@ -71,4 +71,50 @@ describe("PageShell back on a phone", () => {
   it("has nothing to step back to without a page", () => {
     expect(goBackInPage()).toBe(false);
   });
+});
+
+describe("PageShell Escape", () => {
+  beforeEach(() => {
+    const state = useStore.getState();
+    useStore.setState({
+      ui: { ...state.ui, isNarrowView: false, page: null },
+    });
+    act(() => useStore.getState().openPage({ kind: "settings" }));
+  });
+
+  const renderPage = () =>
+    render(
+      <PageShell title="Settings">
+        <input aria-label="name" />
+        <input aria-label="size" type="range" />
+        <input aria-label="on" type="checkbox" />
+        <select aria-label="font">
+          <option>a</option>
+        </select>
+      </PageShell>,
+    );
+
+  const pressEscape = (el: HTMLElement) => {
+    el.focus();
+    act(() => {
+      fireEvent.keyDown(el, { key: "Escape" });
+    });
+  };
+
+  it("leaves a text field first and keeps the page", () => {
+    renderPage();
+    const field = screen.getByLabelText("name");
+    pressEscape(field);
+    expect(document.activeElement).not.toBe(field);
+    expect(useStore.getState().ui.page).toEqual({ kind: "settings" });
+  });
+
+  it.each(["size", "on", "font"])(
+    "closes the page from a focused %s control",
+    (label) => {
+      renderPage();
+      pressEscape(screen.getByLabelText(label));
+      expect(useStore.getState().ui.page).toBeNull();
+    },
+  );
 });
