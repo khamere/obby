@@ -49,3 +49,39 @@ describe("EnhancedLinkWrapper with rendered Markdown", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
+
+describe("EnhancedLinkWrapper with a middle click", () => {
+  const auxclick = (button: number) =>
+    new MouseEvent("auxclick", { bubbles: true, cancelable: true, button });
+
+  it("opens the warning instead of a new tab", () => {
+    render(
+      <EnhancedLinkWrapper>
+        <div
+          className="markdown-content"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed test markup
+          dangerouslySetInnerHTML={{
+            __html:
+              '<p><a href="https://evil.example/x" class="external-link-security">notes</a></p>',
+          }}
+        />
+      </EnhancedLinkWrapper>,
+    );
+    const click = auxclick(1);
+    fireEvent(screen.getByText("notes"), click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("leaves a right click alone", () => {
+    render(
+      <EnhancedLinkWrapper>
+        see https://www.example.org/docs/
+      </EnhancedLinkWrapper>,
+    );
+    const click = auxclick(2);
+    fireEvent(screen.getByText("example.org/docs"), click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
