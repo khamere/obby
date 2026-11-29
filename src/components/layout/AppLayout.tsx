@@ -258,6 +258,7 @@ export const AppLayout: React.FC = () => {
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
+    handleTouchCancel,
   } = useSwipeNavigation({
     currentPage: currentPageIndex,
     totalPages,
@@ -479,6 +480,7 @@ export const AppLayout: React.FC = () => {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
             style={{
               touchAction: "pan-y",
               willChange: "transform",

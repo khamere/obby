@@ -16,6 +16,7 @@ interface SwipeNavigationReturn {
   handleTouchStart: (e: React.TouchEvent) => void;
   handleTouchMove: (e: React.TouchEvent) => void;
   handleTouchEnd: (e: React.TouchEvent) => void;
+  handleTouchCancel: () => void;
 }
 
 interface TouchState {
@@ -171,6 +172,12 @@ export function useSwipeNavigation({
     }, 300);
   }, [currentPage, totalPages, threshold, onPageChange]);
 
+  // The system can take a touch over (an edge gesture, a call), so we slide back to the page we were on.
+  const handleTouchCancel = useCallback(() => {
+    offsetRef.current = 0;
+    handleTouchEnd();
+  }, [handleTouchEnd]);
+
   // React synthetic touchmove is passive and can't call preventDefault.
   // A native non-passive listener blocks inner scroll while a horizontal page swipe is active.
   useEffect(() => {
@@ -194,5 +201,6 @@ export function useSwipeNavigation({
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
+    handleTouchCancel,
   };
 }

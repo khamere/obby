@@ -284,6 +284,35 @@ describe("useSwipeNavigation", () => {
     });
   });
 
+  describe("A cancelled touch", () => {
+    it("slides back to the page it started on", () => {
+      const { result } = renderHook(() =>
+        useSwipeNavigation({ currentPage: 1, totalPages: 3, onPageChange }),
+      );
+      act(() => {
+        result.current.handleTouchStart(
+          createTouchEvent("touchstart", 300, 100),
+        );
+      });
+      act(() => {
+        result.current.handleTouchMove(createTouchEvent("touchmove", 200, 102));
+      });
+      expect(result.current.offset).toBe(-100);
+
+      act(() => {
+        result.current.handleTouchCancel();
+      });
+
+      expect(result.current.offset).toBe(0);
+      expect(result.current.isTransitioning).toBe(true);
+      expect(onPageChange).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(result.current.isTransitioning).toBe(false);
+    });
+  });
+
   describe("Page changes", () => {
     it("should change page forward when swiping left beyond threshold", () => {
       const { result } = renderHook(() =>
