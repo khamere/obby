@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import type { ReactNode } from "react";
 import { LoadingSpinner } from "../LoadingSpinner";
+import { useSettingTitleId } from "../page/SettingRow";
 import { SegmentedControl } from "../SegmentedControl";
 
 export const SELECT_CLASSES =
@@ -61,8 +62,10 @@ export const DeviceSelect: React.FC<DeviceSelectProps> = ({
   labelFor,
 }) => {
   const { t } = useLingui();
+  const titleId = useSettingTitleId();
   return (
     <select
+      aria-labelledby={titleId}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}

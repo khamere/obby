@@ -919,6 +919,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Cel puțin {PASSWORD_MIN_LENGTH} caractere"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1133,6 +1134,10 @@ msgstr "Înainte de încărcarea unei imagini, elimină datele EXIF, GPS, de cam
 msgid "Biometric / security key"
 msgstr "Cheie biometrică / de securitate"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Negru"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Blochează codurile de culoare"
@@ -1176,6 +1181,14 @@ msgstr "Blochează comanda /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Blochează comanda /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Albastru"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Aldin"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1224,6 +1237,10 @@ msgstr "Punți"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Adu această fereastră în față și încearcă din nou."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Maro"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1830,6 +1847,10 @@ msgstr "Culoare și formatare"
 msgid "Colored Nicknames"
 msgstr "Porecle colorate"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Culoarea {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "Culorile întregii aplicații. CSS-ul tău personalizat se aplică în continuare deasupra."
@@ -2280,6 +2301,10 @@ msgstr "Personalizat: {0}"
 msgid "Custom…"
 msgstr "Personalizat…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Cyan"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Date"
@@ -2326,6 +2351,10 @@ msgstr "Implicit"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Implicit (fără profil)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Culoare implicită"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3330,9 +3359,14 @@ msgstr "Mergi la {name}"
 msgid "Go to reply"
 msgstr "Mergeți la răspuns"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Verde"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Gri"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3649,6 +3683,10 @@ msgstr "URL emitent"
 msgid "Issuer URL is required."
 msgstr "URL-ul emitentului este obligatoriu."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Cursiv"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Istoricul conversațiilor salvat rămâne pe acest dispozitiv. O rețea adăugată din nou cu același server, pseudonim și nume de utilizator ca aceasta îl primește înapoi."
@@ -3775,6 +3813,7 @@ msgid "Kill User"
 msgstr "Expulzați utilizatorul"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Limbă"
@@ -3864,6 +3903,22 @@ msgstr "Anunțați ceilalți când scrieți"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Albastru deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Cyan deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Verde deschis"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Gri deschis"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4116,6 +4171,7 @@ msgid "Media"
 msgstr "Media"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Previzualizări media"
@@ -4170,6 +4226,7 @@ msgstr "Mesaj"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Mesaj {0}"
 
@@ -4188,6 +4245,7 @@ msgid "Message {username}"
 msgstr "Scrie-i lui {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Mesaj @{0}"
@@ -4311,6 +4369,10 @@ msgstr "Moduri:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Monocrom"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Monospațiat"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5094,6 +5156,10 @@ msgstr "opțional"
 msgid "Optional crash reports to improve the app"
 msgstr "Rapoarte opționale de erori pentru îmbunătățirea aplicației"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Portocaliu"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "Celelalte sesiuni deschise ale acestui cont vor fi deconectate în urma modificării. Setările autentificării în doi pași, dacă există, rămân neschimbate."
@@ -5286,6 +5352,7 @@ msgstr "Fixează conversația privată"
 msgid "Pin this private message conversation"
 msgstr "Fixează această conversație privată"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Roz"
@@ -5435,6 +5502,10 @@ msgstr "Șablon de furnizor"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Furnizorul nu a returnat niciun token bearer."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Mov"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5623,6 +5694,7 @@ msgstr "Înregistrează mesaj vocal"
 msgid "Recovery failed: {0}"
 msgstr "Recuperarea a eșuat: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Roșu"
@@ -6855,6 +6927,10 @@ msgstr "Strict"
 msgid "Strict - More aggressive protection"
 msgstr "Strict – Protecție mai agresivă"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Tăiat"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Elimină codurile de culoare"
@@ -7386,6 +7462,7 @@ msgid "Type"
 msgstr "Tip"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Scrie un mesaj..."
 
@@ -7400,6 +7477,10 @@ msgstr "Scriere, trimitere și răspunsuri"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Activează sunetul"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Subliniat"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7908,6 +7989,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "Șoptește unui utilizator în contextul canalului curent"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Alb"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Tot serverul: {serverName}"
@@ -7955,6 +8040,7 @@ msgstr "Cheie greșită, încearcă din nou"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Parolă greșită sau fișierul a fost modificat de când a fost salvat."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Galben"

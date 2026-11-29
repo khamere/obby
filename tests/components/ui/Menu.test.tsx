@@ -93,4 +93,51 @@ describe("Menu", () => {
     expect(submenuOnClick).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("holds only its items, so a screen reader reads the header beside the menu", () => {
+    anchor = document.createElement("button");
+    document.body.appendChild(anchor);
+    render(
+      <Menu
+        isOpen
+        onClose={vi.fn()}
+        anchorElement={anchor}
+        header={
+          <div>
+            <img src="avatar.png" alt="alice" />
+            <span>Online</span>
+          </div>
+        }
+        menuItems={[
+          { id: "away", label: "Set away" },
+          { id: "settings", label: "Settings", divider: true },
+        ]}
+      />,
+    );
+
+    const menu = screen.getByRole("menu");
+    expect(menu).not.toHaveTextContent("Online");
+    expect(screen.getByText("Online")).toBeInTheDocument();
+    // A menu may own items, groups and separators only; we look through
+    // elements that carry no role, as assistive technology does.
+    const owned: string[] = [];
+    const walk = (el: Element) => {
+      for (const child of Array.from(el.children)) {
+        const role =
+          child.getAttribute("role") ??
+          (child.tagName === "HR"
+            ? "separator"
+            : child.tagName === "IMG"
+              ? "img"
+              : null);
+        if (role || child.hasAttribute("tabindex")) {
+          owned.push(role ?? `${child.tagName.toLowerCase()}[tabindex]`);
+          continue;
+        }
+        walk(child);
+      }
+    };
+    walk(menu);
+    expect(owned).toEqual(["menuitem", "separator", "menuitem"]);
+  });
 });

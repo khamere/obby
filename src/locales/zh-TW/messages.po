@@ -919,6 +919,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "至少 {PASSWORD_MIN_LENGTH} 個字元"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1133,6 +1134,10 @@ msgstr "上傳圖片前，從 PNG、JPEG 和 WebP 檔案中移除 EXIF、GPS、�
 msgid "Biometric / security key"
 msgstr "生物辨識 / 安全金鑰"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "黑色"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "封鎖色彩代碼"
@@ -1176,6 +1181,14 @@ msgstr "封鎖 /INVITE 指令。"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "封鎖 /KNOCK 指令。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "藍色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "粗體"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1224,6 +1237,10 @@ msgstr "橋接"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "把這個視窗切換到前景後再試一次。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "棕色"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1830,6 +1847,10 @@ msgstr "颜色与格式"
 msgid "Colored Nicknames"
 msgstr "彩色暱稱"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "顏色 {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "整個應用程式的配色。你的自訂 CSS 仍會在其上生效。"
@@ -2280,6 +2301,10 @@ msgstr "自訂：{0}"
 msgid "Custom…"
 msgstr "自訂…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "青色"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "資料"
@@ -2326,6 +2351,10 @@ msgstr "默认"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "預設（無設定檔）"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "預設顏色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3330,9 +3359,14 @@ msgstr "前往 {name}"
 msgid "Go to reply"
 msgstr "前往回覆"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "綠色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "灰色"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3649,6 +3683,10 @@ msgstr "簽發者 URL"
 msgid "Issuer URL is required."
 msgstr "必須填寫簽發者 URL。"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "斜體"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "已儲存的聊天記錄會保留在此裝置上。使用與此網路相同的伺服器、暱稱和使用者名稱重新新增的網路會取回這些記錄。"
@@ -3775,6 +3813,7 @@ msgid "Kill User"
 msgstr "踢出用戶"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "语言"
@@ -3864,6 +3903,22 @@ msgstr "讓其他人知道您正在輸入"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "淺藍色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "淺青色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "淺綠色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "淺灰色"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4116,6 +4171,7 @@ msgid "Media"
 msgstr "媒体"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "媒體預覽"
@@ -4170,6 +4226,7 @@ msgstr "訊息"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "傳訊息給 {0}"
 
@@ -4188,6 +4245,7 @@ msgid "Message {username}"
 msgstr "私訊 {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "发消息给 @{0}"
@@ -4311,6 +4369,10 @@ msgstr "模式："
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "單色"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "等寬"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5094,6 +5156,10 @@ msgstr "選填"
 msgid "Optional crash reports to improve the app"
 msgstr "可選的當機報告以改善應用程式"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "橘色"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "此次變更會同時登出此帳號的其他已開啟工作階段。雙重驗證設定（如有）保持不變。"
@@ -5286,6 +5352,7 @@ msgstr "置顶私聊"
 msgid "Pin this private message conversation"
 msgstr "置顶此私信对话"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "粉紅色"
@@ -5435,6 +5502,10 @@ msgstr "提供者預設"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "提供者未回傳 bearer 權杖。"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "紫色"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5623,6 +5694,7 @@ msgstr "錄製語音訊息"
 msgid "Recovery failed: {0}"
 msgstr "復原失敗：{0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "紅色"
@@ -6855,6 +6927,10 @@ msgstr "严格"
 msgid "Strict - More aggressive protection"
 msgstr "嚴格 – 更強的保護"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "刪除線"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "移除色彩代碼"
@@ -7386,6 +7462,7 @@ msgid "Type"
 msgstr "類型"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "输入消息..."
 
@@ -7400,6 +7477,10 @@ msgstr "輸入、傳送和回覆"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "取消屏蔽聲音"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "底線"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7908,6 +7989,10 @@ msgstr "WHISPER"
 msgid "Whisper to a user in the current channel context"
 msgstr "在目前頻道情境中對使用者悄悄話"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "白色"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "整個伺服器：{serverName}"
@@ -7955,6 +8040,7 @@ msgstr "金鑰錯誤，請再試一次"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "密碼錯誤，或檔案在儲存後被更動。"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "黃色"

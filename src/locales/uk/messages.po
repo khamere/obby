@@ -919,6 +919,7 @@ msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Щонайменше {PASSWORD_MIN_LENGTH} символів"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
 msgid "Attach"
@@ -1133,6 +1134,10 @@ msgstr "Перед завантаженням зображення видаля�
 msgid "Biometric / security key"
 msgstr "Біометрія / ключ безпеки"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Чорний"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Блокувати кольорові коди"
@@ -1176,6 +1181,14 @@ msgstr "Блокувати команду /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Блокувати команду /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Синій"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Жирний"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1224,6 +1237,10 @@ msgstr "Мости"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Перемкніться на це вікно та спробуйте ще раз."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Коричневий"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1830,6 +1847,10 @@ msgstr "Колір і форматування"
 msgid "Colored Nicknames"
 msgstr "Кольорові нікнейми"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Колір {index}"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
 msgstr "Кольори всього застосунку. Ваш власний CSS і далі застосовується поверх."
@@ -2280,6 +2301,10 @@ msgstr "Власна: {0}"
 msgid "Custom…"
 msgstr "Власний…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Бірюзовий"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Дані"
@@ -2326,6 +2351,10 @@ msgstr "За замовчуванням"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "За замовчуванням (без профілю)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Колір за замовчуванням"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -3330,9 +3359,14 @@ msgstr "Перейти до {name}"
 msgid "Go to reply"
 msgstr "Перейти до відповіді"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Зелений"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Сірий"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3649,6 +3683,10 @@ msgstr "URL видавця"
 msgid "Issuer URL is required."
 msgstr "Вкажіть URL видавця."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Курсив"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Збережена історія чату залишиться на цьому пристрої. Додана знову мережа з тим самим сервером, ніком та іменем користувача, що й у цієї, отримає її назад."
@@ -3775,6 +3813,7 @@ msgid "Kill User"
 msgstr "Відключити користувача"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Мова"
@@ -3864,6 +3903,22 @@ msgstr "Повідомляти інших, коли ви друкуєте"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Блакитний"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Світло-бірюзовий"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Світло-зелений"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Світло-сірий"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -4116,6 +4171,7 @@ msgid "Media"
 msgstr "Медіа"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Попередній перегляд медіа"
@@ -4170,6 +4226,7 @@ msgstr "Повідомлення"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Повідомлення {0}"
 
@@ -4188,6 +4245,7 @@ msgid "Message {username}"
 msgstr "Написати {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Повідомлення @{0}"
@@ -4311,6 +4369,10 @@ msgstr "Режими:"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Monochrome"
 msgstr "Монохромні"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Моноширинний"
 
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -5094,6 +5156,10 @@ msgstr "необов'язково"
 msgid "Optional crash reports to improve the app"
 msgstr "Необов'язкові звіти про збої для покращення додатку"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Помаранчевий"
+
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
 msgstr "Інші відкриті сеанси цього акаунта буде завершено під час зміни. Налаштування двофакторної автентифікації, якщо вони є, залишаться без змін."
@@ -5286,6 +5352,7 @@ msgstr "Закріпити приватну розмову"
 msgid "Pin this private message conversation"
 msgstr "Закріпити цю приватну розмову"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Рожевий"
@@ -5435,6 +5502,10 @@ msgstr "Шаблон провайдера"
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Provider returned no bearer token."
 msgstr "Провайдер не повернув bearer-токен."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Фіолетовий"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
@@ -5623,6 +5694,7 @@ msgstr "Записати голосове повідомлення"
 msgid "Recovery failed: {0}"
 msgstr "Відновлення не вдалося: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Червоний"
@@ -6855,6 +6927,10 @@ msgstr "Строгий"
 msgid "Strict - More aggressive protection"
 msgstr "Строгий - більш агресивний захист"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Закреслений"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
 msgstr "Вилучати кольорові коди"
@@ -7386,6 +7462,7 @@ msgid "Type"
 msgstr "Тип"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Введіть повідомлення..."
 
@@ -7400,6 +7477,10 @@ msgstr "Набір, надсилання та відповіді"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Увімкнути звук"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Підкреслений"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7908,6 +7989,10 @@ msgstr "ШЕПІТ"
 msgid "Whisper to a user in the current channel context"
 msgstr "Шепнути користувачу в контексті поточного каналу"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Білий"
+
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
 msgstr "Увесь сервер: {serverName}"
@@ -7955,6 +8040,7 @@ msgstr "Неправильний ключ, спробуйте ще раз"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Неправильний пароль, або файл змінено після збереження."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Жовтий"
