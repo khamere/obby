@@ -296,6 +296,8 @@ export const ChatArea: React.FC<{
   const [attachmentsByChannel, setAttachmentsByChannel] = useState<
     Record<string, PendingAttachment[]>
   >({});
+  const attachmentsByChannelRef = useRef(attachmentsByChannel);
+  attachmentsByChannelRef.current = attachmentsByChannel;
   // The expiry picked for the files waiting in each conversation. One without
   // a pick starts at the expiry saved for the user's own host.
   const [expiryPicks, setExpiryPicks] = useState<Record<string, UploadExpiry>>(
@@ -1364,15 +1366,9 @@ export const ChatArea: React.FC<{
     });
   }, [attachmentsByChannel]);
 
-  const restoreExpiryPick = (
-    key: string,
-    expiry: UploadExpiry | undefined,
-    keepNewer: boolean,
-  ) => {
+  const restoreExpiryPick = (key: string, expiry: UploadExpiry | undefined) => {
     if (expiry === undefined) return;
-    setExpiryPicks((prev) =>
-      keepNewer && prev[key] !== undefined ? prev : { ...prev, [key]: expiry },
-    );
+    setExpiryPicks((prev) => ({ ...prev, [key]: expiry }));
   };
 
   const reportUploadFailure = (message: string) =>
@@ -1447,7 +1443,7 @@ export const ChatArea: React.FC<{
         ).then((outcome) => {
           if (outcome === "failed") {
             updateAttachments(channelKey, () => held);
-            restoreExpiryPick(channelKey, expiry, false);
+            restoreExpiryPick(channelKey, expiry);
             // The words and the reply go back to the chat they were written in, which may no longer be the open one.
             setLocalReplyTo(replyTo);
             if (openChatRef.current?.key === sentFrom?.key) applyText(caption);
@@ -1805,8 +1801,12 @@ export const ChatArea: React.FC<{
       .map((job) => job.file);
     for (const job of initialJobs) cancelledUploadsRef.current.delete(job.id);
     if (returnedFiles.length > 0) {
+      // We keep the time shown for files added meanwhile, so the user sends what they see.
+      const othersWaiting = attachmentsByChannelRef.current[bufferKey]?.some(
+        (a) => a.kind === "file",
+      );
       attachFiles(bufferKey, returnedFiles);
-      restoreExpiryPick(bufferKey, expiry, true);
+      if (!othersWaiting) restoreExpiryPick(bufferKey, expiry);
     }
 
     // Clear the strip after a pause so the user can see the outcome first. A

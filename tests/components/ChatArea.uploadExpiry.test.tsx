@@ -220,6 +220,32 @@ describe("choosing the expiry beside the waiting files", () => {
     expect(uploadedWith(1)).toBe("1h");
   });
 
+  it("leaves the pick of newer waiting files alone when a failed upload comes back", async () => {
+    ownHost("1d", true);
+    let fail: (reason: string) => void = () => {};
+    vi.mocked(uploadToUserFilehost).mockImplementationOnce(
+      () =>
+        new Promise<string>((_, reject) => {
+          fail = reject;
+        }),
+    );
+    renderChat();
+    attach();
+    pick("7d");
+    send();
+    await waitFor(() => expect(uploadToUserFilehost).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(queryPicker()).toBeNull());
+    attach();
+    expect(picker().value).toBe("1d");
+    await act(async () => fail("host said no"));
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "Remove attachment" }),
+      ).toHaveLength(2),
+    );
+    expect(picker().value).toBe("1d");
+  });
+
   it("shows nothing new and uploads with the saved expiry when it is the same for every upload", async () => {
     ownHost("1d", false);
     renderChat();
