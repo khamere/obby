@@ -85,6 +85,7 @@ describe("mention indicators", () => {
         } as Server,
       ],
       messages: {},
+      historyWindows: {},
       mentionLog: [],
       activeBatches: {},
       processedMessageIds: new Set(),
@@ -189,6 +190,53 @@ describe("mention indicators", () => {
 
       useStore.getState().dismissMentions("s1-c1");
       expect(chan()).toMatchObject({ unreadCount: 2, mentionCount: 1 });
+    });
+
+    it("keeps counting a logged mention between a jump into older lines and the newest ones", () => {
+      const present = [
+        message("p1", "2026-10-31T10:00:00.000Z"),
+        message("p2", "2026-10-31T10:01:00.000Z"),
+      ];
+      useStore.setState({
+        mentionLog: [
+          logged("shown", "2026-10-31T09:40:00.000Z"),
+          logged("gap", "2026-10-31T09:50:00.000Z"),
+        ],
+        messages: {
+          "s1-c1": [
+            message("w1", "2026-10-31T09:20:00.000Z"),
+            {
+              ...message("shown", "2026-10-31T09:40:00.000Z"),
+              mentioned: ["me"],
+            },
+            message("w2", "2026-10-31T09:45:00.000Z"),
+          ],
+        },
+        historyWindows: {
+          "s1-c1": { until: Date.parse("2026-10-31T09:45:00.000Z"), present },
+        },
+      });
+      expect(chan()).toMatchObject({
+        unreadCount: 4,
+        mentionCount: 2,
+        isMentioned: true,
+      });
+    });
+
+    it("tells a count with a jump into older lines from a full one", () => {
+      const present = Array.from({ length: 50 }, (_, i) =>
+        message(`p${i}`, new Date(Date.UTC(2026, 9, 31, 10, i)).toISOString()),
+      );
+      useStore.setState({
+        messages: { "s1-bob": [message("w1", "2026-10-31T08:00:00.000Z")] },
+        historyWindows: {
+          "s1-bob": { until: Date.parse("2026-10-31T08:00:00.000Z"), present },
+        },
+      });
+      expect(pm()).toMatchObject({
+        unreadCount: 50,
+        hasUnreadBeyondLoaded: true,
+      });
     });
 
     it("counts the logged mention before the chat's lines arrive", () => {

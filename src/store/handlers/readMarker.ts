@@ -3,10 +3,10 @@ import ircClient from "../../lib/ircClient";
 import { closeChatNotification } from "../../lib/notifications";
 import type { Channel, Message, PrivateChat, Server } from "../../types";
 import {
+  chatMessageSpan,
   countUnread,
   getViewedSelection,
   newestMessageTime,
-  oldestChatMessageTime,
   serverTracksReadMarker,
   type UnreadCounts,
 } from "../helpers";
@@ -189,31 +189,37 @@ function sameCounts(chat: Chat, counts: UnreadCounts) {
 const chatInView = (state: AppState) =>
   state.ui.isChatAwayFromPresent ? undefined : viewedChat(state)?.key;
 
-// We hold only the newest lines of a chat after a reload, so the mentions we
-// logged before them still count, and the count says when it stops short of
-// the marker.
+// We hold only the newest lines of a chat after a reload, and a jump into
+// older history holds a window apart from them, so the mentions we logged
+// outside both still count, and the count says when it stops short of the
+// marker.
 function unreadCounts(
   state: AppState,
   serverId: string,
   chat: Chat,
   isPrivate: boolean,
   after: number,
-  messages: Message[],
+  present: Message[],
+  window: Message[] | undefined,
 ): UnreadCounts {
   const loaded = countUnread(
-    messages,
+    [...(window ?? []), ...present],
     after,
     ircClient.getNick(serverId),
     isPrivate,
   );
-  const oldest = oldestChatMessageTime(messages);
+  const oldest = chatMessageSpan(present)?.oldest;
+  const shown = window && chatMessageSpan(window);
+  const isLoaded = (time: number) =>
+    (oldest !== undefined && time >= oldest) ||
+    (!!shown && time >= shown.oldest && time <= shown.newest);
   const logged = isPrivate
     ? 0
     : state.mentionLog.filter((m) => {
         if (m.seen || m.serverId !== serverId || m.channelId !== chat.id)
           return false;
         const time = Date.parse(m.timestamp);
-        return time > after && (oldest === undefined || time < oldest);
+        return time > after && !isLoaded(time);
       }).length;
   const mentionCount = loaded.mentionCount + logged;
   return {
@@ -221,7 +227,9 @@ function unreadCounts(
     mentionCount,
     isMentioned: mentionCount > 0,
     hasUnreadBeyondLoaded:
-      chat.hasMoreHistory === true && oldest !== undefined && oldest > after,
+      (chat.hasMoreHistory === true || !!window) &&
+      oldest !== undefined &&
+      oldest > after,
   };
 }
 
@@ -260,14 +268,21 @@ function withUnreadCounts(
       )
         return chat;
       const after = key === inView ? undefined : readUpTo(chat);
-      const messages = [
-        ...(state.messages[key] ?? []),
-        ...(state.historyWindows[key]?.present ?? []),
-      ];
+      // A chat that jumped into older history shows that window and keeps its
+      // newest lines apart.
+      const historyWindow = state.historyWindows[key];
       const counts =
         after === undefined
           ? NOTHING_UNREAD
-          : unreadCounts(state, server.id, chat, isPrivate, after, messages);
+          : unreadCounts(
+              state,
+              server.id,
+              chat,
+              isPrivate,
+              after,
+              historyWindow?.present ?? state.messages[key] ?? [],
+              historyWindow && (state.messages[key] ?? []),
+            );
       return sameCounts(chat, counts) ? chat : { ...chat, ...counts };
     });
   }

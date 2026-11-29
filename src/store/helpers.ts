@@ -376,16 +376,20 @@ export function countUnread(
   };
 }
 
-// The oldest line the server sent us for a chat, where what we can count from
-// the lines we hold begins.
-export function oldestChatMessageTime(messages: Message[]): number | undefined {
-  let oldest: number | undefined;
+// The stretch of time the server's lines we hold for a chat cover, where what
+// we can count from those lines begins and ends.
+export function chatMessageSpan(
+  messages: Message[],
+): { oldest: number; newest: number } | undefined {
+  let span: { oldest: number; newest: number } | undefined;
   for (const message of messages) {
     if (message.status || !isChatMessage(message)) continue;
     const time = messageTime(message);
-    if (oldest === undefined || time < oldest) oldest = time;
+    if (!span) span = { oldest: time, newest: time };
+    else if (time < span.oldest) span.oldest = time;
+    else if (time > span.newest) span.newest = time;
   }
-  return oldest;
+  return span;
 }
 
 export function serverTracksReadMarker(
