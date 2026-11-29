@@ -883,6 +883,60 @@ describe("ChannelMessageList opening a chat never read", () => {
     expect(line?.nextElementSibling?.textContent).toContain("pm-351");
   });
 
+  it("keeps waiting past the placeholder wait while the newest page is still loading", () => {
+    vi.useFakeTimers();
+    const base = neverRead(true);
+    useStore.setState({
+      servers: [
+        {
+          ...base,
+          privateChats: [{ ...base.privateChats[0], isLoadingHistory: true }],
+        },
+      ],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+
+    act(() => vi.advanceTimersByTime(4500));
+
+    expect(list.dataset.opening).toBe("placing");
+  });
+
+  it("opens on the oldest message it holds as soon as the server refuses the older page", () => {
+    vi.useFakeTimers();
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    const chatWith = (fields: Partial<Server["privateChats"][number]>) => {
+      const base = neverRead(true);
+      return {
+        ...base,
+        privateChats: [{ ...base.privateChats[0], ...fields }],
+      };
+    };
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({
+        servers: [
+          chatWith({ isLoadingHistory: false, historyRefusedAt: Date.now() }),
+        ],
+      }),
+    );
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    expect(list.dataset.opening).toBe("open");
+    const line = list.querySelector("[data-unread-line]");
+    expect(line?.nextElementSibling?.textContent).toContain("pm-351");
+  });
+
   it("opens a long backlog on the oldest message it holds and leaves it unread", async () => {
     useStore.setState({
       servers: [neverRead(true)],

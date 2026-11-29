@@ -800,16 +800,15 @@ export const ChannelMessageList = forwardRef<
       if ((isWaitingForHistory && !isOverdue) || needsMarkerPage) return;
       const container = messagesContainerRef.current;
       if (!container) return;
-      // A chat never read starts at its first message, so we page back to it until the give-up wait ends while the backlog is short, and a longer one opens on the oldest message we hold with the rest left unread.
+      // A chat never read starts at its first message, so we page back to it until the give-up wait ends while the backlog is short, and a longer one opens on the oldest message we hold with the rest left unread; a refused or empty page or a closed connection brings nothing, so we wait only while a page is on its way.
       if (
         opening.after === Number.NEGATIVE_INFINITY &&
         serverHasMore &&
         !hasGivenUp &&
-        channelMessages.length < NEVER_READ_PAGE_BACK_ROWS
-      ) {
-        loadOlder(false);
+        channelMessages.length < NEVER_READ_PAGE_BACK_ROWS &&
+        (isFetchingMoreRef.current || isWaitingForHistory || loadOlder(false))
+      )
         return;
-      }
       // Without saved history a reconnect brings only the newest page, so we page back from the first missed message until a page brings nothing new.
       const missedAt = opening.missedAfterId
         ? channelMessages.findIndex((m) => m.id === opening.missedAfterId)
