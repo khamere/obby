@@ -120,6 +120,10 @@ function seed() {
       [`${NETWORK}-chan`]: reply(NETWORK),
       [`${KEPT}-chan`]: reply(KEPT),
     },
+    scrollPositions: {
+      [`${NETWORK}-chan`]: { scrollTop: 100, visibleCount: 50 },
+      [`${KEPT}-chan`]: null,
+    },
     whoisData: perServer({}),
     ui: {
       ...state.ui,
@@ -136,6 +140,7 @@ function expectOnlyKeptLeft() {
   expect(state.mentionLog.map((m) => m.serverId)).toEqual([KEPT]);
   expect(Object.keys(state.messages)).toEqual([`${KEPT}-chan`]);
   expect(Object.keys(state.replyTargets)).toEqual([`${KEPT}-chan`]);
+  expect(Object.keys(state.scrollPositions)).toEqual([`${KEPT}-chan`]);
   expect(Object.keys(state.whoisData)).toEqual([KEPT]);
   expect(Object.keys(state.ui.perServerSelections)).toEqual([KEPT]);
   expect(Object.keys(useChannelFolders.getState().folders)).toEqual([KEPT]);
@@ -172,6 +177,7 @@ describe("removing a server forgets what we kept for it", () => {
       mentionLog: [],
       messages: {},
       replyTargets: {},
+      scrollPositions: {},
       whoisData: {},
       ui: { ...state.ui, perServerSelections: {} },
     }));

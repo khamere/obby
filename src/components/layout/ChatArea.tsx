@@ -1,7 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { EmojiClickData } from "emoji-picker-react";
 import type * as React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   FaArrowLeft,
@@ -337,10 +344,6 @@ export const ChatArea: React.FC<{
   });
   const [inviteUserModalOpen, setInviteUserModalOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // Per-channel scroll position. null = was at bottom (restore to bottom).
-  const scrollPositionMapRef = useRef<
-    Map<string, { scrollTop: number; visibleCount: number } | null>
-  >(new Map());
   // messageTextRef is the source of truth for the input value.
   // It is updated imperatively (never from state), so no re-render occurs on each keystroke.
   const messageTextRef = useRef("");
@@ -1187,8 +1190,10 @@ export const ChatArea: React.FC<{
   }, [channelKey, command.leave]);
 
   // Save outgoing channel's scroll position on cleanup; the key is captured so
-  // the cleanup names the chat we leave.
-  useEffect(() => {
+  // the cleanup names the chat we leave. The chat area itself can unmount (the
+  // narrow and wide layouts are separate trees), and a layout cleanup runs
+  // while the lists below it still answer.
+  useLayoutEffect(() => {
     const key = channelKey;
     return () => {
       if (key) {
@@ -1196,10 +1201,12 @@ export const ChatArea: React.FC<{
         if (handle) {
           const { scrollTop, isAtBottom, visibleCount } =
             handle.getScrollState();
-          scrollPositionMapRef.current.set(
-            key,
-            isAtBottom ? null : { scrollTop, visibleCount },
-          );
+          useStore
+            .getState()
+            .saveScrollPosition(
+              key,
+              isAtBottom ? null : { scrollTop, visibleCount },
+            );
         }
       }
     };
@@ -2490,7 +2497,8 @@ export const ChatArea: React.FC<{
                 privateChatId: aPrivateChatId,
               }) => {
                 const isKeyActive = key === channelKey;
-                const savedScrollState = scrollPositionMapRef.current.get(key);
+                const savedScrollState =
+                  useStore.getState().scrollPositions[key];
                 return (
                   <div
                     key={key}

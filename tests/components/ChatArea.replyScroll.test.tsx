@@ -69,7 +69,7 @@ const BOTTOM = CONTENT_HEIGHT - LIST_HEIGHT;
 const MESSAGE_COUNT = 40;
 const ROW_HEIGHT = CONTENT_HEIGHT / MESSAGE_COUNT;
 
-describe("ChatArea scroll position when a reply is cancelled", () => {
+describe("ChatArea scroll position", () => {
   let frames: Map<number, FrameRequestCallback>;
   let nextFrame: number;
 
@@ -82,7 +82,7 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
 
   // jsdom lays nothing out, so we give the list a size and a scroll position that clamps like a browser's.
   const renderAtBottom = () => {
-    const { container } = render(
+    const { container, unmount } = render(
       <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
     );
     const list = container.querySelector(".obby-chat-area") as HTMLElement;
@@ -97,7 +97,7 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
       },
     });
     runFrames();
-    return { list, view };
+    return { list, view, unmount };
   };
 
   // Rows sit one under another from the top of the list and move with the scroll position, as a browser lays them out.
@@ -153,6 +153,7 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
       servers: [server],
       currentUser: { id: "user1", username: "testuser", isOnline: true },
       replyTargets: {},
+      scrollPositions: {},
       messages: {
         "server1-channel1": Array.from({ length: MESSAGE_COUNT }, (_, i) =>
           makeMsg(`msg-${i}`),
@@ -201,6 +202,34 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.mocked(HTMLElement.prototype.scrollIntoView).mockReset();
+  });
+
+  it("opens the chat where the reader left it when the chat area is shown again, as after a rotation", () => {
+    const first = renderAtBottom();
+    first.view.scrollTop = 1000;
+    fireEvent.scroll(first.list);
+    first.unmount();
+
+    // jsdom keeps no scroll position, so we read the one the new list is given.
+    const given = new WeakMap<Element, number>();
+    Object.defineProperty(HTMLElement.prototype, "scrollTop", {
+      configurable: true,
+      get() {
+        return given.get(this) ?? 0;
+      },
+      set(value: number) {
+        given.set(this, value);
+      },
+    });
+    try {
+      const { container } = render(
+        <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
+      );
+      const list = container.querySelector(".obby-chat-area") as HTMLElement;
+      expect(list.scrollTop).toBe(1000);
+    } finally {
+      delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
+    }
   });
 
   it("keeps the reader's place after they scrolled up during a reply started at the bottom", () => {

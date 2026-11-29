@@ -442,6 +442,7 @@ function withoutServerState(
     historyWindows: withoutServerChats(state.historyWindows, ids, keptIds),
     typingUsers: withoutServerChats(state.typingUsers, ids, keptIds),
     replyTargets: withoutServerChats(state.replyTargets, ids, keptIds),
+    scrollPositions: withoutServerChats(state.scrollPositions, ids, keptIds),
     tictactoe: {
       games: withoutServers(state.tictactoe.games, ids),
       open:
@@ -815,6 +816,11 @@ export interface AppState {
   typingUsers: Record<string, User[]>;
   // The message each chat's composer replies to, kept while the app runs.
   replyTargets: Record<string, Message>;
+  // Where the reader left each chat's list, null at the newest message, kept while the app runs.
+  scrollPositions: Record<
+    string,
+    { scrollTop: number; visibleCount: number } | null
+  >;
   typingTimers: Record<string, Record<string, NodeJS.Timeout>>;
   // null where the browser has no Notification API.
   notificationPermission: NotificationPermission | null;
@@ -1270,6 +1276,10 @@ export interface AppState {
   requestChatInputFocus: () => void;
   clearChatInputFocus: () => void;
   setReplyTarget: (chatKey: string, message: Message | null) => void;
+  saveScrollPosition: (
+    chatKey: string,
+    position: { scrollTop: number; visibleCount: number } | null,
+  ) => void;
   recordMention: (entry: MentionEntry) => void;
   // Marks the mention seen and scrolls its channel to it.
   jumpToMention: (entry: MentionEntry) => void;
@@ -1519,6 +1529,7 @@ const useStore = create<AppState>((set, get) => ({
   e2eeVerifyTarget: null,
   typingUsers: {},
   replyTargets: {},
+  scrollPositions: {},
   typingTimers: {},
   notificationPermission: globalThis.Notification?.permission ?? null,
   globalNotifications: [],
@@ -4238,6 +4249,12 @@ const useStore = create<AppState>((set, get) => ({
         replyTargets: message ? { ...others, [chatKey]: message } : others,
       };
     });
+  },
+
+  saveScrollPosition: (chatKey, position) => {
+    set((state) => ({
+      scrollPositions: { ...state.scrollPositions, [chatKey]: position },
+    }));
   },
 
   setTopicModalRequest: (serverId, channelId) => {
