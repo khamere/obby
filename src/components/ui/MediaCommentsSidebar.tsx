@@ -69,7 +69,6 @@ export function MediaCommentsSidebar({
   onImageClick,
 }: MediaCommentsSidebarProps) {
   const [commentText, setCommentText] = useState("");
-  const [cursorPosition, setCursorPosition] = useState(0);
   const [isEmojiSelectorOpen, setIsEmojiSelectorOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
@@ -244,12 +243,12 @@ export function MediaCommentsSidebar({
     setIsEmojiSelectorOpen(false);
   };
 
-  const trackCursor = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
-    setCursorPosition((e.target as HTMLTextAreaElement).selectionStart ?? 0);
-  };
-
   const handleUsernameSelect = (username: string) => {
-    const slot = mentionSlot(commentText, cursorPosition);
+    const slot = mentionSlot(
+      commentText,
+      textareaRef.current?.selectionStart ?? commentText.length,
+      textareaRef.current?.selectionEnd ?? commentText.length,
+    );
     const mention = `${slot.lead}${slot.afterAt ? "" : "@"}${username} `;
     setCommentText(
       commentText.slice(0, slot.start) + mention + commentText.slice(slot.end),
@@ -538,8 +537,6 @@ export function MediaCommentsSidebar({
                 typingNotification.notifyTyping(channelName, e.target.value);
             }}
             onKeyDown={handleKeyDown}
-            onKeyUp={trackCursor}
-            onClick={trackCursor}
             onBeforeInput={onBeforeInputGuard}
             autoCorrect={isMobileInput ? "on" : "off"}
             autoCapitalize={isMobileInput ? "sentences" : "off"}
