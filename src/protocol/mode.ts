@@ -22,6 +22,8 @@ export function registerModeHandler(
           : undefined;
         const historic = batch?.type === "chathistory";
         const timestamp = mtags?.time ? new Date(mtags.time) : new Date();
+        const ownNick = ircClient.getNick(serverId)?.toLowerCase();
+        const isOwn = ownNick === sender.toLowerCase();
         handleChannelMode(
           serverId,
           server,
@@ -31,6 +33,8 @@ export function registerModeHandler(
           modeargs,
           timestamp,
           historic,
+          isOwn,
+          ownNick,
           useStore,
         );
       }
@@ -47,6 +51,8 @@ function handleChannelMode(
   modeargs: string[],
   timestamp: Date,
   historic: boolean,
+  isOwn: boolean,
+  ownNick: string | undefined,
   useStore: typeof AppState,
 ) {
   const channel = server.channels.find((c: Channel) => c.name === channelName);
@@ -71,8 +77,19 @@ function handleChannelMode(
     updateChannelModes(serverId, channel, changes, statusModes, useStore);
   }
 
-  // Send notification message
-  sendModeNotification(serverId, channel, sender, changes, timestamp, useStore);
+  const { showEvents, showModeChanges } = useStore.getState().globalSettings;
+  if (!showEvents || !showModeChanges) return;
+  sendModeNotification(
+    serverId,
+    channel,
+    sender,
+    changes,
+    statusModes,
+    timestamp,
+    isOwn,
+    ownNick,
+    useStore,
+  );
 }
 
 interface ModeChange {
@@ -513,7 +530,10 @@ function sendModeNotification(
   channel: Channel,
   sender: string,
   changes: ModeChange[],
+  statusModes: string,
   timestamp: Date,
+  isOwn: boolean,
+  ownNick: string | undefined,
   useStore: typeof AppState,
 ) {
   // Group changes by action and reconstruct compact mode strings
@@ -546,7 +566,19 @@ function sendModeNotification(
     // reconnect is dropped by addMessage instead of shown again.
     id: `mode-${channel.id}-${timestamp.getTime()}-${sender}-${modeText}`,
     type: "mode",
-    content: t`sets mode: ${modeParts.join(" ")}`,
+    content: isOwn
+      ? t`You set mode: ${modeParts.join(" ")}`
+      : t`sets mode: ${modeParts.join(" ")}`,
+    ...(isOwn && { isOwnEvent: true }),
+    ...(changes.some(
+      (change) =>
+        statusModes.includes(change.mode) &&
+        change.arg?.toLowerCase() === ownNick,
+    ) && { involvesUs: true }),
+    modeChanges: changes.map((change) => ({
+      ...change,
+      isStatus: statusModes.includes(change.mode),
+    })),
     timestamp,
     userId: sender,
     channelId: channel.id,

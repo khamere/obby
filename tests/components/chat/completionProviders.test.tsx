@@ -1,17 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  addressNick,
   type BridgedSender,
   bridgedSenders,
+  channelProvider,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
   slashProvider,
   slashSuggestions,
   typedBotCommand,
+  typedMentionProvider,
 } from "../../../src/components/chat/completionProviders";
 import type { CompletionProvider } from "../../../src/hooks/useCompletion";
 import type { Channel, Message, Server, User } from "../../../src/types";
@@ -61,9 +65,154 @@ describe("nickProvider", () => {
     ]);
   });
 
+  it("completes a nick typed after an @ or an opening bracket", () => {
+    expect(complete(nicks, "@ali")).toBe("@alice ");
+    expect(complete(nicks, "thanks @bo")).toBe("thanks @bob ");
+    expect(complete(nicks, "(ali")).toBe("(alice ");
+    expect(complete(nicks, '"ali')).toBe('"alice ');
+    expect(nicks.match("hi @", 4)).toBeNull();
+  });
+
+  it("keeps a bracket that can start a nick", () => {
+    const bracketed = nickProvider([
+      { id: "9", username: "[bot]", isOnline: true },
+      { id: "10", username: "{x}", isOnline: true },
+    ]);
+    expect(complete(bracketed, "[b")).toBe("[bot]: ");
+    expect(complete(bracketed, "{")).toBe("{x}: ");
+  });
+
+  it("adds no second space before the text after the caret", () => {
+    expect(complete(nicks, "ali world", 3)).toBe("alice: world");
+    expect(complete(nicks, "hi bo there", 5)).toBe("hi bob there");
+  });
+
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
+  });
+});
+
+describe("typedMentionProvider", () => {
+  const mentions = typedMentionProvider(nickProvider(users));
+
+  it("opens without Tab once a character follows an @", () => {
+    expect(mentions.manual).toBe(false);
+    expect(mentions.match("hi @", 4)).toBeNull();
+    expect(mentions.match("hi @a", 5)).toEqual({
+      query: "a",
+      start: 4,
+      end: 5,
+    });
+    expect(complete(mentions, "@bo")).toBe("@bob ");
+  });
+
+  it("leaves a plain word and an @ inside a word to Tab", () => {
+    expect(mentions.match("hi al", 5)).toBeNull();
+    expect(mentions.match("mail a@b", 8)).toBeNull();
+  });
+});
+
+describe("channelProvider", () => {
+  const isChannel = (name: string) => "#&".includes(name[0]);
+  const channels = channelProvider(
+    ["#obby", "#Off-topic", "&local", "#help"],
+    isChannel,
+  );
+
+  it("completes a channel name with a space after it", () => {
+    expect(complete(channels, "join #ob")).toBe("join #obby ");
+    expect(complete(channels, "#OF")).toBe("#Off-topic ");
+    expect(complete(channels, "&")).toBe("&local ");
+    expect(complete(channels, "see #he there", 7)).toBe("see #help there");
+  });
+
+  it("lists the channels in name order and skips one typed out in full", () => {
+    expect(channels.getItems("#").map(String)).toEqual([
+      "#help",
+      "#obby",
+      "#Off-topic",
+    ]);
+    expect(channels.getItems("#obby")).toEqual([]);
+  });
+
+  it("leaves words that are no channel name to the other providers", () => {
+    expect(channels.match("hello ob", 8)).toBeNull();
+    expect(channels.match("hello ", 6)).toBeNull();
+  });
+
+  it("leaves a prefix that no channel name starts with to the nick provider", () => {
+    const anyPrefix = channelProvider(["#obby"], () => true);
+    expect(anyPrefix.match("hi ^bo", 6)).toBeNull();
+    expect(anyPrefix.match("hi #o", 5)).toEqual({
+      query: "#o",
+      start: 3,
+      end: 5,
+    });
+  });
+});
+
+describe("mentionSlot", () => {
+  it("puts the nick at the caret, apart from the word before it", () => {
+    expect(mentionSlot("hello world", 5)).toEqual({
+      start: 5,
+      end: 5,
+      lead: " ",
+      afterAt: false,
+    });
+    expect(mentionSlot("hello ", 6).lead).toBe("");
+    expect(mentionSlot("", 0).lead).toBe("");
+  });
+
+  it("covers the selection", () => {
+    expect(mentionSlot("hello world", 6, 11)).toMatchObject({
+      start: 6,
+      end: 11,
+      lead: "",
+    });
+  });
+
+  it("completes an @word typed before the caret and keeps its @", () => {
+    expect(mentionSlot("hi @al", 6)).toEqual({
+      start: 4,
+      end: 6,
+      lead: "",
+      afterAt: true,
+    });
+    expect(mentionSlot("@", 1)).toEqual({
+      start: 1,
+      end: 1,
+      lead: "",
+      afterAt: true,
+    });
+  });
+
+  it("leaves an @ inside a word alone", () => {
+    expect(mentionSlot("mail alice@example.com and ping ", 32)).toEqual({
+      start: 32,
+      end: 32,
+      lead: "",
+      afterAt: false,
+    });
+    expect(mentionSlot("mail a@b", 8)).toEqual({
+      start: 8,
+      end: 8,
+      lead: " ",
+      afterAt: false,
+    });
+  });
+});
+
+describe("addressNick", () => {
+  it("addresses at the start of a line and names mid-line", () => {
+    expect(addressNick("alice", "", "")).toBe("alice: ");
+    expect(addressNick("alice", "hi ", "")).toBe("alice ");
+  });
+
+  it("adds no space before text that starts with one", () => {
+    expect(addressNick("alice", "", " world")).toBe("alice:");
+    expect(addressNick("alice", "hi ", " there")).toBe("alice");
+    expect(addressNick("alice", "hi ", "x")).toBe("alice ");
   });
 });
 

@@ -305,6 +305,119 @@ describe("a reply to a message whose id needs escaping", () => {
   });
 });
 
+// A line only some ranks of the channel received (`@#lobby`) must not reach
+// the whole channel through a reply to it.
+describe("a reply to a line sent to a channel's ranks", () => {
+  const opsLine = {
+    id: "r1",
+    msgid: "ops1",
+    channelId: "c1",
+    serverId: "s1",
+    statusPrefix: "@",
+  } as Message;
+  const commands = (lines: string[]) =>
+    lines.map((line) =>
+      line.startsWith("@") ? line.slice(line.indexOf(" ") + 1) : line,
+    );
+
+  function reply(
+    text: string,
+    replyTo: Message | null,
+    caps: string[] = [],
+  ): string[] {
+    useStore.setState({
+      servers: [{ ...server, capabilities: caps }],
+      messages: {},
+    });
+    vi.spyOn(ircClient, "hasCapability").mockImplementation((_, cap) =>
+      caps.includes(cap),
+    );
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    const { result } = renderHook(() =>
+      useMessageSending({
+        selectedServerId: "s1",
+        ...inLobby,
+        currentUser: me,
+        selectedColor: null,
+        selectedFormatting: [],
+        localReplyTo: replyTo,
+      }),
+    );
+    result.current.sendMessage(text);
+    return lines;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it("sends a single line to the same ranks", () => {
+    expect(commands(reply("hello", opsLine))).toEqual([
+      "PRIVMSG @#lobby :hello",
+    ]);
+  });
+
+  it("sends an action to the same ranks", () => {
+    expect(commands(reply("/me waves", opsLine))).toEqual([
+      "PRIVMSG @#lobby :\u0001ACTION waves\u0001",
+    ]);
+  });
+
+  it("opens a multiline batch for the same ranks", () => {
+    const lines = reply("one\ntwo", opsLine, ["draft/multiline", "batch"]);
+    expect(lines[0]).toMatch(/ BATCH \+\S+ draft\/multiline @#lobby$/);
+  });
+
+  it("sends every line to the same ranks when the server has no batches", () => {
+    useStore.setState((state) => ({
+      globalSettings: {
+        ...state.globalSettings,
+        autoFallbackToSingleLine: false,
+      },
+    }));
+    const lines = reply("one\ntwo", opsLine);
+    useStore.setState((state) => ({
+      globalSettings: {
+        ...state.globalSettings,
+        autoFallbackToSingleLine: true,
+      },
+    }));
+    expect(commands(lines)).toEqual([
+      "PRIVMSG @#lobby :one",
+      "PRIVMSG @#lobby :two",
+    ]);
+  });
+
+  it("marks our pending copy with the ranks and resends it to them", () => {
+    vi.useFakeTimers();
+    const lines = reply("hello", opsLine, [
+      "labeled-response",
+      "echo-message",
+      "batch",
+    ]);
+    const [pending] = useStore.getState().messages["s1-c1"] ?? [];
+    expect(pending).toMatchObject({ status: "pending", statusPrefix: "@" });
+    vi.advanceTimersByTime(30_000);
+    useStore.getState().resendFailedMessage(pending.id);
+    expect(commands(lines)).toEqual([
+      "PRIVMSG @#lobby :hello",
+      "PRIVMSG @#lobby :hello",
+    ]);
+  });
+
+  it("sends to the whole channel without a reply or for a line from another chat", () => {
+    expect(commands(reply("hello", null))).toEqual(["PRIVMSG #lobby :hello"]);
+    expect(
+      commands(reply("hello", { ...opsLine, channelId: "elsewhere" })),
+    ).toEqual(["PRIVMSG #lobby :hello"]);
+  });
+});
+
 describe("a reply to a msgid with a line break", () => {
   const hostile = {
     id: "m1",

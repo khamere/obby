@@ -58,6 +58,7 @@ export function handleQuit(
     reason,
     batchTag: mtags?.batch,
     time: mtags?.time,
+    account: mtags?.account,
   });
 }
 

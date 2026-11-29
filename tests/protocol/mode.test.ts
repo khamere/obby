@@ -10,6 +10,7 @@ const mockIRCClient = {
   on: vi.fn(),
   isChannel: (_serverId: string, name?: string) =>
     !!name && "#&+!^$".includes(name[0]),
+  getNick: (_serverId: string): string | undefined => undefined,
 };
 
 describe("MODE Protocol Handler", () => {

@@ -125,6 +125,10 @@ describe("withReaction", () => {
     ["a tab", "x\ty"],
     ["a control character", "x\u0000y"],
     ["a paragraph separator", "x\u2029y"],
+    ["a right-to-left override", "\u202Eexe.gnp"],
+    ["a left-to-right isolate", "x\u2066y"],
+    ["a right-to-left mark", "x\u200Fy"],
+    ["an Arabic letter mark", "x\u061Cy"],
     ["more text than a reaction holds", "x".repeat(65)],
     ["nothing", ""],
   ])("drops a reaction with %s", (_, value) => {

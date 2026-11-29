@@ -27,7 +27,11 @@ import {
 } from "../lib/ignoreUtils";
 import { LINE_BREAK } from "../lib/irc/IRCClient";
 import ircClient from "../lib/ircClient";
-import { parseJoinCommand, replyTags } from "../lib/ircUtils";
+import {
+  parseJoinCommand,
+  replyStatusPrefix,
+  replyTags,
+} from "../lib/ircUtils";
 import {
   failWhenUnanswered,
   makeLabel,
@@ -484,6 +488,7 @@ export function useMessageSending({
   selectedFormatting,
   localReplyTo,
 }: UseMessageSendingOptions): UseMessageSendingReturn {
+  const replyRanks = replyStatusPrefix(selectedChannel, localReplyTo);
   const { globalSettings, setAway, clearAway } = useStore(
     useShallow((state) => ({
       globalSettings: state.globalSettings,
@@ -602,8 +607,9 @@ export function useMessageSending({
         if (actionMessage === null) return;
         if (!actionMessage) return refuseUsage(context, "me");
         const whisperContext = getWhisperContext(localReplyTo, currentUser);
-        const target =
-          selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
+        const target = selectedChannel
+          ? `${replyRanks}${selectedChannel.name}`
+          : (selectedPrivateChat?.username ?? "");
         const actionLines = actionMessage
           .split(/[\r\n]+/)
           .filter(Boolean)
@@ -723,6 +729,7 @@ export function useMessageSending({
       localReplyTo,
       setAway,
       clearAway,
+      replyRanks,
     ],
   );
 
@@ -920,6 +927,7 @@ export function useMessageSending({
           mentioned: [],
           pendingLabel: label,
           status: "pending",
+          ...(replyRanks && { statusPrefix: replyRanks }),
         };
         useStore.getState().addMessage(placeholder);
       }
@@ -965,6 +973,7 @@ export function useMessageSending({
       currentUser,
       selectedChannel,
       selectedPrivateChat,
+      replyRanks,
     ],
   );
 
@@ -997,8 +1006,9 @@ export function useMessageSending({
         return handleCommand(cleanedText);
 
       // Handle regular messages
-      const target =
-        selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
+      const target = selectedChannel
+        ? `${replyRanks}${selectedChannel.name}`
+        : (selectedPrivateChat?.username ?? "");
       if (!target) return;
 
       if (
@@ -1075,6 +1085,7 @@ export function useMessageSending({
       sendMultilineMessage,
       sendMultilineFallback,
       sendRegularMessage,
+      replyRanks,
     ],
   );
 

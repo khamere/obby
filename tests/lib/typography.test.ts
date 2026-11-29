@@ -59,6 +59,7 @@ describe("applyTypography", () => {
     expect(root.vars.get("--obby-font-ui")).toBe("'Roboto Mono', monospace");
     expect(root.vars.get("--obby-font-chat")).toBe("'Roboto Mono', monospace");
     expect(root.vars.get("--obby-font-size")).toBe("14px");
+    expect(root.vars.get("--obby-font-scale")).toBe("1");
     expect(root.vars.get("--obby-line-height")).toBe("1.5");
     expect(root.attrs.get("data-density")).toBe("cosy");
   });
@@ -88,6 +89,7 @@ describe("applyTypography", () => {
     const root = fakeRoot();
     applyTypography({ ...DEFAULT_TYPOGRAPHY, fontSize: 40 }, root as never);
     expect(root.vars.get("--obby-font-size")).toBe("18px");
+    expect(Number(root.vars.get("--obby-font-scale"))).toBeCloseTo(18 / 14);
     applyTypography({ ...DEFAULT_TYPOGRAPHY, fontSize: 3 }, root as never);
     expect(root.vars.get("--obby-font-size")).toBe("12px");
   });

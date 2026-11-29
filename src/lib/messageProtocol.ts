@@ -231,7 +231,19 @@ export const splitLongMessage = (
 ): string[] =>
   splitToBytes(message, maxMessageBytes(target, own), preserveBoundarySpace);
 
-const ctcpAction = (text: string): string => `\u0001ACTION ${text}\u0001`;
+const CTCP_ACTION = "\u0001ACTION";
+const ctcpAction = (text: string): string => `${CTCP_ACTION} ${text}\u0001`;
+
+/**
+ * What an action says, with the space after the verb kept, or undefined for a
+ * line that is no action. Some clients leave out the closing marker.
+ */
+export const actionText = (content: string): string | undefined => {
+  if (!content.startsWith(CTCP_ACTION)) return undefined;
+  const isClosed =
+    content.length > CTCP_ACTION.length && content.endsWith("\u0001");
+  return content.slice(CTCP_ACTION.length, isClosed ? -1 : undefined);
+};
 
 /** Splits an action into the complete CTCP ACTION messages one PRIVMSG to `target` can carry each. */
 export const splitAction = (

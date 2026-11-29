@@ -106,6 +106,11 @@ module.exports = {
           "surface-sunken": "rgb(var(--obby-surface-sunken) / <alpha-value>)",
         },
       },
+      // The font size setting scales rem, so we keep the 11 step at 44px or more
+      // and the w-11/h-11 touch targets stay tappable at the smallest size.
+      spacing: {
+        11: "max(2.75rem, 44px)",
+      },
       fontFamily: {
         sans: ["Roboto Mono", "monospace"],
         mono: ["Roboto Mono", "monospace"],

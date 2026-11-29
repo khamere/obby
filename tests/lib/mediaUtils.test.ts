@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
+import { canShowImageUrl } from "../../src/lib/imageUtils";
 import { serverFilehosts } from "../../src/lib/ircUtils";
 import {
   canShowAvatarUrl,
@@ -15,6 +16,10 @@ import {
   TRUSTED_EMBED_DOMAINS,
   withoutAllowedSites,
 } from "../../src/lib/mediaUtils";
+import {
+  resetUserFilehostForTests,
+  setUserFilehost,
+} from "../../src/lib/userFilehost";
 import type { Message } from "../../src/types/index";
 
 function makeMessage(content: string): Message {
@@ -528,6 +533,7 @@ describe("mediaLevelToSettings", () => {
       showSafeMedia: true,
       showTrustedSourcesMedia: false,
       showExternalContent: false,
+      ownUploadHost: true,
     });
   });
 
@@ -536,6 +542,7 @@ describe("mediaLevelToSettings", () => {
       showSafeMedia: true,
       showTrustedSourcesMedia: true,
       showExternalContent: false,
+      ownUploadHost: true,
     });
   });
 
@@ -762,9 +769,11 @@ describe("mediaLevelToSettings with allowed sites", () => {
   });
 
   test("withoutAllowedSites drops the list and keeps the level", () => {
-    expect(withoutAllowedSites(mediaLevelToSettings(2, hosts))).toEqual(
-      mediaLevelToSettings(2),
-    );
+    expect(withoutAllowedSites(mediaLevelToSettings(2, hosts))).toEqual({
+      showSafeMedia: true,
+      showTrustedSourcesMedia: true,
+      showExternalContent: false,
+    });
   });
 });
 
@@ -929,4 +938,57 @@ describe("canShowAvatarUrl ignores allowed sites", () => {
       ).toBe(false);
     },
   );
+});
+
+describe("canShowMedia — the user's own upload host", () => {
+  const OWN = "https://img.mine.example";
+
+  afterEach(() => {
+    setUserFilehost({ url: "", token: "", expiry: "" });
+    resetUserFilehostForTests();
+  });
+
+  test("its files show at Safe and Trusted Sources, and stay off at Off", () => {
+    setUserFilehost({ url: `${OWN}/zipline/`, token: "t", expiry: "" });
+    const url = `${OWN}/u/abc.png`;
+    expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(true);
+    expect(canShowMedia(url, mediaLevelToSettings(2))).toBe(true);
+    expect(canShowMedia(url, mediaLevelToSettings(0))).toBe(false);
+  });
+
+  test("its links get the guarded probe of an allowed site", () => {
+    setUserFilehost({ url: OWN, token: "t", expiry: "" });
+    const url = `${OWN}/go/abc`;
+    expect(isAllowedSiteOnly(url, mediaLevelToSettings(1))).toBe(true);
+    expect(isAllowedSiteOnly(url, mediaLevelToSettings(2))).toBe(true);
+    expect(isAllowedSiteOnly(url, mediaLevelToSettings(3))).toBe(false);
+    expect(
+      isAllowedSiteOnly(url, mediaLevelToSettings(1), "https://files.example"),
+    ).toBe(true);
+  });
+
+  test("it unlocks nothing that allowed sites cannot", () => {
+    setUserFilehost({ url: OWN, token: "t", expiry: "" });
+    const url = `${OWN}/u/abc.png`;
+    expect(
+      canShowMedia(url, withoutAllowedSites(mediaLevelToSettings(1))),
+    ).toBe(false);
+    expect(canShowImageUrl(url, 1)).toBe(false);
+  });
+
+  test("another origin stays refused at Safe", () => {
+    setUserFilehost({ url: OWN, token: "t", expiry: "" });
+    for (const url of [
+      "https://other.example/u/abc.png",
+      "http://img.mine.example/u/abc.png",
+      "https://img.mine.example:8443/u/abc.png",
+    ])
+      expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(false);
+  });
+
+  test("with no host set, nothing more shows", () => {
+    expect(canShowMedia(`${OWN}/u/abc.png`, mediaLevelToSettings(1))).toBe(
+      false,
+    );
+  });
 });
