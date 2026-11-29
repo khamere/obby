@@ -163,35 +163,61 @@ describe("a refused send", () => {
       vi.useRealTimers();
     });
 
+    const sendIs = (run: number) =>
+      vi.spyOn(ircClient, "sendRun").mockReturnValue(run);
+
     it("is said once while the rest of the send waits", () => {
       vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       refuse();
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error"]);
     });
 
+    it("is said once when every line of the send has left before the refusals come", () => {
+      const sockets = (
+        ircClient as unknown as { sockets: Map<string, unknown> }
+      ).sockets;
+      sockets.set("s1", {
+        readyState: WebSocket.OPEN,
+        send: () => {},
+        close: () => {},
+      });
+      try {
+        for (const line of ["one", "two", "three"])
+          ircClient.sendRaw("s1", `PRIVMSG #Chan :${line}`);
+        refuse();
+        refuse();
+        refuse();
+        expect(lines().map((m) => m.type)).toEqual(["error"]);
+      } finally {
+        sockets.delete("s1");
+      }
+    });
+
     it("is said again for a later send that the server refuses with the same words", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       refuse();
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(false);
       vi.advanceTimersByTime(3_600_000);
+      sendIs(2);
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
     });
 
-    it("is said again for a later send while only lines for other chats wait", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockImplementation(
-        (_serverId, receiver) => receiver !== "#chan",
-      );
+    it("is said again for a later send while lines of the first still wait", () => {
+      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
+      sendIs(2);
       refuse();
       expect(lines().map((m) => m.type)).toEqual(["error", "error"]);
     });
 
     it("is said once while a typed line waits below it", () => {
       vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       useStore.getState().addMessage(pending("typed", "l1"));
       refuse();
@@ -202,7 +228,7 @@ describe("a refused send", () => {
     });
 
     it("is said again after another line came in between", () => {
-      vi.spyOn(ircClient, "hasWaitingLines").mockReturnValue(true);
+      sendIs(1);
       refuse();
       vi.advanceTimersByTime(2000);
       useStore.getState().addMessage(said("someone else spoke"));

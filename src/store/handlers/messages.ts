@@ -219,6 +219,7 @@ function notDeliveredRow(
 }
 
 export function registerMessageHandlers(store: StoreApi<AppState>): void {
+  const refusedRuns = new Map<string, number>();
   // A refused send: the pending line it belongs to turns failed with the
   // server's reason under it; without a pending line (no labeled-response)
   // the reason is posted into the chat on its own, as long as we did just
@@ -251,17 +252,21 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.takeRecentSend(serverId, target)) return;
     const content = t`Not delivered: ${reason}`;
     // A server refuses every line of a long send with the same words, and one
-    // row says it while more lines wait for that chat. A later send gets a row
-    // of its own. Pending lines sort below every row, so we look above them.
-    const last = [...(actions.messages[`${serverId}-${bufferId}`] ?? [])]
+    // row says it for that send. A later send gets a row of its own. Pending
+    // lines sort below every row, so we look above them.
+    const key = `${serverId}-${bufferId}`;
+    const run = ircClient.sendRun(serverId, target);
+    const last = [...(actions.messages[key] ?? [])]
       .reverse()
       .find((m) => m.status !== "pending");
     if (
-      ircClient.hasWaitingLines(serverId, target) &&
+      run !== undefined &&
+      refusedRuns.get(key) === run &&
       last?.type === "error" &&
       last.content === content
     )
       return;
+    if (run !== undefined) refusedRuns.set(key, run);
     actions.addMessage(notDeliveredRow(serverId, bufferId, content));
   });
 

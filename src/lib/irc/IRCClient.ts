@@ -1479,6 +1479,23 @@ export class IRCClient implements IRCClientContext {
   private static readonly RECENT_SEND_MS = 10_000;
   private static readonly OVERLONG_ANSWER_MS = 30_000;
 
+  // The lines handed over in one go to one target are one send, so a refusal repeated for each of them can be told apart from a later send.
+  private sendRuns = new Map<string, number>();
+  private openSendRuns = new Set<string>();
+  private lastSendRun = 0;
+
+  private noteSendRun(serverId: string, target: string): void {
+    const key = `${serverId}\n${target.toLowerCase()}`;
+    if (this.openSendRuns.has(key)) return;
+    this.openSendRuns.add(key);
+    this.sendRuns.set(key, ++this.lastSendRun);
+    queueMicrotask(() => this.openSendRuns.delete(key));
+  }
+
+  sendRun(serverId: string, target: string): number | undefined {
+    return this.sendRuns.get(`${serverId}\n${target.toLowerCase()}`);
+  }
+
   takeRecentSend(serverId: string, target: string): boolean {
     const byTarget = this.recentSends.get(serverId);
     const key = target.toLowerCase();
@@ -1529,6 +1546,8 @@ export class IRCClient implements IRCClientContext {
         this.triggerEvent("linesNotSent", { serverId, lines: [command] });
       return;
     }
+    const privmsgTarget = /^(?:@\S+ )?PRIVMSG (\S+) /i.exec(command)?.[1];
+    if (privmsgTarget) this.noteSendRun(serverId, privmsgTarget);
     const kind = sendLaneKind(command);
     const waiting = this.sendLanes.get(socket)?.waiting;
     if (kind === "batch" && waiting?.length) {
