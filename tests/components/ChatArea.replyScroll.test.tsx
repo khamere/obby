@@ -225,6 +225,19 @@ describe("ChatArea scroll position when a reply is cancelled", () => {
     expect(view.scrollTop).toBe(200);
   });
 
+  it("keeps heading for an older message when the reply is cancelled in the first frames of the jump", () => {
+    const { list, view } = renderAtBottom();
+    startReplyToNewest();
+
+    act(() => useStore.getState().revealMessage("msg-2"));
+    // The smooth scroll toward the row has only just left the bottom.
+    view.scrollTop = BOTTOM - 10;
+    fireEvent.scroll(list);
+    cancelReply();
+
+    expect(view.scrollTop).toBe(BOTTOM - 10);
+  });
+
   it("stays on the newest message when a reply is cancelled at the bottom", () => {
     const { list, view } = renderAtBottom();
     startReplyToNewest();

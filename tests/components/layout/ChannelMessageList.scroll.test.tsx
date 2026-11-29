@@ -236,6 +236,156 @@ describe("private chat history pagination", () => {
   });
 });
 
+describe("an older page at the message cap", () => {
+  const ROW = 20;
+  const restore: (() => void)[] = [];
+
+  afterEach(() => {
+    for (const undo of restore.splice(0)) undo();
+  });
+
+  // Rows sit one under another from the top of the list and move with its scroll position, as a browser lays them out.
+  const layOutRows = (list: HTMLElement) => {
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (this === list) return new DOMRect(0, 0, 800, 300);
+      if (!this.hasAttribute("data-message-id")) return original.call(this);
+      const rows = [...list.querySelectorAll("[data-message-id]")];
+      return new DOMRect(
+        0,
+        rows.indexOf(this) * ROW - list.scrollTop,
+        800,
+        ROW,
+      );
+    };
+    restore.push(() => {
+      HTMLElement.prototype.getBoundingClientRect = original;
+    });
+  };
+
+  it.each([
+    ["as many rows below as it adds above", 2],
+    ["fewer rows below than it adds above", 3],
+  ])("keeps the row being read in place when the page drops %s", (_, added) => {
+    const rows = Array.from({ length: 60 }, (_, i) => makeMsg(`m-${i}`));
+    useStore.setState({ messages: { [defaultProps.channelKey]: rows } });
+    const { container } = render(
+      <ChannelMessageList
+        {...defaultProps}
+        initialScrollState={{ scrollTop: 400, visibleCount: 100 }}
+      />,
+    );
+    const list = container.querySelector(".obby-chat-area") as HTMLElement;
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: 300,
+    });
+    Object.defineProperty(list, "scrollHeight", {
+      configurable: true,
+      get: () => list.querySelectorAll("[data-message-id]").length * ROW,
+    });
+    layOutRows(list);
+    // Seed the measured height, then read from the middle of the list.
+    act(() =>
+      useStore.setState({
+        messages: { [defaultProps.channelKey]: [...rows] },
+      }),
+    );
+    list.scrollTop = 400;
+    fireEvent.scroll(list);
+    expect(list.querySelector('[data-message-id="m-20"]')).not.toBeNull();
+
+    act(() =>
+      useStore.setState({
+        messages: {
+          [defaultProps.channelKey]: [
+            ...Array.from({ length: added }, (_, i) => makeMsg(`older-${i}`)),
+            ...rows.slice(0, -2),
+          ],
+        },
+      }),
+    );
+
+    expect(list.scrollTop).toBe(400 + added * ROW);
+  });
+
+  it.each([
+    ["drops as many rows below", 2, 2],
+    ["drops fewer rows below", 3, 2],
+    ["drops no rows", 3, 0],
+  ])(
+    "keeps a jump on its row when an older page landing during the scroll toward it %s",
+    (_, added, dropped) => {
+      const rows = Array.from({ length: 60 }, (_, i) => makeMsg(`m-${i}`));
+      useStore.setState({ messages: { [defaultProps.channelKey]: rows } });
+      const { container } = render(
+        <ChannelMessageList
+          {...defaultProps}
+          initialScrollState={{ scrollTop: 800, visibleCount: 100 }}
+        />,
+      );
+      const list = container.querySelector(".obby-chat-area") as HTMLElement;
+      Object.defineProperty(list, "clientHeight", {
+        configurable: true,
+        value: 300,
+      });
+      Object.defineProperty(list, "scrollHeight", {
+        configurable: true,
+        get: () => list.querySelectorAll("[data-message-id]").length * ROW,
+      });
+      layOutRows(list);
+      const offset = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        "offsetTop",
+      );
+      // The jump measures where its row sits from the row's offset in the list.
+      Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+        configurable: true,
+        get(this: HTMLElement) {
+          if (!this.hasAttribute("data-message-id")) return 0;
+          return (
+            [...list.querySelectorAll("[data-message-id]")].indexOf(this) * ROW
+          );
+        },
+      });
+      restore.push(() => {
+        if (offset)
+          Object.defineProperty(HTMLElement.prototype, "offsetTop", offset);
+      });
+      // A smooth scroll moves the list over the next frames, an instant one at once.
+      list.scrollTo = ((options: ScrollToOptions) => {
+        if (options.behavior !== "smooth") list.scrollTop = options.top ?? 0;
+      }) as typeof list.scrollTo;
+      act(() =>
+        useStore.setState({
+          messages: { [defaultProps.channelKey]: [...rows] },
+        }),
+      );
+      list.scrollTop = 800;
+      fireEvent.scroll(list);
+
+      act(() => useStore.getState().revealMessage("m-10"));
+      // The smooth scroll toward the row is still on its way.
+      list.scrollTop = 500;
+      fireEvent.scroll(list);
+
+      act(() =>
+        useStore.setState({
+          messages: {
+            [defaultProps.channelKey]: [
+              ...Array.from({ length: added }, (_, i) => makeMsg(`older-${i}`)),
+              ...rows.slice(0, rows.length - dropped),
+            ],
+          },
+        }),
+      );
+
+      // The row, below the rows added above it, is centred in the 300px list (jsdom gives it no height).
+      expect(list.scrollTop).toBe((10 + added) * ROW - 150);
+    },
+  );
+});
+
 describe("an older page the server refuses", () => {
   const RETRY_WAIT_MS = 5_000;
   const requests = () =>
@@ -556,6 +706,27 @@ describe("ChannelMessageList scroll state", () => {
     expect(state?.visibleCount).toBe(60);
   });
 
+  it("keeps the saved number of rows when a list is mounted again on a saved position", () => {
+    useStore.setState({
+      messages: {
+        [defaultProps.channelKey]: Array.from({ length: 300 }, (_, i) =>
+          makeMsg(`m-${i}`),
+        ),
+      },
+    });
+    const ref = createRef<ChannelMessageListHandle>();
+    const { container } = render(
+      <ChannelMessageList
+        {...defaultProps}
+        ref={ref}
+        initialScrollState={{ scrollTop: 900, visibleCount: 250 }}
+      />,
+    );
+
+    expect(ref.current?.getScrollState().visibleCount).toBe(250);
+    expect(container.querySelectorAll("[data-message-id]")).toHaveLength(250);
+  });
+
   it("marks at-bottom when initialScrollState is null (user was at bottom when they left)", () => {
     const ref = createRef<ChannelMessageListHandle>();
     render(
@@ -668,7 +839,10 @@ describe("a list a page covered while the chat came to offer older history", () 
       for (const { callback, target } of observed)
         if (target === area) act(() => callback([], {} as ResizeObserver));
     };
-    return { area, offerOlderHistory, uncover };
+    const resize = (to: number) => {
+      height = to;
+    };
+    return { area, offerOlderHistory, uncover, resize };
   };
 
   const connect = (isConnected: boolean) =>
@@ -727,6 +901,29 @@ describe("a list a page covered while the chat came to offer older history", () 
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("asks nothing when the composer grows at the bottom and a scroll event lands before the list is pinned again", () => {
+    const { area, offerOlderHistory, uncover, resize } = renderCoveredList(
+      1000,
+      400,
+    );
+    offerOlderHistory();
+    uncover();
+    fireEvent.scroll(area);
+    expect(area.scrollTop).toBe(400);
+
+    // The composer takes 100px from the list, and the event for our last pin arrives before the observers run.
+    resize(500);
+    fireEvent.scroll(area);
+    for (const { callback, target } of observed)
+      if (target === area) act(() => callback([], {} as ResizeObserver));
+
+    expect(area.scrollTop).toBe(500);
+    expect(requests()).toBe(0);
+    area.scrollTop = 100;
+    fireEvent.scroll(area);
+    expect(requests()).toBe(1);
   });
 
   it("asks for the older page once the list is shown again with its top in view", () => {

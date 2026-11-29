@@ -299,7 +299,10 @@ export const ChannelMessageList = forwardRef<
     const { isScrolledUp, wasAtBottomRef, scrollToBottom } = useScrollToBottom(
       messagesContainerRef,
       messagesEndRef,
-      { channelId: `${channelId || privateChatId}-${isMemberListVisible}` },
+      {
+        channelId: `${channelId || privateChatId}-${isMemberListVisible}`,
+        isInitiallyScrolledUp: !!initialScrollState,
+      },
     );
 
     // Snapshot of the last known scroll position captured while the container was visible.
@@ -352,7 +355,8 @@ export const ChannelMessageList = forwardRef<
       },
       getScrollState: () => ({
         scrollTop: lastScrollTopRef.current,
-        isAtBottom: wasAtBottomRef.current,
+        // A jump scrolls from the bottom toward its row, so the list is not at the bottom while it holds one.
+        isAtBottom: wasAtBottomRef.current && !isHoldingRef.current,
         visibleCount: visibleMessageCountRef.current,
       }),
     }));
@@ -1087,10 +1091,12 @@ export const ChannelMessageList = forwardRef<
       const newLength = channelMessages.length;
       const newFirstId = channelMessages[0]?.id ?? null;
       const delta = newLength - prevFilteredLengthRef.current;
+      // A page at the message cap drops as many rows at the bottom as it adds at the top, so we also tell a prepend by the old first row moving down.
       if (
         prevFilteredLengthRef.current > 0 &&
-        delta > 0 &&
-        newFirstId !== prevFirstMsgIdRef.current
+        newFirstId !== prevFirstMsgIdRef.current &&
+        (delta > 0 ||
+          channelMessages.some((m) => m.id === prevFirstMsgIdRef.current))
       )
         pendingPrependRef.current = true;
 
@@ -1123,15 +1129,17 @@ export const ChannelMessageList = forwardRef<
       const wasAboveBottom =
         container.scrollTop + container.clientHeight <
         prevHeight - SCROLL_TOLERANCE;
-      if (
-        wasAboveBottom &&
-        prevHeight > 0 &&
-        newHeight > prevHeight &&
-        wasPrepend
-      ) {
-        const delta = newHeight - prevHeight;
-        container.scrollTop += delta;
-        resizeObserverPrevSHRef.current = newHeight;
+      // The jump has already put the row it holds back in place in this commit,
+      // and the row last at the top of the view may be one its scroll was passing.
+      if (wasPrepend && isHoldingShownRow()) pendingPrependRef.current = false;
+      else if (wasAboveBottom && prevHeight > 0 && wasPrepend) {
+        const grew = newHeight > prevHeight;
+        if (grew) container.scrollTop += newHeight - prevHeight;
+        // Rows can also leave the bottom in the same commit, so we then put
+        // the row the reader was looking at back in place.
+        const isAnchored = keepViewAnchor(container);
+        if (isAnchored) pendingPrependRef.current = false;
+        if (grew || isAnchored) resizeObserverPrevSHRef.current = newHeight;
       }
 
       if (keepAnchoredRow()) resizeObserverPrevSHRef.current = newHeight;
@@ -1336,7 +1344,16 @@ export const ChannelMessageList = forwardRef<
     useEffect(() => {
       const container = messagesContainerRef.current;
       if (!container) return;
-      const onScroll = () => loadNearEdgesRef.current(true);
+      let height = container.clientHeight;
+      const onScroll = (event: Event) => {
+        const hasShrunk = container.clientHeight < height;
+        height = container.clientHeight;
+        // A scroll event can land after the list shrank and before its resize
+        // observer pins it to the bottom again, so we leave that event to the
+        // observer, which looks for an edge in view once it has moved.
+        if (hasShrunk && event.type === "scroll") return;
+        loadNearEdgesRef.current(true);
+      };
       container.addEventListener("scroll", onScroll, { passive: true });
       // A chat shorter than the list cannot scroll, so the wheel stands in.
       container.addEventListener("wheel", onScroll, { passive: true });
