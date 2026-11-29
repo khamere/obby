@@ -20,6 +20,7 @@ import {
 } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useNickColor } from "../../lib/nickColor";
+import { useUserFilehost } from "../../lib/userFilehost";
 import useStore from "../../store";
 import type { User } from "../../types";
 import ModerationModal, { type ModerationAction } from "../ui/ModerationModal";
@@ -118,6 +119,9 @@ const UserItem = memo<{
   const mediaSettings = mediaLevelToSettings(
     useStore((state) => state.globalSettings.mediaVisibilityLevel),
   );
+  // canShowAvatarUrl also trusts the user's own upload host, so re-render
+  // when it changes.
+  useUserFilehost();
 
   // Display metadata like website or status
   const website = user.metadata?.url?.value || user.metadata?.website?.value;

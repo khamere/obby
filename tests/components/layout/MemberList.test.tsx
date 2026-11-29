@@ -2,6 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemberList } from "../../../src/components/layout/MemberList";
 import * as ircUtils from "../../../src/lib/ircUtils";
+import {
+  resetUserFilehostForTests,
+  setUserFilehost,
+} from "../../../src/lib/userFilehost";
 import useStore from "../../../src/store";
 import type { Channel, Server, User } from "../../../src/types";
 
@@ -90,6 +94,8 @@ describe("MemberList", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
+    resetUserFilehostForTests();
   });
 
   it("lists the open channel's members, ops first, then by nick", () => {
@@ -171,5 +177,40 @@ describe("MemberList", () => {
     });
 
     expect(rowRenders()).toBe(0);
+  });
+
+  it("hides an avatar once the own upload host that trusted it is removed", () => {
+    setUserFilehost({ url: "https://own.example.test", token: "", expiry: "" });
+    updateServer((s) => ({
+      ...s,
+      channels: s.channels.map((c) =>
+        c.id === "chan-big"
+          ? {
+              ...c,
+              users: c.users.map((u) =>
+                u.username === "bob"
+                  ? {
+                      ...u,
+                      metadata: {
+                        avatar: {
+                          value: "https://own.example.test/bob.png",
+                          visibility: "*",
+                        },
+                      },
+                    }
+                  : u,
+              ),
+            }
+          : c,
+      ),
+    }));
+    const { container } = render(<MemberList />);
+    const avatar = () =>
+      container.querySelector('img[src="https://own.example.test/bob.png"]');
+    expect(avatar()).not.toBeNull();
+
+    act(() => setUserFilehost({ url: "", token: "", expiry: "" }));
+
+    expect(avatar()).toBeNull();
   });
 });
