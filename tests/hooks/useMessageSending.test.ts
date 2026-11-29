@@ -351,8 +351,13 @@ describe("a command with a line break", () => {
     sendRaw.mock.calls.map(([, line]: string[]) => line);
 
   beforeEach(() => {
+    vi.useFakeTimers();
     useStore.setState({ servers: [server], messages: {} });
     vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("sends /whisper as one PRIVMSG per line", () => {
@@ -955,6 +960,7 @@ describe("a command whose text is longer in bytes than one message carries", () 
   }
 
   beforeEach(() => {
+    vi.useFakeTimers();
     vi.restoreAllMocks();
     useStore.setState({
       servers: [{ ...server, privateChats: [friend] }],
@@ -963,6 +969,7 @@ describe("a command whose text is longer in bytes than one message carries", () 
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     useStore.setState({ servers: [server], messages: {} });
   });
@@ -1133,7 +1140,12 @@ describe("a long message with a colour and a style", () => {
     return lines;
   }
 
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     useStore.setState({ servers: [server], messages: {} });
   });

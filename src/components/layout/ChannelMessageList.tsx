@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useMessageJump } from "../../hooks/useMessageJump";
 import {
   isScrolledToBottom,
@@ -19,7 +20,10 @@ import {
   useScrollToBottom,
 } from "../../hooks/useScrollToBottom";
 import { buildMarkdownFromSelection } from "../../lib/chatMarkdownCopy";
-import { groupConsecutiveEvents } from "../../lib/eventGrouping";
+import {
+  type EventGroup,
+  groupConsecutiveEvents,
+} from "../../lib/eventGrouping";
 import { followTarget, isPastUnreadLine } from "../../lib/followTarget";
 import { findMessageRow } from "../../lib/highlightRow";
 import { withoutRepeatedGapMarkers } from "../../lib/history/historyLines";
@@ -43,7 +47,10 @@ import {
 } from "../../store/helpers";
 import { markMentionsSeen, unseenMentions } from "../../store/mentionLog";
 import type { Message as MessageType } from "../../types";
-import { CollapsedEventMessage } from "../message/CollapsedEventMessage";
+import {
+  CollapsedEventMessage,
+  EventFloodRow,
+} from "../message/CollapsedEventMessage";
 import { MessageItem } from "../message/MessageItem";
 import { MentionJumpBar } from "../ui/MentionJumpBar";
 import { ScrollToBottomButton } from "../ui/ScrollToBottomButton";
@@ -483,10 +490,76 @@ export const ChannelMessageList = forwardRef<
         droppedRowsAnchorRef.current = { id: firstId, top };
     }
 
-    const eventGroups = useMemo(
-      () => groupConsecutiveEvents(displayedMessages),
-      [displayedMessages],
+    // Our own rows and those of the people we talk to in private never fold into a flood.
+    const ownNick = ircClient.getNick(serverId);
+    const privateChats = servers.find((s) => s.id === serverId)?.privateChats;
+    const keptNicks = useMemo(
+      () =>
+        new Set(
+          [ownNick, ...(privateChats ?? []).map((pc) => pc.username)]
+            .filter((n): n is string => !!n)
+            .map((n) => n.toLowerCase()),
+        ),
+      [ownNick, privateChats],
     );
+    // A flood counts the rows above the window too, so its numbers do not
+    // depend on how many rows are mounted. Private chats never fold floods.
+    const eventGroups = useMemo(
+      () =>
+        groupConsecutiveEvents(
+          displayedMessages,
+          channelId
+            ? {
+                earlier: channelMessages.slice(
+                  0,
+                  Math.max(0, channelMessages.length - visibleMessageCount),
+                ),
+                keptNicks,
+              }
+            : undefined,
+        ),
+      [
+        displayedMessages,
+        channelId,
+        channelMessages,
+        visibleMessageCount,
+        keptNicks,
+      ],
+    );
+    // The floods the reader expanded, by the id of one of their rows; view state only.
+    const [expandedFloodIds, setExpandedFloodIds] = useState<
+      ReadonlySet<string>
+    >(() => new Set());
+    const isFloodExpanded = (group: EventGroup) =>
+      group.messages.some((m) => expandedFloodIds.has(m.id));
+    // The clicked row stays where it is on screen, as after a jump.
+    const toggleFlood = (group: EventGroup, row: HTMLButtonElement) => {
+      holdRow(row, { keepsOffset: true });
+      const isExpanded = isFloodExpanded(group);
+      const container = messagesContainerRef.current;
+      const floodRows = () =>
+        container ? [...container.querySelectorAll("[data-event-flood]")] : [];
+      const index = floodRows().indexOf(row);
+      const hadFocus = document.activeElement === row;
+      flushSync(() =>
+        setExpandedFloodIds((prev) => {
+          const next = new Set(prev);
+          if (isExpanded) for (const m of group.messages) next.delete(m.id);
+          else next.add(group.messages[group.messages.length - 1].id);
+          return next;
+        }),
+      );
+      // The row's key changes with its state, so we hold and focus the new button.
+      const replacement = floodRows()[index];
+      if (!row.isConnected && replacement instanceof HTMLButtonElement) {
+        holdRow(replacement, { keepsOffset: true });
+        if (hadFocus) replacement.focus({ preventScroll: true });
+      }
+      if (container && isScrolledToBottom(container)) {
+        releaseJump();
+        wasAtBottomRef.current = true;
+      }
+    };
 
     const isLoadingHistory =
       (channel?.isLoadingHistory ?? privateChat?.isLoadingHistory) === true;
@@ -1346,6 +1419,62 @@ export const ChannelMessageList = forwardRef<
       };
     }, [isActive, channelId, channelKey, displayedMessages, mentionLog]);
 
+    const renderRow = (message: MessageType) => {
+      const originalIndex = channelMessages.findIndex(
+        (m) => m.id === message.id,
+      );
+      const previousMessage = channelMessages[originalIndex - 1];
+      const showHeader = shouldShowMessageHeader(previousMessage, message);
+      return (
+        <Fragment key={message.id}>
+          {message.id === firstUnreadId && (
+            // We draw the line with no height of its own, so the messages stay put when it comes and goes.
+            // A row with a header has a 16px gap above it, and the line sits in the middle of it.
+            // Above the first row there is nothing to overlap, so there it takes its own height.
+            <div
+              data-unread-line
+              className={`relative z-[5] pointer-events-none ${originalIndex === 0 ? "h-5" : "h-0"}`}
+            >
+              <div
+                className={`absolute inset-x-4 -translate-y-1/2 flex items-center gap-2 text-xs font-semibold text-discord-red ${originalIndex === 0 ? "top-1/2" : showHeader ? "top-2" : "top-0"}`}
+              >
+                <span className="hairline flex-1 bg-discord-red/70" />
+                <span className="px-1.5 h-4 leading-4 text-[10px] rounded-sm bg-discord-red text-white">
+                  <Trans>New</Trans>
+                </span>
+              </div>
+            </div>
+          )}
+          <MessageItem
+            message={message}
+            showDate={
+              originalIndex === 0 ||
+              new Date(message.timestamp).toDateString() !==
+                new Date(
+                  channelMessages[originalIndex - 1]?.timestamp,
+                ).toDateString()
+            }
+            showHeader={showHeader}
+            setReplyTo={onReply}
+            isHighlighted={message.id === highlightedMessageId}
+            isSearchHit={message.id === searchHitMessageId}
+            onUsernameContextMenu={onUsernameContextMenu}
+            onIrcLinkClick={onIrcLinkClick}
+            onReactClick={onReactClick}
+            joinChannel={joinChannel}
+            onReactionUnreact={onReactionUnreact}
+            onOpenReactionModal={onOpenReactionModal}
+            onDirectReaction={onDirectReaction}
+            serverId={serverId}
+            channelId={channelId || undefined}
+            privateChatId={privateChatId || undefined}
+            onRedactMessage={onRedactMessage}
+            onOpenProfile={onOpenProfile}
+          />
+        </Fragment>
+      );
+    };
+
     return (
       <>
         {channelId && isActive && <MentionJumpBar channelKey={channelKey} />}
@@ -1385,6 +1514,25 @@ export const ChannelMessageList = forwardRef<
                 <MessageSkeletons isFilling isIdle={isOlderPageRefused} />
               )}
               {eventGroups.map((group) => {
+                if (group.type === "eventFlood") {
+                  const isExpanded = isFloodExpanded(group);
+                  // An expanded flood is keyed by the row that keeps it expanded,
+                  // which stays in it as the flood grows at either end, so an
+                  // older page leaves its button, focus and hold in place.
+                  const anchorId = isExpanded
+                    ? group.messages.find((m) => expandedFloodIds.has(m.id))?.id
+                    : undefined;
+                  return (
+                    <Fragment key={`flood-${anchorId ?? group.floodId}`}>
+                      <EventFloodRow
+                        group={group}
+                        isExpanded={isExpanded}
+                        onToggle={(row) => toggleFlood(group, row)}
+                      />
+                      {isExpanded && group.messages.map(renderRow)}
+                    </Fragment>
+                  );
+                }
                 if (group.type === "eventGroup") {
                   const firstId = group.messages[0]?.id || "";
                   const lastId =
@@ -1399,63 +1547,7 @@ export const ChannelMessageList = forwardRef<
                     />
                   );
                 }
-                const message = group.messages[0];
-                const originalIndex = channelMessages.findIndex(
-                  (m) => m.id === message.id,
-                );
-                const previousMessage = channelMessages[originalIndex - 1];
-                const showHeader = shouldShowMessageHeader(
-                  previousMessage,
-                  message,
-                );
-                return (
-                  <Fragment key={message.id}>
-                    {message.id === firstUnreadId && (
-                      // We draw the line with no height of its own, so the messages stay put when it comes and goes.
-                      // A row with a header has a 16px gap above it, and the line sits in the middle of it.
-                      // Above the first row there is nothing to overlap, so there it takes its own height.
-                      <div
-                        data-unread-line
-                        className={`relative z-[5] pointer-events-none ${originalIndex === 0 ? "h-5" : "h-0"}`}
-                      >
-                        <div
-                          className={`absolute inset-x-4 -translate-y-1/2 flex items-center gap-2 text-xs font-semibold text-discord-red ${originalIndex === 0 ? "top-1/2" : showHeader ? "top-2" : "top-0"}`}
-                        >
-                          <span className="hairline flex-1 bg-discord-red/70" />
-                          <span className="px-1.5 h-4 leading-4 text-[10px] rounded-sm bg-discord-red text-white">
-                            <Trans>New</Trans>
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                    <MessageItem
-                      message={message}
-                      showDate={
-                        originalIndex === 0 ||
-                        new Date(message.timestamp).toDateString() !==
-                          new Date(
-                            channelMessages[originalIndex - 1]?.timestamp,
-                          ).toDateString()
-                      }
-                      showHeader={showHeader}
-                      setReplyTo={onReply}
-                      isHighlighted={message.id === highlightedMessageId}
-                      isSearchHit={message.id === searchHitMessageId}
-                      onUsernameContextMenu={onUsernameContextMenu}
-                      onIrcLinkClick={onIrcLinkClick}
-                      onReactClick={onReactClick}
-                      joinChannel={joinChannel}
-                      onReactionUnreact={onReactionUnreact}
-                      onOpenReactionModal={onOpenReactionModal}
-                      onDirectReaction={onDirectReaction}
-                      serverId={serverId}
-                      channelId={channelId || undefined}
-                      privateChatId={privateChatId || undefined}
-                      onRedactMessage={onRedactMessage}
-                      onOpenProfile={onOpenProfile}
-                    />
-                  </Fragment>
-                );
+                return renderRow(group.messages[0]);
               })}
               {isDetached && <MessageSkeletons />}
             </div>
