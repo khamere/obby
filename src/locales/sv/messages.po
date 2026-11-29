@@ -172,6 +172,10 @@ msgstr "{done} av {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 uppladdning misslyckades} other {# uppladdningar misslyckades}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Visa # reaktion till} other {Visa # reaktioner till}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# till rad} other {# till rader}}"
@@ -1542,6 +1546,14 @@ msgstr "Sök nu"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Kontrollera koden och försök igen"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Kontrollera webbplatsnamnet ovan: det innehåller bokstäver från andra alfabet som kan likna en känd webbplats."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Kontrollera webbplatsnamnet ovan: texten före ”@” i adressen hör inte till det."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "Observera: servern ger samma svar oavsett om kontot har en verifierad e-
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Inget i ignorera-listan matchar {0}. Skriv /ignore för att se listan"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notis"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Aviseringsljud"
@@ -4924,6 +4940,11 @@ msgstr "Endast IRC-operatörer får gå med (kan bara sättas av IRC-operatörer
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Endast inloggade (registrerade) användare får gå med."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Bara medlemmar med den här rangen eller högre ser det här meddelandet"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "TLS-certifikatets fingeravtryck"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "till"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "till {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

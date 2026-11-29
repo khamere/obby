@@ -172,6 +172,10 @@ msgstr "{done} / {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, other {# 個上傳失敗}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {再顯示 # 個表情}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, other {還有 # 行}}"
@@ -1542,6 +1546,14 @@ msgstr "立即檢查"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "請檢查驗證碼後重試"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "請檢查上方的網站名稱：其中含有其他字母系統的字母，可能偽裝成熟悉的網站。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "請檢查上方的網站名稱：網址中「@」之前的文字不屬於網站名稱。"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "注意：無論帳號是否有已驗證的電子郵件，伺服器都會
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "忽略清單中沒有與 {0} 相符的項目。輸入 /ignore 查看清單"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "通知"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "通知聲音"
@@ -4924,6 +4940,11 @@ msgstr "只有 IRC 管理員才能加入（僅 IRC 管理員可設定）。"
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "只有已登入（已註冊）的使用者才能加入。"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "只有此等級或更高等級的成員能看到這則訊息"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "TLS 憑證指紋"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "至"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "發給 {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

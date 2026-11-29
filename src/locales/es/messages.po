@@ -172,6 +172,10 @@ msgstr "{done} de {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {Falló 1 subida} other {Fallaron # subidas}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Mostrar # reacción más} other {Mostrar # reacciones más}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# línea más} other {# líneas más}}"
@@ -1542,6 +1546,14 @@ msgstr "Comprobar ahora"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Revisa el código e inténtalo de nuevo"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Comprueba el nombre del sitio de arriba: tiene letras de otros alfabetos que pueden parecer un sitio conocido."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Comprueba el nombre del sitio de arriba: el texto antes de «@» en la dirección no forma parte de él."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "Nota: el servidor devuelve la misma respuesta tenga o no la cuenta un co
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Nada en la lista de ignorados coincide con {0}. Escribe /ignore para ver la lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Aviso"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Sonido de notificación"
@@ -4924,6 +4940,11 @@ msgstr "Solo pueden entrar operadores IRC (solo los operadores IRC pueden activa
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Solo pueden entrar usuarios identificados (registrados)."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Solo los miembros con este rango o superior ven este mensaje"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "Huella del certificado TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "a"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "para {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

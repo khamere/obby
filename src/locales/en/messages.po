@@ -171,6 +171,10 @@ msgstr "{done} of {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# more line} other {# more lines}}"
@@ -1541,6 +1545,14 @@ msgstr "Check now"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Check the code and try again"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Check the site name above: the text before “@” in the address is not part of it."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4806,6 +4818,10 @@ msgstr "Note: the server returns the same response whether or not the account ha
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notice"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Notification Sound"
@@ -4923,6 +4939,11 @@ msgstr "Only IRC operators may join (settable by IRC operators only)."
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Only logged-in (registered) users may join."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Only members with this rank or higher see this message"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7233,6 +7254,11 @@ msgstr "TLS certificate fingerprint"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "to"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "to {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

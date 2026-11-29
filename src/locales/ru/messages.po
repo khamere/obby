@@ -172,6 +172,10 @@ msgstr "{done} из {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {# загрузка не удалась} few {# загрузки не удались} many {# загрузок не удалось} other {# загрузок не удалось}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Показать ещё # реакцию} few {Показать ещё # реакции} many {Показать ещё # реакций} other {Показать ещё # реакции}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {ещё # строка} few {ещё # строки} many {ещё # строк} other {ещё # строк}}"
@@ -1542,6 +1546,14 @@ msgstr "Проверить"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Проверьте код и попробуйте снова"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Проверьте имя сайта выше: в нём есть буквы других алфавитов, которые могут выглядеть как знакомый сайт."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Проверьте имя сайта выше: текст перед «@» в адресе не является его частью."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "Примечание: сервер отвечает одинаково �
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "В списке игнорирования нет записей, подходящих под {0}. Введите /ignore, чтобы увидеть список"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Уведомление"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Звук уведомления"
@@ -4924,6 +4940,11 @@ msgstr "Войти могут только IRC-операторы (устана�
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Войти могут только вошедшие в аккаунт (зарегистрированные) пользователи."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Это сообщение видят только участники с этим рангом или выше"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "Отпечаток сертификата TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "кому"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "для {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

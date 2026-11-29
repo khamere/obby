@@ -172,6 +172,10 @@ msgstr "{done} z {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 nahrání selhalo} few {# nahrání selhala} other {# nahrání selhalo}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Zobrazit # další reakci} few {Zobrazit # další reakce} many {Zobrazit # dalších reakcí} other {Zobrazit # dalších reakcí}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# dalších řádek} few {# dalších řádky} many {# dalších řádků} other {# dalších řádků}}"
@@ -1542,6 +1546,14 @@ msgstr "Zkontrolovat"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Zkontrolujte kód a zkuste to znovu"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Zkontrolujte název webu výše: obsahuje písmena z jiných abeced, která mohou vypadat jako známý web."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Zkontrolujte název webu výše: text před „@“ v adrese do něj nepatří."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "Poznámka: server vrací stejnou odpověď bez ohledu na to, zda má ú�
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Na seznamu ignorovaných nic neodpovídá {0}. Seznam zobrazíte příkazem /ignore"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Oznámení"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Zvuk oznámení"
@@ -4924,6 +4940,11 @@ msgstr "Připojit se mohou jen operátoři IRC (nastavit mohou jen operátoři I
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Tuto zprávu vidí jen členové s touto hodností nebo vyšší"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "Otisk certifikátu TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "do"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "pro {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

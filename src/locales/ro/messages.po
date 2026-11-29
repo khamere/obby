@@ -172,6 +172,10 @@ msgstr "{done} din {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 încărcare a eșuat} other {# încărcări au eșuat}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Arată încă # reacție} few {Arată încă # reacții} other {Arată încă # de reacții}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# rând suplimentar} few {# rânduri suplimentare} other {# de rânduri suplimentare}}"
@@ -1542,6 +1546,14 @@ msgstr "Verifică acum"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Verifică codul și încearcă din nou"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Verifică numele site-ului de mai sus: conține litere din alte alfabete care pot imita un site cunoscut."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Verifică numele site-ului de mai sus: textul dinaintea „@” din adresă nu face parte din el."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -4807,6 +4819,10 @@ msgstr "Notă: serverul returnează același răspuns indiferent dacă contul ar
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Nimic din lista de ignorați nu se potrivește cu {0}. Scrie /ignore pentru a vedea lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notificare"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Sunet de notificare"
@@ -4924,6 +4940,11 @@ msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7255,11 @@ msgstr "Amprenta certificatului TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "către"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "către {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
