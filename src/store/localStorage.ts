@@ -13,6 +13,8 @@ import type {
   UISelections,
 } from "./types";
 
+export const STORAGE_FULL_COMMAND = "STORAGE_FULL";
+
 const KEYS = {
   SERVERS: "savedServers",
   METADATA: "serverMetadata",
@@ -27,6 +29,31 @@ const KEYS = {
   MENTION_LOG: "mentionLog",
   DRAFTS: "drafts",
 } as const;
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+// The browser refuses a write when storage is full or closed to us. The change
+// still applies for this session, and the caller learns whether it will last.
+function write(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// A saved map that is unreadable or of the wrong shape reads as empty, so a
+// damaged key costs that one map instead of the whole app.
+function loadRecord<T>(key: string): T {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(key) || "{}");
+    return (isRecord(data) ? data : {}) as T;
+  } catch {
+    return {} as T;
+  }
+}
 
 export const mentionLog = {
   load: (): MentionEntry[] => {
@@ -54,27 +81,26 @@ export const mentionLog = {
 };
 
 export const bouncerGroupAccents = {
-  load: (): Record<string, string> => {
-    try {
-      return JSON.parse(
-        localStorage.getItem(KEYS.BOUNCER_GROUP_ACCENTS) || "{}",
-      );
-    } catch {
-      return {};
-    }
-  },
-  save: (map: Record<string, string>) => {
-    localStorage.setItem(KEYS.BOUNCER_GROUP_ACCENTS, JSON.stringify(map));
-  },
+  load: (): Record<string, string> => loadRecord(KEYS.BOUNCER_GROUP_ACCENTS),
+  save: (map: Record<string, string>) =>
+    write(KEYS.BOUNCER_GROUP_ACCENTS, JSON.stringify(map)),
 };
 
 export const servers = {
   load: (): ServerConfig[] => {
-    const data: ServerConfig[] = JSON.parse(
-      localStorage.getItem(KEYS.SERVERS) || "[]",
-    );
+    let data: unknown;
+    try {
+      data = JSON.parse(localStorage.getItem(KEYS.SERVERS) || "[]");
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(data)) return [];
+    // Every connection starts from the address, so we drop an entry without one before it stops the others.
+    const withAddress = data.filter(
+      (entry) => isRecord(entry) && typeof entry.host === "string",
+    ) as ServerConfig[];
     // A restored backup is stored as it was written, so we give every server a channel list here.
-    return data
+    return withAddress
       .map((server) => ({
         ...server,
         channels: Array.isArray(server.channels) ? server.channels : [],
@@ -82,9 +108,8 @@ export const servers = {
       .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
   },
 
-  save: (servers: ServerConfig[]) => {
-    localStorage.setItem(KEYS.SERVERS, JSON.stringify(servers));
-  },
+  save: (servers: ServerConfig[]) =>
+    write(KEYS.SERVERS, JSON.stringify(servers)),
 };
 
 // In-memory metadata cache. We intentionally do NOT persist user/channel
@@ -144,47 +169,28 @@ export const settings = {
     }
   },
 
-  save: (data: GlobalSettings) => {
-    localStorage.setItem(KEYS.SETTINGS, JSON.stringify(data));
-  },
+  save: (data: GlobalSettings) => write(KEYS.SETTINGS, JSON.stringify(data)),
 };
 
 export const channelOrder = {
-  load: (): ChannelOrderMap => {
-    return JSON.parse(localStorage.getItem(KEYS.CHANNEL_ORDER) || "{}");
-  },
+  load: (): ChannelOrderMap => loadRecord(KEYS.CHANNEL_ORDER),
 
-  save: (data: ChannelOrderMap) => {
-    localStorage.setItem(KEYS.CHANNEL_ORDER, JSON.stringify(data));
-  },
+  save: (data: ChannelOrderMap) =>
+    write(KEYS.CHANNEL_ORDER, JSON.stringify(data)),
 };
 
 export const channelFolders = {
-  load: (): ChannelFoldersMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.CHANNEL_FOLDERS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): ChannelFoldersMap => loadRecord(KEYS.CHANNEL_FOLDERS),
 
-  save: (data: ChannelFoldersMap) => {
-    localStorage.setItem(KEYS.CHANNEL_FOLDERS, JSON.stringify(data));
-  },
+  save: (data: ChannelFoldersMap) =>
+    write(KEYS.CHANNEL_FOLDERS, JSON.stringify(data)),
 };
 
 export const pinnedChats = {
-  load: (): PinnedPrivateChatsMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.PINNED_PMS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): PinnedPrivateChatsMap => loadRecord(KEYS.PINNED_PMS),
 
-  save: (data: PinnedPrivateChatsMap) => {
-    localStorage.setItem(KEYS.PINNED_PMS, JSON.stringify(data));
-  },
+  save: (data: PinnedPrivateChatsMap) =>
+    write(KEYS.PINNED_PMS, JSON.stringify(data)),
 };
 
 // Private chats the user closed, with the time of the close. CHATHISTORY
@@ -192,17 +198,10 @@ export const pinnedChats = {
 // closed chat from coming back on the next reload until there is newer
 // activity.
 export const closedChats = {
-  load: (): ClosedPrivateChatsMap => {
-    try {
-      return JSON.parse(localStorage.getItem(KEYS.CLOSED_PMS) || "{}");
-    } catch {
-      return {};
-    }
-  },
+  load: (): ClosedPrivateChatsMap => loadRecord(KEYS.CLOSED_PMS),
 
-  save: (data: ClosedPrivateChatsMap) => {
-    localStorage.setItem(KEYS.CLOSED_PMS, JSON.stringify(data));
-  },
+  save: (data: ClosedPrivateChatsMap) =>
+    write(KEYS.CLOSED_PMS, JSON.stringify(data)),
 
   closedAt: (serverId: string, username: string): string | undefined =>
     closedChats.load()[serverId]?.[username.toLowerCase()],
@@ -223,9 +222,6 @@ export const closedChats = {
     closedChats.save(data);
   },
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 // Unsent message text per chat. Anything else found under the key reads as no drafts.
 export const drafts = {
@@ -303,9 +299,7 @@ export const uiSelections = {
     }
   },
 
-  save: (data: UISelections) => {
-    localStorage.setItem(KEYS.UI_SELECTION, JSON.stringify(data));
-  },
+  save: (data: UISelections) => write(KEYS.UI_SELECTION, JSON.stringify(data)),
 };
 
 export const migrationVersion = {

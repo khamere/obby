@@ -45,7 +45,6 @@ export const RegisterAccountSection: React.FC<{ server: Server }> = ({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [isUnencodable, setIsUnencodable] = useState(false);
 
   const claim = server.nickClaim;
   const isVerifying = claim?.stage === "verify" || claim?.stage === "verifying";
@@ -60,9 +59,7 @@ export const RegisterAccountSection: React.FC<{ server: Server }> = ({
 
   const isSending = claim?.stage === "sending" || claim?.stage === "verifying";
   const needsEmail = isEmailRequired(server);
-  const failure = isUnencodable
-    ? t`Use only Latin characters in the password`
-    : claim?.failure && failureText(claim.failure);
+  const failure = claim?.failure && failureText(claim.failure);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,9 +68,7 @@ export const RegisterAccountSection: React.FC<{ server: Server }> = ({
       verifyNickClaim(server.id, code.trim());
       return;
     }
-    setIsUnencodable(
-      !claimNick(server.id, nick, email.trim() || "*", password),
-    );
+    claimNick(server.id, nick, email.trim() || "*", password);
   };
 
   return (

@@ -10,6 +10,7 @@ import {
 } from "vitest";
 import { RegisterAccountSection } from "../../../src/components/pages/RegisterAccountSection";
 import ircClient from "../../../src/lib/ircClient";
+import { decodeStoredPassword } from "../../../src/lib/sasl/storedPassword";
 import useStore, { type AppState } from "../../../src/store";
 import type { Server } from "../../../src/types";
 
@@ -97,11 +98,12 @@ describe("RegisterAccountSection", () => {
 
     loggedIn();
 
-    expect(updateServer).toHaveBeenCalledWith(serverId, {
+    const saved = updateServer.mock.calls[0][1];
+    expect(saved).toMatchObject({
       saslAccountName: "alice",
-      saslPassword: btoa("pass word"),
       saslEnabled: true,
     });
+    expect(decodeStoredPassword(saved.saslPassword ?? "")).toBe("pass word");
     expect(useStore.getState().servers[0].nickClaim).toBeUndefined();
   });
 
@@ -222,14 +224,18 @@ describe("RegisterAccountSection", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  test("refuses a password we cannot store", () => {
+  test("registers and saves a password in any script", () => {
     setServer();
     render(<Section />);
-    typePassword("пароль");
+    typePassword("пароль€");
     fireEvent.click(screen.getByRole("button", { name: "Register" }));
 
-    expect(sendRaw).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent("Latin");
+    expect(sendRaw).toHaveBeenCalledWith(serverId, "REGISTER alice * :пароль€");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    loggedIn();
+    const saved = updateServer.mock.calls[0][1];
+    expect(decodeStoredPassword(saved.saslPassword ?? "")).toBe("пароль€");
   });
 
   test("verifies the emailed code and saves the login only once logged in", () => {
@@ -256,10 +262,8 @@ describe("RegisterAccountSection", () => {
     expect(screen.getByPlaceholderText("Code")).toBeInTheDocument();
 
     loggedIn();
-    expect(updateServer).toHaveBeenCalledWith(
-      serverId,
-      expect.objectContaining({ saslPassword: btoa("secret") }),
-    );
+    const saved = updateServer.mock.calls[0][1];
+    expect(decodeStoredPassword(saved.saslPassword ?? "")).toBe("secret");
   });
 
   test.each<[string, Partial<Server>]>([

@@ -153,6 +153,7 @@ describe("private chat presence after the client reconnects on its own", () => {
     useStore.getState().openPrivateChat(serverId, "bob");
     const bob = chat("bob");
     if (bob) useStore.getState().pinPrivateChat(serverId, bob.id);
+    vi.advanceTimersByTime(1000);
     expect(first.linesStarting("MONITOR + ")).toContain("MONITOR + bob");
 
     const second = await reconnect(first);

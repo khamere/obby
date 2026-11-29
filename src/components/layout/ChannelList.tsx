@@ -610,13 +610,15 @@ export const ChannelList: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <AddChannelRow
-                canAddLive={voiceCapEnabled}
-                onAdd={(name) =>
-                  selectedServerId &&
-                  joinAndSelectChannel(selectedServerId, name)
-                }
-              />
+              !selectedServer.isBouncerControl && (
+                <AddChannelRow
+                  canAddLive={voiceCapEnabled}
+                  onAdd={(name) =>
+                    selectedServerId &&
+                    joinAndSelectChannel(selectedServerId, name)
+                  }
+                />
+              )
             )}
 
             {renderChannelEntries()}
@@ -643,7 +645,7 @@ export const ChannelList: React.FC = () => {
 
               {isPrivateChatsOpen && (
                 <div>
-                  {selectedServerId && (
+                  {selectedServerId && !selectedServer.isBouncerControl && (
                     <StartPrivateChatRow serverId={selectedServerId} />
                   )}
                   {sortedPrivateChats.map((privateChat) => (

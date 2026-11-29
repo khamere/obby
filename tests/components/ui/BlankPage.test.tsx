@@ -95,6 +95,7 @@ describe("BlankPage", () => {
 
     expect(state.selectChannel).toHaveBeenCalledWith("busy-id", {
       navigate: true,
+      hasSentJoin: true,
     });
     state.servers[0].channels = [];
   });

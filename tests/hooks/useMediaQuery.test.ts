@@ -43,6 +43,22 @@ describe("useMediaQuery", () => {
     expect(list.removeEventListener).toHaveBeenCalledTimes(2);
   });
 
+  it("leaves a 768px window to the wide layout that Tailwind's md: styles", () => {
+    const atWidth = (width: number) =>
+      vi.fn((query: string) => {
+        const max = /max-width:\s*([\d.]+)px/.exec(query);
+        return {
+          matches: max !== null && width <= Number(max[1]),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        } as unknown as MediaQueryList;
+      });
+    window.matchMedia = atWidth(768);
+    expect(renderHook(() => useMediaQuery()).result.current).toBe(false);
+    window.matchMedia = atWidth(767);
+    expect(renderHook(() => useMediaQuery()).result.current).toBe(true);
+  });
+
   it("reads a new query", () => {
     const { rerender } = renderHook(({ query }) => useMediaQuery(query), {
       initialProps: { query: "(max-width: 768px)" },
