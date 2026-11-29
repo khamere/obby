@@ -4,6 +4,7 @@ import type { RecentPlace } from "../../../lib/search/recents";
 import { serializeSearchQuery } from "../../../lib/search/searchQuery";
 import { isScopeOnServers, scopeLabel } from "../../../lib/search/searchScope";
 import type { SearchQuery } from "../../../lib/search/searchTypes";
+import { chatUnread } from "../../../lib/unreadMentions";
 import type { Server } from "../../../types";
 import type { QuickActionResult } from "./types";
 
@@ -67,7 +68,8 @@ export function buildUnreadResults(
     for (const channel of server.channels) {
       const isSelected =
         isCurrentServer && currentSelection?.selectedChannelId === channel.id;
-      if (isSelected || channel.unreadCount === 0) continue;
+      const shown = chatUnread(server.id, channel);
+      if (isSelected || shown.unread === 0) continue;
       results.push({
         type: "channel",
         id: `channel-${server.id}-${channel.id}`,
@@ -75,8 +77,7 @@ export function buildUnreadResults(
         description: `${server.name}${channel.topic ? ` - ${stripIrcFormatting(channel.topic)}` : ""}`,
         serverId: server.id,
         score:
-          (channel.isMentioned ? MENTION_SCORE : UNREAD_SCORE) +
-          channel.unreadCount,
+          (channel.isMentioned ? MENTION_SCORE : UNREAD_SCORE) + shown.unread,
         data: channel,
       });
     }
@@ -84,20 +85,21 @@ export function buildUnreadResults(
     for (const pm of server.privateChats) {
       const isSelected =
         isCurrentServer && currentSelection?.selectedPrivateChatId === pm.id;
-      if (isSelected || pm.unreadCount === 0) continue;
+      const shown = chatUnread(server.id, pm);
+      if (isSelected || shown.unread === 0) continue;
       results.push({
         type: "dm",
         id: `dm-${server.id}-${pm.id}`,
         title: pm.username,
         description: server.name,
         serverId: server.id,
-        score: (pm.isMentioned ? MENTION_SCORE : UNREAD_SCORE) + pm.unreadCount,
+        score: (pm.isMentioned ? MENTION_SCORE : UNREAD_SCORE) + shown.unread,
         data: pm,
       });
     }
 
     const mentioned = [...server.channels, ...server.privateChats].filter(
-      (chat) => chat.isMentioned,
+      (chat) => chat.isMentioned && chatUnread(server.id, chat).unread > 0,
     );
     if (mentioned.length > 0 && !isCurrentServer)
       results.push({

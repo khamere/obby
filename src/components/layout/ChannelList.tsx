@@ -42,7 +42,9 @@ import {
 import ircClient from "../../lib/ircClient";
 import { serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
+import { useMutes } from "../../lib/mutes";
 import { isTauriDesktop, isTauriMobile } from "../../lib/platformUtils";
+import { chatUnread } from "../../lib/unreadMentions";
 import { getLiveVoiceCalls, subscribeLiveVoiceCalls } from "../../lib/voice";
 import useStore, { type AppState } from "../../store";
 import { useChannelFolders } from "../../store/channelFolders";
@@ -282,9 +284,6 @@ export const ChannelList: React.FC = () => {
   const serverAlertCount = useStore((s) =>
     selectedServerId ? (s.serverAlerts[selectedServerId] ?? 0) : 0,
   );
-  const hasUnreadServerNotices = useStore(
-    (s) => !!selectedServerId && !!s.unreadServerNotices[selectedServerId],
-  );
 
   const applyChannelDrop = (
     ids: string[],
@@ -385,7 +384,10 @@ export const ChannelList: React.FC = () => {
     ? ""
     : "hover:bg-discord-dark-100 hover:text-discord-channels-active";
 
-  const folderSummaries = summarizeFolders(channelEntries);
+  useMutes(); // re-render when mutes change
+  const folderSummaries = summarizeFolders(channelEntries, (c) =>
+    chatUnread(selectedServerId ?? "", c),
+  );
 
   const renderChannelEntries = () => {
     let folder: ChannelFolder | null = null;
@@ -699,18 +701,13 @@ export const ChannelList: React.FC = () => {
                 <span className="truncate font-medium flex-1">
                   <Trans>Server Notices</Trans>
                 </span>
-                {serverAlertCount > 0 ? (
+                {serverAlertCount > 0 && (
                   <span
                     className="min-w-5 h-5 px-1.5 rounded-full bg-discord-red text-white text-xs font-semibold flex items-center justify-center"
                     title={t`Open Server Notices to see what went wrong`}
                   >
                     {serverAlertCount}
                   </span>
-                ) : (
-                  hasUnreadServerNotices &&
-                  selectedChannelId !== "server-notices" && (
-                    <span className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
-                  )
                 )}
               </div>
             </div>

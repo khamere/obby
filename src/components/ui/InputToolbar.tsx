@@ -11,6 +11,7 @@ interface InputToolbarProps {
   hideEmoji?: boolean;
   hideFormatting?: boolean;
   canSend?: boolean;
+  emojiShortcut?: string;
 }
 
 /**
@@ -26,12 +27,15 @@ export function InputToolbar({
   hideEmoji = false,
   hideFormatting = false,
   canSend = false,
+  emojiShortcut,
 }: InputToolbarProps) {
+  const emojiLabel = t`Insert emoji`;
   return (
     <div className="flex shrink-0 items-center">
       {!hideEmoji && !hideFormatting && (
         <button
-          aria-label={t`Insert emoji`}
+          aria-label={emojiLabel}
+          title={emojiShortcut ? `${emojiLabel} (${emojiShortcut})` : undefined}
           className="flex h-[52px] w-9 shrink-0 items-center justify-center text-discord-text-muted hover:text-discord-text-normal"
           onClick={onEmojiClick}
         >
