@@ -413,6 +413,15 @@ body {
   background-color: rgb(var(--obby-bg-sidebar));
 }
 
+/* iOS zooms the page into any field set below 16px when it takes focus, so we keep fields at 16px there */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* Native controls, scrollbars and form widgets follow the theme */
 html[data-appearance="light"] {
   color-scheme: light;
