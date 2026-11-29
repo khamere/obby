@@ -45,6 +45,27 @@ describe("shouldShowMessageHeader", () => {
     expect(shouldShowMessageHeader(msg(whisper), msg(whisper))).toBe(true);
   });
 
+  it("starts a new header when the rank a line was sent to changes", () => {
+    expect(shouldShowMessageHeader(msg(), msg({ statusPrefix: "@" }))).toBe(
+      true,
+    );
+    expect(shouldShowMessageHeader(msg({ statusPrefix: "@" }), msg())).toBe(
+      true,
+    );
+    expect(
+      shouldShowMessageHeader(
+        msg({ statusPrefix: "+" }),
+        msg({ statusPrefix: "@" }),
+      ),
+    ).toBe(true);
+    expect(
+      shouldShowMessageHeader(
+        msg({ statusPrefix: "@" }),
+        msg({ statusPrefix: "@" }),
+      ),
+    ).toBe(false);
+  });
+
   it("shows a header for the first message", () => {
     expect(shouldShowMessageHeader(undefined, msg())).toBe(true);
   });
