@@ -675,8 +675,9 @@ export const ChannelMessageList = forwardRef<
               channelMessages,
               unreadAfter,
               ircClient.getNick(serverId),
+              !!privateChatId,
             ),
-      [channelMessages, unreadAfter, serverId],
+      [channelMessages, unreadAfter, serverId, privateChatId],
     );
     // A page that lands after we opened without it can still bring unread
     // messages, so we place their line before the user reads past them.
@@ -722,7 +723,12 @@ export const ChannelMessageList = forwardRef<
           (!isAwayFromPresent &&
             isAppFocused &&
             !hasGivenUp &&
-            !firstUnreadMessageId(watchedMessages, opening.after, ownNick)))
+            !firstUnreadMessageId(
+              watchedMessages,
+              opening.after,
+              ownNick,
+              !!privateChatId,
+            )))
       )
         setOpening({
           ...opening,

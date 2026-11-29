@@ -19,6 +19,7 @@ interface MessageHeaderProps {
   isIrcOp?: boolean;
   unprotected?: boolean;
   isSavedLocally?: boolean;
+  isNotice?: boolean;
   // A line relayed by a shoutbox bridge: the bot nick or the rule label shown
   // after the time, the unwrapped name for web users, and the original line
   // for the hover.
@@ -40,6 +41,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
   isIrcOp = false,
   unprotected = false,
   isSavedLocally = false,
+  isNotice = false,
   bridgedVia,
   displayNick,
   originalLine,
@@ -84,6 +86,11 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
       <span className={`ml-2 text-xs text-${theme}-text-muted`}>
         {formatTime(timestamp)}
       </span>
+      {isNotice && (
+        <span className={`ml-2 text-xs text-${theme}-text-muted`}>
+          <Trans>Notice</Trans>
+        </span>
+      )}
       {bridgedVia && (
         <span
           className={`ml-2 text-xs text-${theme}-text-muted`}

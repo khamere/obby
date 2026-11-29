@@ -4782,6 +4782,10 @@ msgstr "注意：无论账户是否有已验证的邮箱，服务器都会返回
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "忽略列表中没有与 {0} 匹配的条目。输入 /ignore 查看列表"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "通知"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "通知声音"

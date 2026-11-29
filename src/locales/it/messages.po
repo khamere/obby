@@ -4782,6 +4782,10 @@ msgstr "Nota: il server restituisce la stessa risposta sia che l'account abbia u
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niente nella lista di ignorati corrisponde a {0}. Scrivi /ignore per vedere la lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Avviso"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Suono di notifica"

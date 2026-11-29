@@ -4782,6 +4782,10 @@ msgstr "Let op: de server geeft hetzelfde antwoord, ongeacht of het account een 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niets op de negeerlijst komt overeen met {0}. Typ /ignore om de lijst te zien"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Mededeling"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Meldingsgeluid"

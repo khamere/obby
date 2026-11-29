@@ -1395,9 +1395,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANNNOTICE", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+    const replayed = isHistoryEvent(store.getState(), response.serverId, mtags);
 
-    // Check for duplicate messages based on msgid
-    if (mtags?.msgid) {
+    // History is deduplicated at batch end so cached pages still count as nonempty.
+    if (!replayed && mtags?.msgid) {
       const currentState = store.getState();
       if (isAlreadyProcessed(currentState, response.serverId, mtags)) {
         console.log(
@@ -1430,6 +1431,47 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
     // Check if this is a JSON log notice
     const isJsonLog = mtags?.["unrealircd.org/json-log"];
+    // A member or bot speaks to everyone in the channel, while a server's own
+    // notice and its log entries belong with the other server text.
+    const channel =
+      isJsonLog || response.sender.includes(".")
+        ? undefined
+        : server.channels.find(
+            (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+          );
+    if (channel) {
+      const notice: Message = {
+        id: uuidv4(),
+        msgid: mtags?.msgid,
+        type: "notice",
+        content: message,
+        timestamp,
+        userId: response.sender,
+        channelId: channel.id,
+        serverId: server.id,
+        reactions: [],
+        replyMessage: null,
+        mentioned: [],
+        tags: mtags,
+      };
+      if (replayed && mtags?.batch) {
+        bufferChathistoryMessage(server.id, mtags.batch, notice);
+        return;
+      }
+      if (mtags?.msgid)
+        store.setState((state) => ({
+          processedMessageIds: rememberMsgId(
+            state.processedMessageIds,
+            server.id,
+            mtags.msgid,
+          ),
+        }));
+      store.getState().addMessage(notice);
+      return;
+    }
+    // A history page names its own chat, and Server Notices is none.
+    if (replayed) return;
+
     let jsonLogData = null;
     if (isJsonLog) {
       try {

@@ -4782,6 +4782,10 @@ msgstr "Not: sunucu, hesabın doğrulanmış bir e-postası olsun ya da olmasın
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Engelleme listesinde {0} ile eşleşen bir şey yok. Listeyi görmek için /ignore yazın"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Bildirim"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Bildirim Sesi"

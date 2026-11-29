@@ -4782,6 +4782,10 @@ msgstr "Примечание: сервер отвечает одинаково �
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "В списке игнорирования нет записей, подходящих под {0}. Введите /ignore, чтобы увидеть список"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Уведомление"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Звук уведомления"

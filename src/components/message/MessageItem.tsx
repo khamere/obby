@@ -978,6 +978,10 @@ export const MessageItem = memo((props: MessageItemProps) => {
               isIrcOp={isIrcOp}
               unprotected={isUnprotected}
               isSavedLocally={message.tags?.[LOCAL_HISTORY_TAG] !== undefined}
+              isNotice={
+                message.type === "notice" &&
+                message.channelId !== "server-notices"
+              }
               bridgedVia={message.bridgedVia}
               displayNick={message.displayNick}
               originalLine={

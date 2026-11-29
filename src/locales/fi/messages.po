@@ -4782,6 +4782,10 @@ msgstr "Huom: palvelin antaa saman vastauksen riippumatta siitä, onko tilillä 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Mikään estolistalla ei vastaa hakua {0}. Näet listan kirjoittamalla /ignore"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Tiedote"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Ilmoitusääni"

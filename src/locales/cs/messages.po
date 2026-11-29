@@ -4782,6 +4782,10 @@ msgstr "Poznámka: server vrací stejnou odpověď bez ohledu na to, zda má ú�
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Na seznamu ignorovaných nic neodpovídá {0}. Seznam zobrazíte příkazem /ignore"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Oznámení"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Zvuk oznámení"
