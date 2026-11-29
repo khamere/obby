@@ -1,14 +1,9 @@
 // Minimal service worker for the hosted-PWA build mode. Its only jobs:
 //   1. Satisfy the browser's PWA install criteria (must have a registered
 //      SW with a fetch handler).
-//   2. Cache the navigation response so the chrome reloads without the
-//      network when the user opens the installed PWA offline.
-//
-// Hashed asset bundles get their own cache identity automatically since
-// the URL changes on every deploy; we never serve a stale asset, just
-// fall back to whatever's cached when fetch fails. The HTML cache is
-// trimmed to the single latest navigation entry to avoid unbounded
-// growth.
+//   2. Keep the last app shell (`/`) so a navigation made offline still
+//      gets the page; the scripts and styles it loads come from the
+//      browser's HTTP cache, since we cache nothing else.
 
 const NAV_CACHE = "obby-hosted-nav-v1";
 const CONTEXT_CACHE = "obby-push-context";
@@ -32,6 +27,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// We store only the app shell, since another page or an error page makes a broken offline start.
+function isAppShell(req, res) {
+  const url = new URL(req.url);
+  return (
+    res.ok &&
+    url.origin === self.location.origin &&
+    (url.pathname === "/" || url.pathname === "/index.html")
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -42,8 +47,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(NAV_CACHE).then((c) => c.put("/", copy));
+          if (isAppShell(req, res)) {
+            const copy = res.clone();
+            event.waitUntil(
+              caches.open(NAV_CACHE).then((c) => c.put("/", copy)),
+            );
+          }
           return res;
         })
         .catch(() =>
