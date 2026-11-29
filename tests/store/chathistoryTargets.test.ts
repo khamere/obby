@@ -97,6 +97,19 @@ describe("CHATHISTORY TARGETS on connect", () => {
     ]);
   });
 
+  it("asks for as many conversations as the server's CHATHISTORY value allows", () => {
+    ircClient.isupportValues.set(serverId, new Map([["CHATHISTORY", "1000"]]));
+    try {
+      register();
+      vi.runOnlyPendingTimers();
+      expect(sent().filter((l) => l.startsWith("CHATHISTORY TARGETS"))).toEqual(
+        [expect.stringMatching(/ 1000$/)],
+      );
+    } finally {
+      ircClient.isupportValues.delete(serverId);
+    }
+  });
+
   it("does not ask when the server lacks draft/chathistory", () => {
     seed([]);
     register();
@@ -266,6 +279,21 @@ describe("catching up after a wake", () => {
     vi.restoreAllMocks();
     ircClient.nicks.delete(serverId);
     ircClient.servers.delete(serverId);
+  });
+
+  it("keeps to the shorter list of conversations, since it fetches a page for each channel", async () => {
+    const { catchUpHistory } = await import(
+      "../../src/store/handlers/connection"
+    );
+    ircClient.isupportValues.set(serverId, new Map([["CHATHISTORY", "1000"]]));
+    try {
+      catchUpHistory(useStore, serverId);
+      expect(sent().filter((l) => l.startsWith("CHATHISTORY TARGETS"))).toEqual(
+        [expect.stringMatching(/ 100$/)],
+      );
+    } finally {
+      ircClient.isupportValues.delete(serverId);
+    }
   });
 
   it("measures the answer against the messages from before the question", async () => {
