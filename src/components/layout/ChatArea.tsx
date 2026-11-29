@@ -1806,6 +1806,10 @@ export const ChatArea: React.FC<{
   const handlePaste = (e: React.ClipboardEvent) => {
     const files = Array.from(e.clipboardData.files);
     if (files.length === 0) return;
+    // Office apps put a picture of copied text beside the text, so with no
+    // host to take the picture we let the text paste as usual.
+    const types = Array.from(e.clipboardData.types ?? []);
+    if (!canUpload && types.includes("text/plain")) return;
     e.preventDefault();
     handleSelectedFiles(files);
   };
