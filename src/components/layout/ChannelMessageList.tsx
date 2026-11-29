@@ -1574,6 +1574,7 @@ export const ChannelMessageList = forwardRef<
         </div>
         <ScrollToBottomButton
           isVisible={isScrolledUp || isDetached}
+          unreadCount={(channel ?? privateChat)?.unreadCount}
           onClick={() => {
             releaseJump();
             markerPageRequestRef.current = null;
