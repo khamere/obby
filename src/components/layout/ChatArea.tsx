@@ -1189,28 +1189,41 @@ export const ChatArea: React.FC<{
     };
   }, [channelKey, command.leave]);
 
+  const saveScrollPosition = useCallback(
+    (key: string, handle: ChannelMessageListHandle | null | undefined) => {
+      if (!key || !handle) return;
+      const { scrollTop, isAtBottom, visibleCount } = handle.getScrollState();
+      useStore
+        .getState()
+        .saveScrollPosition(
+          key,
+          isAtBottom ? null : { scrollTop, visibleCount },
+        );
+    },
+    [],
+  );
+
   // Save outgoing channel's scroll position on cleanup; the key is captured so
-  // the cleanup names the chat we leave. The chat area itself can unmount (the
-  // narrow and wide layouts are separate trees), and a layout cleanup runs
-  // while the lists below it still answer.
+  // the cleanup names the chat we leave. The chat area itself can unmount, and
+  // a layout cleanup runs while the lists below it still answer.
   useLayoutEffect(() => {
     const key = channelKey;
-    return () => {
-      if (key) {
-        const handle = channelListRefs.current.get(key);
-        if (handle) {
-          const { scrollTop, isAtBottom, visibleCount } =
-            handle.getScrollState();
-          useStore
-            .getState()
-            .saveScrollPosition(
-              key,
-              isAtBottom ? null : { scrollTop, visibleCount },
-            );
-        }
-      }
-    };
-  }, [channelKey]);
+    // A list re-rendered by the switch lets go of its handle before this cleanup runs, so we keep the one we saw; it reads the list's refs, which stay current.
+    const seenHandle = channelListRefs.current.get(key);
+    return () =>
+      saveScrollPosition(key, channelListRefs.current.get(key) ?? seenHandle);
+  }, [channelKey, saveScrollPosition]);
+
+  // The narrow and wide layouts are separate trees, and the new chat area's list reads its saved position as it renders, before this one unmounts, so we save it as the layout changes.
+  useEffect(
+    () =>
+      useStore.subscribe((state, previous) => {
+        if (state.ui.isNarrowView === previous.ui.isNarrowView) return;
+        const key = openChatRef.current?.key;
+        if (key) saveScrollPosition(key, channelListRefs.current.get(key));
+      }),
+    [saveScrollPosition],
+  );
 
   // Show the opened chat's draft (empty when it has none). From here on the
   // box holds this chat's text, so edits are recorded under it.

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import type * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatArea } from "../../src/components/layout/ChatArea";
 import useStore from "../../src/store";
@@ -69,6 +70,15 @@ const BOTTOM = CONTENT_HEIGHT - LIST_HEIGHT;
 const MESSAGE_COUNT = 40;
 const ROW_HEIGHT = CONTENT_HEIGHT / MESSAGE_COUNT;
 
+// The app lays out the narrow and the wide view as separate trees, so the new chat area mounts as the old one goes.
+const NarrowOrWideLayout = () => {
+  const isNarrowView = useStore((state) => state.ui.isNarrowView);
+  const chatArea = (
+    <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />
+  );
+  return isNarrowView ? <div>{chatArea}</div> : <section>{chatArea}</section>;
+};
+
 describe("ChatArea scroll position", () => {
   let frames: Map<number, FrameRequestCallback>;
   let nextFrame: number;
@@ -81,10 +91,12 @@ describe("ChatArea scroll position", () => {
     });
 
   // jsdom lays nothing out, so we give the list a size and a scroll position that clamps like a browser's.
-  const renderAtBottom = () => {
-    const { container, unmount } = render(
-      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
-    );
+  const renderAtBottom = (
+    ui: React.ReactElement = (
+      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />
+    ),
+  ) => {
+    const { container, unmount } = render(ui);
     const list = container.querySelector(".obby-chat-area") as HTMLElement;
     const view = { scrollTop: BOTTOM, listTop: 0 };
     Object.defineProperty(list, "clientHeight", { value: LIST_HEIGHT });
@@ -97,8 +109,34 @@ describe("ChatArea scroll position", () => {
       },
     });
     runFrames();
-    return { list, view, unmount };
+    return { list, view, unmount, container };
   };
+
+  // jsdom keeps no scroll position, so a list mounted after this reports the one it was given.
+  const recordGivenScrollTops = () => {
+    const given = new WeakMap<Element, number>();
+    Object.defineProperty(HTMLElement.prototype, "scrollTop", {
+      configurable: true,
+      get() {
+        return given.get(this) ?? 0;
+      },
+      set(value: number) {
+        given.set(this, value);
+      },
+    });
+  };
+
+  const selectChannel = (selectedChannelId: string) =>
+    act(() =>
+      useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            server1: { selectedChannelId, selectedPrivateChatId: null },
+          },
+        },
+      })),
+    );
 
   // Rows sit one under another from the top of the list and move with the scroll position, as a browser lays them out.
   const placeRows = (
@@ -200,6 +238,7 @@ describe("ChatArea scroll position", () => {
   });
 
   afterEach(() => {
+    delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
     vi.unstubAllGlobals();
     vi.mocked(HTMLElement.prototype.scrollIntoView).mockReset();
   });
@@ -210,26 +249,55 @@ describe("ChatArea scroll position", () => {
     fireEvent.scroll(first.list);
     first.unmount();
 
-    // jsdom keeps no scroll position, so we read the one the new list is given.
-    const given = new WeakMap<Element, number>();
-    Object.defineProperty(HTMLElement.prototype, "scrollTop", {
-      configurable: true,
-      get() {
-        return given.get(this) ?? 0;
-      },
-      set(value: number) {
-        given.set(this, value);
-      },
+    recordGivenScrollTops();
+    const { container } = render(
+      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
+    );
+    const list = container.querySelector(".obby-chat-area") as HTMLElement;
+    expect(list.scrollTop).toBe(1000);
+  });
+
+  it("opens the chat where the reader left it when the layout changes between narrow and wide", () => {
+    const {
+      container,
+      view,
+      list: wideList,
+    } = renderAtBottom(<NarrowOrWideLayout />);
+    view.scrollTop = 1000;
+    fireEvent.scroll(wideList);
+
+    recordGivenScrollTops();
+    act(() => useStore.getState().setIsNarrowView(true));
+
+    const list = container.querySelector(".obby-chat-area") as HTMLElement;
+    expect(list).not.toBe(wideList);
+    expect(list.scrollTop).toBe(1000);
+  });
+
+  it("opens a chat where the reader left it after three other chats were opened, which closes its list", () => {
+    const others = ["channel2", "channel3", "channel4"];
+    useStore.setState({
+      servers: [
+        {
+          ...server,
+          channels: [
+            channel,
+            ...others.map((id) => ({ ...channel, id, name: `#${id}` })),
+          ],
+        },
+      ],
     });
-    try {
-      const { container } = render(
-        <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
-      );
-      const list = container.querySelector(".obby-chat-area") as HTMLElement;
-      expect(list.scrollTop).toBe(1000);
-    } finally {
-      delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
-    }
+    const { container, view, list: firstList } = renderAtBottom();
+    view.scrollTop = 1000;
+    fireEvent.scroll(firstList);
+
+    recordGivenScrollTops();
+    for (const id of others) selectChannel(id);
+    selectChannel("channel1");
+
+    const list = container.querySelector(".obby-chat-area") as HTMLElement;
+    expect(list).not.toBe(firstList);
+    expect(list.scrollTop).toBe(1000);
   });
 
   it("keeps the reader's place after they scrolled up during a reply started at the bottom", () => {
