@@ -304,7 +304,6 @@ export const AppLayout: React.FC = () => {
               </div>
             )}
             <ResizableSidebar
-              bypass={false}
               isVisible={isChannelListVisible && !page}
               defaultWidth={264}
               initialWidth={channelListWidth}
@@ -374,7 +373,6 @@ export const AppLayout: React.FC = () => {
         }
         return (
           <ResizableSidebar
-            bypass={false}
             isVisible={shouldShowMemberListSidebar}
             defaultWidth={280}
             initialWidth={memberListWidth}

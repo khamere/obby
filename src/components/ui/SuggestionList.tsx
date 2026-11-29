@@ -83,7 +83,9 @@ export function SuggestionList<T>({
   rowClassName = "",
   embedded = false,
 }: SuggestionListProps<T>) {
-  const isCompact = useMediaQuery() || useIsTouchInput();
+  const isNarrow = useMediaQuery();
+  const isTouch = useIsTouchInput();
+  const isCompact = isNarrow || isTouch;
   const selectedRef = useRef<HTMLButtonElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: we scroll whenever the highlighted row changes
