@@ -480,6 +480,7 @@ export const MemberList: React.FC = () => {
   const isSearching = query.trim() !== "";
   const isTouch = useIsTouchInput();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const menuOpenerRef = useRef<HTMLElement | null>(null);
   // Keep an order ref so flushVisible (a stable useCallback) can find
   // each visible nick's on-screen position without going back into the
   // store. Updated synchronously during render -- read in callbacks
@@ -507,6 +508,8 @@ export const MemberList: React.FC = () => {
   ) => {
     e.preventDefault();
     e.stopPropagation();
+    menuOpenerRef.current =
+      "key" in e ? (e.currentTarget as HTMLElement) : null;
 
     // Don't show context menu for own username
     // if (currentUser?.username === username) {
@@ -590,6 +593,13 @@ export const MemberList: React.FC = () => {
   };
 
   const handleCloseUserContextMenu = () => {
+    const opener = menuOpenerRef.current;
+    menuOpenerRef.current = null;
+    // The menu opens at a point, so we hand focus back to the row a keyboard user opened it from.
+    if (opener)
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) opener.focus();
+      });
     setUserContextMenu({
       isOpen: false,
       x: 0,
