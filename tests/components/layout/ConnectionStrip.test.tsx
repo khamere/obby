@@ -6,6 +6,16 @@ import type { Server } from "../../../src/types";
 const reconnectServer = vi.fn();
 const editConnection = vi.hoisted(() => vi.fn());
 const input = vi.hoisted(() => ({ isTouch: false }));
+const bouncers = vi.hoisted(
+  () =>
+    ({}) as Record<
+      string,
+      {
+        isListStale?: boolean;
+        networks: Record<string, { attributes: Record<string, string> }>;
+      }
+    >,
+);
 
 vi.mock("../../../src/hooks/useIsTouchInput", () => ({
   useIsTouchInput: () => input.isTouch,
@@ -13,7 +23,7 @@ vi.mock("../../../src/hooks/useIsTouchInput", () => ({
 
 vi.mock("../../../src/store", () => {
   const mockStore = vi.fn((selector: (state: unknown) => unknown) =>
-    selector({ reconnectServer }),
+    selector({ reconnectServer, bouncers }),
   );
   return { default: mockStore };
 });
@@ -47,6 +57,7 @@ describe("ConnectionStrip", () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     input.isTouch = false;
+    for (const id of Object.keys(bouncers)) delete bouncers[id];
   });
 
   afterEach(() => {
@@ -222,5 +233,87 @@ describe("ConnectionStrip", () => {
     expect(
       screen.getByRole("button", { name: /log in again/i }),
     ).toBeInTheDocument();
+  });
+  describe("a bouncer network that is down upstream", () => {
+    const child: Server = {
+      ...baseServer,
+      id: "child",
+      name: "libera",
+      bouncerServerId: "bouncer",
+      bouncerNetid: "7",
+      isRegistered: true,
+    };
+    const setUpstream = (state: string, isListStale = false) => {
+      bouncers.child = {
+        isListStale,
+        networks: { "7": { attributes: { name: "libera", state } } },
+      };
+    };
+
+    it("names the network once the bouncer has lost it for a while", () => {
+      setUpstream("disconnected");
+      const { container } = render(<ConnectionStrip server={child} />);
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(container).toBeEmptyDOMElement();
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Disconnected from libera on the bouncer",
+      );
+      fireEvent.click(screen.getByRole("button", { name: /edit/i }));
+      expect(editConnection).toHaveBeenCalledWith("child");
+      expect(
+        screen.queryByRole("button", { name: /reconnect/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("counts a network the bouncer is still connecting to as down", () => {
+      setUpstream("connecting");
+      renderSettled(child);
+      expect(screen.getByRole("status")).toHaveTextContent(/on the bouncer/);
+    });
+
+    it("stays quiet while the bouncer has the network connected", () => {
+      setUpstream("connected");
+      const { container } = renderSettled(child);
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("trusts no network state from a list the bouncer has not resent", () => {
+      setUpstream("disconnected", true);
+      const { container } = renderSettled(child);
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("waits for the welcome before it blames the network", () => {
+      setUpstream("disconnected");
+      const { container } = renderSettled({ ...child, isRegistered: false });
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("stays closed until the network is back, then shows the next loss", () => {
+      setUpstream("disconnected");
+      const { container, rerender } = renderSettled(child);
+      fireEvent.click(screen.getByRole("button", { name: /close/i }));
+      expect(container).toBeEmptyDOMElement();
+
+      rerender(<ConnectionStrip server={{ ...child }} />);
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+      });
+      expect(container).toBeEmptyDOMElement();
+
+      setUpstream("connected");
+      rerender(<ConnectionStrip server={{ ...child }} />);
+      setUpstream("disconnected");
+      rerender(<ConnectionStrip server={{ ...child }} />);
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent(/on the bouncer/);
+    });
   });
 });

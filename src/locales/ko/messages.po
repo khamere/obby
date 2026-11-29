@@ -2325,6 +2325,11 @@ msgstr "{name}에서 연결을 끊을까요?"
 msgid "Disconnect from soju bouncer?"
 msgstr "soju bouncer 연결을 끊을까요?"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer가 {0}에서 연결이 끊겼습니다"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "채널 탐색"

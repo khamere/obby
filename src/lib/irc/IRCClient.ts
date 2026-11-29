@@ -356,6 +356,12 @@ export interface EventMap {
     reason: string;
     label?: string;
   };
+  // The server refused a labelled send of ours without naming its target, as
+  // a bouncer does while its upstream network is down.
+  SEND_FAILED: BaseIRCEvent & {
+    label: string;
+    reason: string;
+  };
   RPL_YOURHOST: BaseIRCEvent & {
     serverName: string;
     version: string;

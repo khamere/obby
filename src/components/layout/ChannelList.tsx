@@ -539,8 +539,7 @@ export const ChannelList: React.FC = () => {
               </span>
             )}
           </span>
-          {(selectedServer?.connectionState === "connecting" ||
-            selectedServer?.connectionState === "reconnecting") && (
+          {isServerConnecting(selectedServer) && (
             <span
               role="status"
               title={t`Connecting`}

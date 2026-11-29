@@ -2325,6 +2325,11 @@ msgstr "Отключиться от {name}?"
 msgid "Disconnect from soju bouncer?"
 msgstr "Отключиться от soju bouncer?"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "Bouncer отключён от {0}"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "Обзор"

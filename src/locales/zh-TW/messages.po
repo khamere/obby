@@ -2325,6 +2325,11 @@ msgstr "中斷與 {name} 的連線？"
 msgid "Disconnect from soju bouncer?"
 msgstr "從 soju bouncer 中斷連線？"
 
+#. placeholder {0}: server.name
+#: src/components/layout/ConnectionStrip.tsx
+msgid "Disconnected from {0} on the bouncer"
+msgstr "bouncer 已與 {0} 中斷連線"
+
 #: src/components/layout/ChannelList.tsx
 msgid "Discover"
 msgstr "探索"
