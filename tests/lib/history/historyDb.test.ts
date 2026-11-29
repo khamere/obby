@@ -887,6 +887,26 @@ describe("deleting a large server history", () => {
     expect(await db.usageBytes()).toBe(ROW_BYTES);
   });
 
+  it("deletes rows a page edge would reorder while the delete runs", async () => {
+    const said = (msgid: string) =>
+      row({ key: msgid, msgid, raw: `:n!u@h PRIVMSG #a :${msgid}` });
+    await db.appendRows([said("m3"), said("m4")]);
+    await db.appendRows([said("m1"), said("m2")]);
+
+    const deleting = db.deleteServerHistory("s1");
+    const ordering = db.orderRowsAtPageEdge(
+      "s1",
+      "#a",
+      1000,
+      ["m1", "m2"],
+      "behind",
+    );
+    await Promise.all([deleting, ordering]);
+
+    expect(await db.newestEventRows("s1", "#a", 50)).toEqual([]);
+    expect(await db.usageBytes()).toBe(0);
+  });
+
   it("keeps rows saved under the same server after the delete began", async () => {
     await fill("s1");
     const [newest] = await db.newestEventRows("s1", "#a", 1);

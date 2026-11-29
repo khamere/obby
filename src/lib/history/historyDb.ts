@@ -693,7 +693,10 @@ export function orderRowsAtPageEdge(
 ): Promise<void> {
   const rank = new Map(pageMsgids.map((msgid, index) => [msgid, index]));
   return enqueue(undefined, (db) =>
-    inTx(db, [ROWS, TERMS], "readwrite", async (tx) => {
+    inTx(db, [ROWS, TERMS, META], "readwrite", async (tx) => {
+      // A moved row gets a new id past the delete marker, so we leave the rows of a server being deleted where they are.
+      if (await awaitRequest(tx.objectStore(META).get(deletingName(server))))
+        return;
       const store = tx.objectStore(ROWS);
       const rows = (
         await awaitRequest<HistoryRow[]>(
