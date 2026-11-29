@@ -118,6 +118,26 @@ msgstr "{activeCount, plural, one {1 bestand uploaden} other {# bestanden upload
 msgid "{c, plural, one {1 time} other {{c} times}}"
 msgstr "{c, plural, one {1 keer} other {{c} keer}}"
 
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} bestaat niet op deze server"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} is vol. Probeer later opnieuw te joinen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} is alleen op uitnodiging. Vraag een kanaaloperator om je uit te nodigen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} is geen geldige kanaalnaam"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} accepteert alleen beveiligde verbindingen. Verbind met TLS om te joinen"
+
 #. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
 #: src/components/ui/MentionJumpBar.tsx
@@ -2079,6 +2099,10 @@ msgstr "Je locatie is niet op tijd gevonden. Probeer het opnieuw op een plek met
 msgid "Could not get your location."
 msgstr "Kon je locatie niet bepalen."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Kon {channelName} niet joinen"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Kon GIF's niet laden. Zoek opnieuw om het nogmaals te proberen."
@@ -3666,6 +3690,10 @@ msgstr "is toegetreden en vertrokken"
 msgid "Joined the channel"
 msgstr "Het kanaal betreden"
 
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Je joint te snel. Wacht even en join {channelName} dan opnieuw"
+
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
 msgstr "Naar bericht springen"
@@ -3934,6 +3962,10 @@ msgstr "Inloggen"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Opnieuw inloggen"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Log in op een geregistreerd account om {channelName} te joinen"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4891,6 +4923,10 @@ msgstr "Alleen clients met een TLS/SSL-verbinding mogen binnenkomen."
 #: src/components/pages/SettingsPage.tsx
 msgid "Only connect to servers you choose"
 msgstr "Alleen verbinden met servers die jij kiest"
+
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Alleen IRC-operators kunnen {channelName} joinen"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
@@ -7894,6 +7930,14 @@ msgstr "Je staat op het punt een externe link te openen:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Je bent een IRC Operator"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Je bent verbannen uit {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Je zit in te veel kanalen om {channelName} te joinen. Verlaat er eerst een"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"

@@ -39,6 +39,35 @@ import { reportServerReply } from "./serverReplies";
 
 const ERR_BADCHANNELKEY = "475";
 
+// The server's own words stay in Server Notices, and the toast says it in the user's language.
+function joinRefusalText(numeric: string, channelName: string): string {
+  switch (numeric) {
+    case "403":
+      return t`${channelName} does not exist on this server`;
+    case "405":
+      return t`You are in too many channels to join ${channelName}. Leave one first`;
+    case "471":
+      return t`${channelName} is full. Try joining again later`;
+    case "473":
+      return t`${channelName} is invite-only. Ask a channel operator to invite you`;
+    case "474":
+      return t`You are banned from ${channelName}`;
+    case "476":
+    case "479":
+      return t`${channelName} is not a valid channel name`;
+    case "477":
+      return t`Log in to a registered account to join ${channelName}`;
+    case "489":
+      return t`${channelName} takes secure connections only. Connect with TLS to join it`;
+    case "500":
+      return t`Joining too fast. Wait a moment, then join ${channelName} again`;
+    case "520":
+      return t`Only IRC operators can join ${channelName}`;
+    default:
+      return t`Could not join ${channelName}`;
+  }
+}
+
 function setNeedsKey(
   store: StoreApi<AppState>,
   serverId: string,
@@ -202,9 +231,21 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const isNewJoin = takePendingJoin(serverId, channelName);
     const hadKey = takeKeyedJoin(serverId, channelName);
     if (isNewJoin) store.getState().forgetChannel(serverId, channelName);
-    if (numeric !== ERR_BADCHANNELKEY) return;
+    const isAutomatic = isAutomaticJoin(serverId, channelName);
+    if (numeric !== ERR_BADCHANNELKEY) {
+      if (!isAutomatic)
+        store.getState().addGlobalNotification({
+          type: "fail",
+          command: "JOIN",
+          code: numeric,
+          message: joinRefusalText(numeric, channelName),
+          target: channelName,
+          serverId,
+        });
+      return;
+    }
     if (!isNewJoin) setNeedsKey(store, serverId, channelName, true);
-    if (!isAutomaticJoin(serverId, channelName))
+    if (!isAutomatic)
       store.setState({
         channelKeyPrompt: { serverId, channelName, isWrongKey: hadKey },
       });

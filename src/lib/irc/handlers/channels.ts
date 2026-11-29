@@ -188,12 +188,34 @@ export function handleListEnd(
   ctx.triggerEvent("LIST_END", { serverId });
 }
 
+// ERR_NOSUCHCHANNEL also answers a kick, part or mode aimed at a missing
+// channel, so we read it as a refused join only for a channel we hold.
+const isHeldChannel = (
+  ctx: IRCClientContext,
+  serverId: string,
+  name: string | undefined,
+) =>
+  !!name &&
+  !!ctx.servers
+    .get(serverId)
+    ?.channels.some((c) => c.name.toLowerCase() === name.toLowerCase());
+
 export function handleJoinRefused(
   ctx: IRCClientContext,
   serverId: string,
+  source: string,
   parv: string[],
+  mtags: Record<string, string> | undefined,
   numeric: string,
 ): void {
+  if (!mtags?.batch)
+    ctx.triggerEvent("SERVER_REPLY", {
+      serverId,
+      source,
+      numeric,
+      text: parv.slice(1).join(" "),
+    });
+  if (numeric === "403" && !isHeldChannel(ctx, serverId, parv[1])) return;
   ctx.triggerEvent("JOIN_REFUSED", {
     serverId,
     channelName: parv[1],

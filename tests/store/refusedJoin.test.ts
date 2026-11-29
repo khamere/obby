@@ -137,6 +137,85 @@ describe("a join the server refuses", () => {
     expect(channelNames()).toEqual([]);
   });
 
+  describe("telling the user why", () => {
+    const receive = (line: string) =>
+      (
+        ircClient as unknown as {
+          handleMessage(data: string, serverId: string): void;
+        }
+      ).handleMessage(`${line}\r\n`, SERVER);
+    const toasts = () =>
+      useStore.getState().globalNotifications.map((n) => n.message);
+    const serverNotices = () =>
+      (useStore.getState().messages[`${SERVER}-server-notices`] ?? []).map(
+        (m) => m.content,
+      );
+
+    beforeEach(() => {
+      useStore.setState({ globalNotifications: [], messages: {} });
+    });
+
+    afterEach(() => {
+      ircClient.triggerEvent("connectionStateChange", {
+        serverId: SERVER,
+        connectionState: "disconnected",
+      });
+    });
+
+    it.each([
+      ["471", "Cannot join channel (+l)", "#closed is full"],
+      ["473", "Cannot join channel (+i)", "#closed is invite-only"],
+      ["474", "Cannot join channel (+b)", "You are banned from #closed"],
+    ])(
+      "says why a %s refused the join the user asked for",
+      (numeric, reason, toast) => {
+        useStore.getState().joinChannel(SERVER, "#closed");
+        receive(`:irc.test ${numeric} me #closed :${reason}`);
+
+        expect(channelNames()).toEqual([]);
+        expect(toasts()).toEqual([expect.stringContaining(toast)]);
+        expect(serverNotices()).toEqual([`#closed ${reason}`]);
+      },
+    );
+
+    it("says why the user's join of a saved channel was refused", () => {
+      useStore.getState().joinChannel(SERVER, "#saved");
+      receive(":irc.test 473 me #saved :Cannot join channel (+i)");
+
+      expect(channelNames()).toEqual(["#saved"]);
+      expect(toasts()).toEqual([
+        expect.stringContaining("#saved is invite-only"),
+      ]);
+    });
+
+    it("files a refused automatic join under Server Notices only", () => {
+      useStore
+        .getState()
+        .joinChannel(SERVER, "#saved", undefined, { isAutomatic: true });
+      receive(":irc.test 474 me #saved :Cannot join channel (+b)");
+
+      expect(toasts()).toEqual([]);
+      expect(serverNotices()).toEqual(["#saved Cannot join channel (+b)"]);
+    });
+
+    it("refuses a join with 403 when the channel does not exist", () => {
+      useStore.getState().joinChannel(SERVER, "#gone");
+      receive(":irc.test 403 me #gone :No such channel");
+
+      expect(channelNames()).toEqual([]);
+      expect(toasts()).toEqual([expect.stringContaining("#gone")]);
+    });
+
+    it("shows a 403 that answers another command as a server reply", () => {
+      useStore.getState().joinChannel(SERVER, "#open");
+      receive(":irc.test 403 me bob :No such channel");
+
+      expect(channelNames()).toEqual(["#open"]);
+      expect(toasts()).toEqual([]);
+      expect(serverNotices()).toEqual(["bob No such channel"]);
+    });
+  });
+
   describe("a channel that needs a key", () => {
     const refuseWithBadKey = (channelName: string) =>
       (

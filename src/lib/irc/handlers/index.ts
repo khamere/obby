@@ -271,8 +271,15 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
       "520",
     ].map((code) => [
       code,
-      ((ctx, serverId, _source, parv) =>
-        handleJoinRefused(ctx, serverId, parv, code)) satisfies HandlerFn,
+      ((ctx, serverId, source, parv, mtags) =>
+        handleJoinRefused(
+          ctx,
+          serverId,
+          source,
+          parv,
+          mtags,
+          code,
+        )) satisfies HandlerFn,
     ]),
   ),
   "400": (ctx, serverId, source, parv, mtags) =>
