@@ -20,8 +20,8 @@ builds and attaches to a GitHub release:
 - macOS: `.dmg` for Apple silicon and Intel, unsigned (right-click, Open)
 - Android: signed `.apk`
 - Web: `Obby-<version>-web.zip` with the built `dist/`
-- Docker: `ghcr.io/<owner>/obby:<version>-cf<a>.<b>.<c>` and `:latest` for
-  amd64 and arm64
+- Docker: `ghcr.io/<owner>/obby:<version>-cf<a>.<b>.<c>` for amd64 and arm64.
+  `:latest` moves to it when the draft release is published.
 
 Upstream's `publish.yaml` is left as is, so merges from upstream stay clean.
 The tag also matches its `v*.*.*` trigger, so that workflow has to stay
