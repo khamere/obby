@@ -147,6 +147,26 @@ describe("metadata", () => {
       expect(member?.metadata?.avatar).toBeUndefined();
     },
   );
+
+  // The member was "friend" when the first values were saved and is "Friend" when the avatar changes.
+  test.each([
+    ["a pushed value", ":irc.test METADATA Friend avatar * :new.png"],
+    ["an answered value", ":irc.test 761 me Friend avatar * :new.png"],
+  ])(
+    "a value changed under another spelling survives a rejoin (%s)",
+    (_, change) => {
+      seed();
+      storage.metadata.save({});
+      receive(":irc.test METADATA friend avatar * :old.png");
+      receive(":irc.test METADATA friend display-name * :Friendly");
+      receive(change);
+      receive(`:Friend!u@h JOIN ${SERVER_NAME}`);
+      const member = channel()?.users.find((u) => u.username === "Friend");
+      expect(member?.metadata?.avatar?.value).toBe("new.png");
+      expect(member?.metadata?.["display-name"]?.value).toBe("Friendly");
+      expect(Object.keys(storage.metadata.load()[SERVER])).toEqual(["Friend"]);
+    },
+  );
 });
 
 const KEY = `${SERVER}-chan-id`;

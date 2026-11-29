@@ -26,6 +26,25 @@ function forgetSavedKey(
   return removed;
 }
 
+// We keep a nick's saved metadata under the spelling the server used last, so readers that look the nick up exactly and readers that take the first match find the same values.
+function adoptSavedName(
+  saved: SavedMetadata,
+  serverId: string,
+  target: string,
+): boolean {
+  const names = saved[serverId];
+  let entry = names[target] ?? {};
+  let moved = false;
+  for (const [name, other] of Object.entries(names)) {
+    if (name === target || !isSameName(name, target)) continue;
+    entry = { ...other, ...entry };
+    delete names[name];
+    moved = true;
+  }
+  names[target] = entry;
+  return moved;
+}
+
 export function registerMetadataHandlers(store: StoreApi<AppState>): void {
   ircClient.on("METADATA", ({ serverId, target, key, visibility, value }) => {
     store.setState((state) => {
@@ -108,9 +127,7 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
       if (!savedMetadata[serverId]) {
         savedMetadata[serverId] = {};
       }
-      if (!savedMetadata[serverId][resolvedTarget]) {
-        savedMetadata[serverId][resolvedTarget] = {};
-      }
+      adoptSavedName(savedMetadata, serverId, resolvedTarget);
       if (value) {
         savedMetadata[serverId][resolvedTarget][key] = { value, visibility };
       } else {
@@ -326,10 +343,11 @@ export function registerMetadataHandlers(store: StoreApi<AppState>): void {
           if (!savedMetadata[serverId]) {
             savedMetadata[serverId] = {};
           }
-          if (!savedMetadata[serverId][resolvedTarget]) {
-            savedMetadata[serverId][resolvedTarget] = {};
-          }
-          if (savedMetadata[serverId][resolvedTarget][key]?.value !== value) {
+          const moved = adoptSavedName(savedMetadata, serverId, resolvedTarget);
+          if (
+            moved ||
+            savedMetadata[serverId][resolvedTarget][key]?.value !== value
+          ) {
             savedMetadata[serverId][resolvedTarget][key] = {
               value,
               visibility,
