@@ -5,9 +5,14 @@ import {
   parseLocationShareUrl,
 } from "./geolocation";
 import { revealHiddenChars } from "./hiddenChars";
-import { isAbsoluteHttpUrl, isUrlFromTrustedSource } from "./ircUtils";
+import {
+  isAbsoluteHttpUrl,
+  isUrlFromFilehost,
+  isUrlFromTrustedSource,
+} from "./ircUtils";
 import { matchAllowedMediaHost } from "./mediaAllowedHosts";
 import { stripIrcFormatting } from "./messageFormatter";
+import { userFilehostOrigin } from "./userFilehost";
 
 export type MediaType = "image" | "video" | "audio" | "pdf" | "embed" | "map";
 
@@ -224,11 +229,13 @@ export interface MediaSettings {
   showExternalContent: boolean;
   /** Sites the user allowed for media previews, in stored form. */
   allowedHosts?: readonly string[];
+  /** The user's own upload host counts as one of their allowed sites. */
+  ownUploadHost?: true;
 }
 
 export type MediaVisibilityLevel = 0 | 1 | 2 | 3;
 // 0 — Off:      no previews
-// 1 — Safe:     server's trusted filehost only
+// 1 — Safe:     server's trusted filehost, plus the user's allowed sites and own upload host
 // 2 — Trusted:  filehost + known embed services (YouTube, Vimeo, etc.)
 // 3 — External: all URLs are candidates
 
@@ -242,21 +249,24 @@ export function mediaLevelToSettings(
     showTrustedSourcesMedia: level >= 2,
     showExternalContent: level >= 3,
   };
-  // The user's allowed sites count at Safe and Trusted Sources only: Off
-  // loads nothing and All Content already loads everything.
-  if (
-    (level === 1 || level === 2) &&
-    Array.isArray(allowedHosts) &&
-    allowedHosts.length > 0
-  )
-    settings.allowedHosts = allowedHosts;
+  // The user's allowed sites and own upload host count at Safe and Trusted
+  // Sources only: Off loads nothing and All Content already loads everything.
+  if (level === 1 || level === 2) {
+    settings.ownUploadHost = true;
+    if (Array.isArray(allowedHosts) && allowedHosts.length > 0)
+      settings.allowedHosts = allowedHosts;
+  }
   return settings;
 }
 
 /** The same settings with the user's allowed sites left out, for content
  *  the list must never unlock. */
 export function withoutAllowedSites(settings: MediaSettings): MediaSettings {
-  const { allowedHosts: _allowedHosts, ...rest } = settings;
+  const {
+    allowedHosts: _allowedHosts,
+    ownUploadHost: _ownUploadHost,
+    ...rest
+  } = settings;
   return rest;
 }
 
@@ -357,7 +367,12 @@ export function canShowMedia(
   if (!url || !isAbsoluteHttpUrl(url)) return false;
   if (settings.showExternalContent) return true;
   if (settings.showSafeMedia) {
-    if (isUrlFromTrustedSource(url, filehost ?? undefined)) return true;
+    if (filehost && isUrlFromFilehost(url, filehost)) return true;
+    for (const trustedUrl of __TRUSTED_MEDIA_URLS__) {
+      if (trustedUrl && isUrlFromFilehost(url, trustedUrl)) return true;
+    }
+    if (settings.ownUploadHost && isUrlFromFilehost(url, userFilehostOrigin()))
+      return true;
     if (matchAllowedMediaHost(url, settings.allowedHosts) !== null) {
       const hostname = extractHostname(url);
       if (hostname !== null && !needsTrustedSources(hostname)) return true;
