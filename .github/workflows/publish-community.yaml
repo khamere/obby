@@ -288,16 +288,23 @@ jobs:
           ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/27.0.11902837
 
       - name: Extract the signing key
+        env:
+          ANDROID_RELEASE_KEYSTORE: ${{ secrets.ANDROID_RELEASE_KEYSTORE }}
         run: |
-          echo "${{ secrets.ANDROID_RELEASE_KEYSTORE }}" | base64 -d > src-tauri/gen/android/release.jks
+          echo "$ANDROID_RELEASE_KEYSTORE" | base64 -d > src-tauri/gen/android/release.jks
 
+      # Secrets reach the shell as variables so quotes or $ in them stay literal.
       - name: Sign the APK
+        env:
+          ANDROID_RELEASE_KEY: ${{ secrets.ANDROID_RELEASE_KEY }}
+          ANDROID_RELEASE_PASSWORD: ${{ secrets.ANDROID_RELEASE_PASSWORD }}
         run: |
           OUT=src-tauri/gen/android/app/build/outputs
-          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" sign \
+          BUILD_TOOLS=$(ls "${ANDROID_HOME}/build-tools" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          "${ANDROID_HOME}/build-tools/${BUILD_TOOLS}/apksigner" sign \
             --ks src-tauri/gen/android/release.jks \
-            --ks-key-alias "${{ secrets.ANDROID_RELEASE_KEY }}" \
-            --ks-pass "pass:${{ secrets.ANDROID_RELEASE_PASSWORD }}" \
+            --ks-key-alias "$ANDROID_RELEASE_KEY" \
+            --ks-pass env:ANDROID_RELEASE_PASSWORD \
             --out "$OUT/apk/universal/release/Obby-${{ needs.collect-version.outputs.label }}.apk" \
             "$OUT/apk/universal/release/app-universal-release-unsigned.apk"
 
