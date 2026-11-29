@@ -114,12 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS}명 스트리밍 중 · {1}명 시청 중"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {파일 1개 업로드 중} other {파일 #개 업로드 중}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, other {{names}님이 닉네임을 변경했습니다}}"
@@ -148,6 +142,10 @@ msgstr "{count, plural, other {{setter}님이 모드 #개를 설정했습니다}
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, other {멘션 #개}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, other {새 멘션 #개}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {결과 #개}}"
@@ -155,10 +153,6 @@ msgstr "{count, plural, other {결과 #개}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, other {# 개 네트워크에 연결됨}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "새 멘션 {count}개"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -461,10 +455,6 @@ msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1시간"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "새 멘션 1개"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 week"
@@ -1546,6 +1536,10 @@ msgstr "채팅 배경 이미지"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Chat font"
 msgstr "채팅 글꼴"
+
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "채팅 기록이 더 이상 저장되지 않습니다: 브라우저 저장 공간이 가득 찼습니다"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
@@ -4960,6 +4954,10 @@ msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
 msgid "Only members with this rank or higher see this message"
 msgstr "이 등급 이상의 멤버만 이 메시지를 볼 수 있습니다"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "이 기기에 저장된 메시지만 검색했습니다."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "보안 웹소켓만 지원됩니다"
@@ -6396,6 +6394,10 @@ msgstr "세션"
 msgid "Set a topic…"
 msgstr "주제 설정…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "저장된 기록이 사용할 수 있는 대략적인 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "자리 비움 설정"
@@ -6412,10 +6414,6 @@ msgstr "설정자:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "카운터가 초기화되기 전까지 도배 활동을 셀 시간(초)을 설정하세요"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "저장된 기록이 사용할 수 있는 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

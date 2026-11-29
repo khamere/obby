@@ -114,12 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} transmitindo · {1} assistindo"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Enviando 1 arquivo} other {Enviando # arquivos}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, one {{names} mudou de nick} other {{names} mudaram de nick}}"
@@ -148,6 +142,10 @@ msgstr "{count, plural, one {{setter} definiu # modo} other {{setter} definiu # 
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, one {# menção} other {# menções}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# nova menção} other {# novas menções}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultado} other {# resultados}}"
@@ -155,10 +153,6 @@ msgstr "{count, plural, one {# resultado} other {# resultados}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Ligado a # rede} other {Ligado a # redes}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} novas menções"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -461,10 +455,6 @@ msgstr "<0>Risco de segurança!</0> Esta conexão pode ser vulnerável a interce
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hora"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 nova menção"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 week"
@@ -1546,6 +1536,10 @@ msgstr "Imagem de fundo do chat"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Chat font"
 msgstr "Fonte do chat"
+
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "O histórico do chat não está mais sendo salvo: o armazenamento do navegador está cheio"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
@@ -4960,6 +4954,10 @@ msgstr "Só usuários autenticados (registrados) podem entrar."
 msgid "Only members with this rank or higher see this message"
 msgstr "Apenas membros com este nível ou superior veem esta mensagem"
 
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Só foram pesquisadas as mensagens guardadas neste dispositivo."
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Apenas websockets seguros são suportados"
@@ -6396,6 +6394,10 @@ msgstr "Sessões"
 msgid "Set a topic…"
 msgstr "Definir um tópico…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Defina aproximadamente quanto espaço em disco o histórico salvo pode usar. As mensagens mais antigas são apagadas primeiro quando o limite é atingido."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Definir como ausente"
@@ -6412,10 +6414,6 @@ msgstr "Definido por:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Defina quantos segundos contar a atividade de flood antes de os contadores serem zerados"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Defina quanto espaço em disco o histórico salvo pode usar. As mensagens mais antigas são apagadas primeiro quando o limite é atingido."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

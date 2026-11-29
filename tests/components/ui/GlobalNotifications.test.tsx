@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { GlobalNotifications } from "../../../src/components/ui/GlobalNotifications";
 import useStore from "../../../src/store";
+import { HISTORY_FULL_COMMAND } from "../../../src/store/handlers/history";
 import { STORAGE_FULL_COMMAND } from "../../../src/store/localStorage";
 
 describe("GlobalNotifications", () => {
@@ -44,5 +45,33 @@ describe("GlobalNotifications", () => {
         "Storage is full. Remove the chat background or custom CSS.",
       ),
     ).toBeTruthy();
+  });
+
+  test("opens the data settings from the notice that history saving stopped", () => {
+    useStore.setState((state) => ({
+      ui: { ...state.ui, page: null },
+      globalNotifications: [
+        {
+          id: "n3",
+          type: "warn",
+          command: HISTORY_FULL_COMMAND,
+          code: "",
+          message: HISTORY_FULL_COMMAND,
+          serverId: "",
+          timestamp: new Date(),
+        },
+      ],
+    }));
+    render(<GlobalNotifications />);
+    fireEvent.click(
+      screen.getByText(
+        "Chat history is no longer being saved: browser storage is full",
+      ),
+    );
+    expect(useStore.getState().ui.page).toEqual({
+      kind: "settings",
+      section: "data",
+    });
+    expect(useStore.getState().globalNotifications).toHaveLength(0);
   });
 });

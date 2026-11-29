@@ -889,6 +889,64 @@ describe("history windows", { timeout: 2 * WRITE_TIMEOUT_MS }, () => {
       );
     });
 
+    it("joins the present at the night instead of fetching pages it cannot save once storage is full", async () => {
+      // Freeing space when storage is full drops the oldest rows, so the rows before the night outnumber what it frees.
+      const w = await boot(["draft/chathistory", "message-tags"]);
+      await w.save(300);
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+      w.feed(...page("latest", 500, 50));
+      await vi.waitFor(
+        async () =>
+          expect(await w.db.gapsFor(SERVER, "#chan")).toMatchObject([
+            { from: timeOf(299), to: timeOf(500) },
+          ]),
+        { timeout: WRITE_TIMEOUT_MS },
+      );
+      w.useStore.setState({ messages: {} });
+      expect(
+        await w.history.showMessagesFromReadMarker(
+          w.useStore,
+          SERVER,
+          "#chan",
+          timeOf(299),
+        ),
+      ).toBe(true);
+      const add = vi
+        .spyOn(IDBObjectStore.prototype, "add")
+        .mockImplementation(() => {
+          throw new DOMException("full", "QuotaExceededError");
+        });
+      try {
+        w.feed(line(600));
+        await vi.waitFor(() =>
+          expect(w.db.isHistorySavingStopped()).toBe(true),
+        );
+      } finally {
+        add.mockRestore();
+      }
+      expect(await w.db.gapsFor(SERVER, "#chan")).toHaveLength(1);
+      const asked = () =>
+        w.sent.filter((raw) => raw.startsWith("CHATHISTORY AFTER"));
+
+      const paged = w.pageNewer();
+      await vi.waitFor(() =>
+        expect(asked().length > 0 || !w.window()).toBe(true),
+      );
+      // A page past the night cannot be saved, so it would never move the window and the list would ask for it again on every render.
+      if (asked().length > 0) w.feed(...page("after", 300, 50));
+      await paged;
+
+      expect(asked()).toEqual([]);
+      expect(w.window()).toBeUndefined();
+      expect(w.sent.at(-1)).toMatch(/^CHATHISTORY LATEST #chan \* /);
+      const shown = w.useStore.getState().messages[KEY] ?? [];
+      const at = (id: string) =>
+        shown.findIndex((m) => m.msgid === id || m.id === id);
+      expect(at("m299")).toBeGreaterThanOrEqual(0);
+      expect(at("m600")).toBe(at("m299") + 2);
+      expect(shown[at("m299") + 1].id).toMatch(/^history-gap-/);
+    });
+
     it("opens on a read marker another client set inside the night", async () => {
       const w = await wake();
       w.useStore.setState({ messages: {} });
