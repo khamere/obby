@@ -18,6 +18,8 @@ with `git diff --exit-code`, so a hook that rewrites a file fails the job:
 | `npx lefthook run pre-commit --commands i18n --all-files`                  | Lingui catalogs extracted, compiled |
 | `npx lefthook run pre-commit --commands docs-format,docs-lint --all-files` | Prettier and markdownlint on docs   |
 | `npx lefthook run pre-commit --commands rust-fmt,rust-clippy --all-files`  | `src-tauri/` and the plugins        |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                          | Rust unit tests on the host         |
+| `npx tsc --noEmit`                                                         | TypeScript types                    |
 | `npm run test`                                                             | Vitest                              |
 
 - Read `npm run test`'s exit code: an unhandled error fails the run while every test passes.
@@ -25,7 +27,7 @@ with `git diff --exit-code`, so a hook that rewrites a file fails the job:
 
 CI does not run these, so run them yourself when the change touches them:
 
-- `npm run build` (`tsc -b` and Vite). A type error passes every CI job above.
+- `npm run build` (`tsc -b` and Vite), for a change to the Vite build or its config.
 - swift-format, for the Swift plugin sources (macOS only, through the pre-commit hook).
 - A native app build (`npx tauri build`), for anything under `src-tauri/`.
 
