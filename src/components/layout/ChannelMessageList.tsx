@@ -172,6 +172,8 @@ export const ChannelMessageList = forwardRef<
     const [isFetchingMore, setIsFetchingMore] = useState(false);
     const isFetchingMoreRef = useRef(false);
     const oldestAtFetchRef = useRef<string | null>(null);
+    // We note the oldest message whose older page is on its way, so a load of the chat that ends while saved history is still read is not taken for that page.
+    const olderPageSentAtRef = useRef<string | null | undefined>(undefined);
     // We remember the oldest row when an older page added nothing, so we ask
     // the server for each older page once.
     // The oldest message id (null for an empty chat) at which the server last
@@ -938,14 +940,17 @@ export const ChannelMessageList = forwardRef<
     useLayoutEffect(() => {
       if (wasLoadingHistoryRef.current && !isLoadingHistory) {
         if (isFetchingMoreRef.current) {
-          // delta correction for scroll position is handled by useLayoutEffect([displayedMessages])
-          isFetchingMoreRef.current = false;
-          setIsFetchingMore(false);
-          if (
-            (channelMessages[0]?.id ?? null) === oldestAtFetchRef.current &&
-            refusedOlderPageRef.current?.oldestId !== oldestAtFetchRef.current
-          )
-            emptyOlderPageAtRef.current = oldestAtFetchRef.current;
+          // A load that ends before our older page is on its way is another load of the chat, so we keep waiting for the page.
+          if (olderPageSentAtRef.current === oldestAtFetchRef.current) {
+            // delta correction for scroll position is handled by useLayoutEffect([displayedMessages])
+            isFetchingMoreRef.current = false;
+            setIsFetchingMore(false);
+            if (
+              (channelMessages[0]?.id ?? null) === oldestAtFetchRef.current &&
+              refusedOlderPageRef.current?.oldestId !== oldestAtFetchRef.current
+            )
+              emptyOlderPageAtRef.current = oldestAtFetchRef.current;
+          }
         } else if (
           !isDetachedRef.current &&
           !isHoldingRef.current &&
@@ -1169,6 +1174,10 @@ export const ChannelMessageList = forwardRef<
       refusedOlderPageRef.current = null;
       isFetchingMoreRef.current = true;
       oldestAtFetchRef.current = oldest?.id ?? null;
+      // Without saved history the request goes out as we ask, while with it we read the saved rows first.
+      olderPageSentAtRef.current = keepsHistory
+        ? undefined
+        : oldestAtFetchRef.current;
       setIsFetchingMore(true);
       const stopFetching = () => {
         isFetchingMoreRef.current = false;
@@ -1186,7 +1195,8 @@ export const ChannelMessageList = forwardRef<
         oldest?.timestamp ? new Date(oldest.timestamp).getTime() : Date.now(),
       )
         .then((isPageComing) => {
-          if (!isPageComing) stopFetching();
+          if (isPageComing) olderPageSentAtRef.current = oldest?.id ?? null;
+          else stopFetching();
         })
         .catch(stopFetching);
       return true;

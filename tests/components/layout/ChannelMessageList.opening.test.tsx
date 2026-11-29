@@ -903,7 +903,7 @@ describe("ChannelMessageList opening a chat never read", () => {
     expect(list.dataset.opening).toBe("placing");
   });
 
-  it("opens on the oldest message it holds as soon as the server refuses the older page", () => {
+  it("opens on the oldest message it holds as soon as the server refuses the older page", async () => {
     vi.useFakeTimers();
     useStore.setState({
       servers: [neverRead(true)],
@@ -912,6 +912,8 @@ describe("ChannelMessageList opening a chat never read", () => {
     const { container } = render(<ChannelMessageList {...props} />);
     const list = container.firstElementChild as HTMLElement;
     expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+    // The request goes out before the server can answer it.
+    await act(async () => {});
 
     const chatWith = (fields: Partial<Server["privateChats"][number]>) => {
       const base = neverRead(true);
@@ -935,6 +937,53 @@ describe("ChannelMessageList opening a chat never read", () => {
     expect(list.dataset.opening).toBe("open");
     const line = list.querySelector("[data-unread-line]");
     expect(line?.nextElementSibling?.textContent).toContain("pm-351");
+  });
+
+  it("keeps paging back when the loading flag drops before the older page is asked for", async () => {
+    let sendRequest = (_isSent: boolean) => {};
+    vi.mocked(loadOlderMessages).mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          sendRequest = resolve;
+        }),
+    );
+    useStore.setState({
+      servers: [neverRead(true)],
+      messages: { [KEY]: unreadRows(351, 50) },
+    });
+    const { container } = render(<ChannelMessageList {...props} />);
+    const list = container.firstElementChild as HTMLElement;
+    expect(loadOlderMessages).toHaveBeenCalledTimes(1);
+
+    const chatWith = (fields: Partial<Server["privateChats"][number]>) => {
+      const base = neverRead(true);
+      return {
+        ...base,
+        privateChats: [{ ...base.privateChats[0], ...fields }],
+      };
+    };
+    // Another load of the chat ends while the older page is still being prepared.
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: false })] }),
+    );
+    expect(list.dataset.opening).toBe("placing");
+
+    await act(async () => sendRequest(true));
+    act(() =>
+      useStore.setState({ servers: [chatWith({ isLoadingHistory: true })] }),
+    );
+    act(() =>
+      useStore.setState({
+        servers: [chatWith({ isLoadingHistory: false })],
+        messages: { [KEY]: unreadRows(301, 100) },
+      }),
+    );
+
+    expect(loadOlderMessages).toHaveBeenCalledTimes(2);
+    expect(list.dataset.opening).toBe("placing");
   });
 
   it("opens a long backlog on the oldest message it holds and leaves it unread", async () => {
