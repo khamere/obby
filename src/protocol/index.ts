@@ -1,4 +1,5 @@
 import type { StoreApi, UseBoundStore } from "zustand";
+import { NARROW_VIEW_QUERY } from "../hooks/useMediaQuery";
 import type { IRCClient } from "../lib/ircClient";
 import type { AppState } from "../store/";
 import { registerISupportHandler } from "./isupport";
@@ -40,7 +41,7 @@ export function registerAllProtocolHandlers(
     if (isNewlyAdded) {
       const isNarrowView =
         typeof window !== "undefined" &&
-        window.matchMedia("(max-width: 768px)").matches;
+        window.matchMedia(NARROW_VIEW_QUERY).matches;
 
       if (isNarrowView) {
         useStore.setState((state) => ({
