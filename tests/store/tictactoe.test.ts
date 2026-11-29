@@ -74,6 +74,53 @@ describe("tic-tac-toe frames from the peer", () => {
     expect(sentPayloads()).toEqual([{ cmd: "invite_received" }]);
   });
 
+  it("ignores an invite from an ignored nick", () => {
+    useStore.setState((s) => ({
+      globalSettings: { ...s.globalSettings, ignoreList: ["alice!*@*"] },
+    }));
+    frame("alice", { cmd: "invite" });
+    expect(game()).toBeUndefined();
+    expect(useStore.getState().tictactoe.open).toBeNull();
+    expect(sentPayloads()).toEqual([]);
+  });
+
+  it("refuses a move from the peer on our turn", () => {
+    putGame(activeGame("me"));
+    frame("alice", { cmd: "action", clicked: [1, 1], turn: 1 });
+    expect(game()?.board[1][1]).toBe("");
+  });
+
+  it("refuses a move whose cell is not a pair of board indices", () => {
+    putGame(activeGame("alice"));
+    // A throw here would also keep the frame from the TAGMSG listeners after ours.
+    for (const clicked of [5, "ab", [0.5, 1], [1], null])
+      expect(() =>
+        frame("alice", { cmd: "action", clicked, turn: 1 }),
+      ).not.toThrow();
+    expect(game()?.board.flat()).toEqual(Array(9).fill(""));
+    expect(game()?.turn).toBe(1);
+  });
+
+  it("ignores an acceptance of an invite we never sent", () => {
+    const played = activeGame("alice");
+    played.board[0][0] = "X";
+    played.turn = 2;
+    putGame(played);
+    frame("alice", { cmd: "invite_accepted", startPlayer: "alice" });
+    expect(game()?.board[0][0]).toBe("X");
+    expect(game()?.turn).toBe(2);
+  });
+
+  it("starts the game the peer accepted, with a start player who is one of us", () => {
+    putGame({ ...makeGame(serverId, "me", "alice"), invitePending: true });
+    frame("alice", { cmd: "invite_accepted", startPlayer: "mallory" });
+    expect(game()?.active).toBe(false);
+
+    frame("alice", { cmd: "invite_accepted", startPlayer: "ME" });
+    expect(game()).toMatchObject({ active: true, startPlayer: "me" });
+    expect(game()?.statusMessage).toBe("Your turn!");
+  });
+
   it("reports an out-of-sync move with a tag the peer can read", () => {
     putGame(activeGame("alice"));
     frame("alice", { cmd: "action", clicked: [0, 0], turn: 5 });
