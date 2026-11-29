@@ -5993,7 +5993,7 @@ msgstr "Yeniden ara"
 msgid "Search channels..."
 msgstr "Kanal ara..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Emoji ara..."
 

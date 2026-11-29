@@ -5993,7 +5993,7 @@ msgstr "重新搜索"
 msgid "Search channels..."
 msgstr "搜索频道..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "搜索表情..."
 

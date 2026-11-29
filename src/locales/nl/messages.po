@@ -5993,7 +5993,7 @@ msgstr "Opnieuw zoeken"
 msgid "Search channels..."
 msgstr "Zoek kanalen..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Emoji's zoeken..."
 

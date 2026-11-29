@@ -5993,7 +5993,7 @@ msgstr "Hae uudelleen"
 msgid "Search channels..."
 msgstr "Hae kanavia..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Hae emojeja..."
 
