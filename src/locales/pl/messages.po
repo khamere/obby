@@ -1510,6 +1510,7 @@ msgstr "nazwa-kanału"
 msgid "Channel-scoped"
 msgstr "Dla kanału"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/layout/AppLayout.tsx
 #: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx

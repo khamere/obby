@@ -1510,6 +1510,7 @@ msgstr "채널-이름"
 msgid "Channel-scoped"
 msgstr "채널 전용"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/layout/AppLayout.tsx
 #: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
