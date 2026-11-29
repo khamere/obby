@@ -2406,6 +2406,7 @@ export const ChatArea: React.FC<{
       if (newValue) {
         setIsEmojiSelectorOpen(false);
         setIsColorPickerOpen(false);
+        clearCompletion();
         completion.stopCycling();
       }
       return newValue;

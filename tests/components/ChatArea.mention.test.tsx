@@ -235,6 +235,17 @@ describe("the member list on touch", () => {
     expect(listed()).toEqual([]);
   });
 
+  it("gives way to the @ sheet, so the sheet's filter stays reachable", () => {
+    setMedia({ narrow: true, touch: true });
+    renderChat();
+    type("hi @B");
+    expect(listed()).toEqual(["Bbob"]);
+
+    openMentions();
+    expect(listed()).toEqual([]);
+    expect(screen.getByPlaceholderText("Filter members…")).toHaveValue("B");
+  });
+
   it("stays closed for an @ inside a word", () => {
     setMedia({ narrow: true, touch: true });
     renderChat();
