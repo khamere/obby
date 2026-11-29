@@ -5,7 +5,10 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import ircClient from "../../lib/ircClient";
 import { Button } from "../../lib/modal/components";
 import { getBuiltinOAuthConfig } from "../../lib/oauth";
-import { encodeStoredSaslPassword } from "../../lib/sasl/storedPassword";
+import {
+  decodeStoredPassword,
+  encodeStoredPassword,
+} from "../../lib/sasl/storedPassword";
 import useStore, { loadSavedServers } from "../../store";
 import {
   getLoginState,
@@ -82,7 +85,6 @@ const LoginSection: React.FC<{
   const [account, setAccount] = useState(serverConfig?.saslAccountName ?? "");
   const [saslPassword, setSaslPassword] = useState("");
   const [password, setPassword] = useState("");
-  const [isPasswordUnencodable, setIsPasswordUnencodable] = useState(false);
   if (!serverConfig) return null;
 
   const loginState = getLoginState(server);
@@ -98,13 +100,13 @@ const LoginSection: React.FC<{
   };
 
   const logIn = (): void => {
-    const storedSaslPassword = encodeStoredSaslPassword(saslPassword);
-    setIsPasswordUnencodable(storedSaslPassword === null);
-    if (storedSaslPassword === null) return;
     const isSaved = saveConfig({
       saslAccountName: account.trim() || defaultAccount,
       ...(saslPassword
-        ? { saslPassword: storedSaslPassword, saslEnabled: true }
+        ? {
+            saslPassword: encodeStoredPassword(saslPassword),
+            saslEnabled: true,
+          }
         : {}),
       ...(password ? { password } : {}),
     });
@@ -156,13 +158,6 @@ const LoginSection: React.FC<{
         <SettingRow
           id="server.saslPassword"
           title={t`Password`}
-          description={
-            isPasswordUnencodable && (
-              <span role="alert" className="text-discord-red">
-                {t`Use only Latin characters in the password`}
-              </span>
-            )
-          }
           field={
             <TextInput
               type="password"
@@ -332,7 +327,11 @@ const ServerSettingsPage: React.FC<PageProps<"serverSettings">> = ({
             ? {
                 operUsername: draft.operName.trim(),
                 ...(draft.operPassword.trim()
-                  ? { operPassword: btoa(draft.operPassword.trim()) }
+                  ? {
+                      operPassword: encodeStoredPassword(
+                        draft.operPassword.trim(),
+                      ),
+                    }
                   : {}),
               }
             : {}),
@@ -373,7 +372,9 @@ const ServerSettingsPage: React.FC<PageProps<"serverSettings">> = ({
 
   const effectiveOperPassword =
     draft.operPassword.trim() ||
-    (serverConfig?.operPassword ? atob(serverConfig.operPassword) : "");
+    (serverConfig?.operPassword
+      ? decodeStoredPassword(serverConfig.operPassword)
+      : "");
   const handleOperUp = () =>
     sendRaw(
       page.serverId,

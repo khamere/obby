@@ -1883,9 +1883,10 @@ describe("removing a server", () => {
     };
 
     const connect = (serverId: string) =>
-      w.ircClient.triggerEvent("connectionStateChange", {
+      w.ircClient.triggerEvent("ready", {
         serverId,
-        connectionState: "connected",
+        serverName: "irc.test",
+        nickname: "me",
       });
 
     it("brings the kept history back under a new server id once it connects", async () => {

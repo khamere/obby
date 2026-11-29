@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Ses işleme"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Yönetici erişimi için IRC Operatörü olarak kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Şimdi kimlik doğrula"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Bağlanırken kimlik doğrula"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "{secondsLeft} sn içinde otomatik kapanır"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Mikrofon seviyeni otomatik olarak ayarla"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Bağlanırken otomatik olarak operatör kimliği doğrula"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2721,22 +2708,6 @@ msgstr "Görünen adı girin"
 msgid "Enter nickname..."
 msgstr "Takma adı girin..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Oper şifresini girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Oper şifresini girin..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Oper kullanıcı adını girin"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Oper kullanıcı adını girin..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Parametreleri [kurallar]:saniye biçiminde girin veya Yapılandır ile oluşturun."
@@ -3400,12 +3371,7 @@ msgstr "IRC Operatörü"
 msgid "IRC operator only (+O)"
 msgstr "Yalnızca IRC operatörleri (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "IRC operatör şifresi"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "IRC operatör kullanıcı adı"
 
@@ -3419,8 +3385,8 @@ msgid "is now known as **{newNick}**"
 msgstr "artık **{newNick}** olarak bilinmektedir"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "Kayıtlı sohbet geçmişi bu cihazda kalır. Yeniden eklediğiniz ağ, geçmişi yalnızca bouncer ona aynı kimliği verirse geri alır."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "Kayıtlı sohbet geçmişi bu cihazda kalır. Bununla aynı sunucu, takma ad ve kullanıcı adıyla yeniden eklediğiniz ağ, geçmişi geri alır."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3740,6 +3706,7 @@ msgstr "Giriş yap"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Tekrar giriş yap"
 
@@ -4752,6 +4719,8 @@ msgid "Open workflow"
 msgstr "İş akışını aç"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Operatör kimlik bilgileri"
 
@@ -4759,35 +4728,18 @@ msgstr "Operatör kimlik bilgileri"
 msgid "Oper name"
 msgstr "Operatör adı"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Oper Adı"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "Bağlanınca OPER"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Bağlanırken Oper Ol"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Operatör parolası"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Oper Şifresi"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Operatör olarak giriş yap"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Oper Kullanıcı Adı"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5619,6 +5571,7 @@ msgstr "Kaydet"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Obby'nin bu tarayıcıda tuttuğu her şeyi parola korumalı bir dosyaya kaydedin ya da kayıtlı bir dosyayı geri koyun."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Kaydetme başarısız: {msg}"
@@ -5987,6 +5940,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "Sunucu geçersiz bir WebAuthn sınaması döndürdü."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Sunucu ayarları"
@@ -6648,6 +6602,7 @@ msgstr "Sunucu katılımınızı reddetti. Kanal modlarını kontrol edip tekrar
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "Sunucu girişini reddetti. Bağlanmak için hesap adını veya şifreni düzelt"
 
@@ -7081,6 +7036,7 @@ msgid "Use /{0}"
 msgstr "/{0} kullan"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Boşluk veya virgül içermeyen bir ad kullanın"
 
@@ -7103,11 +7059,6 @@ msgstr "Daha küçük bir stil dosyası kullanın. Bu dosya, bu tarayıcının d
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "En az {PASSWORD_MIN_LENGTH} karakter kullanın."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Parolada yalnızca Latin karakterleri kullanın"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

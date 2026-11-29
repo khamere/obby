@@ -21,10 +21,9 @@ import InvitationsPanel from "../ui/InvitationsPanel";
 import PersistenceSettingsPanel from "../ui/PersistenceSettingsPanel";
 import { ProfileBanner } from "../ui/ProfileBanner";
 import { PageShell } from "../ui/page/PageShell";
-import { SettingGroup, SettingRow, Switch } from "../ui/page/SettingRow";
-import { SettingField, TextDraftInput } from "../ui/settings/SettingRenderer";
+import { SettingGroup, SettingRow } from "../ui/page/SettingRow";
+import { SettingField } from "../ui/settings/SettingRenderer";
 import { WebPushFailureLine } from "../ui/settings/WebPushFailureLine";
-import { TextInput } from "../ui/TextInput";
 import type { PageProps } from "./PageHost";
 import { getSettingsSections } from "./pageSections";
 
@@ -38,7 +37,7 @@ const METADATA_KEYS: Record<string, string> = {
   "profile.pronouns": "pronouns",
 };
 
-// These rows save with the Save profile button, since NICK, SETNAME and METADATA go to the server.
+// These rows go to the server as NICK, SETNAME and METADATA, so we keep each edit as a draft until the server answers.
 const DRAFT_PROFILE_IDS = [
   "profile.nickname",
   "profile.realname",
@@ -147,7 +146,6 @@ const SettingsContent: React.FC<
     sendRaw,
     setName,
     changeNick,
-    updateServer,
     globalSettings,
     updateGlobalSettings,
     openPage,
@@ -157,6 +155,9 @@ const SettingsContent: React.FC<
 
   const { i18n } = useLingui();
   const [profileDraft, setProfileDraft] = useState<Record<string, string>>({});
+  const [refusedProfile, setRefusedProfile] = useState<Record<string, string>>(
+    {},
+  );
   // Profile fields go to the server, so we send them shortly after the last
   // change and once more when the page closes with one still pending.
   const profileSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -173,11 +174,6 @@ const SettingsContent: React.FC<
   const currentServer = servers.find((s) => s.id === ui.selectedServerId);
   const serverConfig = loadSavedServers().find(
     (s) => s.id === ui.selectedServerId,
-  );
-  const [operName, setOperName] = useState(serverConfig?.operUsername ?? "");
-  const [operPassword, setOperPassword] = useState("");
-  const [operOnConnect, setOperOnConnect] = useState(
-    serverConfig?.operOnConnect ?? false,
   );
 
   const ircCurrentUser = currentServer
@@ -214,6 +210,7 @@ const SettingsContent: React.FC<
   const profileValue = (id: string) => profileDraft[id] ?? current[id] ?? "";
   const setProfileField = (id: string, value: SettingValue) => {
     setProfileDraft((draft) => ({ ...draft, [id]: String(value) }));
+    setRefusedProfile(({ [id]: _refused, ...rest }) => rest);
     if (profileSaveTimer.current) clearTimeout(profileSaveTimer.current);
     profileSaveTimer.current = setTimeout(() => {
       profileSaveTimer.current = null;
@@ -226,6 +223,11 @@ const SettingsContent: React.FC<
     if (!currentServer) return;
     for (const [id, value] of Object.entries(profileDraft)) {
       if (value === current[id] || value === sentProfileRef.current[id])
+        continue;
+      if (
+        id === "profile.nickname" &&
+        !settingsRegistry.validate(id, value).valid
+      )
         continue;
       sentProfileRef.current[id] = value;
       if (id === "profile.nickname") {
@@ -260,13 +262,68 @@ const SettingsContent: React.FC<
   const saveProfileRef = useRef(saveProfile);
   saveProfileRef.current = saveProfile;
 
-  const handleOperUp = () => {
-    if (operName.trim() && operPassword.trim() && currentServer) {
-      sendRaw(
-        currentServer.id,
-        `OPER ${operName.trim()} ${operPassword.trim()}`,
+  const profileDraftRef = useRef(profileDraft);
+  profileDraftRef.current = profileDraft;
+  // A server reply answers the value we sent, so a newer edit stays in the field and goes out on its own.
+  const dropProfileDraft = (id: string) => {
+    const sent = sentProfileRef.current[id];
+    delete sentProfileRef.current[id];
+    if (profileDraftRef.current[id] !== sent) return false;
+    setProfileDraft(({ [id]: _dropped, ...rest }) => rest);
+    return true;
+  };
+
+  // The server keeps our nick when it refuses a new one, so the field goes back to the nick we have.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page remounts when the selected server changes
+  useEffect(() => {
+    const serverId = currentServer?.id;
+    const onNickError = (event: { serverId: string }) => {
+      if (event.serverId === serverId) dropProfileDraft("profile.nickname");
+    };
+    // The server can shorten a nick it accepts, so the field shows the nick it gave us.
+    const onNick = (event: { serverId: string; newNick: string }) => {
+      if (
+        event.serverId === serverId &&
+        event.newNick === ircClient.getCurrentUser(serverId)?.username
+      )
+        dropProfileDraft("profile.nickname");
+    };
+    // A refused profile field goes back to the server's value, with the server's reason code under it.
+    const onMetadataFail = (event: {
+      serverId: string;
+      code: string;
+      target?: string;
+      key?: string;
+    }) => {
+      if (event.serverId !== serverId) return;
+      const target = event.target?.toLowerCase();
+      const ownNick = ircClient.getCurrentUser(serverId)?.username;
+      if (target && target !== "*" && target !== ownNick?.toLowerCase()) return;
+      const pending = Object.keys(METADATA_KEYS).filter(
+        (settingId) => sentProfileRef.current[settingId] !== undefined,
       );
-    }
+      // Some refusals name no key, so we pin them on the one profile field waiting for an answer.
+      const id = event.key
+        ? pending.find((settingId) => METADATA_KEYS[settingId] === event.key)
+        : pending.length === 1
+          ? pending[0]
+          : undefined;
+      if (!id || !dropProfileDraft(id)) return;
+      setRefusedProfile((refused) => ({ ...refused, [id]: event.code }));
+    };
+    ircClient.on("NICK_ERROR", onNickError);
+    ircClient.on("NICK", onNick);
+    ircClient.on("METADATA_FAIL", onMetadataFail);
+    return () => {
+      ircClient.deleteHook("NICK_ERROR", onNickError);
+      ircClient.deleteHook("NICK", onNick);
+      ircClient.deleteHook("METADATA_FAIL", onMetadataFail);
+    };
+  }, []);
+
+  const refusalText = (id: string) => {
+    const msg = refusedProfile[id];
+    return msg === undefined ? undefined : t`Save failed: ${msg}`;
   };
 
   const sections = getSettingsSections();
@@ -340,16 +397,26 @@ const SettingsContent: React.FC<
                   setting={setting}
                   value={profileValue(setting.id)}
                   onChange={(value) => setProfileField(setting.id, value)}
+                  error={
+                    setting.id === "profile.nickname" &&
+                    profileDraft[setting.id] !== undefined
+                      ? settingsRegistry.validate(
+                          setting.id,
+                          profileDraft[setting.id],
+                        ).error
+                      : refusalText(setting.id)
+                  }
                 >
-                  {setting.id === "profile.avatar" && currentServer && (
-                    <AvatarUpload
-                      currentAvatarUrl={profileValue(setting.id)}
-                      onAvatarUrlChange={(url) =>
-                        setProfileField(setting.id, url)
-                      }
-                      serverId={currentServer.id}
-                    />
-                  )}
+                  {setting.id === "profile.avatar" &&
+                    currentServer?.filehost && (
+                      <AvatarUpload
+                        currentAvatarUrl={profileValue(setting.id)}
+                        onAvatarUrlChange={(url) =>
+                          setProfileField(setting.id, url)
+                        }
+                        serverId={currentServer.id}
+                      />
+                    )}
                 </SettingField>
               ) : (
                 <SettingField
@@ -543,61 +610,26 @@ const SettingsContent: React.FC<
         )}
         <SettingGroup title={<Trans>IRC Operator</Trans>}>
           <SettingRow
-            id="account.operName"
-            title={<Trans>Oper Name</Trans>}
+            id="account.oper"
+            title={<Trans>Oper credentials</Trans>}
             description={
               <Trans>
                 Authenticate as an IRC Operator for administrative access
               </Trans>
             }
-            field={
-              <TextDraftInput
-                value={operName}
-                placeholder={t`Enter oper username`}
-                onCommit={(value) => {
-                  setOperName(value);
-                  updateServer(serverConfig.id, { operUsername: value });
-                }}
-              />
-            }
-          />
-          <SettingRow
-            id="account.operPassword"
-            title={<Trans>Oper Password</Trans>}
-            field={
-              <TextInput
-                type="password"
-                className="field-input"
-                value={operPassword}
-                onChange={(e) => setOperPassword(e.target.value)}
-                placeholder={t`Enter oper password`}
-              />
-            }
-          />
-          <SettingRow
-            id="account.operOnConnect"
-            title={<Trans>Authenticate on connect</Trans>}
-            control={
-              <Switch
-                checked={operOnConnect}
-                label={t`Authenticate on connect`}
-                onChange={(value) => {
-                  setOperOnConnect(value);
-                  updateServer(serverConfig.id, { operOnConnect: value });
-                }}
-              />
-            }
-          />
-          <SettingRow
-            title={<Trans>Authenticate now</Trans>}
             control={
               <button
                 type="button"
-                onClick={handleOperUp}
-                disabled={!operName.trim() || !operPassword.trim()}
-                className="h-8 px-3 rounded-lg bg-discord-button-success-default text-sm text-white hover:bg-discord-button-success-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() =>
+                  openPage({
+                    kind: "serverSettings",
+                    serverId: currentServer.id,
+                    section: "operator",
+                  })
+                }
+                className="h-8 px-3 rounded-lg bg-discord-dark-400 hover:bg-discord-dark-300 text-sm text-discord-text-normal whitespace-nowrap"
               >
-                <Trans>Authenticate now</Trans>
+                <Trans>Server settings</Trans>
               </button>
             }
           />

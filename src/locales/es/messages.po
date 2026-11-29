@@ -890,18 +890,9 @@ msgid "Audio Processing"
 msgstr "Procesamiento de audio"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Authenticate as an IRC Operator for administrative access"
 msgstr "Autenticarse como operador IRC para acceso administrativo"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate now"
-msgstr "Autenticar ahora"
-
-#: src/components/pages/SettingsPage.tsx
-#: src/components/pages/SettingsPage.tsx
-msgid "Authenticate on connect"
-msgstr "Autenticar al conectar"
 
 #: src/components/layout/ProfilePane.tsx
 msgid "Authenticated"
@@ -938,10 +929,6 @@ msgstr "Descartar automáticamente en {secondsLeft}s"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Automatically adjust your microphone volume"
 msgstr "Ajustar automáticamente el volumen de tu micrófono"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Automatically authenticate as operator on connect"
-msgstr "Autenticarse automáticamente como operador al conectar"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
@@ -2721,22 +2708,6 @@ msgstr "Ingresa el nombre a mostrar"
 msgid "Enter nickname..."
 msgstr "Ingresa tu apodo..."
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper password"
-msgstr "Ingresa la contraseña de oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper password..."
-msgstr "Ingresa contraseña de oper..."
-
-#: src/components/pages/SettingsPage.tsx
-msgid "Enter oper username"
-msgstr "Ingresa el nombre de usuario de oper"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Enter oper username..."
-msgstr "Ingresa nombre de usuario oper..."
-
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Enter parameters as [rules]:seconds, or build them with Configure."
 msgstr "Introduce los parámetros como [reglas]:segundos, o créalos con Configurar."
@@ -3400,12 +3371,7 @@ msgstr "IRC Operator"
 msgid "IRC operator only (+O)"
 msgstr "Solo operadores de IRC (+O)"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "IRC operator password"
-msgstr "Contraseña de operador IRC"
-
 #: src/components/pages/ServerSettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
 msgid "IRC operator username"
 msgstr "Nombre de usuario de operador IRC"
 
@@ -3419,8 +3385,8 @@ msgid "is now known as **{newNick}**"
 msgstr "ahora se llama **{newNick}**"
 
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
-msgid "Its saved chat history stays on this device. A network you add again gets it back only if the bouncer gives it the same ID."
-msgstr "El historial de chat guardado permanece en este dispositivo. Una red que vuelvas a añadir solo lo recupera si el bouncer le asigna el mismo ID."
+msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
+msgstr "El historial de chat guardado permanece en este dispositivo. Una red que vuelvas a añadir con el mismo servidor, apodo y nombre de usuario que esta lo recupera."
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "JetBrains Mono"
@@ -3740,6 +3706,7 @@ msgstr "Iniciar sesión"
 
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ConnectionStrip.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Iniciar sesión de nuevo"
 
@@ -4752,6 +4719,8 @@ msgid "Open workflow"
 msgstr "Abrir flujo de trabajo"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Oper credentials"
 msgstr "Credenciales de OPER"
 
@@ -4759,35 +4728,18 @@ msgstr "Credenciales de OPER"
 msgid "Oper name"
 msgstr "Nombre de OPER"
 
-#: src/components/pages/SettingsPage.tsx
-msgid "Oper Name"
-msgstr "Nombre de oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper on connect"
 msgstr "OPER al conectar"
 
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper on Connect"
-msgstr "Oper al conectar"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper password"
 msgstr "Contraseña de OPER"
 
-#: src/components/pages/SettingsPage.tsx
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Password"
-msgstr "Contraseña de oper"
-
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Oper up"
 msgstr "Hacer OPER"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Oper Username"
-msgstr "Nombre de usuario Oper"
 
 #: src/components/layout/BotPane.tsx
 msgid "Operator actions"
@@ -5619,6 +5571,7 @@ msgstr "Guardar"
 msgid "Save everything Obby keeps in this browser to a password-protected file, or put a saved file back."
 msgstr "Guarda todo lo que Obby conserva en este navegador en un archivo protegido con contraseña, o vuelve a cargar un archivo guardado."
 
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/MediaViewerModal.tsx
 msgid "Save failed: {msg}"
 msgstr "Error al guardar: {msg}"
@@ -5987,6 +5940,7 @@ msgid "Server returned an invalid WebAuthn challenge."
 msgstr "El servidor devolvió un desafío WebAuthn no válido."
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
 msgid "Server settings"
 msgstr "Ajustes del servidor"
@@ -6648,6 +6602,7 @@ msgstr "El servidor rechazó tu entrada. Revisa los modos del canal e inténtalo
 #: src/components/layout/ConnectionStrip.tsx
 #: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
+#: src/components/ui/BouncerNetworksPanel.tsx
 msgid "The server refused your login. Fix your account name or password to connect"
 msgstr "El servidor rechazó tu inicio de sesión. Corrige tu nombre de cuenta o contraseña para conectarte"
 
@@ -7081,6 +7036,7 @@ msgid "Use /{0}"
 msgstr "Usar /{0}"
 
 #: src/components/layout/AddChannelRow.tsx
+#: src/components/layout/StartPrivateChatRow.tsx
 msgid "Use a name without spaces or commas"
 msgstr "Usa un nombre sin espacios ni comas"
 
@@ -7103,11 +7059,6 @@ msgstr "Usa una hoja de estilos más pequeña. Esta no cabe en el almacenamiento
 #: src/components/ui/settings/BackupField.tsx
 msgid "Use at least {PASSWORD_MIN_LENGTH} characters."
 msgstr "Usa al menos {PASSWORD_MIN_LENGTH} caracteres."
-
-#: src/components/pages/RegisterAccountSection.tsx
-#: src/components/pages/ServerSettingsPage.tsx
-msgid "Use only Latin characters in the password"
-msgstr "Usa solo caracteres latinos en la contraseña"
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"

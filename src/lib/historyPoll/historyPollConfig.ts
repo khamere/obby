@@ -9,6 +9,7 @@ import {
   backgroundNotificationStrings,
 } from "../notifications";
 import { isTauriMobile } from "../platformUtils";
+import { decodeStoredPassword } from "../sasl/storedPassword";
 
 /** Android runs periodic work at most this often; iOS decides on its own. */
 const HISTORY_POLL_INTERVAL_MINUTES = 15;
@@ -76,7 +77,7 @@ function addressOf(saved: ServerConfig): string {
 function decodedPassword(saved: ServerConfig): string | undefined {
   if (!saved.saslPassword) return undefined;
   try {
-    return atob(saved.saslPassword);
+    return decodeStoredPassword(saved.saslPassword);
   } catch {
     return undefined;
   }

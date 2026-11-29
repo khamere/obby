@@ -6,6 +6,7 @@ import BaseModal from "../../lib/modal/BaseModal";
 import { Button, ModalBody, ModalFooter } from "../../lib/modal/components";
 import { getBuiltinOAuthConfig } from "../../lib/oauth";
 import { isTauri } from "../../lib/platformUtils";
+import { encodeStoredPassword } from "../../lib/sasl/storedPassword";
 import { buildNativeAddress, connectionKindOf } from "../../lib/serverAddress";
 import useStore from "../../store";
 import type { ServerOAuthConfig } from "../../types";
@@ -137,7 +138,7 @@ export const AddServerModal: React.FC = () => {
         !!saslPassword,
         password,
         finalSaslAccountName,
-        saslPassword,
+        saslPassword && encodeStoredPassword(saslPassword),
         registerAccount,
         registerEmail,
         registerPassword,
@@ -315,8 +316,8 @@ export const AddServerModal: React.FC = () => {
                   />
                   <TextInput
                     type="password"
-                    value={atob(saslPassword)}
-                    onChange={(e) => setSaslPassword(btoa(e.target.value))}
+                    value={saslPassword}
+                    onChange={(e) => setSaslPassword(e.target.value)}
                     placeholder={t`Password`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
