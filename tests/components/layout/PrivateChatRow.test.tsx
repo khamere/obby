@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivateChatRow } from "../../../src/components/layout/PrivateChatRow";
 import { resetDraftsForTests, setDraft } from "../../../src/lib/drafts";
@@ -62,12 +63,12 @@ describe("PrivateChatRow", () => {
       leading: <button type="button">grip</button>,
     });
     expect(screen.getByText("grip")).toBeTruthy();
-    expect(screen.queryByLabelText("Open chat options")).toBeNull();
+    expect(screen.queryByLabelText("Open options for alice")).toBeNull();
   });
 
   it("opens the menu from the options button when selected", () => {
     const { onOpenMenu, onSelect } = renderRow({ isSelected: true });
-    fireEvent.click(screen.getByLabelText("Open chat options"));
+    fireEvent.click(screen.getByLabelText("Open options for alice"));
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -153,5 +154,48 @@ describe("PrivateChatRow unread mark", () => {
     muteServer("server1", null);
     renderRow({ privateChat: { ...privateChat, unreadCount: 3 } });
     expect(marks().dot).toBeNull();
+  });
+});
+
+describe("PrivateChatRow keyboard and screen reader access", () => {
+  afterEach(() => resetMutesForTests());
+
+  it("is reached with Tab and opens the chat on Enter and Space", async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderRow({});
+    await user.tab();
+    expect(screen.getByRole("button", { name: /^alice/ })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks the open chat as the current one", () => {
+    renderRow({ isSelected: true });
+    expect(screen.getByRole("button", { name: /^alice/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("names the mention count and the unread mark", () => {
+    resetMutesForTests();
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        unreadCount: 1,
+        mentionCount: 1,
+        isMentioned: true,
+      },
+    });
+    expect(screen.getByRole("img", { name: "1 mention" })).toBeInTheDocument();
+  });
+
+  it("names the unread mark", () => {
+    resetMutesForTests();
+    renderRow({ privateChat: { ...privateChat, unreadCount: 4 } });
+    expect(
+      screen.getByRole("img", { name: "Unread messages" }),
+    ).toBeInTheDocument();
   });
 });

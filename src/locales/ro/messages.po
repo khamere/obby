@@ -132,6 +132,10 @@ msgstr "{count, plural, one {# s-a alăturat} few {# s-au alăturat} other {# s-
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# a plecat} few {# au plecat} other {# au plecat}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# mențiune} few {# mențiuni} other {# de mențiuni}}"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {# quit} other {# quit}}"
 msgstr "{count, plural, one {# s-a deconectat} few {# s-au deconectat} other {# s-au deconectat}}"
@@ -4937,16 +4941,6 @@ msgstr "Deschide un mesaj privat către un utilizator"
 msgid "Open Android settings"
 msgstr "Deschide setările Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Deschide opțiunile canalului"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Deschide opțiunile chatului"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4977,6 +4971,13 @@ msgstr "Deschide harta"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Deschide opțiunile de rețea"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Deschide opțiunile pentru {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -7364,6 +7365,11 @@ msgstr "Anulează fixarea conversației private"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Anulează fixarea acestei conversații private"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Mesaje necitite"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

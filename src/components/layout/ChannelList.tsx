@@ -675,9 +675,13 @@ export const ChannelList: React.FC = () => {
             </div>
 
             <div className="pt-3 mb-2 border-t border-discord-dark-500/50">
-              <div
+              <button
+                type="button"
+                aria-current={
+                  selectedChannelId === "server-notices" ? "page" : undefined
+                }
                 className={`
-                  px-2 min-h-10 rounded-md flex items-center gap-2 cursor-pointer shadow-sm
+                  w-full text-left px-2 min-h-10 rounded-md flex items-center gap-2 cursor-pointer shadow-sm
                   transition-all duration-200 ease-in-out
                   ${selectedChannelId === "server-notices" ? "bg-black text-white" : `bg-discord-dark-400/50 ${hoverPrimary}`}
                 `}
@@ -699,7 +703,7 @@ export const ChannelList: React.FC = () => {
                     {serverAlertCount}
                   </span>
                 )}
-              </div>
+              </button>
             </div>
           </>
         )}

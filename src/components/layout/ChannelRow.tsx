@@ -22,7 +22,7 @@ import {
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
 import { renderTopic } from "../../lib/topicRender";
-import { chatUnread } from "../../lib/unreadMentions";
+import { chatUnread, mentionCountLabel } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import type { Channel } from "../../types";
 
@@ -97,7 +97,7 @@ const ChannelSubtitle: React.FC<{
   const formatTopics = useStore((s) => s.globalSettings.formatTopics);
   if (!isInCall && !showNameBadge && !channel.topic) return null;
   return (
-    <div className="flex items-center gap-1.5 text-xs truncate">
+    <span className="flex items-center gap-1.5 text-xs truncate">
       {isInCall && (
         <span className="flex items-center gap-1 flex-shrink-0 font-semibold text-discord-green">
           <span className="w-1.5 h-1.5 rounded-full bg-discord-green" />
@@ -124,7 +124,7 @@ const ChannelSubtitle: React.FC<{
           })}
         </span>
       )}
-    </div>
+    </span>
   );
 };
 
@@ -169,6 +169,7 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
     !channel.leftReason;
 
   const stopDrag = (e: React.PointerEvent) => e.stopPropagation();
+  const chatName = getChannelDisplayName(channel.name, channel.metadata);
 
   return (
     <div
@@ -207,98 +208,111 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
       }}
     >
       {leading}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
-        <div className="relative flex-shrink-0 flex items-center">
-          {showAvatar ? (
-            <>
-              <img
-                src={avatarUrl}
-                alt={channel.name}
-                className={`rounded-full object-cover ${isSelected ? "w-8 h-8" : "w-6 h-6"} ${
-                  isInCall ? "ring-2 ring-discord-green" : ""
-                }`}
-                onError={() => setAvatarFailed(true)}
+      {/* We select on the row's click, so this button is how keyboards and screen readers reach the row. */}
+      <button
+        type="button"
+        aria-current={isSelected ? "page" : undefined}
+        className="flex items-center justify-between min-w-0 flex-1 text-left"
+      >
+        <span className="flex items-center gap-2 min-w-0 flex-1">
+          <span className="relative flex-shrink-0 flex items-center">
+            {showAvatar ? (
+              <>
+                <img
+                  src={avatarUrl}
+                  alt={channel.name}
+                  className={`rounded-full object-cover ${isSelected ? "w-8 h-8" : "w-6 h-6"} ${
+                    isInCall ? "ring-2 ring-discord-green" : ""
+                  }`}
+                  onError={() => setAvatarFailed(true)}
+                />
+                <KindBadge name={channel.name} />
+              </>
+            ) : (
+              <KindIcon
+                channel={channel}
+                isSelected={isSelected}
+                isInCall={isInCall}
               />
-              <KindBadge name={channel.name} />
-            </>
-          ) : (
-            <KindIcon
+            )}
+          </span>
+          <span className="flex flex-col min-w-0 flex-1">
+            <span className="truncate font-medium max-w-full">{chatName}</span>
+            <ChannelSubtitle
               channel={channel}
               isSelected={isSelected}
               isInCall={isInCall}
             />
-          )}
-        </div>
-        <div className="flex flex-col min-w-0 flex-1">
-          <span className="truncate font-medium max-w-full">
-            {getChannelDisplayName(channel.name, channel.metadata)}
           </span>
-          <ChannelSubtitle
-            channel={channel}
-            isSelected={isSelected}
-            isInCall={isInCall}
-          />
-        </div>
-      </div>
-      <div className="flex items-center gap-1 flex-shrink-0">
-        {showDraftMark && (
-          <span
-            role="img"
-            title={t`Select to continue your draft`}
-            aria-label={t`Select to continue your draft`}
-          >
-            <FaPencilAlt className="w-3 h-3 text-discord-text-dim" />
-          </span>
-        )}
-        {channel.needsKey ? (
-          <span
-            role="img"
-            title={t`Select to enter the channel key`}
-            aria-label={t`Select to enter the channel key`}
-          >
-            <FaLock className="w-3 h-3 text-discord-yellow" />
-          </span>
-        ) : channel.leftReason ? (
-          <span
-            role="img"
-            title={t`You are not in this channel`}
-            aria-label={t`You are not in this channel`}
-          >
-            <FaSignOutAlt className="w-3 h-3 text-discord-text-dim" />
-          </span>
-        ) : channel.isLoadingHistory ? (
-          <FaSpinner className="w-3 h-3 text-discord-text-dim animate-spin" />
-        ) : (
-          !isSelected && (
-            <span className={isTouch ? "" : "group-hover:hidden"}>
-              {shown.mentions > 0 ? (
-                <span className="block bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] text-center">
-                  {shown.mentions}
-                </span>
-              ) : shown.unread > 0 ? (
-                <span className="block w-2 h-2 bg-blue-500 rounded-full" />
-              ) : null}
+        </span>
+        <span className="flex items-center gap-1 flex-shrink-0">
+          {showDraftMark && (
+            <span
+              role="img"
+              title={t`Select to continue your draft`}
+              aria-label={t`Select to continue your draft`}
+            >
+              <FaPencilAlt className="w-3 h-3 text-discord-text-dim" />
             </span>
-          )
-        )}
-        {!leading && !isTouch && (
-          <button
-            type="button"
-            className={`h-6 flex items-center justify-center overflow-hidden text-discord-text-muted hover:text-discord-text-strong [@container(max-width:200px)]:hidden ${
-              isSelected ? "w-6" : "w-0 group-hover:w-6 focus-visible:w-6"
-            }`}
-            title={t`Open channel options`}
-            aria-label={t`Open channel options`}
-            onPointerDown={stopDrag}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenMenu(e.currentTarget);
-            }}
-          >
-            <FaEllipsisH className="text-sm flex-shrink-0" />
-          </button>
-        )}
-      </div>
+          )}
+          {channel.needsKey ? (
+            <span
+              role="img"
+              title={t`Select to enter the channel key`}
+              aria-label={t`Select to enter the channel key`}
+            >
+              <FaLock className="w-3 h-3 text-discord-yellow" />
+            </span>
+          ) : channel.leftReason ? (
+            <span
+              role="img"
+              title={t`You are not in this channel`}
+              aria-label={t`You are not in this channel`}
+            >
+              <FaSignOutAlt className="w-3 h-3 text-discord-text-dim" />
+            </span>
+          ) : channel.isLoadingHistory ? (
+            <FaSpinner className="w-3 h-3 text-discord-text-dim animate-spin" />
+          ) : (
+            !isSelected && (
+              <span className={isTouch ? "" : "group-hover:hidden"}>
+                {shown.mentions > 0 ? (
+                  <span
+                    role="img"
+                    aria-label={mentionCountLabel(shown.mentions)}
+                    className="block bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[20px] text-center"
+                  >
+                    {shown.mentions}
+                  </span>
+                ) : shown.unread > 0 ? (
+                  <span
+                    role="img"
+                    aria-label={t`Unread messages`}
+                    className="block w-2 h-2 bg-blue-500 rounded-full"
+                  />
+                ) : null}
+              </span>
+            )
+          )}
+        </span>
+      </button>
+      {!leading && !isTouch && (
+        <button
+          type="button"
+          className={`ml-1 h-6 flex-shrink-0 flex items-center justify-center overflow-hidden text-discord-text-muted hover:text-discord-text-strong [@container(max-width:200px)]:hidden ${
+            isSelected ? "w-6" : "w-0 group-hover:w-6 focus-visible:w-6"
+          }`}
+          title={t`Open options for ${chatName}`}
+          aria-label={t`Open options for ${chatName}`}
+          onPointerDown={stopDrag}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenMenu(e.currentTarget);
+          }}
+        >
+          <FaEllipsisH className="text-sm flex-shrink-0" />
+        </button>
+      )}
     </div>
   );
 };

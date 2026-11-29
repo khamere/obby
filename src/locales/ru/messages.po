@@ -132,6 +132,10 @@ msgstr "{count, plural, one {# зашёл} few {# зашли} many {# зашли
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# вышел} few {# вышли} many {# вышли} other {# вышли}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# упоминание} few {# упоминания} many {# упоминаний} other {# упоминания}}"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {# quit} other {# quit}}"
 msgstr "{count, plural, one {# отключился} few {# отключились} many {# отключились} other {# отключились}}"
@@ -4937,16 +4941,6 @@ msgstr "Открыть приватное сообщение пользоват�
 msgid "Open Android settings"
 msgstr "Открыть настройки Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Открыть параметры канала"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Открыть параметры чата"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4977,6 +4971,13 @@ msgstr "Открыть карту"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Открыть параметры сети"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Открыть параметры: {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -7364,6 +7365,11 @@ msgstr "Открепить личный чат"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Открепить эту личную переписку"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Непрочитанные сообщения"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"

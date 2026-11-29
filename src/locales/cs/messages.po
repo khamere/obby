@@ -132,6 +132,10 @@ msgstr "{count, plural, one {# se připojil} few {# se připojili} many {# se p�
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# odešel} few {# odešli} many {# odešlo} other {# odešlo}}"
 
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# zmínka} few {# zmínky} many {# zmínky} other {# zmínek}}"
+
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {# quit} other {# quit}}"
 msgstr "{count, plural, one {# se odpojil} few {# se odpojili} many {# se odpojilo} other {# se odpojilo}}"
@@ -4937,16 +4941,6 @@ msgstr "Otevřít soukromou zprávu uživateli"
 msgid "Open Android settings"
 msgstr "Otevřít nastavení Androidu"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Otevřít možnosti kanálu"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Otevřít možnosti chatu"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4977,6 +4971,13 @@ msgstr "Otevřít mapu"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Otevřít možnosti sítě"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Otevřít možnosti pro {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -7364,6 +7365,11 @@ msgstr "Odepnout soukromou konverzaci"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Odepnout tuto soukromou konverzaci"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Nepřečtené zprávy"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
