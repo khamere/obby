@@ -115,6 +115,26 @@ describe("editing a bouncer network", () => {
     expect(ui.mobileViewActiveColumn).toBe("chatView");
   });
 
+  test("closes the chat the bouncer last showed, so the edit form shows", () => {
+    show(true);
+    useStore.setState((state) => ({
+      ui: {
+        ...state.ui,
+        perServerSelections: {
+          bouncer: {
+            selectedChannelId: "server-notices",
+            selectedPrivateChatId: null,
+          },
+        },
+      },
+    }));
+    useStore.getState().editBouncerNetwork("network");
+    expect(useStore.getState().ui.perServerSelections.bouncer).toMatchObject({
+      selectedChannelId: null,
+      selectedPrivateChatId: null,
+    });
+  });
+
   test("on a wide layout leaves the columns alone", () => {
     show(false);
     useStore.getState().editBouncerNetwork("network");
