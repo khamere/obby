@@ -113,6 +113,7 @@ export interface GlobalSettings {
   bridgedUsers: boolean;
   multilineOnShiftEnter: boolean;
   autoFallbackToSingleLine: boolean;
+  nameInReplies: boolean;
   mediaVisibilityLevel: MediaVisibilityLevel;
   mediaAllowedHosts: string[];
   enableMarkdownRendering: boolean;

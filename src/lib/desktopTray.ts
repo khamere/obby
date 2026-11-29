@@ -5,9 +5,7 @@ import { Menu } from "@tauri-apps/api/menu";
 import { TrayIcon } from "@tauri-apps/api/tray";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exit } from "@tauri-apps/plugin-process";
-import type { Server } from "../types";
-
-export type UnreadLevel = "none" | "unread" | "mention";
+import type { UnreadLevel } from "./unreadMentions";
 
 export const DOT_COLORS: Record<
   Exclude<UnreadLevel, "none">,
@@ -35,25 +33,6 @@ export function withDot(
       dotted.set([...color, 255], at);
     }
   return dotted;
-}
-
-export function unreadTotals(servers: Server[]): {
-  unread: number;
-  mentions: number;
-} {
-  let unread = 0;
-  let mentions = 0;
-  for (const server of servers)
-    for (const chat of [...server.channels, ...(server.privateChats ?? [])]) {
-      unread += chat.unreadCount;
-      mentions += chat.mentionCount ?? 0;
-    }
-  return { unread, mentions };
-}
-
-export function unreadLevel(unread: number, mentions: number): UnreadLevel {
-  if (mentions > 0) return "mention";
-  return unread > 0 ? "unread" : "none";
 }
 
 export async function showMainWindow(): Promise<void> {

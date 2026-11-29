@@ -22,7 +22,7 @@ function isActivatableActive(): boolean {
 
 // Insert text into a React-controlled input/textarea at the current cursor position.
 // Using the native prototype setter triggers React's synthetic onChange.
-function insertText(
+export function insertText(
   input: HTMLTextAreaElement | HTMLInputElement,
   text: string,
 ) {
@@ -39,8 +39,10 @@ function insertText(
     input,
     input.value.slice(0, start) + text + input.value.slice(end),
   );
+  // We place the caret before the event so change handlers read it after the inserted text.
+  const caret = start + text.length;
+  input.setSelectionRange(caret, caret);
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.setSelectionRange(start + text.length, start + text.length);
 }
 
 // We send stray typing to an open inline editor, such as the add-channel row,
