@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { useLongPress } from "../../hooks/useLongPress";
 import { useHasDraft } from "../../lib/drafts";
+import { contextMenuAnchor } from "../../lib/focus";
 import { processMarkdownInText, serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, type MediaSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
@@ -225,7 +226,7 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
       onContextMenu={(e) => {
         if (isTouch) return;
         e.preventDefault();
-        onOpenMenu(e.currentTarget);
+        onOpenMenu(contextMenuAnchor(e));
       }}
       onClick={() => {
         if (longPress.firedRef.current) {

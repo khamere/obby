@@ -14,6 +14,7 @@ import {
 import { useLongPress } from "../../hooks/useLongPress";
 import { getChannelKind } from "../../lib/channelFolders";
 import { useHasDraft } from "../../lib/drafts";
+import { contextMenuAnchor } from "../../lib/focus";
 import {
   getChannelAvatarUrl,
   getChannelDisplayName,
@@ -198,7 +199,7 @@ export const ChannelRow: React.FC<ChannelRowProps> = ({
       onContextMenu={(e) => {
         if (isTouch) return;
         e.preventDefault();
-        onOpenMenu(e.currentTarget);
+        onOpenMenu(contextMenuAnchor(e));
       }}
       onClick={() => {
         if (longPress.firedRef.current) {

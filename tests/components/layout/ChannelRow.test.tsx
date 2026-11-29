@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChannelRow } from "../../../src/components/layout/ChannelRow";
@@ -207,5 +207,24 @@ describe("ChannelRow keyboard and screen reader access", () => {
     expect(
       screen.getByRole("button", { name: /^general/ }).parentElement,
     ).toHaveClass("min-h-11");
+  });
+
+  it("opens the menu from the context menu key on the focused row, so focus can return there", async () => {
+    const user = userEvent.setup();
+    const onOpenMenu = vi.fn();
+    renderRow({ onOpenMenu });
+    await user.tab();
+    const button = screen.getByRole("button", { name: /^general/ });
+    fireEvent.contextMenu(button);
+    expect(onOpenMenu).toHaveBeenCalledWith(button);
+  });
+
+  it("opens the menu beside the whole row on a right click", async () => {
+    const user = userEvent.setup();
+    const onOpenMenu = vi.fn();
+    renderRow({ onOpenMenu });
+    const button = screen.getByRole("button", { name: /^general/ });
+    await user.pointer({ keys: "[MouseRight]", target: button });
+    expect(onOpenMenu).toHaveBeenCalledWith(button.parentElement);
   });
 });
