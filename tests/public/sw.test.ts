@@ -19,6 +19,8 @@ const source = readFileSync("public/sw.js", "utf8");
 function loadWorker(
   scope = "https://chat.example/push/srv-1/",
   windows: { focused: boolean }[] = [],
+  network: (request: { url: string }) => Promise<Response> = () =>
+    Promise.reject(new TypeError("offline")),
 ) {
   const listeners: Record<string, Listener> = {};
   const shown: Shown[] = [];
@@ -26,6 +28,7 @@ function loadWorker(
   const cache = new Map<string, string>();
   class WindowClient {}
   const self = {
+    location: new URL("/sw.js", scope),
     addEventListener: (type: string, listener: Listener) => {
       listeners[type] = listener;
     },
@@ -43,8 +46,12 @@ function loadWorker(
   };
   const caches = {
     open: async () => ({
-      put: async (key: string, response: Response) =>
-        cache.set(key, await response.text()),
+      // We store a little later than the caller asks, as a real cache does.
+      put: async (key: string, response: Response) => {
+        const text = await response.text();
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        cache.set(key, text);
+      },
       match: async (key: string) =>
         cache.has(key) ? new Response(cache.get(key)) : undefined,
     }),
@@ -52,6 +59,7 @@ function loadWorker(
   vm.runInNewContext(source, {
     self,
     caches,
+    fetch: network,
     Response,
     URL,
     WindowClient,
@@ -75,7 +83,22 @@ function loadWorker(
   const push = (line: string) =>
     dispatch("push", { data: { text: () => line } });
   const quiet = () => shown.filter((s) => s.options.tag === "obby-quiet");
-  return { shown, closed, post, push, quiet };
+  // Resolves once the page has its response and every task the worker kept alive has finished.
+  const navigate = async (url: string) => {
+    let response: Promise<Response> | undefined;
+    const pending: Promise<unknown>[] = [];
+    listeners.fetch({
+      request: { method: "GET", mode: "navigate", url },
+      respondWith: (p: Promise<Response>) => {
+        response = p;
+      },
+      waitUntil: (p: Promise<unknown>) => pending.push(p),
+    });
+    const result = await response;
+    await Promise.all(pending);
+    return result;
+  };
+  return { shown, closed, post, push, quiet, navigate, cache };
 }
 
 const context = {
@@ -201,5 +224,54 @@ describe("push service worker", () => {
     const appWorker = loadWorker("https://chat.example/");
     await appWorker.push(":alice!a@h PRIVMSG pushy :hi");
     expectQuiet(appWorker);
+  });
+});
+
+describe("app shell cache", () => {
+  const page = (body: string, status = 200) =>
+    new Response(body, { status, headers: { "Content-Type": "text/html" } });
+
+  function hostedWorker(responses: Record<string, Response>) {
+    let online = true;
+    const worker = loadWorker("https://chat.example/", [], async ({ url }) => {
+      if (!online) throw new TypeError("offline");
+      return responses[new URL(url).pathname].clone();
+    });
+    return {
+      ...worker,
+      goOffline: () => {
+        online = false;
+      },
+    };
+  }
+
+  // We wait past any store the worker started without keeping itself alive for it.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("stores the app shell before the worker may stop and starts from it offline", async () => {
+    const worker = hostedWorker({ "/": page("app shell") });
+    await worker.navigate("https://chat.example/?channel=%23chan");
+    expect(worker.cache.get("/")).toBe("app shell");
+
+    worker.goOffline();
+    const offline = await worker.navigate("https://chat.example/");
+    expect(await offline?.text()).toBe("app shell");
+  });
+
+  it("keeps the app shell when another page is opened", async () => {
+    const worker = hostedWorker({ "/oauth/callback": page("oauth callback") });
+    worker.cache.set("/", "app shell");
+    await worker.navigate("https://chat.example/oauth/callback?code=x");
+    await settle();
+    expect(worker.cache.get("/")).toBe("app shell");
+  });
+
+  it("keeps the app shell when the server answers with an error page", async () => {
+    const worker = hostedWorker({ "/": page("bad gateway", 502) });
+    worker.cache.set("/", "app shell");
+    const shown = await worker.navigate("https://chat.example/");
+    await settle();
+    expect(shown?.status).toBe(502);
+    expect(worker.cache.get("/")).toBe("app shell");
   });
 });

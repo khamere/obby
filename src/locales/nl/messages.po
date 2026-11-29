@@ -7142,6 +7142,10 @@ msgstr "Dit bericht was niet versleuteld. Het komt mogelijk van een andere clien
 msgid "This network"
 msgstr "Dit netwerk"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Dit netwerk heeft geen bestandshost. Voeg je eigen toe via Instellingen > Media > Bestandsuploads."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Dit pakket bevat nog geen emoji. Voeg er hierboven een toe."

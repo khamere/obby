@@ -17,22 +17,26 @@ interface ServerQueue {
 
 const queues = new Map<string, ServerQueue>();
 
+// A chat's gap fill waits under a key of its own, so it never displaces the chat's startup request.
+export const gapFillKey = (target: string) => `${target}\ngap`;
+
 const isRequestFor = (key: string) => (request: PacedRequest) =>
   request.key.toLowerCase() === key.toLowerCase();
 
 function sendNextPacedRequests(serverId: string, count: number): void {
   const queue = queues.get(serverId);
   if (!queue) return;
+  if (!queue.requests.length) {
+    queues.delete(serverId);
+    return;
+  }
   try {
     for (let sent = 0; sent < count && queue.requests.length; sent++)
       queue.requests.shift()?.send();
   } finally {
-    if (queue.requests.length)
-      queue.timer = setTimeout(
-        () => sendNextPacedRequests(serverId, 1),
-        PACE_MS,
-      );
-    else queues.delete(serverId);
+    // Requests that arrive one at a time after the queue ran dry wait out
+    // the pace too, so we keep the timer until a whole pace passes unused.
+    queue.timer = setTimeout(() => sendNextPacedRequests(serverId, 1), PACE_MS);
   }
 }
 
@@ -74,7 +78,7 @@ export function clearPacedRequests(serverId: string): void {
   queues.delete(serverId);
 }
 
-function isOpenChat(
+export function isOpenChat(
   state: Pick<AppState, "servers" | "ui">,
   serverId: string,
   target: string,

@@ -7142,6 +7142,10 @@ msgstr "Це повідомлення не було зашифроване. Мо
 msgid "This network"
 msgstr "Ця мережа"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "У цій мережі немає файлосховища. Додайте власне в Налаштування > Медіа > Завантаження файлів."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "У цьому наборі ще немає емодзі. Додайте їх вище."

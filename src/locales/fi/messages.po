@@ -7142,6 +7142,10 @@ msgstr "Tätä viestiä ei ollut salattu. Se voi tulla henkilön toisesta ohjelm
 msgid "This network"
 msgstr "Tämä verkko"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Tässä verkossa ei ole tiedostopalvelinta. Lisää oma kohdassa Asetukset > Media > Tiedostojen lähetys."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Tässä paketissa ei ole vielä emojeita. Lisää yksi yllä."

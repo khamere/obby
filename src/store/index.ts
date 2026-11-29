@@ -90,8 +90,10 @@ import {
   compareMessageOrder,
   dialsSavedAddress,
   ensureUrlFormat,
+  generateDeterministicId,
   isAppInFront,
   MAX_MESSAGES_PER_CHANNEL,
+  newPrivateChatId,
   normalizeHost,
   serverSupportsMetadata as serverSupportsMetadataIn,
   withoutSecrets,
@@ -108,6 +110,7 @@ import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
 import {
   dropPacedRequest,
+  gapFillKey,
   sendNowIfQueued,
   sendOpenChatFirst,
 } from "./pacedRequests";
@@ -139,14 +142,6 @@ import type {
 const CHANNEL_NAMESPACE = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 
 export const NETWORK_DELETE_WAIT_MS = 15_000;
-
-/**
- * Generate a deterministic UUID for a channel or private chat
- * based on the server ID and channel/chat name
- */
-function generateDeterministicId(serverId: string, name: string): string {
-  return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
-}
 
 const MSG_DEDUP_CAP = 10000;
 const MSG_DEDUP_EVICT_BATCH = 1000;
@@ -441,6 +436,8 @@ function withoutServerState(
     messages: withoutServerChats(state.messages, ids, keptIds),
     historyWindows: withoutServerChats(state.historyWindows, ids, keptIds),
     typingUsers: withoutServerChats(state.typingUsers, ids, keptIds),
+    replyTargets: withoutServerChats(state.replyTargets, ids, keptIds),
+    scrollPositions: withoutServerChats(state.scrollPositions, ids, keptIds),
     tictactoe: {
       games: withoutServers(state.tictactoe.games, ids),
       open:
@@ -812,6 +809,13 @@ export interface AppState {
   e2eeOtrSelfFingerprint: string | null;
   e2eeVerifyTarget: { serverId: string; nick: string } | null;
   typingUsers: Record<string, User[]>;
+  // The message each chat's composer replies to, kept while the app runs.
+  replyTargets: Record<string, Message>;
+  // Where the reader left each chat's list, null at the newest message, kept while the app runs.
+  scrollPositions: Record<
+    string,
+    { scrollTop: number; visibleCount: number } | null
+  >;
   typingTimers: Record<string, Record<string, NodeJS.Timeout>>;
   // null where the browser has no Notification API.
   notificationPermission: NotificationPermission | null;
@@ -1266,6 +1270,11 @@ export interface AppState {
   clearMessageJump: () => void;
   requestChatInputFocus: () => void;
   clearChatInputFocus: () => void;
+  setReplyTarget: (chatKey: string, message: Message | null) => void;
+  saveScrollPosition: (
+    chatKey: string,
+    position: { scrollTop: number; visibleCount: number } | null,
+  ) => void;
   recordMention: (entry: MentionEntry) => void;
   // Marks the mention seen and scrolls its channel to it.
   jumpToMention: (entry: MentionEntry) => void;
@@ -1514,6 +1523,8 @@ const useStore = create<AppState>((set, get) => ({
   e2eeOtrSelfFingerprint: null,
   e2eeVerifyTarget: null,
   typingUsers: {},
+  replyTargets: {},
+  scrollPositions: {},
   typingTimers: {},
   notificationPermission: globalThis.Notification?.permission ?? null,
   globalNotifications: [],
@@ -2092,7 +2103,7 @@ const useStore = create<AppState>((set, get) => ({
 
         // Update channelOrder state to include the new channel
         const currentOrder = state.channelOrder[serverId] || [];
-        if (!currentOrder.includes(channel.name)) {
+        if (!currentOrder.some(isSameChannel)) {
           const newChannelOrder = {
             ...state.channelOrder,
             [serverId]: [...currentOrder, channel.name],
@@ -2127,6 +2138,10 @@ const useStore = create<AppState>((set, get) => ({
     ircClient.forgetChannel(serverId, channelName);
     saveLeftReason(serverId, channelName, undefined);
     setDraft(serverId, channelName, "");
+    const forgotten = get()
+      .servers.find((s) => s.id === serverId)
+      ?.channels.find((c) => isForgotten(c.name));
+    if (forgotten) get().setReplyTarget(`${serverId}-${forgotten.id}`, null);
     set((state) => {
       const updatedServers = state.servers.map((server) => {
         if (server.id === serverId) {
@@ -2211,7 +2226,10 @@ const useStore = create<AppState>((set, get) => ({
       get(),
       serverId,
     ).selectedChannelName;
-    if (nextChannelName) sendNowIfQueued(serverId, nextChannelName);
+    if (nextChannelName) {
+      sendNowIfQueued(serverId, nextChannelName);
+      sendNowIfQueued(serverId, gapFillKey(nextChannelName));
+    }
   },
 
   sendMessage: (serverId, channelId, content) => {
@@ -2421,14 +2439,19 @@ const useStore = create<AppState>((set, get) => ({
     const server = state.servers.find((s) => s.id === serverId);
     if (!server) return;
 
-    const channel = server.channels.find((c) => c.name === channelName);
+    const channelLc = channelName.toLowerCase();
+    const nickLc = username.toLowerCase();
+    const channel = server.channels.find(
+      (c) => c.name.toLowerCase() === channelLc,
+    );
     // Try to find the user in the channel's user list first, then fall back to server user list
     const user =
-      channel?.users.find((u) => u.username === username) ||
-      server.users.find((u) => u.username === username);
+      channel?.users.find((u) => u.username.toLowerCase() === nickLc) ||
+      server.users.find((u) => u.username.toLowerCase() === nickLc);
 
-    const hostname = user?.hostname || "*";
-    ircClient.sendRaw(serverId, `MODE ${channelName} +b *!*@${hostname}`);
+    // A ban has to match only the target, so we fall back to their nick when we know no host for them.
+    const mask = user?.hostname ? `*!*@${user.hostname}` : `${username}!*@*`;
+    ircClient.sendRaw(serverId, `MODE ${channelName} +b ${mask}`);
     ircClient.sendRaw(serverId, `KICK ${channelName} ${username} :${reason}`);
   },
 
@@ -2762,9 +2785,18 @@ const useStore = create<AppState>((set, get) => ({
         const channelExists =
           selectedChannelId &&
           server.channels.some((c) => c.id === selectedChannelId);
-        const privateChatExists =
-          selectedPrivateChatId &&
-          server.privateChats?.some((pc) => pc.id === selectedPrivateChatId);
+        // A chat keeps the id it got under its peer's first nick, so we find the saved chat by the nick we saved with it.
+        const savedNick =
+          serverSelection.selectedPrivateChatUsername?.toLowerCase();
+        const savedPrivateChat = selectedPrivateChatId
+          ? server.privateChats?.find((pc) =>
+              savedNick
+                ? pc.username.toLowerCase() === savedNick
+                : pc.id === selectedPrivateChatId,
+            )
+          : undefined;
+        if (savedPrivateChat) selectedPrivateChatId = savedPrivateChat.id;
+        const privateChatExists = !!savedPrivateChat;
 
         if (!channelExists && !privateChatExists) {
           selectedChannelId = server.channels[0]?.id || null;
@@ -2971,8 +3003,10 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: null,
       },
     });
-    if (selectedServer && channelObj)
+    if (selectedServer && channelObj) {
       sendNowIfQueued(selectedServer.id, channelObj.name);
+      sendNowIfQueued(selectedServer.id, gapFillKey(channelObj.name));
+    }
   },
 
   markChannelAsRead: (serverId, channelId) => {
@@ -3112,6 +3146,8 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
+    if (selectedServer && pcObj)
+      sendNowIfQueued(selectedServer.id, gapFillKey(pcObj.username));
     if (
       selectedServer?.isConnected &&
       pcObj &&
@@ -3211,7 +3247,7 @@ const useStore = create<AppState>((set, get) => ({
 
       // Create new private chat
       const newPrivateChat: PrivateChat = {
-        id: generateDeterministicId(serverId, username),
+        id: newPrivateChatId(serverId, username, server.privateChats),
         username,
         serverId,
         unreadCount: 0,
@@ -3285,6 +3321,7 @@ const useStore = create<AppState>((set, get) => ({
   deletePrivateChat: (serverId, privateChatId) => {
     const wasSelected =
       getCurrentSelection(get()).selectedPrivateChatId === privateChatId;
+    get().setReplyTarget(`${serverId}-${privateChatId}`, null);
     set((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
@@ -3322,6 +3359,19 @@ const useStore = create<AppState>((set, get) => ({
         servers: updatedServers,
       };
 
+      // A chat whose id its nick no longer gives is out of reach, and the next holder of its first nick would get its lines, so they go with it.
+      if (
+        privateChat &&
+        privateChat.id !==
+          generateDeterministicId(serverId, privateChat.username)
+      ) {
+        const key = `${serverId}-${privateChatId}`;
+        const { [key]: _lines, ...messages } = state.messages;
+        const { [key]: _window, ...historyWindows } = state.historyWindows;
+        newState.messages = messages;
+        newState.historyWindows = historyWindows;
+      }
+
       if (getCurrentSelection(state).selectedPrivateChatId === privateChatId) {
         newState.ui = {
           ...state.ui,
@@ -3337,7 +3387,8 @@ const useStore = create<AppState>((set, get) => ({
         const pinnedChats = loadPinnedPrivateChats();
         if (pinnedChats[serverId]) {
           pinnedChats[serverId] = pinnedChats[serverId].filter(
-            (pc) => pc.username !== privateChat.username,
+            (pc) =>
+              pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
           );
           savePinnedPrivateChats(pinnedChats);
         }
@@ -3433,7 +3484,8 @@ const useStore = create<AppState>((set, get) => ({
       const pinnedChats = loadPinnedPrivateChats();
       if (pinnedChats[serverId]) {
         pinnedChats[serverId] = pinnedChats[serverId].filter(
-          (pc) => pc.username !== privateChat.username,
+          (pc) =>
+            pc.username.toLowerCase() !== privateChat.username.toLowerCase(),
         );
         savePinnedPrivateChats(pinnedChats);
       }
@@ -3468,7 +3520,7 @@ const useStore = create<AppState>((set, get) => ({
         // Update order for all pinned chats
         pinnedChats[serverId] = pinnedChats[serverId].map((pc) => {
           const privateChat = server.privateChats?.find(
-            (p) => p.username === pc.username,
+            (p) => p.username.toLowerCase() === pc.username.toLowerCase(),
           );
           if (privateChat) {
             const newOrder = privateChatIds.indexOf(privateChat.id);
@@ -4217,6 +4269,22 @@ const useStore = create<AppState>((set, get) => ({
   clearChatInputFocus: () => {
     set((state) => ({
       ui: { ...state.ui, shouldFocusChatInput: false },
+    }));
+  },
+
+  setReplyTarget: (chatKey, message) => {
+    if ((get().replyTargets[chatKey] ?? null) === message) return;
+    set((state) => {
+      const { [chatKey]: _, ...others } = state.replyTargets;
+      return {
+        replyTargets: message ? { ...others, [chatKey]: message } : others,
+      };
+    });
+  },
+
+  saveScrollPosition: (chatKey, position) => {
+    set((state) => ({
+      scrollPositions: { ...state.scrollPositions, [chatKey]: position },
     }));
   },
 
