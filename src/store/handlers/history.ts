@@ -1306,12 +1306,19 @@ async function olderDiskRows(
       Number.POSITIVE_INFINITY,
       await newestEventRows(serverId, target.toLowerCase(), limit),
     );
-  const rows = await eventRowsBefore(
-    serverId,
-    target.toLowerCase(),
-    edge.time,
-    limit + edge.readCount,
-  );
+  const rows = pagesByTimeWithMsgids(serverId)
+    ? await rowsBeforeEdge(
+        serverId,
+        target.toLowerCase(),
+        edge,
+        limit + edge.readCount,
+      )
+    : await eventRowsBefore(
+        serverId,
+        target.toLowerCase(),
+        edge.time,
+        limit + edge.readCount,
+      );
   return rowsAboveGap(
     store,
     serverId,
@@ -1319,6 +1326,31 @@ async function olderDiskRows(
     edge.time,
     rows.filter((row) => !edge.isRead(row)).slice(-limit),
   );
+}
+
+// On a server that pages by time only we fetch the rest of a millisecond a
+// page edge cuts, and its rows saved after the first one we show or read back
+// sit among the messages on screen, so we read back only the rows before it.
+async function rowsBeforeEdge(
+  serverId: string,
+  target: string,
+  edge: OlderEdge,
+  count: number,
+): Promise<HistoryRow[]> {
+  const fromStart = await eventRowsAfter(serverId, target, edge.time, count);
+  const end = fromStart.findIndex(
+    (row) => row.time !== edge.time || edge.isRead(row),
+  );
+  if (end >= 0 && fromStart[end].time === edge.time)
+    return [
+      ...(await eventRowsBefore(serverId, target, edge.time - 1, count)),
+      ...fromStart.slice(0, end),
+    ];
+  const rows = await eventRowsBefore(serverId, target, edge.time, count);
+  const firstRead = rows.findIndex(
+    (row) => row.time === edge.time && edge.isRead(row),
+  );
+  return firstRead > 0 ? rows.slice(0, firstRead) : rows;
 }
 
 // A gap inside the present is invisible, so we fill it from the server at once

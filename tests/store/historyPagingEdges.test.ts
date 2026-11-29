@@ -685,4 +685,38 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
       expect(w.requests("BEFORE")).toHaveLength(2);
     });
   });
+
+  describe("saved lines of the oldest millisecond on screen that sit after its shown lines", () => {
+    it("are not read back above the lines on screen", async () => {
+      const w = await boot({ refs: "timestamp" });
+      const T = BASE + 20_000;
+      // Lines 10 to 149 share one millisecond.
+      timeOf = (i) => (i < 10 ? BASE + i * 1000 : i < 150 ? T : T + 1);
+      w.world.has = range(0, 199);
+      w.feed(...range(0, 199).map((i) => w.line(i)));
+      await vi.waitFor(async () => expect(await w.saved()).toHaveLength(200), {
+        timeout: 10_000,
+      });
+      // The chat shows the start of the millisecond and the lines after it, as a window built before the rest of that millisecond was saved does.
+      w.useStore.setState({
+        messages: {
+          [KEY]: [...range(10, 32), ...range(150, 199)].map((i) => said(i)),
+        },
+      });
+      w.useStore.setState((state) => ({
+        servers: state.servers.map((server) => ({
+          ...server,
+          channels: server.channels.map((c) => ({
+            ...c,
+            hasMoreHistory: true,
+          })),
+        })),
+      }));
+
+      await w.history.loadOlderMessages(w.useStore, SERVER, "#chan", T);
+
+      await vi.waitFor(() => expect(w.shown()[0]).toBe("m0"));
+      expect(w.shown()).toEqual([...ids(0, 32), ...ids(150, 199)]);
+    });
+  });
 });
