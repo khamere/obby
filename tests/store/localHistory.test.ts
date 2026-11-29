@@ -925,6 +925,19 @@ describe("local history with a chathistory server", () => {
       expect(w.chathistoryRequests()).toContain(fill);
     });
 
+    it("goes out when the reader opens the chat while it waits its turn", async () => {
+      select(null);
+      await saveGap();
+      expect(w.chathistoryRequests()).not.toContain(fill);
+
+      w.useStore.setState((state) => ({
+        ui: { ...state.ui, selectedServerId: SERVER },
+      }));
+      w.useStore.getState().selectChannel("chan-1");
+      await w.drain();
+      expect(w.chathistoryRequests()).toContain(fill);
+    });
+
     it("goes out at once for the open chat", async () => {
       select("chan-1");
       await saveGap();

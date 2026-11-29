@@ -17,6 +17,9 @@ interface ServerQueue {
 
 const queues = new Map<string, ServerQueue>();
 
+// A chat's gap fill waits under a key of its own, so it never displaces the chat's startup request.
+export const gapFillKey = (target: string) => `${target}\ngap`;
+
 const isRequestFor = (key: string) => (request: PacedRequest) =>
   request.key.toLowerCase() === key.toLowerCase();
 

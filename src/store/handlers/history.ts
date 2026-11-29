@@ -72,7 +72,7 @@ import {
 } from "../helpers";
 import type { AppState } from "../index";
 import * as storage from "../localStorage";
-import { isOpenChat, sendPaced } from "../pacedRequests";
+import { gapFillKey, isOpenChat, sendPaced } from "../pacedRequests";
 
 export const BYTES_PER_MB = 1_000_000;
 const PRUNE_EVERY_WRITES = 200;
@@ -1183,7 +1183,7 @@ function settleGap(
   if (canWait && !isOpenChat(state, serverId, target)) {
     sendPaced(
       serverId,
-      `${target}\ngap`,
+      gapFillKey(target),
       () => void settleGapAgain(store, serverId, target, gap, pagesLeft),
     );
     return;
