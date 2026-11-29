@@ -3,6 +3,7 @@ import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import React from "react";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
+  clampPan,
   clampZoom,
   MediaViewerModal,
   ZOOM_MAX,
@@ -144,6 +145,24 @@ describe("clampZoom", () => {
   });
 });
 
+describe("clampPan", () => {
+  test("allows half the overflow of the zoomed image on either side", () => {
+    expect(clampPan(500, 800, 2, 1000)).toBe(300);
+    expect(clampPan(-500, 800, 2, 1000)).toBe(-300);
+    expect(clampPan(120, 800, 2, 1000)).toBe(120);
+  });
+
+  test("keeps an image that fits the view centred", () => {
+    expect(clampPan(40, 400, 2, 1000)).toBe(0);
+    expect(clampPan(-40, 400, 2, 1000)).toBe(0);
+  });
+
+  test("measures the limits from where the layout puts the image", () => {
+    expect(clampPan(500, 800, 2, 1000, 24)).toBe(276);
+    expect(clampPan(-500, 800, 2, 1000, 24)).toBe(-324);
+  });
+});
+
 describe("MediaViewerModal", () => {
   const defaultProps = {
     isOpen: true,
@@ -158,6 +177,25 @@ describe("MediaViewerModal", () => {
     const img = screen.getByRole("img", { name: "Image preview" });
     expect(img).toBeInTheDocument();
     expect(img).toHaveAttribute("src", defaultProps.url);
+  });
+
+  test("backdrop keeps a link with a CSS list inside it as one image", () => {
+    const url =
+      "https://files.example/real.png?x=),url(https://evil.example/b.png";
+    // jsdom drops a quoted url() with a parenthesis in it, so we read the
+    // value handed to the style instead of the parsed one.
+    const setBackground = vi.spyOn(
+      CSSStyleDeclaration.prototype,
+      "backgroundImage",
+      "set",
+    );
+    render(<MediaViewerModal {...defaultProps} url={url} />);
+    expect(setBackground.mock.calls.map(([value]) => value)).toContain(
+      `url("${url}")`,
+    );
+    expect(setBackground.mock.calls.map(([value]) => value)).not.toContain(
+      `url(${url})`,
+    );
   });
 
   test("has zoom in and zoom out buttons", () => {
@@ -197,10 +235,30 @@ describe("MediaViewerModal", () => {
     );
   });
 
+  // jsdom does no layout, so we give the image and its view the sizes a
+  // browser would measure.
+  const layOut = (
+    img: HTMLElement,
+    image: { width: number; height: number },
+    view: { width: number; height: number },
+    top = (view.height - image.height) / 2,
+  ) => {
+    Object.defineProperty(img, "offsetWidth", { value: image.width });
+    Object.defineProperty(img, "offsetHeight", { value: image.height });
+    Object.defineProperty(img, "offsetLeft", {
+      value: (view.width - image.width) / 2,
+    });
+    Object.defineProperty(img, "offsetTop", { value: top });
+    const parent = img.parentElement as HTMLElement;
+    Object.defineProperty(parent, "clientWidth", { value: view.width });
+    Object.defineProperty(parent, "clientHeight", { value: view.height });
+  };
+
   test("dragging when zoomed pans the image", () => {
     render(<MediaViewerModal {...defaultProps} />);
     const img = screen.getByRole("img", { name: "Image preview" });
     const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 });
 
     // Zoom in first so drag is enabled
     fireEvent.click(img);
@@ -211,6 +269,70 @@ describe("MediaViewerModal", () => {
 
     expect((img as HTMLImageElement).style.transform).toBe(
       "translate(50px, 30px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a long drag stops where the zoomed image edge meets the view edge", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 });
+
+    fireEvent.click(img);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+      fireEvent.mouseMove(dialog, { clientX: 2100, clientY: 1600 });
+      fireEvent.mouseUp(dialog);
+    }
+
+    // At 2x the image is 1600x1200, so it can move 300px and 200px before
+    // its edge comes into the 1000x800 view.
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(300px, 200px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a long drag reaches both edges of an image the padding sets off centre", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    // 64px of padding above and 16px below put the image's centre 24px
+    // below the view's centre.
+    layOut(img, { width: 800, height: 600 }, { width: 1000, height: 800 }, 124);
+
+    fireEvent.click(img);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 1600 });
+      fireEvent.mouseMove(dialog, { clientX: 100, clientY: 100 });
+      fireEvent.mouseUp(dialog);
+    }
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, -224px) scale(2) rotate(0deg)",
+    );
+
+    for (let i = 0; i < 3; i++) {
+      fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+      fireEvent.mouseMove(dialog, { clientX: 100, clientY: 1600 });
+      fireEvent.mouseUp(dialog);
+    }
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, 176px) scale(2) rotate(0deg)",
+    );
+  });
+
+  test("a zoomed image smaller than the view stays centred when dragged", () => {
+    render(<MediaViewerModal {...defaultProps} />);
+    const img = screen.getByRole("img", { name: "Image preview" });
+    const dialog = screen.getByRole("dialog");
+    layOut(img, { width: 100, height: 80 }, { width: 1000, height: 800 });
+
+    fireEvent.click(img);
+    fireEvent.mouseDown(img, { clientX: 100, clientY: 100 });
+    fireEvent.mouseMove(dialog, { clientX: 900, clientY: 700 });
+    fireEvent.mouseUp(dialog);
+
+    expect((img as HTMLImageElement).style.transform).toBe(
+      "translate(0px, 0px) scale(2) rotate(0deg)",
     );
   });
 
@@ -1001,5 +1123,160 @@ describe("map", () => {
     });
     expect(screen.queryByTestId("map-viewer")).not.toBeInTheDocument();
     expect(leafletMocks.mapSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("filmstrip probing", () => {
+  test("probes four links at a time, nearest the opened one first", async () => {
+    const urls = Array.from(
+      { length: 9 },
+      (_, i) => `https://example.com/p${i + 1}.png`,
+    );
+    vi.mocked(store.getChannelMessages).mockReturnValue(
+      urls.map((content, i) => ({
+        id: `m${i + 1}`,
+        msgid: `m${i + 1}`,
+        content,
+        serverId: "s1",
+        channelId: "c1",
+        type: "message",
+        timestamp: new Date(),
+        userId: "user1",
+        reactions: [],
+      })) as unknown as ReturnType<typeof store.getChannelMessages>,
+    );
+    vi.mocked(store.default).mockImplementation(((
+      selector: (state: unknown) => unknown,
+    ) =>
+      typeof selector === "function"
+        ? selector({
+            messages: {},
+            globalSettings: { mediaVisibilityLevel: 3 },
+          })
+        : null) as typeof store.default);
+    vi.mocked(mediaProbe.getCachedProbeResult).mockReturnValue(undefined);
+    const pending = new Map<string, () => void>();
+    vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(
+      (probeUrl: string) =>
+        new Promise((resolve) => {
+          pending.set(probeUrl, () =>
+            resolve({ type: "image", streamable: false, skipped: false }),
+          );
+        }),
+    );
+    onTestFinished(() => {
+      vi.mocked(store.getChannelMessages).mockReturnValue([
+        defaultMessage,
+      ] as unknown as ReturnType<typeof store.getChannelMessages>);
+      vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(() =>
+        Promise.resolve({ type: "image", streamable: false, skipped: false }),
+      );
+    });
+
+    render(
+      <MediaViewerModal
+        isOpen={true}
+        url="https://example.com/p5.png"
+        sourceMsgId="m5"
+        onClose={vi.fn()}
+        serverId="s1"
+        channelId="c1"
+      />,
+    );
+
+    const requested = () => [...pending.keys()].sort();
+    await waitFor(() => expect(pending.size).toBe(4));
+    expect(requested()).toEqual(
+      [
+        "https://example.com/p3.png",
+        "https://example.com/p4.png",
+        "https://example.com/p5.png",
+        "https://example.com/p6.png",
+      ].sort(),
+    );
+
+    pending.get("https://example.com/p4.png")?.();
+    await waitFor(() => expect(pending.size).toBe(5));
+    expect(pending.has("https://example.com/p7.png")).toBe(true);
+  });
+
+  test("stops asking a file host the server withdrew while links wait their turn", async () => {
+    const urls = Array.from(
+      { length: 6 },
+      (_, i) => `https://files.example/p${i + 1}.png`,
+    );
+    vi.mocked(store.getChannelMessages).mockReturnValue(
+      urls.map((content, i) => ({
+        id: `m${i + 1}`,
+        msgid: `m${i + 1}`,
+        content,
+        serverId: "s1",
+        channelId: "c1",
+        type: "message",
+        timestamp: new Date(),
+        userId: "user1",
+        reactions: [],
+      })) as unknown as ReturnType<typeof store.getChannelMessages>,
+    );
+    // At Safe media only the server's file host admits these links.
+    vi.mocked(store.default).mockImplementation(((
+      selector: (state: unknown) => unknown,
+    ) =>
+      typeof selector === "function"
+        ? selector({
+            messages: {},
+            globalSettings: { mediaVisibilityLevel: 1 },
+          })
+        : null) as typeof store.default);
+    let fileHosts = ["https://files.example"];
+    vi.mocked(store.default.getState).mockImplementation(
+      () =>
+        ({
+          messages: {},
+          servers: [{ id: "s1", fileHosts, channels: [] }],
+        }) as unknown as ReturnType<typeof store.default.getState>,
+    );
+    vi.mocked(mediaProbe.getCachedProbeResult).mockReturnValue(undefined);
+    const pending = new Map<string, () => void>();
+    vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(
+      (probeUrl: string) =>
+        new Promise((resolve) => {
+          pending.set(probeUrl, () =>
+            resolve({ type: "image", streamable: false, skipped: false }),
+          );
+        }),
+    );
+    onTestFinished(() => {
+      vi.mocked(store.getChannelMessages).mockReturnValue([
+        defaultMessage,
+      ] as unknown as ReturnType<typeof store.getChannelMessages>);
+      vi.mocked(store.default.getState).mockImplementation(
+        () =>
+          ({ messages: {}, servers: [] }) as unknown as ReturnType<
+            typeof store.default.getState
+          >,
+      );
+      vi.mocked(mediaProbe.probeMediaUrl).mockImplementation(() =>
+        Promise.resolve({ type: "image", streamable: false, skipped: false }),
+      );
+    });
+
+    render(
+      <MediaViewerModal
+        isOpen={true}
+        url="https://files.example/p1.png"
+        sourceMsgId="m1"
+        onClose={vi.fn()}
+        serverId="s1"
+        channelId="c1"
+      />,
+    );
+    await waitFor(() => expect(pending.size).toBe(4));
+
+    fileHosts = [];
+    for (const settle of [...pending.values()]) settle();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect([...pending.keys()].sort()).toEqual(urls.slice(0, 4).sort());
   });
 });

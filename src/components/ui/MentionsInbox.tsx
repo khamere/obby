@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FaAt, FaChevronDown, FaChevronRight } from "react-icons/fa";
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isSilenced, nextMuteExpiry, useMutes } from "../../lib/mutes";
+import { unreadTotals } from "../../lib/unreadMentions";
 import useStore from "../../store";
 import type { MentionEntry } from "../../store/mentionLog";
 import Popover from "./Popover";
@@ -66,15 +67,11 @@ export const MentionsInbox: React.FC = () => {
     }
     return { entries, muted };
   }, [mentionLog, mutes, expired]);
-  const hasUnread = useMemo(
-    () =>
-      servers.some((s) =>
-        [...s.channels, ...(s.privateChats ?? [])].some(
-          (c) => c.unreadCount > 0 || c.isMentioned,
-        ),
-      ),
-    [servers],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: unreadTotals reads the mute state that `mutes` and `expired` track
+  const hasUnread = useMemo(() => {
+    const shown = unreadTotals(servers);
+    return shown.unread > 0 || shown.mentions > 0;
+  }, [servers, mutes, expired]);
   const unseen = useMemo(
     () => entries.filter((m) => !m.seen).length,
     [entries],

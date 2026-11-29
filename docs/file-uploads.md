@@ -20,6 +20,31 @@ Zipline v3 and v4 both work. Other uploaders that take a multipart `file`
 field on `POST <address>/api/upload` and answer with the file URL (in the
 `Location` header, a `url` field or the body) work too.
 
+## Deleting uploads after a while
+
+Under **Settings → Preferences → File uploads → Your own file host**, pick a
+time in **Delete uploads after** and **Save**. Obby then sends `Expires-At`
+(Zipline v3) and `x-zipline-deletes-at` (Zipline v4) with `1h`, `1d` or `7d`
+on each upload, and each version reads its own header. With **Never**, Obby
+sends neither, so a default expiration set in Zipline still applies.
+
+- The choice covers every upload to your host: pasted, dropped and picked
+  files, voice messages, recordings and encrypted attachments. A network's
+  own file host never gets these headers.
+- On Zipline v3, a default expiration set on the server replaces the time
+  Obby sends.
+- On Zipline v4, a maximum expiration set on the server refuses a longer
+  time and the upload fails. Pick a shorter one.
+- Other uploaders ignore the headers and keep the file.
+- Zipline removes expired files on a schedule, so a link can work a little
+  longer than the time you picked.
+
+Afterwards the link is dead. The message stays in the chat history, the
+preview is gone, the link opens the host's not-found page, and an encrypted
+attachment shows as no longer available on the server. Expiry only stops new
+downloads from the host: a preview someone already has open stays until they
+reload, and a copy anyone saved stays with them.
+
 ## Metadata is removed first
 
 Screenshots and photos carry more than pixels. Photos hold EXIF data such as
@@ -43,12 +68,19 @@ these headers on the reverse proxy in front of Zipline for `/api/upload`:
 
 ```text
 Access-Control-Allow-Origin: https://your-obby.example
-Access-Control-Allow-Headers: authorization, content-type
+Access-Control-Allow-Headers: authorization, content-type, expires-at, x-zipline-deletes-at
 Access-Control-Allow-Methods: POST, OPTIONS
 ```
 
 and answer `OPTIONS` requests with `204`. Replace the origin with the address
-you open Obby from.
+you open Obby from. `*` works as the origin too, because the upload sends no
+cookies.
+
+Obby sends the two expiry headers only once you pick a time under **Delete
+uploads after**. A host that does not allow them fails every upload from then
+on with "Could not reach the file host. Check your connection, or allow the
+expires-at and x-zipline-deletes-at headers on the host (CORS).", and the file
+goes back to the message box. Choosing **Never** brings back the old request.
 
 ## Keep the token private
 

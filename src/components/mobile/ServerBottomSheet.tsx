@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type React from "react";
-import { FaPencilAlt, FaSignOutAlt, FaTrash } from "react-icons/fa";
+import { FaCheck, FaPencilAlt, FaSignOutAlt, FaTrash } from "react-icons/fa";
 import BottomSheet from "./BottomSheet";
 
 interface ServerBottomSheetProps {
@@ -11,6 +11,8 @@ interface ServerBottomSheetProps {
   onDisconnect: () => void;
   // Leaving a bouncer network deletes it on the bouncer, and the row says so.
   isBouncerNetwork?: boolean;
+  // Offered while the server shows unread messages.
+  onMarkRead?: () => void;
 }
 
 const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
@@ -20,6 +22,7 @@ const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
   onEdit,
   onDisconnect,
   isBouncerNetwork,
+  onMarkRead,
 }) => {
   return (
     <BottomSheet isOpen={isOpen} onClose={onClose}>
@@ -27,6 +30,23 @@ const ServerBottomSheet: React.FC<ServerBottomSheetProps> = ({
         <span className="text-sm text-discord-text-muted">{serverName}</span>
       </div>
       <div className="px-2 pb-2">
+        {onMarkRead && (
+          <button
+            type="button"
+            className="sheet-row"
+            onClick={() => {
+              onMarkRead();
+              onClose();
+            }}
+          >
+            <span className="text-lg">
+              <FaCheck />
+            </span>
+            <span>
+              <Trans>Mark as read</Trans>
+            </span>
+          </button>
+        )}
         <button
           type="button"
           className="sheet-row"

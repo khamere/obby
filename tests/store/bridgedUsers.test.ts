@@ -8,6 +8,7 @@ import { shouldShowMessageHeader } from "../../src/lib/messageGrouping";
 import { upstreamHostForServer } from "../../src/lib/networkHost";
 import type { AppState } from "../../src/store";
 import useStore from "../../src/store";
+import { countUnread } from "../../src/store/helpers";
 import type { Channel, Server } from "../../src/types";
 
 vi.mock("../../src/lib/notificationSounds", () => ({
@@ -226,6 +227,78 @@ describe("bridged users in CHANMSG", () => {
       content: "o/",
     });
     expect(last()?.bridgedOriginal).toBeUndefined();
+  });
+});
+
+describe("bridged BBCode in CHANMSG", () => {
+  beforeEach(() => {
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    vi.spyOn(ircClient, "getCurrentUser").mockReturnValue({
+      id: "u1",
+      username: "me",
+    } as never);
+    resetBridgeRulesForTests();
+    saveOwnBridgeRules(file([{ ...ALDER, bbcode: true }]));
+    setup("irc.alder.example");
+  });
+
+  afterEach(() => {
+    resetBridgeRulesForTests();
+    vi.restoreAllMocks();
+  });
+
+  const channelMentioned = () =>
+    countUnread(useStore.getState().messages[KEY] ?? [], 0, "me", false)
+      .isMentioned;
+
+  test("a flagged bot line is stored converted, with the raw line kept", () => {
+    const raw = "[mara] [b]hi[/b] [url=https://example.com/a]page[/url]";
+    emit("Bot", raw);
+    expect(last()).toMatchObject({
+      userId: "mara",
+      content: "\x02hi\x02 page (https://example.com/a)",
+      bridgedOriginal: raw,
+      bridgedVia: "Bot",
+    });
+  });
+
+  test("a converted name is a mention", () => {
+    emit("Bot", "[mara] [color=red]me[/color]: look");
+    expect(last()?.mentioned).toEqual(["me"]);
+    expect(channelMentioned()).toBe(true);
+  });
+
+  test("without the flag the tagged name is not a mention", () => {
+    saveOwnBridgeRules(file([ALDER]));
+    emit("Bot", "[mara] [color=red]me[/color]: look");
+    expect(last()?.mentioned).toEqual([]);
+    expect(channelMentioned()).toBe(false);
+  });
+
+  test("my own words through the bridge are not a mention", () => {
+    emit("Bot", "[me] [b]me[/b]");
+    expect(last()).toMatchObject({ userId: "me", mentioned: [] });
+  });
+
+  test("the setting off leaves the bot's line with its tags", () => {
+    setup("irc.alder.example", false);
+    emit("Bot", "[mara] [b]hi[/b]");
+    expect(last()).toMatchObject({
+      userId: "Bot",
+      content: "[mara] [b]hi[/b]",
+    });
+  });
+
+  test("the same line converts the same way, and a repeated msgid stays one row", () => {
+    const raw =
+      "[mara] [color=red]a[/color] [img]https://example.com/a.png[/img]";
+    emit("Bot", raw, { msgid: "m1" });
+    emit("Bot", raw, { msgid: "m2" });
+    const rows = useStore.getState().messages[KEY] ?? [];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].content).toBe(rows[1].content);
+    emit("Bot", raw, { msgid: "m2" });
+    expect(useStore.getState().messages[KEY]).toHaveLength(2);
   });
 });
 

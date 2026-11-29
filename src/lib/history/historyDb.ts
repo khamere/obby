@@ -988,6 +988,37 @@ export function adoptParkedHistory(
   );
 }
 
+function findParkedHistory(
+  isWanted: (address: string) => boolean,
+): Promise<string[]> {
+  return enqueue([] as string[], (db) =>
+    inTx(db, [META], "readonly", async (tx) =>
+      (
+        await awaitRequest<ParkedHistory[]>(
+          tx
+            .objectStore(META)
+            .getAll(IDBKeyRange.bound(PARKED_PREFIX, `${PARKED_PREFIX}\uffff`)),
+        )
+      )
+        .filter((entry) => isWanted(entry.value.address))
+        .map((entry) => entry.name.slice(PARKED_PREFIX.length)),
+    ),
+  );
+}
+
+export async function hasParkedHistory(
+  isWanted: (address: string) => boolean,
+): Promise<boolean> {
+  return (await findParkedHistory(isWanted)).length > 0;
+}
+
+export async function deleteParkedHistory(
+  isWanted: (address: string) => boolean,
+): Promise<void> {
+  for (const server of await findParkedHistory(isWanted))
+    await deleteServerHistory(server);
+}
+
 // Moves the rows in a range to where `moved` puts them and returns the bytes
 // that freed, mostly from the duplicates we dropped on the way. Search terms
 // point at row ids, so only the dropped rows touch them.
