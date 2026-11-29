@@ -60,8 +60,8 @@ const inBatch = (batchId: string, target: string, lines: string[]) => [
   `:irc.test BATCH -${batchId}`,
 ];
 
-async function boot(caps: string[]) {
-  globalThis.indexedDB = new IDBFactory();
+async function boot(caps: string[], indexedDb: IDBFactory = new IDBFactory()) {
+  globalThis.indexedDB = indexedDb;
   vi.resetModules();
   const { default: useStore } = await import("../../src/store");
   const { default: ircClient } = await import("../../src/lib/ircClient");
@@ -560,7 +560,7 @@ describe("local history with a chathistory server", () => {
         expect(msgids).toHaveLength(200);
         expect(msgids).not.toContain("gone");
       });
-      expect(trim).toHaveBeenCalledWith(500_000_000);
+      expect(trim).toHaveBeenCalledWith(500_000_000 / 3);
     });
 
     it("keeps the saved rows and reports it when the trim fails", async () => {
@@ -1017,6 +1017,41 @@ describe("local history with a chathistory server", () => {
       );
     });
 
+    it("keeps the gap when saving stops before its reply is saved", async () => {
+      // Saving stops after freeing a step of the oldest rows, so we give it rows of another chat to free.
+      await w.db.appendRows(
+        Array.from({ length: w.db.PRUNE_STEP_ROWS }, (_, at) => ({
+          server: SERVER,
+          target: "#old",
+          time: BASE - 1000_000 + at,
+          key: `old${at}`,
+          raw: privmsg(`old${at}`, -1000 + at, "old", "alice", "#old"),
+        })),
+      );
+      const [start, ...rest] = inBatch("h2", "#chan", [
+        privmsg("m2", 2, "two"),
+        ...page(9, 500, "g"),
+      ]);
+      w.feed(start, rest[0]);
+      const add = vi
+        .spyOn(IDBObjectStore.prototype, "add")
+        .mockImplementation(() => {
+          throw new DOMException("full", "QuotaExceededError");
+        });
+      try {
+        w.feed(privmsg("n50", 1100, "live"));
+        await w.drain();
+      } finally {
+        add.mockRestore();
+      }
+      w.feed(...rest.slice(1));
+      await w.drain();
+
+      expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([
+        expect.objectContaining({ to: GAP_TO, lost: false }),
+      ]);
+    });
+
     it("shrinks the gap when a full reply does not reach stored rows", async () => {
       w.feed(...inBatch("h2", "#chan", page(50, 500, "g")));
 
@@ -1410,6 +1445,315 @@ describe("an older page asked for while the connection is down", () => {
   });
 });
 
+describe("a history database the browser refuses to open", () => {
+  it("shows older messages from the server and saves nothing", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const w = await boot(FULL_CAPS, {
+      open: () => {
+        const request = {
+          error: new DOMException("denied", "UnknownError"),
+        } as { error: DOMException; onerror?: () => void };
+        setTimeout(() => request.onerror?.(), 0);
+        return request;
+      },
+    } as unknown as IDBFactory);
+    const rejections: unknown[] = [];
+    const onRejection = (reason: unknown) => rejections.push(reason);
+    process.on("unhandledRejection", onRejection);
+
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(await w.stored()).toEqual([]);
+    process.off("unhandledRejection", onRejection);
+    warn.mockRestore();
+    expect(rejections).toEqual([]);
+  });
+});
+
+describe("history storage that runs out of space", () => {
+  it("tells the user once that saving stopped, and shows new lines and older pages from the server", async () => {
+    const w = await boot(FULL_CAPS);
+    const { HISTORY_FULL_COMMAND } = await import(
+      "../../src/store/handlers/history"
+    );
+    const add = vi
+      .spyOn(IDBObjectStore.prototype, "add")
+      .mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+    const rejections: unknown[] = [];
+    const onRejection = (reason: unknown) => rejections.push(reason);
+    process.on("unhandledRejection", onRejection);
+
+    try {
+      w.feed(privmsg("m1", 1, "one"));
+      await w.drain();
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+      process.off("unhandledRejection", onRejection);
+    }
+
+    expect(
+      w.useStore
+        .getState()
+        .globalNotifications.filter((n) => n.command === HISTORY_FULL_COMMAND),
+    ).toHaveLength(1);
+    expect(w.channelMessages().map((m) => m.content)).toEqual(["one", "two"]);
+    expect(rejections).toEqual([]);
+
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+  });
+
+  const failingWrites = () =>
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  const reference = (request: string | undefined) =>
+    request?.split(" ").slice(0, 4).join(" ");
+
+  it("asks again for the older page it could not save, to be shown", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+
+    const add = failingWrites();
+    try {
+      expect(await w.loadOlder(BASE + 1000)).toBe(true);
+      w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+
+  it("shows an older page that was on its way when saving stopped", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+  it("shows an older page that saving stopped partway through", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    const [start, ...rest] = inBatch("b1", "#chan", page(2, -10, "old"));
+    w.feed(start, rest[0]);
+
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m2", 2, "two"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.feed(...rest.slice(1));
+    await w.drain();
+
+    const [first, second] = w.chathistoryRequests();
+    expect(reference(second)).toBe(reference(first));
+    w.feed(...inBatch("b2", "#chan", page(2, -10, "old")));
+    await w.drain();
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+      "two",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
+  });
+
+  it("keeps a page asked for the disk out of the chat once saving stopped", async () => {
+    const w = await boot(FULL_CAPS);
+    const { saveMessagesAround } = await import(
+      "../../src/store/handlers/history"
+    );
+    const add = failingWrites();
+    try {
+      w.feed(privmsg("m1", 1, "one"));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+
+    const isSaved = saveMessagesAround(
+      w.useStore,
+      SERVER,
+      "#chan",
+      BASE - 5000,
+    );
+    await vi.waitFor(() =>
+      expect(w.chathistoryRequests()).toEqual([
+        expect.stringMatching(/^CHATHISTORY AROUND #chan /),
+      ]),
+    );
+    w.feed(...inBatch("a1", "#chan", page(2, -6, "old")));
+
+    expect(await isSaved).toBe(false);
+    expect(w.channelMessages().map((m) => m.content)).toEqual(["one"]);
+  });
+
+  it("still reads the history saved before saving stopped", async () => {
+    const w = await boot(["message-tags"]);
+    const line = (second: number) =>
+      `@time=${at(second)} :alice!u@h PRIVMSG #chan :line ${second}`;
+    // Saving stops after freeing a step of the oldest rows, so we keep two rows past that step.
+    const saved = w.db.PRUNE_STEP_ROWS + 2;
+    w.feed(...Array.from({ length: saved }, (_, at) => line(at + 1)));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(saved));
+    const add = failingWrites();
+    try {
+      w.feed(line(saved + 1));
+      await w.drain();
+    } finally {
+      add.mockRestore();
+    }
+    w.restart();
+
+    expect(await w.loadOlder()).toBe(true);
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      `line ${saved - 1}`,
+      `line ${saved}`,
+    ]);
+    w.feed(line(saved + 2));
+    await w.drain();
+    expect(await w.stored()).toHaveLength(2);
+  });
+});
+
+describe("the history disk limit", () => {
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, at) =>
+      privmsg(`m${at}`, at + 1, `line ${at}`),
+    );
+
+  it("trims saved history as soon as the limit is lowered", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(...lines(20));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(20));
+    const used = await w.db.usageBytes();
+
+    w.useStore.getState().updateGlobalSettings({
+      historyLimitMb: used / 2 / 1_000_000,
+    });
+
+    await vi.waitFor(async () =>
+      expect(await w.db.usageBytes()).toBeLessThanOrEqual(used / 2),
+    );
+  });
+
+  it("counts the disk space the saved rows take, about three times their bytes", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(...lines(20));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(20));
+    const used = await w.db.usageBytes();
+    const { historyDiskBytes } = await import(
+      "../../src/store/handlers/history"
+    );
+    expect(await historyDiskBytes()).toBe(3 * used);
+
+    w.useStore.getState().updateGlobalSettings({
+      historyLimitMb: (3 * used) / 2 / 1_000_000,
+    });
+
+    await vi.waitFor(async () =>
+      expect(await w.db.usageBytes()).toBeLessThanOrEqual(used / 2),
+    );
+  });
+
+  it("trims history saved over a limit lowered in an earlier session when the app starts", async () => {
+    globalThis.indexedDB = new IDBFactory();
+    vi.resetModules();
+    const earlier = await import("../../src/lib/history/historyDb");
+    await earlier.appendRows(
+      Array.from({ length: 20 }, (_, at) => ({
+        server: SERVER,
+        target: "#chan",
+        time: BASE + at,
+        key: `k${at}`,
+        raw: privmsg(`m${at}`, at, `line ${at}`),
+      })),
+    );
+    const used = await earlier.usageBytes();
+    // The test setup stands in an empty localStorage, so we hand the store the saved setting.
+    vi.mocked(localStorage.getItem).mockImplementation((key) =>
+      key === "globalSettings"
+        ? JSON.stringify({ historyLimitMb: used / 2 / 1_000_000 })
+        : null,
+    );
+
+    try {
+      vi.resetModules();
+      await import("../../src/store");
+      const db = await import("../../src/lib/history/historyDb");
+
+      await vi.waitFor(async () =>
+        expect(await db.usageBytes()).toBeLessThanOrEqual(used / 2),
+      );
+    } finally {
+      vi.mocked(localStorage.getItem).mockReset();
+    }
+  });
+});
+
 describe("local history without chathistory", () => {
   let w: World;
 
@@ -1675,6 +2019,27 @@ describe("keepHistory off", () => {
 
     expect(w.channelMessages().some((m) => m.content === "one")).toBe(true);
     expect(await w.stored()).toEqual([]);
+  });
+
+  it("shows an older page asked for the disk when history goes off before it arrives", async () => {
+    const w = await boot(FULL_CAPS);
+    w.feed(privmsg("m1", 1, "one"));
+    await w.drain();
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+    expect(w.chathistoryRequests()).toEqual([
+      expect.stringMatching(/^CHATHISTORY BEFORE #chan /),
+    ]);
+
+    w.useStore.getState().updateGlobalSettings({ keepHistory: false });
+    w.feed(...inBatch("b1", "#chan", page(2, -10, "old")));
+    await w.drain();
+
+    expect(w.channelMessages().map((m) => m.content)).toEqual([
+      "old line 0",
+      "old line 1",
+      "one",
+    ]);
+    expect(w.channel()?.isLoadingHistory).toBeFalsy();
   });
 
   describe("a refused older page", () => {

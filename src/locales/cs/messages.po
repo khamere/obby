@@ -114,12 +114,6 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} vysílá · {1} sleduje"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Nahrávání 1 souboru} few {Nahrávání # souborů} other {Nahrávání # souborů}}"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
 msgstr "{count, plural, =1 {{names} si změnil přezdívku} other {{names} si změnili přezdívky}}"
@@ -148,6 +142,10 @@ msgstr "{count, plural, one {{setter} nastavil # režim} few {{setter} nastavil 
 msgid "{count, plural, one {# mention} other {# mentions}}"
 msgstr "{count, plural, one {# zmínka} few {# zmínky} many {# zmínky} other {# zmínek}}"
 
+#: src/components/ui/MentionJumpBar.tsx
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# nová zmínka} few {# nové zmínky} many {# nové zmínky} other {# nových zmínek}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} other {# výsledků}}"
@@ -155,10 +153,6 @@ msgstr "{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} o
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Připojeno k # síti} few {Připojeno k # sítím} many {Připojeno k # sítím} other {Připojeno k # sítím}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} nových zmínek"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -457,10 +451,6 @@ msgstr "<0>Bezpečnostní riziko!</0> Toto připojení může být zranitelné v
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 hodina"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 nová zmínka"
 
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 week"
@@ -1538,6 +1528,10 @@ msgstr "Obrázek na pozadí chatu"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Chat font"
 msgstr "Písmo chatu"
+
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Historie chatu se už neukládá: úložiště prohlížeče je plné"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
@@ -6389,6 +6383,10 @@ msgstr "Relace"
 msgid "Set a topic…"
 msgstr "Nastavit téma…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Nastavte, zhruba kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Nastavit nepřítomnost"
@@ -6405,10 +6403,6 @@ msgstr "Nastaveno:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Nastavte, kolik sekund se počítá aktivita záplavy, než se počítadla resetují"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Nastavte, kolik místa na disku může uložená historie zabrat. Po dosažení limitu se nejdřív smažou nejstarší zprávy."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
