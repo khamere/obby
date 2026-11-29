@@ -564,6 +564,39 @@ describe("useSwipeNavigation", () => {
     });
   });
 
+  it("swipes back from text that cannot scroll further that way", () => {
+    document.body.innerHTML =
+      '<div id="box" style="overflow-x: auto"><span id="t">art</span></div>';
+    const box = document.getElementById("box") as HTMLElement;
+    Object.defineProperty(box, "scrollWidth", { value: 800 });
+    Object.defineProperty(box, "clientWidth", { value: 360 });
+    const { result } = renderHook(() =>
+      useSwipeNavigation({
+        currentPage: 1,
+        totalPages: 3,
+        onPageChange,
+      }),
+    );
+
+    const start = createTouchEvent("touchstart", 100, 100);
+    (start as unknown as { target: Element }).target = document.getElementById(
+      "t",
+    ) as Element;
+
+    act(() => {
+      result.current.handleTouchStart(start);
+    });
+    act(() => {
+      result.current.handleTouchMove(createTouchEvent("touchmove", 300, 105));
+    });
+    act(() => {
+      result.current.handleTouchEnd(createTouchEvent("touchend", 300, 105));
+    });
+
+    expect(onPageChange).toHaveBeenCalledWith(0);
+    document.body.innerHTML = "";
+  });
+
   describe("Transition state", () => {
     it("should set isTransitioning to true after touch end", () => {
       const { result } = renderHook(() =>

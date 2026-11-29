@@ -20,6 +20,39 @@ afterEach(() => {
   delete document.documentElement.dataset.keyboardOpen;
 });
 
+describe("SwipeBackScreen on text that scrolls sideways", () => {
+  const wideText = (scrollLeft: number) => {
+    const top = renderScreen(
+      <div id="box" style={{ overflowX: "auto" }}>
+        <span id="t">art</span>
+      </div>,
+    );
+    const box = document.getElementById("box") as HTMLElement;
+    Object.defineProperty(box, "scrollWidth", { value: 800 });
+    Object.defineProperty(box, "clientWidth", { value: 360 });
+    Object.defineProperty(box, "scrollLeft", { value: scrollLeft });
+    return { top, text: document.getElementById("t") as HTMLElement };
+  };
+
+  it("follows a right drag once the text is at its start", () => {
+    const { top, text } = wideText(0);
+
+    fireEvent.touchStart(text, point(20, 300));
+    fireEvent.touchMove(text, point(140, 302));
+
+    expect(top.style.transform).toBe("translateX(120px)");
+  });
+
+  it("leaves a right drag to text that can still scroll back", () => {
+    const { top, text } = wideText(200);
+
+    fireEvent.touchStart(text, point(20, 300));
+    fireEvent.touchMove(text, point(140, 302));
+
+    expect(top.style.transform).toBe("translateX(0px)");
+  });
+});
+
 describe("SwipeBackScreen with a text field focused", () => {
   it("still follows a right drag when no keyboard covers the screen", () => {
     document.documentElement.dataset.keyboardVisible = "true";

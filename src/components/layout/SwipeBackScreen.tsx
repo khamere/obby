@@ -12,7 +12,7 @@ interface Drag {
   startY: number;
   startTime: number;
   isHorizontal: boolean | null;
-  isIgnored: boolean;
+  target: EventTarget | null;
 }
 
 // One level of a phone navigation stack: dragging it right uncovers `under`,
@@ -63,20 +63,23 @@ export const SwipeBackScreen: React.FC<{
       startY: touch.clientY,
       startTime: e.timeStamp,
       isHorizontal: null,
-      isIgnored: isGestureClaimed(e.target),
+      target: e.target,
     };
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     e.stopPropagation();
     const drag = dragRef.current;
-    if (!drag || drag.isIgnored) return;
+    if (!drag) return;
     const dx = e.touches[0].clientX - drag.startX;
     const dy = e.touches[0].clientY - drag.startY;
     if (drag.isHorizontal === null) {
       if (Math.abs(dx) < DIRECTION_SLOP && Math.abs(dy) < DIRECTION_SLOP)
         return;
-      drag.isHorizontal = Math.abs(dx) > Math.abs(dy) && dx > 0;
+      drag.isHorizontal =
+        Math.abs(dx) > Math.abs(dy) &&
+        dx > 0 &&
+        !isGestureClaimed(drag.target, dx);
     }
     if (drag.isHorizontal) setOffset(Math.max(0, dx));
   };

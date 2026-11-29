@@ -63,9 +63,7 @@ export function useSwipeNavigation({
       isHorizontal: null,
       target: e.target as HTMLElement,
       // A focused field alone leaves swiping on; only a keyboard that covers the screen stops it.
-      ignored:
-        !!document.documentElement.dataset.keyboardOpen ||
-        isGestureClaimed(e.target),
+      ignored: !!document.documentElement.dataset.keyboardOpen,
     };
   }, []);
 
@@ -82,7 +80,8 @@ export function useSwipeNavigation({
         const absY = Math.abs(deltaY);
 
         if (absX > 10 || absY > 10) {
-          touchState.current.isHorizontal = absX > absY;
+          touchState.current.isHorizontal =
+            absX > absY && !isGestureClaimed(touchState.current.target, deltaX);
         }
       }
 
