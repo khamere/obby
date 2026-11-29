@@ -126,6 +126,19 @@ describe("a line the server has not answered in time", () => {
     expect(rows()).toEqual([["hello", undefined, "m1"]]);
   });
 
+  it("keeps waiting for a retry when its first send is refused late", () => {
+    useStore.getState().addMessage(row());
+    useStore.getState().resendFailedMessage("r1");
+
+    ircClient.triggerEvent("SEND_REFUSED", {
+      serverId: "s1",
+      target: "#chan",
+      reason: "Cannot send to channel",
+      label: "l1",
+    });
+    expect(rows()).toEqual([["hello", "pending", undefined]]);
+  });
+
   it("keeps waiting for a retry when the time of its first send runs out", () => {
     useStore.getState().sendPendingLines({
       serverId: "s1",

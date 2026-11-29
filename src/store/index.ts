@@ -2609,11 +2609,16 @@ const useStore = create<AppState>((set, get) => ({
   failPendingMessage: (serverId, bufferId, label, reason) => {
     set(
       (state) =>
-        withPendingRows(state, `${serverId}-${bufferId}`, label, (msg) => ({
-          ...msg,
-          status: "failed" as const,
-          failReason: reason ?? msg.failReason,
-        })) ?? state,
+        // A refusal of an earlier send leaves its retry waiting for its own answer.
+        withPendingRows(state, `${serverId}-${bufferId}`, label, (msg) =>
+          msg.pendingLabel === label
+            ? {
+                ...msg,
+                status: "failed" as const,
+                failReason: reason ?? msg.failReason,
+              }
+            : msg,
+        ) ?? state,
     );
   },
 
