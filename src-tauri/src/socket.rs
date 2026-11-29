@@ -13,6 +13,9 @@ use tokio_tungstenite::tungstenite::Message as WsMessage;
 const ADDRESS_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
 const WEBSOCKET_CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
+/// Far above the longest line IRC allows with tags, so only a peer that never
+/// ends its line reaches it.
+const MAX_LINE_BYTES: usize = 64 * 1024;
 
 // Platform-specific TLS imports
 #[cfg(not(target_os = "android"))]
@@ -111,10 +114,7 @@ async fn read_task<R>(
                 // Append new data to line buffer
                 line_buffer.extend_from_slice(&read_buf[..n]);
 
-                while let Some(pos) = line_buffer.windows(2).position(|w| w == b"\r\n") {
-                    let line_data = line_buffer[..pos + 2].to_vec();
-                    line_buffer.drain(..pos + 2);
-
+                for line_data in take_lines(&mut line_buffer) {
                     let _ = app_handle.emit(
                         "tcp-message",
                         ReceivedPayload {
@@ -126,6 +126,23 @@ async fn read_task<R>(
                             },
                         },
                     );
+                }
+
+                if line_buffer.len() > MAX_LINE_BYTES {
+                    emit_event(
+                        &app_handle,
+                        &client_id,
+                        MessageEvent {
+                            message: None,
+                            error: Some(format!(
+                                "The server sent a line longer than {} bytes",
+                                MAX_LINE_BYTES
+                            )),
+                            connected: Some(false),
+                        },
+                    );
+                    state.lock().await.remove(&client_id);
+                    break;
                 }
             }
             Err(e) => {
@@ -149,6 +166,25 @@ async fn read_task<R>(
             }
         }
     }
+}
+
+/// Splits every complete line off the front of `buffer`. Servers end a line
+/// with CRLF or a bare LF, and the page gets each one ending in CRLF.
+fn take_lines(buffer: &mut Vec<u8>) -> Vec<Vec<u8>> {
+    let mut lines = Vec::new();
+    let mut start = 0;
+    while let Some(offset) = buffer[start..].iter().position(|&byte| byte == b'\n') {
+        let end = start + offset;
+        let mut line = buffer[start..end].to_vec();
+        if line.last() == Some(&b'\r') {
+            line.pop();
+        }
+        line.extend_from_slice(b"\r\n");
+        lines.push(line);
+        start = end + 1;
+    }
+    buffer.drain(..start);
+    lines
 }
 
 /// Write task for handling outgoing data to the socket
@@ -426,6 +462,16 @@ async fn connect_websocket(
     let (write_tx, write_rx) = mpsc::channel::<String>(100);
     let (shutdown_tx, shutdown_rx) = oneshot::channel();
 
+    // The reader takes the handle out when the peer hangs up, so the handle
+    // goes in before the reader starts.
+    state.lock().await.insert(
+        client_id.clone(),
+        ConnectionHandle {
+            write_tx,
+            shutdown_tx: Some(shutdown_tx),
+        },
+    );
+
     let client_id_read = client_id.clone();
     let app_handle_read = app_handle.clone();
     let state_read = state.clone();
@@ -435,14 +481,6 @@ async fn connect_websocket(
     task::spawn(async move {
         websocket_write_task(writer, write_rx, shutdown_rx).await;
     });
-
-    state.lock().await.insert(
-        client_id.clone(),
-        ConnectionHandle {
-            write_tx,
-            shutdown_tx: Some(shutdown_tx),
-        },
-    );
     emit_event(
         &app_handle,
         &client_id,
@@ -471,53 +509,36 @@ pub async fn connect(
     let (use_tls, host, port) = parse_address(&address)?;
 
     let tcp_stream = connect_tcp(&host, port).await?;
+    let stream: Box<dyn AsyncStream> = if use_tls {
+        tls_handshake(&host, tcp_stream).await?
+    } else {
+        Box::new(tcp_stream)
+    };
+    let (reader, writer) = tokio::io::split(stream);
 
     // Create channels for write operations
     let (write_tx, write_rx) = mpsc::channel::<String>(100);
     let (shutdown_tx, shutdown_rx) = oneshot::channel();
 
-    // Handle TLS if needed
-    if use_tls {
-        let tls_stream = tls_handshake(&host, tcp_stream).await?;
-        let (reader, writer) = tokio::io::split(tls_stream);
-
-        let client_id_read = client_id.clone();
-        let app_handle_read = app_handle.clone();
-        let state_clone = state.0.clone();
-        task::spawn(async move {
-            read_task(client_id_read, reader, app_handle_read, state_clone).await;
-        });
-
-        task::spawn(async move {
-            write_task(writer, write_rx, shutdown_rx).await;
-        });
-    } else {
-        // Plain TCP - use into_split for owned halves
-        let (reader, writer) = tcp_stream.into_split();
-
-        // Spawn read task
-        let client_id_read = client_id.clone();
-        let app_handle_read = app_handle.clone();
-        let state_clone = state.0.clone();
-        task::spawn(async move {
-            read_task(client_id_read, reader, app_handle_read, state_clone).await;
-        });
-
-        // Spawn write task
-        task::spawn(async move {
-            write_task(writer, write_rx, shutdown_rx).await;
-        });
-    }
-
-    // Store the connection handle
-    let mut connections = state.0.lock().await;
-    connections.insert(
+    // The reader takes the handle out when the server hangs up, so the handle
+    // goes in before the reader starts.
+    state.0.lock().await.insert(
         client_id.clone(),
         ConnectionHandle {
             write_tx,
             shutdown_tx: Some(shutdown_tx),
         },
     );
+
+    let client_id_read = client_id.clone();
+    let app_handle_read = app_handle.clone();
+    let state_clone = state.0.clone();
+    task::spawn(async move {
+        read_task(client_id_read, reader, app_handle_read, state_clone).await;
+    });
+    task::spawn(async move {
+        write_task(writer, write_rx, shutdown_rx).await;
+    });
 
     // Emit connected event
     let _ = app_handle.emit(
@@ -623,5 +644,63 @@ pub async fn send(
         Ok(())
     } else {
         Err(format!("No connection found for client_id: {}", client_id))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn splits_lines_ending_in_crlf_or_a_bare_lf() {
+        let mut buffer = b"PING :a\r\n:srv 001 me :hi\nPRIVMSG #c :par".to_vec();
+        let lines = take_lines(&mut buffer);
+        assert_eq!(
+            lines,
+            vec![b"PING :a\r\n".to_vec(), b":srv 001 me :hi\r\n".to_vec()]
+        );
+        assert_eq!(buffer, b"PRIVMSG #c :par".to_vec());
+
+        buffer.extend_from_slice(b"tial\r\n");
+        assert_eq!(
+            take_lines(&mut buffer),
+            vec![b"PRIVMSG #c :partial\r\n".to_vec()]
+        );
+        assert!(buffer.is_empty());
+    }
+
+    #[test]
+    fn a_line_split_between_cr_and_lf_comes_out_once() {
+        let mut buffer = b"PING :a\r".to_vec();
+        assert!(take_lines(&mut buffer).is_empty());
+        buffer.extend_from_slice(b"\n");
+        assert_eq!(take_lines(&mut buffer), vec![b"PING :a\r\n".to_vec()]);
+    }
+
+    #[test]
+    fn a_line_without_an_end_stays_in_the_buffer() {
+        let mut buffer = vec![b'x'; MAX_LINE_BYTES + 1];
+        assert!(take_lines(&mut buffer).is_empty());
+        assert!(buffer.len() > MAX_LINE_BYTES);
+    }
+
+    #[test]
+    fn parses_addresses_with_and_without_scheme_and_port() {
+        assert_eq!(
+            parse_address("ircs://irc.example.org:7000").unwrap(),
+            (true, "irc.example.org".to_string(), 7000)
+        );
+        assert_eq!(
+            parse_address("ircs://irc.example.org").unwrap(),
+            (true, "irc.example.org".to_string(), 6697)
+        );
+        assert_eq!(
+            parse_address("irc://irc.example.org").unwrap(),
+            (false, "irc.example.org".to_string(), 6667)
+        );
+        assert_eq!(
+            parse_address("irc.example.org:6668").unwrap(),
+            (false, "irc.example.org".to_string(), 6668)
+        );
     }
 }
