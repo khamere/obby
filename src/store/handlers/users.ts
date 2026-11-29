@@ -931,7 +931,9 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       const server = state.servers.find((s) => s.id === serverId);
       if (server) {
-        const channel = server.channels.find((c) => c.name === channelName);
+        const channel = server.channels.find(
+          (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+        );
         if (channel) {
           const key = `${serverId}-${channel.id}`;
           store.setState((state) => {

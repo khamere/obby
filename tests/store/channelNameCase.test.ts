@@ -150,3 +150,13 @@ describe("members leaving", () => {
     expect(typingNames()).toEqual([]);
   });
 });
+
+describe("members kicked", () => {
+  test("a kick under the server's spelling ends the typing", () => {
+    seed(["friend", "op"]);
+    typing("friend");
+    receive(`:op!u@h KICK ${SERVER_NAME} friend :out`);
+    expect(eventLines()).toContain("kick friend");
+    expect(typingNames()).toEqual([]);
+  });
+});
