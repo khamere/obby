@@ -128,7 +128,7 @@ function reopenLostGaps(tx: IDBTransaction) {
 function upgrade(db: IDBDatabase, tx: IDBTransaction, oldVersion: number) {
   if (oldVersion < 1) createV1(db);
   if (oldVersion < 2) createV2(db, tx);
-  if (oldVersion === 1) startBackfill(tx);
+  if (oldVersion >= 1 && oldVersion < 4) startBackfill(tx);
   if (oldVersion >= 1 && oldVersion < 3) reopenLostGaps(tx);
 }
 
@@ -141,7 +141,7 @@ function openDb(): Promise<IDBDatabase> {
     if (dbPromise === opening) dbPromise = undefined;
   };
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open("obby-history", 3);
+    const open = indexedDB.open("obby-history", 4);
     let isBlocked = false;
     open.onupgradeneeded = (event) =>
       upgrade(

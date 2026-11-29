@@ -568,6 +568,111 @@ describe("upgrading from version 1", () => {
   });
 });
 
+describe("upgrading from version 3", () => {
+  // Rows as version 3 saved them: a one-word line without its colon got
+  // empty text, and a Chinese sentence one word for the whole run.
+  function seedV3(): Promise<void> {
+    const bare = {
+      ...message({ id: "w1", time: 1, text: "thanks" }),
+      raw: "@msgid=w1 :alice!u@h PRIVMSG #a thanks",
+      nick: "alice",
+      text: "",
+      bytes: 100,
+    };
+    const zh = {
+      ...message({ id: "z1", time: 2, text: "今天天气很好 啊" }),
+      nick: "alice",
+      text: "今天天气很好 啊",
+      bytes: 100,
+    };
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history", 3);
+      open.onupgradeneeded = () => {
+        const v3 = open.result;
+        const rows = v3.createObjectStore("rows", {
+          keyPath: "id",
+          autoIncrement: true,
+        });
+        rows.createIndex("conv", ["server", "target", "time"]);
+        rows.createIndex("dedupe", ["server", "target", "key"], {
+          unique: true,
+        });
+        rows.createIndex("time", "time");
+        rows.createIndex("server", "server");
+        rows.createIndex("ref", ["server", "ref"]);
+        rows.createIndex("msgid", ["server", "target", "msgid"]);
+        rows.createIndex("nick", ["nick", "time"]);
+        rows.createIndex("serverTime", ["server", "time"]);
+        rows.createIndex("reply", ["server", "target", "replyTo"]);
+        rows.createIndex("replyToOwn", ["replyToOwn", "time"]);
+        v3.createObjectStore("gaps", {
+          keyPath: "id",
+          autoIncrement: true,
+        }).createIndex("conv", ["server", "target"]);
+        v3.createObjectStore("meta", { keyPath: "name" });
+        v3.createObjectStore("terms", { keyPath: ["term", "time", "rowId"] });
+      };
+      open.onsuccess = () => {
+        const tx = open.result.transaction(
+          ["rows", "terms", "meta"],
+          "readwrite",
+        );
+        tx.objectStore("rows").add({ ...bare, id: 1 });
+        tx.objectStore("rows").add({ ...zh, id: 2 });
+        tx.objectStore("terms").put({
+          term: "今天天气很好",
+          time: 2,
+          rowId: 2,
+        });
+        tx.objectStore("meta").put({ name: "bytes", value: 200 });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  function hasTerm(term: string): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history");
+      open.onsuccess = () => {
+        const request = open.result
+          .transaction("terms")
+          .objectStore("terms")
+          .count(IDBKeyRange.bound([term], [term, []]));
+        request.onsuccess = () => {
+          open.result.close();
+          resolve(request.result > 0);
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  it("reads saved rows again and indexes them with the words found now", async () => {
+    await seedV3();
+    await load();
+
+    const [whileIndexing, cjkWhileIndexing] = await Promise.all([
+      ids({ text: "thanks" }),
+      ids({ text: "天气" }),
+    ]);
+    expect(whileIndexing).toEqual(["w1"]);
+    expect(cjkWhileIndexing).toEqual(["z1"]);
+
+    await vi.waitFor(async () => expect(await isBackfilling()).toBe(false), {
+      timeout: 5_000,
+      interval: 50,
+    });
+    expect(await ids({ text: "thanks" })).toEqual(["w1"]);
+    expect(await ids({ text: "天气" })).toEqual(["z1"]);
+    expect(await hasTerm("今天天气很好")).toBe(false);
+    expect(await hasTerm("天气")).toBe(true);
+  });
+});
+
 describe("performance smoke", () => {
   it("searches 20k rows", { timeout: 120_000 }, async () => {
     const words = ["alpha", "beta", "gamma", "delta", "omega", "sigma"];

@@ -82,7 +82,10 @@ export function unindexRow(tx: IDBTransaction, row: HistoryRow): void {
     termStore.delete([term, row.time, row.id]);
 }
 
+// We drop every word and index each saved row anew, so rows saved by an
+// older version get the text and words this version reads from them.
 export function startBackfill(tx: IDBTransaction): void {
+  tx.objectStore(TERMS).clear();
   tx.objectStore(META).put({ name: BACKFILL, value: 0 });
 }
 
@@ -92,8 +95,8 @@ export async function isBackfilling(tx: IDBTransaction): Promise<boolean> {
   );
 }
 
-// Rows written before the search index existed get indexed in small chunks
-// between normal reads and writes, resuming from the last row id on restart.
+// The backfill indexes saved rows in small chunks between normal reads and
+// writes, resuming from the last row id on restart.
 export async function backfillChunk(tx: IDBTransaction): Promise<boolean> {
   const meta = tx.objectStore(META);
   const progress = await awaitRequest<{ value: number } | undefined>(
@@ -106,7 +109,7 @@ export async function backfillChunk(tx: IDBTransaction): Promise<boolean> {
   );
   let added = 0;
   for (const row of rows) {
-    if (row.ref !== undefined || row.text !== undefined) continue;
+    if (row.ref !== undefined) continue;
     const { record, terms } = await withSearchColumns(store, row);
     const bytes = rowBytes(record, terms);
     added += bytes - row.bytes;
