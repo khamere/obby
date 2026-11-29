@@ -4765,6 +4765,10 @@ msgstr "Не отправлено. Запишите команду в одну �
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Не отправлено. Переподключитесь или используйте чат, где бот предлагает эту команду"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Не отправлено. Сократите тему до {limit} байт"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Вход не выполнен"

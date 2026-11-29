@@ -4765,6 +4765,10 @@ msgstr "Gönderilmedi. Komutu tek satıra yazın"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Gönderilmedi. Yeniden bağlanın veya botun bu komutu sunduğu bir sohbeti kullanın"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Gönderilmedi. Konuyu {limit} bayta kısaltın"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Oturum açılmadı"

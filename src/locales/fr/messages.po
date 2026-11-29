@@ -4765,6 +4765,10 @@ msgstr "Non envoyé. Écrivez la commande sur une seule ligne"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Non envoyé. Reconnectez-vous ou utilisez une discussion où le bot propose cette commande"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Non envoyé. Raccourcissez le sujet à {limit} octets"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Non connecté"

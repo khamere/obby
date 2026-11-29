@@ -4765,6 +4765,10 @@ msgstr "Nie wysłano. Wpisz polecenie w jednej linii"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Nie wysłano. Połącz się ponownie lub użyj czatu, w którym bot oferuje to polecenie"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Nie wysłano. Skróć temat do {limit} bajtów"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Nie zalogowano"

@@ -4765,6 +4765,10 @@ msgstr "Nu s-a trimis. Scrie comanda pe o singură linie"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Netrimis. Reconectează-te sau folosește un chat în care botul oferă această comandă"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Nu s-a trimis. Scurtează subiectul la {limit} octeți"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Neautentificat"

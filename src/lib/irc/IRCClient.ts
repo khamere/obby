@@ -2047,6 +2047,15 @@ export class IRCClient implements IRCClientContext {
     );
   }
 
+  // A server cuts a topic past TOPICLEN or past the line limit, so we tell the reader before it goes out.
+  maxTopicBytes(serverId: string, channelName: string): number {
+    const lineRoom = 512 - byteLength(`TOPIC ${channelName} :\r\n`);
+    const topicLength = Number(
+      this.isupportValues.get(serverId)?.get("TOPICLEN"),
+    );
+    return topicLength > 0 ? Math.min(topicLength, lineRoom) : lineRoom;
+  }
+
   getTopic(serverId: string, channelName: string): void {
     // Send TOPIC command without parameters to get current topic
     // Format: TOPIC #channel

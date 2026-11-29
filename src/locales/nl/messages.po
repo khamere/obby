@@ -4765,6 +4765,10 @@ msgstr "Niet verzonden. Zet het commando op één regel"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Niet verzonden. Maak opnieuw verbinding of gebruik een chat waar de bot deze opdracht aanbiedt"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Niet verzonden. Kort het onderwerp in tot {limit} bytes"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Niet aangemeld"

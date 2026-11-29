@@ -39,6 +39,7 @@ import {
   formatMessageForIrc,
 } from "../lib/messageFormatter";
 import {
+  byteLength,
   exceedsLineLimit,
   splitAction,
   splitLongMessage,
@@ -657,9 +658,25 @@ export function useMessageSending({
           ircClient.sendRaw(selectedServerId, command);
           return;
         }
-        const topic = named ? rest.slice(first.length).trimStart() : rest;
-        if (topic) ircClient.setTopic(selectedServerId, channelName, topic);
-        else ircClient.getTopic(selectedServerId, channelName);
+        const topic = (
+          named ? rest.slice(first.length).trimStart() : rest
+        ).replace(/[\r\n]+/g, " ");
+        if (!topic) {
+          ircClient.getTopic(selectedServerId, channelName);
+          return;
+        }
+        const limit = ircClient.maxTopicBytes(selectedServerId, channelName);
+        if (byteLength(topic) > limit) {
+          replyToCommand(
+            context,
+            "topic",
+            "fail",
+            "TOO_LONG",
+            t`Not sent. Shorten the topic to ${limit} bytes`,
+          );
+          return "withheld" as const;
+        }
+        ircClient.setTopic(selectedServerId, channelName, topic);
       } else if (lowerName === "away") {
         const message = args.join(" ");
         if (message) {

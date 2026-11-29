@@ -4765,6 +4765,10 @@ msgstr "전송되지 않았습니다. 명령어를 한 줄로 입력하세요"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "전송되지 않았습니다. 다시 연결하거나 봇이 이 명령을 제공하는 채팅에서 사용하세요"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "전송되지 않았습니다. 주제를 {limit}바이트 이하로 줄이세요"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "로그인하지 않음"

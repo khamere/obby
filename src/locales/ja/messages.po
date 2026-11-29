@@ -4765,6 +4765,10 @@ msgstr "送信されませんでした。コマンドは1行で入力してく�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "送信されませんでした。再接続するか、ボットがこのコマンドを提供しているチャットで使ってください"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "送信されませんでした。トピックを{limit}バイト以内に短くしてください"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "未サインイン"

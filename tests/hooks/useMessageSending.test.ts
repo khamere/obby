@@ -742,6 +742,70 @@ describe("/topic", () => {
     });
     expect(sendRaw).toHaveBeenCalledWith("s1", "topic");
   });
+
+  describe("longer than the server keeps", () => {
+    const rows = () =>
+      (useStore.getState().messages["s1-c1"] ?? []).map(
+        (m) => `${m.standardReplyType} ${m.standardReplyCode}`,
+      );
+    const send = (text: string) => {
+      const { result } = renderHook(() =>
+        useMessageSending({
+          selectedServerId: "s1",
+          ...inLobby,
+          currentUser: me,
+          selectedColor: null,
+          selectedFormatting: [],
+          localReplyTo: null,
+        }),
+      );
+      return result.current.sendMessage(text);
+    };
+
+    beforeEach(() => {
+      useStore.setState({ messages: {}, historyWindows: {} });
+    });
+
+    afterEach(() => {
+      ircClient.isupportValues.delete("s1");
+      useStore.setState({ messages: {} });
+    });
+
+    it("keeps a topic past TOPICLEN and says how long it may be", () => {
+      ircClient.isupportValues.set("s1", new Map([["TOPICLEN", "10"]]));
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+
+      expect(send("/topic Hello wonderful world")).toBe("withheld");
+      expect(sendRaw).not.toHaveBeenCalled();
+      expect(rows()).toEqual(["FAIL TOO_LONG"]);
+    });
+
+    it("counts TOPICLEN in bytes", () => {
+      ircClient.isupportValues.set("s1", new Map([["TOPICLEN", "10"]]));
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+
+      expect(send("/topic ééééé")).toBeUndefined();
+      expect(send("/topic éééééé")).toBe("withheld");
+      expect(sendRaw.mock.calls).toEqual([["s1", "TOPIC #lobby :ééééé"]]);
+    });
+
+    it("keeps a topic past the line limit where the server names no TOPICLEN", () => {
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+      // "TOPIC #lobby :" and the line end leave 496 of the 512 bytes.
+      const fits = "a".repeat(496);
+
+      expect(send(`/topic ${fits}`)).toBeUndefined();
+      expect(send(`/topic ${"é".repeat(249)}`)).toBe("withheld");
+      expect(sendRaw.mock.calls).toEqual([["s1", `TOPIC #lobby :${fits}`]]);
+      expect(rows()).toEqual(["FAIL TOO_LONG"]);
+    });
+  });
 });
 
 describe("a slash with no command name", () => {

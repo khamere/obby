@@ -4765,6 +4765,10 @@ msgstr "Ei lähetetty. Kirjoita komento yhdelle riville"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Ei lähetetty. Yhdistä uudelleen tai käytä keskustelua, jossa botti tarjoaa tämän komennon"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Ei lähetetty. Lyhennä aihe {limit} tavuun"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Ei kirjautunut"
