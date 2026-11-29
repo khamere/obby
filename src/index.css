@@ -413,6 +413,11 @@ body {
   background-color: rgb(var(--obby-bg-sidebar));
 }
 
+/* Scrollbars draw a translucent thumb in each surface's text colour, with no track. */
+:root {
+  scrollbar-color: color-mix(in oklch, currentColor 35%, transparent) transparent;
+}
+
 /* Native controls, scrollbars and form widgets follow the theme */
 html[data-appearance="light"] {
   color-scheme: light;

@@ -168,25 +168,5 @@ module.exports = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    require("daisyui"),
   ],
-  daisyui: {
-    themes: [
-      {
-        discord: {
-          primary: "#5865F2",
-          secondary: "#4F545C",
-          accent: "#00AFF4",
-          neutral: "#36393F",
-          "base-100": "#2F3136",
-          "base-200": "#36393F",
-          "base-300": "#202225",
-          info: "#00AFF4",
-          success: "#57F287",
-          warning: "#FEE75C",
-          error: "#ED4245",
-        },
-      },
-    ],
-  },
 };

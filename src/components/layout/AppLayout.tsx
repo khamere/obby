@@ -171,9 +171,6 @@ export const AppLayout: React.FC = () => {
     document.body.classList.toggle("dark", isDarkMode);
     document.body.classList.toggle("light", !isDarkMode);
 
-    // Set data-theme for daisyUI
-    document.documentElement.setAttribute("data-theme", "discord");
-
     // Set background color
     document.body.style.backgroundColor = isDarkMode ? "#202225" : "#ffffff";
   }, [isDarkMode]);
