@@ -648,6 +648,27 @@ describe("local history with a chathistory server", () => {
     });
   });
 
+  it("takes a refusal without a target for a request typed in lowercase that went out first", async () => {
+    w.feed(privmsg("m1", 1, "one"), privmsg("m2", 2, "two"));
+    await vi.waitFor(async () => expect(await w.stored()).toHaveLength(2));
+    w.useStore.setState((state) => ({
+      servers: state.servers.map((server) => ({
+        ...server,
+        channels: server.channels.map((c) => ({ ...c, hasMoreHistory: true })),
+      })),
+    }));
+    w.ircClient.sendRaw(SERVER, "chathistory before #other * 50");
+    expect(await w.loadOlder(BASE + 1000)).toBe(true);
+
+    w.feed(
+      ":irc.test FAIL CHATHISTORY MESSAGE_ERROR BEFORE :Messages could not be retrieved",
+    );
+    await w.drain();
+
+    expect(w.channel()?.isLoadingHistory).toBe(true);
+    expect(w.channel()?.historyRefusedAt).toBeUndefined();
+  });
+
   describe("a refused older page", () => {
     const request = `CHATHISTORY BEFORE #chan timestamp=${at(1)} 50`;
     const offerMore = () =>

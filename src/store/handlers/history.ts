@@ -1326,15 +1326,20 @@ function trackOutgoing(
   serverId: string,
   line: string,
 ) {
-  const request = /^CHATHISTORY (LATEST|BEFORE|AFTER|AROUND) (\S+)/.exec(line);
+  // Servers take a command in any case, so we track a request the user typed in lowercase too.
+  const request = /^CHATHISTORY (LATEST|BEFORE|AFTER|AROUND) (\S+)/i.exec(line);
   if (request) {
     const target = request[2].toLowerCase();
     const queue = pendingRequests.get(conversationKey(serverId, target)) ?? [];
-    const kind = request[1].toLowerCase() as "before" | "after" | "around";
-    const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/.exec(line) ?? [];
+    const kind = request[1].toLowerCase() as
+      | "latest"
+      | "before"
+      | "after"
+      | "around";
+    const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/i.exec(line) ?? [];
     const sent = requestsSent++;
     queue.push(
-      request[1] === "LATEST"
+      kind === "latest"
         ? {
             sent,
             kind: "latest",
