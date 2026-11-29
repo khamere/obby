@@ -172,6 +172,10 @@ msgstr "{done} з {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {Не вдалося завантажити 1 файл} few {Не вдалося завантажити # файли} many {Не вдалося завантажити # файлів} other {Не вдалося завантажити # файлу}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Показати ще # реакцію} few {Показати ще # реакції} many {Показати ще # реакцій} other {Показати ще # реакції}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {ще # рядок} few {ще # рядки} many {ще # рядків} other {ще # рядків}}"
@@ -1542,6 +1546,14 @@ msgstr "Перевірити"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Перевірте код і спробуйте ще раз"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Перевірте назву сайту вище: у ній є літери інших абеток, які можуть виглядати як знайомий сайт."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Перевірте назву сайту вище: текст перед «@» в адресі не є її частиною."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"

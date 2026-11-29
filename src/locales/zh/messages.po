@@ -172,6 +172,10 @@ msgstr "{done} / {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, other {# 个上传失败}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {再显示 # 个表情}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, other {还有 # 行}}"
@@ -1542,6 +1546,14 @@ msgstr "立即检查"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "请检查验证码后重试"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "请检查上方的网站名称：其中含有其他字母表的字母，可能被伪装成熟悉的网站。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "请检查上方的网站名称：地址中“@”之前的文字不属于网站名称。"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"

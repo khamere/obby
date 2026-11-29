@@ -172,6 +172,10 @@ msgstr "{all}中{done}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 件のアップロードに失敗しました} other {# 件のアップロードに失敗しました}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {さらに # 件のリアクションを表示}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, other {あと # 行}}"
@@ -1542,6 +1546,14 @@ msgstr "今すぐ確認"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "コードを確認して、もう一度お試しください"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "上のサイト名を確認してください。よく知られたサイトに見える、他の文字体系の文字が含まれています。"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "上のサイト名を確認してください。アドレスの「@」より前の文字はサイト名ではありません。"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"

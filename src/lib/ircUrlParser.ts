@@ -1,3 +1,5 @@
+import { isChannelTarget } from "./ircUtils";
+
 /**
  * Utility functions for parsing IRC URLs (irc:// and ircs://)
  * Supports extracting server details, channels, and connection parameters
@@ -37,7 +39,7 @@ export function parseIrcUrl(url: string, defaultNick = "user"): ParsedIrcUrl {
   const sanitizedUrl = url.trim().replace(/[),.;:]+$/, "");
 
   // Determine scheme
-  const scheme = sanitizedUrl.startsWith("ircs://") ? "ircs" : "irc";
+  const scheme = /^ircs:\/\//i.test(sanitizedUrl) ? "ircs" : "irc";
 
   // Manual parsing for Android compatibility (new URL() doesn't support custom schemes on Android)
   let host: string;
@@ -47,16 +49,22 @@ export function parseIrcUrl(url: string, defaultNick = "user"): ParsedIrcUrl {
   let password: string | undefined;
 
   // Remove protocol prefix
-  const withoutProtocol = sanitizedUrl.replace(/^ircs?:\/\//, "");
+  const withoutProtocol = sanitizedUrl.replace(/^ircs?:\/\//i, "");
 
   // Split into main part and query string
-  const [mainPart, queryString] = withoutProtocol.split("?");
+  const queryAt = withoutProtocol.indexOf("?");
+  const mainPart =
+    queryAt === -1 ? withoutProtocol : withoutProtocol.slice(0, queryAt);
+  const queryString =
+    queryAt === -1 ? undefined : withoutProtocol.slice(queryAt + 1);
 
   // Remove trailing slash from main part for cleaner parsing
   const cleanMainPart = mainPart.replace(/\/$/, "");
 
   // Parse the main part (host:port/channels)
-  const pathMatch = cleanMainPart.match(/^([^:/]+)(?::(\d+))?(?:\/(.+))?$/);
+  const pathMatch = cleanMainPart.match(
+    /^(\[[^\]/]+\]|[^:/]+)(?::(\d+))?(?:\/(.+))?$/,
+  );
 
   if (pathMatch) {
     host = pathMatch[1];
@@ -72,7 +80,7 @@ export function parseIrcUrl(url: string, defaultNick = "user"): ParsedIrcUrl {
       channels = rawChannelStr
         .split(",")
         .filter(Boolean)
-        .map((c) => decodeURIComponent(c))
+        .map((c) => decodeChannel(c))
         .map((c) => normalizeChannelName(c));
     }
   } else {
@@ -98,6 +106,16 @@ export function parseIrcUrl(url: string, defaultNick = "user"): ParsedIrcUrl {
   };
 }
 
+// A link is text from chat, so we keep a channel whose escapes do not decode
+// as written rather than fail on the whole link.
+function decodeChannel(channel: string): string {
+  try {
+    return decodeURIComponent(channel);
+  } catch {
+    return channel;
+  }
+}
+
 /**
  * Normalizes a channel name by ensuring it has the correct prefix
  * Adds '#' prefix if the channel doesn't start with a valid IRC channel prefix
@@ -106,12 +124,7 @@ export function parseIrcUrl(url: string, defaultNick = "user"): ParsedIrcUrl {
  * @returns Normalized channel name with proper prefix
  */
 export function normalizeChannelName(channelName: string): string {
-  const validPrefixes = ["#", "&", "+", "!"];
-  const hasValidPrefix = validPrefixes.some((prefix) =>
-    channelName.startsWith(prefix),
-  );
-
-  return hasValidPrefix ? channelName : `#${channelName}`;
+  return isChannelTarget(channelName) ? channelName : `#${channelName}`;
 }
 
 /**
@@ -124,7 +137,7 @@ export function isValidIrcUrl(url: string): boolean {
   try {
     // Manual validation for Android compatibility
     const trimmed = url.trim();
-    if (!trimmed.startsWith("irc://") && !trimmed.startsWith("ircs://")) {
+    if (!/^ircs?:\/\//i.test(trimmed)) {
       return false;
     }
 

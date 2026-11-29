@@ -172,6 +172,10 @@ msgstr "{done} von {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 Upload fehlgeschlagen} other {# Uploads fehlgeschlagen}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {# weitere Reaktion anzeigen} other {# weitere Reaktionen anzeigen}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# weitere Zeile} other {# weitere Zeilen}}"
@@ -1542,6 +1546,14 @@ msgstr "Jetzt prüfen"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Prüfe den Code und versuche es erneut"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Prüfe den Seitennamen oben: Er enthält Buchstaben aus anderen Alphabeten, die wie eine bekannte Seite aussehen können."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Prüfe den Seitennamen oben: Der Text vor „@“ in der Adresse gehört nicht dazu."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"

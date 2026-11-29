@@ -172,6 +172,10 @@ msgstr "{done} / {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 lataus epäonnistui} other {# latausta epäonnistui}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Näytä # reaktio lisää} other {Näytä # reaktiota lisää}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# lisärivin} other {# lisäriviä}}"
@@ -1542,6 +1546,14 @@ msgstr "Tarkista nyt"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Tarkista koodi ja yritä uudelleen"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Tarkista sivuston nimi yllä: siinä on muiden aakkostojen kirjaimia, jotka voivat näyttää tutulta sivustolta."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Tarkista sivuston nimi yllä: osoitteessa ennen merkkiä ”@” oleva teksti ei kuulu siihen."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
