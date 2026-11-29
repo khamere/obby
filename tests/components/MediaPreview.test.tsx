@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MediaPreview } from "../../src/components/message/MediaPreview";
@@ -594,5 +594,45 @@ describe("ImagePreview — file host metadata is read once per image", () => {
     first.unmount();
     renderImage(url);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  test("the same image shown twice at once is downloaded once", async () => {
+    const exifr = (await import("exifr")).default;
+    vi.mocked(exifr.parse).mockResolvedValue({
+      Comment: JSON.stringify({ author: "bob:bob" }),
+    });
+    let finish: () => void = () => {};
+    const fetchMock = stubFetch(
+      () =>
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({ ok: true, blob: async () => new Blob(["x"]) });
+        }),
+    );
+    const url = nextUrl();
+    const first = renderImage(url);
+    const second = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    finish();
+    for (const view of [first, second]) {
+      const img = view.container.querySelector("img");
+      if (!img) throw new Error("no image");
+      fireEvent.load(img);
+      expect(await within(view.container).findByText("bob")).toBeTruthy();
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("a shared download is cancelled only when its last preview leaves", async () => {
+    const fetchMock = stubFetch(() => new Promise(() => {}));
+    const url = nextUrl();
+    const first = renderImage(url);
+    const second = renderImage(url);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const init = fetchMock.mock.calls[0][1] as RequestInit | undefined;
+    first.unmount();
+    expect(init?.signal?.aborted).toBe(false);
+    second.unmount();
+    expect(init?.signal?.aborted).toBe(true);
   });
 });

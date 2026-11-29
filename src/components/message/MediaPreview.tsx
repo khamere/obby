@@ -167,6 +167,54 @@ async function readFilehostExif(
   }
 }
 
+type PendingFilehostExif = {
+  promise: Promise<FilehostExif | null | undefined>;
+  controller: AbortController;
+  previews: number;
+};
+
+// Previews of one image share its download, so we cancel it only once the
+// last of them has left.
+const pendingFilehostExif = new Map<string, PendingFilehostExif>();
+
+function loadFilehostExif(url: string): {
+  promise: Promise<FilehostExif | null | undefined>;
+  release: () => void;
+} {
+  let pending = pendingFilehostExif.get(url);
+  if (!pending) {
+    const controller = new AbortController();
+    const entry: PendingFilehostExif = {
+      controller,
+      previews: 0,
+      promise: readFilehostExif(url, controller.signal).then((exif) => {
+        if (exif !== undefined && !controller.signal.aborted)
+          rememberFilehostExif(url, exif);
+        if (pendingFilehostExif.get(url) === entry)
+          pendingFilehostExif.delete(url);
+        return exif;
+      }),
+    };
+    pendingFilehostExif.set(url, entry);
+    pending = entry;
+  }
+  const shared = pending;
+  shared.previews++;
+  let released = false;
+  return {
+    promise: shared.promise,
+    release: () => {
+      if (released) return;
+      released = true;
+      shared.previews--;
+      if (shared.previews > 0) return;
+      shared.controller.abort();
+      if (pendingFilehostExif.get(url) === shared)
+        pendingFilehostExif.delete(url);
+    },
+  };
+}
+
 const FilehostImageBanner: React.FC<{
   exifData: FilehostExif;
   serverId?: string;
@@ -252,6 +300,7 @@ const ImagePreview: React.FC<{
 
   useEffect(() => {
     const controller = new AbortController();
+    let releaseExif: (() => void) | undefined;
     const resolveTenorUrl = async (sharingUrl: string) => {
       try {
         const gifId = tenorGifId(sharingUrl);
@@ -299,15 +348,20 @@ const ImagePreview: React.FC<{
           setExifData(cached);
           return;
         }
-        const exif = await readFilehostExif(url, controller.signal);
+        if (controller.signal.aborted) return;
+        const read = loadFilehostExif(url);
+        releaseExif = read.release;
+        const exif = await read.promise;
         if (exif === undefined || controller.signal.aborted) return;
-        rememberFilehostExif(url, exif);
         setExifData(exif);
       }
     };
 
     processUrl();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      releaseExif?.();
+    };
   }, [url, isFilehostImage]);
 
   const displayUrl = resolvedUrl || url;
