@@ -153,6 +153,22 @@ describe("text", () => {
     expect(await ids({ text: sha.slice(0, 36) })).toEqual(["h1"]);
   });
 
+  it("finds one-word and link-only messages sent without a colon", async () => {
+    const bare = (id: string, time: number, text: string): NewHistoryRow => ({
+      ...message({ id, time, text }),
+      raw: `@msgid=${id} :alice!u@h PRIVMSG #a ${text}`,
+    });
+    await db.appendRows([
+      bare("w1", 5, "thanks"),
+      bare("w2", 6, "https://example.com/page"),
+    ]);
+    expect(await ids({ text: "thanks" })).toEqual(["w1"]);
+    expect(await ids({ hasLink: true })).toEqual(["w2"]);
+    expect((await find({ text: "example" })).hits[0]?.text).toBe(
+      "https://example.com/page",
+    );
+  });
+
   it("returns the hit with its plain text and display nick", async () => {
     const [hit] = (await find({ text: "nothing" })).hits;
     expect(hit).toEqual({

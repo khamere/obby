@@ -26,7 +26,11 @@ export function trailingOf(line: string): string {
   let rest = stripTags(line);
   if (rest.startsWith(":")) rest = rest.slice(rest.indexOf(" ") + 1);
   const start = rest.indexOf(" :");
-  return start === -1 ? "" : rest.slice(start + 2);
+  if (start !== -1) return rest.slice(start + 2);
+  // Servers drop the colon before a last parameter without spaces, so a
+  // single word after the command and target is the text.
+  const params = rest.split(" ").filter(Boolean);
+  return params.length > 2 ? params[params.length - 1] : "";
 }
 
 export const containsLink = (text: string) => LINK.test(text);

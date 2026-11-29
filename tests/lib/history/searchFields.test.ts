@@ -34,6 +34,26 @@ describe("searchFieldsOf", () => {
     });
   });
 
+  it("reads a one-word text sent without its colon", () => {
+    expect(searchFieldsOf("@time=x :bob!u@h PRIVMSG #c https://x.y/z")).toEqual(
+      {
+        nick: "bob",
+        text: "https://x.y/z",
+        hasLink: true,
+        isOwn: false,
+      },
+    );
+    expect(searchFieldsOf(":bob!u@h NOTICE  #c   thanks").text).toBe("thanks");
+    expect(searchFieldsOf("@+draft/react=x :bob!u@h TAGMSG #c").text).toBe("");
+    const raw = [
+      ":Alice!u@h BATCH +ml draft/multiline #c",
+      "@batch=ml :Alice!u@h PRIVMSG #c first",
+      "@batch=ml :Alice!u@h PRIVMSG #c :second line",
+      ":Alice!u@h BATCH -ml",
+    ].join("\r\n");
+    expect(searchFieldsOf(raw).text).toBe("first\nsecond line");
+  });
+
   it("unwraps a CTCP ACTION", () => {
     expect(
       searchFieldsOf(":bob!u@h PRIVMSG #c :\x01ACTION waves\x01").text,
