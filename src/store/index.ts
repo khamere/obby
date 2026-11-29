@@ -105,7 +105,11 @@ import {
 } from "./mentionLog";
 import { enqueueMetadataList } from "./metadataLazyQueue";
 import { runPendingMigrations } from "./migrations";
-import { dropPacedRequest, sendNowIfQueued } from "./pacedRequests";
+import {
+  dropPacedRequest,
+  sendNowIfQueued,
+  sendOpenChatFirst,
+} from "./pacedRequests";
 import {
   markKeyedJoin,
   markPendingJoin,
@@ -2028,6 +2032,8 @@ const useStore = create<AppState>((set, get) => ({
   },
 
   joinChannel: (serverId, channelName, key, options) => {
+    // A bouncer's control connection holds no channels and never answers a JOIN.
+    if (get().servers.find((s) => s.id === serverId)?.isBouncerControl) return;
     const joinedName = ircClient.withChannelPrefix(serverId, channelName);
     // A channel the user was removed from or left stays theirs to rejoin, so a join nobody asked for passes it by, under the name as saved too because the server names its channel prefixes only after it greets us.
     if (
@@ -3121,11 +3127,18 @@ const useStore = create<AppState>((set, get) => ({
         privateChatUsername: pcObj?.username || null,
       },
     });
-    if (selectedServer && pcObj)
-      sendNowIfQueued(selectedServer.id, pcObj.username);
+    if (
+      selectedServer?.isConnected &&
+      pcObj &&
+      !sendNowIfQueued(selectedServer.id, pcObj.username) &&
+      pcObj.realname === undefined
+    )
+      // A reconnect empties the queue, so we ask for a waiting chat's WHO when it opens.
+      ircClient.sendRaw(selectedServer.id, `WHO ${pcObj.username} %cuhnfrao`);
   },
 
   openPrivateChat: (serverId, username) => {
+    let requestNewChat: (() => void) | undefined;
     set((state) => {
       const server = state.servers.find((s) => s.id === serverId);
       if (!server) return {};
@@ -3208,17 +3221,7 @@ const useStore = create<AppState>((set, get) => ({
         // Instead, we rely on metadata from shared channels (if user is in a channel with us)
         // or from localStorage if we previously got their metadata.
 
-        // Select existing private chat
-        return {
-          ui: {
-            ...state.ui,
-            perServerSelections: setServerSelection(state, serverId, {
-              selectedChannelId: getCurrentSelection(state).selectedChannelId,
-              selectedPrivateChatId:
-                getCurrentSelection(state).selectedPrivateChatId,
-            }),
-          },
-        };
+        return {};
       }
 
       // Create new private chat
@@ -3267,38 +3270,27 @@ const useStore = create<AppState>((set, get) => ({
       // Add MONITOR for this user (server-specific)
       ircClient.monitorAdd(serverId, [username]);
 
-      // Request chathistory for this new PM (if server supports it)
-      if (server.capabilities?.includes("draft/chathistory")) {
-        setTimeout(() => {
-          ircClient.requestChathistoryLatest(serverId, username);
-        }, 50);
-      }
-
-      // Only request WHO if we don't already have complete user info
-      if (!hasUserInfo) {
-        // Request WHO to get their current status (H=here/green, G=gone/yellow) using WHOX to also get account
-        // Fields: u=username, h=hostname, n=nickname, f=flags, a=account, r=realname
-        setTimeout(() => {
-          ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
-        }, 100);
-      }
+      // Many messages can open many chats at once, so a chat that is not open
+      // waits its turn for its history and WHO, and opening it sends them.
+      const wantsHistory = server.capabilities?.includes("draft/chathistory");
+      // We queue them once the chat exists, so selecting it right away sends them at once.
+      if (wantsHistory || !hasUserInfo)
+        requestNewChat = () =>
+          sendOpenChatFirst(get(), serverId, username, () => {
+            if (wantsHistory)
+              ircClient.requestChathistoryLatest(serverId, username);
+            // WHOX fields: u=username, h=hostname, n=nickname, f=flags (H here, G gone), a=account, r=realname
+            if (!hasUserInfo)
+              ircClient.sendRaw(serverId, `WHO ${username} %cuhnfrao`);
+          });
 
       // Note: We don't request METADATA GET for individual users as some servers reject this.
       // Instead, we rely on metadata from shared channels (if user is in a channel with us)
       // or from localStorage if we previously got their metadata.
 
-      return {
-        servers: updatedServers,
-        ui: {
-          ...state.ui,
-          perServerSelections: setServerSelection(state, serverId, {
-            selectedChannelId: getCurrentSelection(state).selectedChannelId,
-            selectedPrivateChatId:
-              getCurrentSelection(state).selectedPrivateChatId,
-          }),
-        },
-      };
+      return { servers: updatedServers };
     });
+    requestNewChat?.();
   },
 
   deletePrivateChat: (serverId, privateChatId) => {
@@ -3333,6 +3325,7 @@ const useStore = create<AppState>((set, get) => ({
       if (privateChat) {
         storage.closedChats.record(serverId, privateChat.username, new Date());
         setDraft(serverId, privateChat.username, "");
+        dropPacedRequest(serverId, privateChat.username);
       }
 
       // If the deleted private chat was selected, clear the selection
