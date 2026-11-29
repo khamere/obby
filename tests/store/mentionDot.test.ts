@@ -164,6 +164,12 @@ describe("mention indicators", () => {
       feed(":server MARKREAD #test timestamp=2026-10-31T09:30:00.000Z");
     });
 
+    // A history page of the size every server accepts, from 10:00 on.
+    const pageOfLines = () =>
+      Array.from({ length: 50 }, (_, i) =>
+        message(`l${i}`, new Date(Date.UTC(2026, 9, 31, 10, i)).toISOString()),
+      );
+
     it("keeps the mention badge of a channel for a logged mention older than the loaded lines", () => {
       useStore.setState({
         mentionLog: [
@@ -224,9 +230,7 @@ describe("mention indicators", () => {
     });
 
     it("tells a count with a jump into older lines from a full one", () => {
-      const present = Array.from({ length: 50 }, (_, i) =>
-        message(`p${i}`, new Date(Date.UTC(2026, 9, 31, 10, i)).toISOString()),
-      );
+      const present = pageOfLines();
       useStore.setState({
         messages: { "s1-bob": [message("w1", "2026-10-31T08:00:00.000Z")] },
         historyWindows: {
@@ -247,10 +251,7 @@ describe("mention indicators", () => {
     });
 
     it("tells a count that stops at the loaded lines from a full one", () => {
-      const lines = [
-        message("p1", "2026-10-31T10:00:00.000Z"),
-        message("p2", "2026-10-31T10:01:00.000Z"),
-      ];
+      const lines = pageOfLines();
       useStore.setState((state) => ({
         servers: state.servers.map((s) => ({
           ...s,
@@ -262,7 +263,7 @@ describe("mention indicators", () => {
         messages: { "s1-bob": lines },
       }));
       expect(pm()).toMatchObject({
-        unreadCount: 2,
+        unreadCount: 50,
         hasUnreadBeyondLoaded: true,
       });
 
@@ -292,8 +293,44 @@ describe("mention indicators", () => {
         })),
       }));
       expect(pm()).toMatchObject({
-        unreadCount: 2,
+        unreadCount: 50,
         hasUnreadBeyondLoaded: false,
+      });
+    });
+
+    it("shows the count of a chat whose few lines all arrived as complete", () => {
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          privateChats: s.privateChats?.map((pc) => ({
+            ...pc,
+            hasMoreHistory: true,
+          })),
+        })),
+        messages: { "s1-bob": [message("p1", "2026-10-31T10:00:00.000Z")] },
+      }));
+      expect(pm()).toMatchObject({
+        unreadCount: 1,
+        hasUnreadBeyondLoaded: false,
+      });
+    });
+
+    it("tells a full page with events among its lines from a short one", () => {
+      const lines = pageOfLines();
+      lines[0] = { ...lines[0], type: "quit" };
+      useStore.setState((state) => ({
+        servers: state.servers.map((s) => ({
+          ...s,
+          privateChats: s.privateChats?.map((pc) => ({
+            ...pc,
+            hasMoreHistory: true,
+          })),
+        })),
+        messages: { "s1-bob": lines },
+      }));
+      expect(pm()).toMatchObject({
+        unreadCount: 49,
+        hasUnreadBeyondLoaded: true,
       });
     });
   });

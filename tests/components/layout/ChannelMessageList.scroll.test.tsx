@@ -15,6 +15,7 @@ vi.mock("../../../src/lib/ircClient", () => ({
   default: {
     sendRaw: vi.fn(),
     requestChathistoryBefore: vi.fn(() => true),
+    chathistoryPageSize: () => 50,
     isChannel: (_serverId: string, name?: string) =>
       !!name && "#&+!^$".includes(name[0]),
     on: vi.fn(),

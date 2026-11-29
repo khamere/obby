@@ -226,10 +226,14 @@ function unreadCounts(
     unreadCount: loaded.unreadCount,
     mentionCount,
     isMentioned: mentionCount > 0,
+    // Lines that fit in one history page, such as the first lines of a new
+    // chat, almost always reached us whole, so we show a count as cut short
+    // only once the rows we hold fill a page.
     hasUnreadBeyondLoaded:
       (chat.hasMoreHistory === true || !!window) &&
       oldest !== undefined &&
-      oldest > after,
+      oldest > after &&
+      present.length >= ircClient.chathistoryPageSize(serverId),
   };
 }
 
