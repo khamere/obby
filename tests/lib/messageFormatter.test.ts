@@ -111,6 +111,18 @@ describe("messageFormatter", () => {
       expect(result).toBe("\x0304hello");
     });
 
+    it("keeps a comma and digits that start a coloured message as text", () => {
+      const sent = formatMessageForIrc(",12 is the answer", {
+        color: "#FF0000",
+        formatting: [],
+      });
+
+      expect(stripIrcFormatting(sent)).toBe(",12 is the answer");
+      const { container } = render(mircToHtml(sent) as ReactElement);
+      expect(container.textContent).toBe(",12 is the answer");
+      expect(container.querySelector("span")?.style.backgroundColor).toBe("");
+    });
+
     it("should format message with formatting only", () => {
       const options: MessageFormatting = {
         formatting: ["bold", "italic"],
