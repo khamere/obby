@@ -568,6 +568,32 @@ console.log('test');
       expect(container.textContent).toContain("reversed");
     });
 
+    it("keeps a link whole when a formatting code sits inside it", () => {
+      const { container } = render(
+        mircToHtml(
+          "see \x0304https://exa\x02mple.com\x02/a\x03/b\x0f ok",
+        ) as ReactElement,
+      );
+
+      const links = container.querySelectorAll("a");
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute("href")).toBe("https://example.com/a/b");
+      expect(links[0].style.color).toBe("rgb(255, 0, 0)");
+      expect(container.textContent).toBe("see example.com/a/b ok");
+    });
+
+    it("keeps the formatting of the text around a link", () => {
+      const { container } = render(
+        mircToHtml("\x02bold https://example.com\x02 plain") as ReactElement,
+      );
+
+      expect(spanWithText(container, "bold ")?.style.fontWeight).toBe("bold");
+      expect(spanWithText(container, " plain")?.style.fontWeight).toBe("");
+      expect(container.querySelector("a")?.getAttribute("href")).toBe(
+        "https://example.com",
+      );
+    });
+
     it("renders links and channels as plain text when not interactive", () => {
       const { container } = render(
         mircToHtml(

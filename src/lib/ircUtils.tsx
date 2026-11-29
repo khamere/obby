@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
-import React from "react";
+import type React from "react";
 import { ChannelLink } from "../components/message/ChannelLink";
 /* eslint-disable no-control-regex */
 import type { Server, User } from "../types";
@@ -1019,7 +1019,7 @@ export function mircToHtml(
     };
   }
 
-  const result: React.ReactNode[] = [];
+  const segments: StyledText[] = [];
   let currentStyle = buildStyle();
   let currentText = "";
 
@@ -1045,12 +1045,7 @@ export function mircToHtml(
     } else {
       // Control codes
       if (currentText) {
-        // Push the accumulated text with the current style
-        result.push(
-          <span key={result.length} style={currentStyle}>
-            {currentText}
-          </span>,
-        );
+        segments.push({ text: currentText, style: currentStyle });
         currentText = "";
       }
 
@@ -1117,42 +1112,12 @@ export function mircToHtml(
 
   // Push any remaining text
   if (currentText) {
-    result.push(
-      <span key={result.length} style={currentStyle}>
-        {currentText}
-      </span>,
-    );
+    segments.push({ text: currentText, style: currentStyle });
   }
 
-  // Process URLs in the result
-  const processedResult: React.ReactNode[] = [];
-  const elementIndexRef = { current: 0 };
-  result.forEach((node, index) => {
-    if (React.isValidElement(node) && node.type === "span") {
-      const props = node.props as {
-        children?: React.ReactNode;
-        style?: React.CSSProperties;
-      };
-      const textContent = props.children;
-      if (typeof textContent === "string") {
-        const urlProcessed = processUrlsInText(
-          textContent,
-          props.style,
-          keyPrefix,
-          elementIndexRef,
-          linkLabels,
-          isInteractive,
-        );
-        processedResult.push(...urlProcessed);
-      } else {
-        processedResult.push(node);
-      }
-    } else {
-      processedResult.push(node);
-    }
-  });
-
-  return <>{processedResult}</>;
+  return (
+    <>{processUrlsInText(segments, keyPrefix, linkLabels, isInteractive)}</>
+  );
 }
 
 /** Splits a run of plain text so every channel name in it becomes a link.
@@ -1228,39 +1193,71 @@ export function findFirstUrl(text: string): string | null {
   return null;
 }
 
+/** A run of text with the formatting its codes switched on. */
+interface StyledText {
+  text: string;
+  style?: React.CSSProperties;
+}
+
+// We look for links in the text with its formatting codes removed, so a code
+// inside an address still leaves one whole link.
 function processUrlsInText(
-  text: string,
-  style?: React.CSSProperties,
+  segments: StyledText[],
   keyPrefix = "",
-  elementIndexRef?: { current: number },
   linkLabels?: LinkLabels,
   isInteractive = true,
 ): React.ReactNode[] {
   // Check if running in Tauri native environment
   const isTauriEnv = isTauri();
-  const renderPlainText = (plainText: string) =>
-    isInteractive
-      ? processChannelsInText(plainText, style, keyPrefix, () => elementIndex++)
-      : [
-          <span key={`${keyPrefix}text-${elementIndex++}`} style={style}>
-            {plainText}
-          </span>,
-        ];
+  const text = segments.map((segment) => segment.text).join("");
+  const segmentStarts: number[] = [];
+  segments.reduce((start, segment) => {
+    segmentStarts.push(start);
+    return start + segment.text.length;
+  }, 0);
+  const styleAt = (at: number) => {
+    let i = segments.length - 1;
+    while (i > 0 && segmentStarts[i] > at) i--;
+    return segments[i]?.style;
+  };
+  const renderPlainText = (from: number, to: number): React.ReactNode[] =>
+    segments.flatMap<React.ReactNode>((segment, i) => {
+      const start = Math.max(from, segmentStarts[i]);
+      const end = Math.min(to, segmentStarts[i] + segment.text.length);
+      if (start >= end) return [];
+      const plainText = text.slice(start, end);
+      return isInteractive
+        ? processChannelsInText(
+            plainText,
+            segment.style,
+            keyPrefix,
+            () => elementIndex++,
+          )
+        : [
+            <span
+              key={`${keyPrefix}text-${elementIndex++}`}
+              style={segment.style}
+            >
+              {plainText}
+            </span>,
+          ];
+    });
 
   const urlRegex = makeUrlRegex();
 
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
-  let elementIndex = elementIndexRef ? elementIndexRef.current : 0;
+  let elementIndex = 0;
   let match: RegExpExecArray | null = urlRegex.exec(text);
 
   while (match !== null) {
     // Add text before the URL
     if (match.index > lastIndex) {
-      parts.push(...renderPlainText(text.slice(lastIndex, match.index)));
+      parts.push(...renderPlainText(lastIndex, match.index));
     }
 
     const url = match[0];
+    const style = styleAt(match.index);
     const isIrcLink = url.startsWith("irc://") || url.startsWith("ircs://");
 
     // Ensure URL has protocol
@@ -1321,24 +1318,10 @@ function processUrlsInText(
 
   // Add remaining text
   if (lastIndex < text.length) {
-    parts.push(...renderPlainText(text.slice(lastIndex)));
+    parts.push(...renderPlainText(lastIndex, text.length));
   }
 
-  // Update the shared elementIndex if provided
-  if (elementIndexRef) {
-    elementIndexRef.current = elementIndex;
-  }
-
-  return parts.length > 0
-    ? parts
-    : [
-        <span
-          key={`${keyPrefix}text-${elementIndexRef ? elementIndexRef.current++ : 0}`}
-          style={style}
-        >
-          {text}
-        </span>,
-      ];
+  return parts;
 }
 
 // Utility function to get color style from metadata color value
