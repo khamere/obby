@@ -2423,21 +2423,16 @@ const useStore = create<AppState>((set, get) => ({
 
     const channelLc = channelName.toLowerCase();
     const nickLc = username.toLowerCase();
-    const isBanChannel = (name: string) => name.toLowerCase() === channelLc;
-    // A nick names one user on the server at a time, so we take their host from whichever list knows it, the ban channel's first.
-    const knownUsers = [
-      ...(server.channels.find((c) => isBanChannel(c.name))?.users ?? []),
-      ...server.channels
-        .filter((c) => !isBanChannel(c.name))
-        .flatMap((c) => c.users),
-      ...server.users,
-    ];
-    const hostname = knownUsers.find(
-      (u) => u.username.toLowerCase() === nickLc && u.hostname,
-    )?.hostname;
+    const channel = server.channels.find(
+      (c) => c.name.toLowerCase() === channelLc,
+    );
+    // Try to find the user in the channel's user list first, then fall back to server user list
+    const user =
+      channel?.users.find((u) => u.username.toLowerCase() === nickLc) ||
+      server.users.find((u) => u.username.toLowerCase() === nickLc);
 
     // A ban has to match only the target, so we fall back to their nick when we know no host for them.
-    const mask = hostname ? `*!*@${hostname}` : `${username}!*@*`;
+    const mask = user?.hostname ? `*!*@${user.hostname}` : `${username}!*@*`;
     ircClient.sendRaw(serverId, `MODE ${channelName} +b ${mask}`);
     ircClient.sendRaw(serverId, `KICK ${channelName} ${username} :${reason}`);
   },
