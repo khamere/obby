@@ -169,6 +169,22 @@ function isOwnNick(serverId: string, nick: string): boolean {
   return ircClient.getNick(serverId)?.toLowerCase() === nick.toLowerCase();
 }
 
+// History keeps the nick we had at the time, and our account names us under any of them.
+function isOwnHistoryLine(
+  state: AppState,
+  serverId: string,
+  nick: string,
+  account: string | undefined,
+): boolean {
+  if (isOwnNick(serverId, nick)) return true;
+  const ownAccount = state.servers.find((s) => s.id === serverId)?.account;
+  return (
+    !!account &&
+    !!ownAccount &&
+    account.toLowerCase() === ownAccount.toLowerCase()
+  );
+}
+
 // We save only a nick the user asked for, so a nick the server assigns us never sticks.
 const requestedNicks = new Map<string, string>();
 
@@ -276,7 +292,7 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             const batchChannelName = batch.parameters?.[0];
             if (
               batchChannelName &&
-              !isOwnNick(serverId, username) &&
+              !isOwnHistoryLine(state, serverId, username, account) &&
               state.globalSettings.showEvents &&
               state.globalSettings.showJoinsParts
             ) {
@@ -672,143 +688,146 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     }
   });
 
-  ircClient.on("QUIT", ({ serverId, username, reason, batchTag, time }) => {
-    if (batchTag) {
-      const state = store.getState();
-      const batch = state.activeBatches[serverId]?.[batchTag];
-      if (batch) {
-        if (batch.type === "chathistory") {
-          // Historical quit from event-playback — create a message record, skip live mutation.
-          // Our own quit ended a connection we have since replaced, and history leaves out the JOIN that brought us back, so we leave the quit out with it.
-          if (
-            !isOwnNick(serverId, username) &&
-            state.globalSettings.showEvents &&
-            state.globalSettings.showQuits
-          ) {
-            const channelName = batch.parameters?.[0];
-            if (channelName) {
-              const server = state.servers.find((s) => s.id === serverId);
-              const channel = server?.channels.find(
-                (c) => c.name.toLowerCase() === channelName.toLowerCase(),
-              );
-              if (channel) {
-                appendMessage(
-                  store,
-                  serverId,
-                  channel.id,
-                  makeEventMessage(
-                    "quit",
-                    reason ? t`quit (${reason})` : t`quit`,
-                    username,
-                    channel.id,
-                    serverId,
-                    time ? new Date(time) : new Date(),
-                    true,
-                  ),
+  ircClient.on(
+    "QUIT",
+    ({ serverId, username, reason, batchTag, time, account }) => {
+      if (batchTag) {
+        const state = store.getState();
+        const batch = state.activeBatches[serverId]?.[batchTag];
+        if (batch) {
+          if (batch.type === "chathistory") {
+            // Historical quit from event-playback — create a message record, skip live mutation.
+            // Our own quit ended a connection we have since replaced, and history leaves out the JOIN that brought us back, so we leave the quit out with it.
+            if (
+              !isOwnHistoryLine(state, serverId, username, account) &&
+              state.globalSettings.showEvents &&
+              state.globalSettings.showQuits
+            ) {
+              const channelName = batch.parameters?.[0];
+              if (channelName) {
+                const server = state.servers.find((s) => s.id === serverId);
+                const channel = server?.channels.find(
+                  (c) => c.name.toLowerCase() === channelName.toLowerCase(),
                 );
+                if (channel) {
+                  appendMessage(
+                    store,
+                    serverId,
+                    channel.id,
+                    makeEventMessage(
+                      "quit",
+                      reason ? t`quit (${reason})` : t`quit`,
+                      username,
+                      channel.id,
+                      serverId,
+                      time ? new Date(time) : new Date(),
+                      true,
+                    ),
+                  );
+                }
               }
             }
+            return;
           }
+          // Netsplit/netjoin batch — defer to batch handler
+          batch.events.push({
+            type: "QUIT",
+            data: { serverId, username, reason },
+          });
           return;
         }
-        // Netsplit/netjoin batch — defer to batch handler
-        batch.events.push({
-          type: "QUIT",
-          data: { serverId, username, reason },
-        });
-        return;
       }
-    }
 
-    noteMemberLeft(serverId, undefined, username);
-    // Capture which channels the user was in before the store mutation removes them
-    const state = store.getState();
-    const server = state.servers.find((s) => s.id === serverId);
-    const channelsUserWasIn: string[] = [];
+      noteMemberLeft(serverId, undefined, username);
+      // Capture which channels the user was in before the store mutation removes them
+      const state = store.getState();
+      const server = state.servers.find((s) => s.id === serverId);
+      const channelsUserWasIn: string[] = [];
 
-    if (server) {
-      server.channels.forEach((channel) => {
-        const userWasInChannel = channel.users.some(
-          (user) => user.username === username,
-        );
-        if (userWasInChannel) {
-          channelsUserWasIn.push(channel.id);
-        }
-      });
-    }
-
-    store.setState((state) => {
-      const updatedServers = state.servers.map((server) => {
-        if (server.id === serverId) {
-          const updatedChannels = server.channels.map((channel) => {
-            const updatedUsers = channel.users.filter(
-              (user) => user.username !== username,
-            );
-            return { ...channel, users: updatedUsers };
-          });
-
-          return { ...server, channels: updatedChannels };
-        }
-        return server;
-      });
-
-      return {
-        servers: updatedServers,
-        whoisData: whoisWithNickGone(state.whoisData, serverId, username),
-      };
-    });
-
-    if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
       if (server) {
-        const quitContent = reason ? t`quit (${reason})` : t`quit`;
         server.channels.forEach((channel) => {
-          if (channelsUserWasIn.includes(channel.id)) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
-                "quit",
-                quitContent,
-                username,
-                channel.id,
-                serverId,
-                time ? new Date(time) : new Date(),
-              ),
-            );
+          const userWasInChannel = channel.users.some(
+            (user) => user.username === username,
+          );
+          if (userWasInChannel) {
+            channelsUserWasIn.push(channel.id);
           }
         });
       }
-    }
 
-    if (server) {
-      channelsUserWasIn.forEach((channelId) => {
-        const key = `${serverId}-${channelId}`;
-        store.setState((state) => {
-          const currentUsers = state.typingUsers[key] || [];
-          const currentTimers = state.typingTimers[key] || {};
+      store.setState((state) => {
+        const updatedServers = state.servers.map((server) => {
+          if (server.id === serverId) {
+            const updatedChannels = server.channels.map((channel) => {
+              const updatedUsers = channel.users.filter(
+                (user) => user.username !== username,
+              );
+              return { ...channel, users: updatedUsers };
+            });
 
-          if (currentTimers[username]) {
-            clearTimeout(currentTimers[username]);
+            return { ...server, channels: updatedChannels };
           }
-
-          const { [username]: removedTimer, ...remainingTimers } =
-            currentTimers;
-
-          return {
-            typingUsers: {
-              ...state.typingUsers,
-              [key]: currentUsers.filter((u) => u.username !== username),
-            },
-            typingTimers: {
-              ...state.typingTimers,
-              [key]: remainingTimers,
-            },
-          };
+          return server;
         });
+
+        return {
+          servers: updatedServers,
+          whoisData: whoisWithNickGone(state.whoisData, serverId, username),
+        };
       });
-    }
-  });
+
+      if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
+        if (server) {
+          const quitContent = reason ? t`quit (${reason})` : t`quit`;
+          server.channels.forEach((channel) => {
+            if (channelsUserWasIn.includes(channel.id)) {
+              appendMessage(
+                store,
+                serverId,
+                channel.id,
+                makeEventMessage(
+                  "quit",
+                  quitContent,
+                  username,
+                  channel.id,
+                  serverId,
+                  time ? new Date(time) : new Date(),
+                ),
+              );
+            }
+          });
+        }
+      }
+
+      if (server) {
+        channelsUserWasIn.forEach((channelId) => {
+          const key = `${serverId}-${channelId}`;
+          store.setState((state) => {
+            const currentUsers = state.typingUsers[key] || [];
+            const currentTimers = state.typingTimers[key] || {};
+
+            if (currentTimers[username]) {
+              clearTimeout(currentTimers[username]);
+            }
+
+            const { [username]: removedTimer, ...remainingTimers } =
+              currentTimers;
+
+            return {
+              typingUsers: {
+                ...state.typingUsers,
+                [key]: currentUsers.filter((u) => u.username !== username),
+              },
+              typingTimers: {
+                ...state.typingTimers,
+                [key]: remainingTimers,
+              },
+            };
+          });
+        });
+      }
+    },
+  );
 
   ircClient.on(
     "PART",
