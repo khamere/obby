@@ -33,6 +33,20 @@ describe("locale catalogs", () => {
     expect(offenders).toEqual([]);
   });
 
+  // A macro nested in a plural's forms becomes a placeholder whose comment
+  // holds the whole source file, in every catalog.
+  it("quotes no source code in a translator comment", () => {
+    const offenders = localeNames().flatMap((locale) =>
+      readFileSync(join(LOCALES_DIR, locale, "messages.po"), "utf8")
+        .split("\n")
+        .filter(
+          (line) => line.startsWith("#.") && /\bimport\b.*\bfrom "/.test(line),
+        )
+        .map((line) => `${locale}: ${line.slice(0, 80)}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
   // The settings page shows both words at once, as its title and as a section.
   it("translates Settings and Preferences to different words", () => {
     const same = localeNames().filter(

@@ -32,8 +32,8 @@ export const MentionJumpBar: React.FC<{ channelKey: string }> = ({
         >
           <FaAt className="w-3 h-3" />
           {plural(count, {
-            one: t`1 new mention`,
-            other: t`${count} new mentions`,
+            one: "# new mention",
+            other: "# new mentions",
           })}
         </button>
         <button
