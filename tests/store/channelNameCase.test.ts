@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import ircClient from "../../src/lib/ircClient";
+import type { AppState } from "../../src/store";
+import useStore from "../../src/store";
+import type { Channel } from "../../src/types";
+import { installLocalStorageBacking } from "../fixtures/localStorageBacking";
+
+// The user joined "#chan" while the server names the channel "#Chan", so
+// every line about it arrives under the server's spelling.
+const SERVER = "case-srv";
+const TYPED = "#chan";
+const SERVER_NAME = "#Chan";
+
+const clientServers = () =>
+  (ircClient as unknown as { servers: Map<string, unknown> }).servers;
+
+function heldChannel(users: string[] = []): Channel {
+  return {
+    id: "chan-id",
+    name: TYPED,
+    topic: "",
+    isPrivate: false,
+    serverId: SERVER,
+    unreadCount: 0,
+    isMentioned: false,
+    messages: [],
+    users: users.map((username) => ({
+      id: username,
+      username,
+      isOnline: true,
+    })),
+  } as Channel;
+}
+
+function seed(users: string[] = []) {
+  const channel = heldChannel(users);
+  useStore.setState(
+    (state) =>
+      ({
+        servers: [
+          {
+            id: SERVER,
+            name: "test",
+            host: "irc.test",
+            port: 6697,
+            channels: [channel],
+            privateChats: [],
+            isConnected: true,
+            users: [],
+          },
+        ],
+        messages: {},
+        activeBatches: {},
+        channelOrder: { [SERVER]: [TYPED] },
+        typingUsers: {},
+        typingTimers: {},
+        globalSettings: {
+          ...state.globalSettings,
+          showEvents: true,
+          showJoinsParts: true,
+          showKicks: true,
+        },
+        ui: { ...state.ui, selectedServerId: SERVER, perServerSelections: {} },
+      }) as unknown as Partial<AppState>,
+  );
+  ircClient.nicks.set(SERVER, "me");
+  clientServers().set(SERVER, {
+    id: SERVER,
+    channels: [{ ...channel }],
+    capabilities: [],
+  });
+}
+
+function receive(line: string) {
+  (
+    ircClient as unknown as {
+      handleMessage: (data: string, serverId: string) => void;
+    }
+  ).handleMessage(`${line}\r\n`, SERVER);
+}
+
+const channel = () =>
+  useStore.getState().servers.find((s) => s.id === SERVER)?.channels[0];
+
+beforeEach(() => {
+  installLocalStorageBacking();
+  vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  ircClient.nicks.delete(SERVER);
+  clientServers().delete(SERVER);
+});
+
+describe("ban, invite and exception lists", () => {
+  test("list entries for the channel under the server's spelling are kept", () => {
+    seed();
+    receive(`:irc.test 367 me ${SERVER_NAME} bad!*@* op!u@h 1795968138`);
+    receive(`:irc.test 346 me ${SERVER_NAME} friend!*@* op!u@h 1795968138`);
+    receive(`:irc.test 348 me ${SERVER_NAME} good!*@* op!u@h 1795968138`);
+    expect(channel()?.bans?.map((b) => b.mask)).toEqual(["bad!*@*"]);
+    expect(channel()?.invites?.map((i) => i.mask)).toEqual(["friend!*@*"]);
+    expect(channel()?.exceptions?.map((e) => e.mask)).toEqual(["good!*@*"]);
+  });
+});
