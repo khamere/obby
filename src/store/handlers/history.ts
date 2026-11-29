@@ -94,7 +94,10 @@ type GapFill = {
 // `msgid` is the line a request named and `msgidTime` its time, and `before`
 // the time an older page was asked from.
 type PendingRequest =
-  | { kind: "latest"; newestStored: Promise<HistoryRow | undefined> }
+  | {
+      kind: "latest";
+      newestStored: Promise<Pick<HistoryRow, "time" | "msgid"> | undefined>;
+    }
   | {
       kind: "before" | "after" | "around";
       fill?: GapFill;
@@ -1446,12 +1449,13 @@ function trackOutgoing(
     const queue = pendingRequests.get(conversationKey(serverId, target)) ?? [];
     const kind = request[1].toLowerCase() as "before" | "after" | "around";
     const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/.exec(line) ?? [];
+    const shown = newestShownLine(store, serverId, target);
     queue.push(
       request[1] === "LATEST"
         ? {
             kind: "latest",
             newestStored: newestEventRows(serverId, target, 1).then(
-              ([row]) => row,
+              ([row]) => row ?? shown,
             ),
           }
         : {
@@ -1481,6 +1485,27 @@ function trackOutgoing(
     }))
       void persistHistoryAction(store, serverId, action);
   }
+}
+
+// A chat can show messages we never saved, like those that came while saving was off, so with no saved row the newest of them is where the newest page has to reach back to.
+function newestShownLine(
+  store: StoreApi<AppState>,
+  serverId: string,
+  target: string,
+): Pick<HistoryRow, "time" | "msgid"> | undefined {
+  const conversation = findConversation(store, serverId, target);
+  if (!conversation) return undefined;
+  const { messages, historyWindows } = store.getState();
+  const shown =
+    historyWindows[conversation.key]?.present ??
+    messages[conversation.key] ??
+    [];
+  for (let at = shown.length - 1; at >= 0; at -= 1) {
+    const { msgid, type } = shown[at];
+    if (msgid && (type === "message" || type === "notice"))
+      return { time: messageTime(shown[at]), msgid };
+  }
+  return undefined;
 }
 
 export function registerHistoryHandlers(store: StoreApi<AppState>): void {

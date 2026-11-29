@@ -517,6 +517,22 @@ describe("history paging edges", { timeout: 4 * WRITE_TIMEOUT_MS }, () => {
     );
   });
 
+  describe("a reconnect in a chat with no saved lines", () => {
+    it("fills the lines missed since the newest message the chat shows", async () => {
+      const w = await boot({ refs: "msgid,timestamp" });
+      // The chat shows a message that came while saving was off.
+      w.useStore.setState({ messages: { [KEY]: [said(0)] } });
+      w.world.has = range(0, 300);
+
+      w.ircClient.requestChathistoryLatest(SERVER, "#chan");
+
+      await vi.waitFor(() => expect(w.shown()).toEqual(ids(0, 300)));
+      await vi.waitFor(async () =>
+        expect(await w.db.gapsFor(SERVER, "#chan")).toEqual([]),
+      );
+    });
+  });
+
   describe("a newest page at the message cap", () => {
     it.each([
       ["#chan", KEY, "chan-1"],
