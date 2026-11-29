@@ -91,10 +91,7 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
           },
         }));
         // Acknowledge.
-        ircClient.sendRaw(
-          serverId,
-          `@${TTT_TAG}={"cmd"\\:"invite_received"} TAGMSG ${opponent}`,
-        );
+        actions.sendTtt(serverId, opponent, { cmd: "invite_received" });
         break;
       }
       case "invite_received": {
@@ -162,10 +159,10 @@ export function registerTicTacToeHandlers(store: StoreApi<AppState>) {
             statusMessage: "Out of sync — game ended.",
           };
           putGame(store, serverId, opponent, broken);
-          ircClient.sendRaw(
-            serverId,
-            `@${TTT_TAG}={"cmd"\\:"error"\\,"message"\\:"out of sync"} TAGMSG ${opponent}`,
-          );
+          actions.sendTtt(serverId, opponent, {
+            cmd: "error",
+            message: "out of sync",
+          });
           return;
         }
         const next: GameSnapshot = {
