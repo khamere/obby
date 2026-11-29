@@ -373,3 +373,80 @@ describe("a file whose upload never starts", () => {
     expect(screen.queryByLabelText("Cancel reply")).toBeNull();
   });
 });
+
+// Without a host there is nowhere to send a file, so the user is told where to
+// add one instead of the file vanishing.
+describe("a file pasted or dropped with no file host", () => {
+  beforeEach(() => {
+    setUserFilehost({ url: "", token: "", expiry: "" });
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    useStore.setState((state) => ({
+      servers: [server],
+      currentUser: { id: "user1", username: "tester", isOnline: true },
+      messages: {},
+      typingUsers: {},
+      ui: {
+        ...state.ui,
+        ...defaultUIExtensions,
+        selectedServerId: "server1",
+        perServerSelections: {
+          server1: {
+            selectedChannelId: "channel1",
+            selectedPrivateChatId: null,
+          },
+        },
+      },
+    }));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const noHostNotice = /This network has no file host/;
+
+  it("says where to add a host when a file is pasted into the message box", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [new File(["x"], "shot.png", { type: "image/png" })],
+      },
+    });
+
+    expect(screen.getByText(noHostNotice)).toBeInTheDocument();
+    expect(screen.getByText("shot.png")).toBeInTheDocument();
+    expect(screen.queryByTestId("attachment-tray")).toBeNull();
+  });
+
+  it("keeps a dropped file from replacing the app and says where to add a host", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const drop = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", {
+      value: {
+        files: [new File(["x"], "shot.png", { type: "image/png" })],
+        types: ["Files"],
+      },
+    });
+    act(() => {
+      window.dispatchEvent(drop);
+    });
+
+    expect(drop.defaultPrevented).toBe(true);
+    expect(screen.getByText(noHostNotice)).toBeInTheDocument();
+    expect(screen.queryByTestId("attachment-tray")).toBeNull();
+  });
+
+  it("does not offer to attach a dragged file", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const enter = new Event("dragenter", { bubbles: true, cancelable: true });
+    Object.defineProperty(enter, "dataTransfer", {
+      value: { files: [], types: ["Files"] },
+    });
+    act(() => {
+      window.dispatchEvent(enter);
+    });
+
+    expect(screen.queryByText("Drop files to attach")).toBeNull();
+  });
+});

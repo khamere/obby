@@ -1748,8 +1748,34 @@ export const ChatArea: React.FC<{
       })),
     ]);
 
+  // A file with nowhere to go shows in the upload strip, so the user learns
+  // where to add a host rather than seeing the file vanish.
+  const showNoFilehost = (files: File[]) => {
+    const error = t`This network has no file host. Add your own in Settings > Media > File uploads.`;
+    const jobs: UploadJob[] = files.map((file) => ({
+      id: uuidv4(),
+      file,
+      loaded: 0,
+      total: file.size,
+      status: "failed",
+      error,
+    }));
+    setUploadJobs((prev) => [...prev, ...jobs]);
+    setTimeout(
+      () =>
+        setUploadJobs((prev) =>
+          prev.filter((j) => !jobs.some((job) => job.id === j.id)),
+        ),
+      8000,
+    );
+  };
+
   const handleSelectedFiles = (files: File[]) => {
     if (files.length === 0) return;
+    if (!canUpload) {
+      showNoFilehost(files);
+      return;
+    }
     attachFiles(channelKey, files);
     inputRef.current?.focus();
   };
@@ -1770,8 +1796,7 @@ export const ChatArea: React.FC<{
   // Touch has no drag and no clipboard gesture of its own, so this is for
   // pointer devices.
   const isDraggingFile = useWindowFileCapture({
-    enabled:
-      canUpload && !isTouch && !!(selectedChannel || selectedPrivateChat),
+    enabled: !isTouch && !!(selectedChannel || selectedPrivateChat),
     onFiles: handleSelectedFiles,
   });
 
@@ -1779,7 +1804,7 @@ export const ChatArea: React.FC<{
   // file manager carries the name as text too, so the files decide.
   const handlePaste = (e: React.ClipboardEvent) => {
     const files = Array.from(e.clipboardData.files);
-    if (!canUpload || files.length === 0) return;
+    if (files.length === 0) return;
     e.preventDefault();
     handleSelectedFiles(files);
   };
@@ -2589,6 +2614,7 @@ export const ChatArea: React.FC<{
                 />
               )}
               {isDraggingFile &&
+                canUpload &&
                 createPortal(
                   <div className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-discord-dark-100/80 p-6">
                     <div className="flex h-full w-full items-center justify-center rounded-2xl border-2 border-dashed border-discord-primary">
