@@ -817,6 +817,96 @@ describe("text a command passes on", () => {
   });
 });
 
+describe("a command or a paste with nothing to send", () => {
+  const friend = { id: "p1", username: "friend" } as unknown as PrivateChat;
+  const inChat: Selection = {
+    selectedChannelId: null,
+    selectedPrivateChatId: "p1",
+    selectedChannel: null,
+    selectedPrivateChat: friend,
+  };
+  const rows = (chatId: string) =>
+    (useStore.getState().messages[`s1-${chatId}`] ?? []).map((m) =>
+      m.type === "standard-reply"
+        ? `${m.standardReplyType} ${m.standardReplyCode}`
+        : `${m.userId}: ${m.content}`,
+    );
+  const send = (text: string, selection: Selection = inLobby) => {
+    const { result } = renderHook(() =>
+      useMessageSending({
+        selectedServerId: "s1",
+        ...selection,
+        currentUser: me,
+        selectedColor: null,
+        selectedFormatting: [],
+        localReplyTo: null,
+      }),
+    );
+    return result.current.sendMessage(text);
+  };
+  const withJoining = (autoFallbackToSingleLine: boolean) =>
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, autoFallbackToSingleLine },
+    }));
+  let sendRaw: ReturnType<typeof vi.spyOn>;
+  const sent = () => sendRaw.mock.calls.map(([, line]: string[]) => line);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.restoreAllMocks();
+    useStore.setState({
+      servers: [{ ...server, privateChats: [friend] }],
+      messages: {},
+      historyWindows: {},
+    });
+    vi.spyOn(ircClient, "hasCapability").mockReturnValue(false);
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    withJoining(true);
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["/me", inLobby, "c1"],
+    ["/me   ", inLobby, "c1"],
+    ["/me", inChat, "p1"],
+    ["/me   ", inChat, "p1"],
+  ])("keeps %j and shows how to type it", (text, selection, chatId) => {
+    expect(send(text, selection)).toBe("withheld");
+    expect(sent()).toEqual([]);
+    expect(rows(chatId)).toEqual(["FAIL USAGE"]);
+  });
+
+  it.each(["/nick two words", "/nick", "/nick   "])(
+    "keeps %j, changes no nick and shows how to type it",
+    (text) => {
+      const changeNick = vi
+        .spyOn(ircClient, "changeNick")
+        .mockImplementation(() => {});
+      expect(send(text)).toBe("withheld");
+      expect(changeNick).not.toHaveBeenCalled();
+      expect(rows("c1")).toEqual(["FAIL USAGE"]);
+    },
+  );
+
+  it("sends no blank line of a paste on a server without batches", () => {
+    withJoining(false);
+    send("one\n\n   \ntwo");
+    expect(sent()).toEqual(["PRIVMSG #lobby :one", "PRIVMSG #lobby :two"]);
+  });
+
+  it("joins the lines of a paste around its blank lines with one space", () => {
+    withJoining(true);
+    send("one\n\n   \ntwo");
+    expect(sent()).toEqual(["PRIVMSG #lobby :one two"]);
+  });
+});
+
 describe("/rehash", () => {
   it("reaches the server", () => {
     useStore.setState({ servers: [server] });

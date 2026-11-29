@@ -177,35 +177,53 @@ interface AppCommandContext {
   privateChat: PrivateChat | null;
 }
 
+// A command answers with a row in the chat where it was typed, so a refused command never just empties the composer.
+function replyToCommand(
+  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  name: string,
+  type: "fail" | "note",
+  code: string,
+  message: string,
+): void {
+  const chatTarget = channel?.name ?? privateChat?.username;
+  // A chat showing older history keeps new rows aside, so we return to the present first.
+  if (chatTarget) showPresent(useStore, serverId, chatTarget);
+  showCommandReply(
+    useStore,
+    { serverId, type, command: name.toUpperCase(), code, message },
+    chatId,
+  );
+}
+
+function refuseUsage(context: AppCommandContext, name: string): "withheld" {
+  replyToCommand(
+    context,
+    name,
+    "fail",
+    "USAGE",
+    t`Not run. Type it as ${clientCommandUsage(name)}`,
+  );
+  return "withheld";
+}
+
 // The commands that open or change something in the app. Each one calls the
-// store action its menu entry calls, and answers with a row in the chat where
-// it was typed, so a refused command never just empties the composer.
+// store action its menu entry calls.
 function runAppCommand(
   name: string,
   argumentText: string,
-  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  context: AppCommandContext,
 ): "withheld" | undefined {
+  const { serverId, chatId, channel, privateChat } = context;
   const store = useStore.getState();
-  const chatTarget = channel?.name ?? privateChat?.username;
-  const reply = (type: "fail" | "note", code: string, message: string) => {
-    // A chat showing older history keeps new rows aside, so we return to the present first.
-    if (chatTarget) showPresent(useStore, serverId, chatTarget);
-    showCommandReply(
-      useStore,
-      { serverId, type, command: name.toUpperCase(), code, message },
-      chatId,
-    );
-  };
   const refuse = (code: string, text: string) => {
-    reply("fail", code, text);
+    replyToCommand(context, name, "fail", code, text);
     return "withheld" as const;
   };
   const note = (code: string, text: string) => {
-    reply("note", code, text);
+    replyToCommand(context, name, "note", code, text);
     return undefined;
   };
-  const usage = () =>
-    refuse("USAGE", t`Not run. Type it as ${clientCommandUsage(name)}`);
+  const usage = () => refuseUsage(context, name);
 
   const words = argumentText.split(/\s+/).filter(Boolean);
   const ownNick = ircClient.getNick(serverId);
@@ -478,16 +496,16 @@ export function useMessageSending({
    */
   const handleCommand = useCallback(
     (cleanedText: string) => {
-      if (!selectedServerId) return;
-      const typed = typedAppCommand(cleanedText);
       const chatId = selectedChannelId ?? selectedPrivateChatId;
-      if (typed && chatId)
-        return runAppCommand(typed.name, typed.argumentText, {
-          serverId: selectedServerId,
-          chatId,
-          channel: selectedChannel,
-          privateChat: selectedPrivateChat,
-        });
+      if (!selectedServerId || !chatId) return;
+      const context: AppCommandContext = {
+        serverId: selectedServerId,
+        chatId,
+        channel: selectedChannel,
+        privateChat: selectedPrivateChat,
+      };
+      const typed = typedAppCommand(cleanedText);
+      if (typed) return runAppCommand(typed.name, typed.argumentText, context);
 
       const command = cleanedText.substring(1).trim();
       if (!command) return;
@@ -498,7 +516,12 @@ export function useMessageSending({
       const lowerName = commandName.toLowerCase();
 
       if (lowerName === "nick") {
-        if (args[0]) useStore.getState().changeNick(selectedServerId, args[0]);
+        const words = command
+          .slice(commandName.length)
+          .split(/\s+/)
+          .filter(Boolean);
+        if (words.length !== 1) return refuseUsage(context, "nick");
+        useStore.getState().changeNick(selectedServerId, words[0]);
       } else if (lowerName === "join") {
         // We read the arguments from the typed text, where only plain spaces are padding.
         const targets = parseJoinCommand(
@@ -574,6 +597,7 @@ export function useMessageSending({
             ? slapAction(args)
             : cleanedText.substring(4).trim();
         if (actionMessage === null) return;
+        if (!actionMessage) return refuseUsage(context, "me");
         const whisperContext = getWhisperContext(localReplyTo, currentUser);
         const target =
           selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
@@ -738,11 +762,13 @@ export function useMessageSending({
    * Send multiline fallback when server doesn't support BATCH
    */
   const sendMultilineFallback = useCallback(
-    (lines: string[], target: string, rainbow = false) => {
+    (pastedLines: string[], target: string, rainbow = false) => {
       const split: typeof splitLongMessage = rainbow
         ? splitRainbowMessage
         : splitLongMessage;
       if (!selectedServerId) return;
+      // A server refuses a message with no text, so a blank line of a paste goes nowhere.
+      const lines = pastedLines.filter((line) => line.trim());
 
       const whisperContext = getWhisperContext(localReplyTo, currentUser);
 
