@@ -2439,14 +2439,19 @@ const useStore = create<AppState>((set, get) => ({
     const server = state.servers.find((s) => s.id === serverId);
     if (!server) return;
 
-    const channel = server.channels.find((c) => c.name === channelName);
+    const channelLc = channelName.toLowerCase();
+    const nickLc = username.toLowerCase();
+    const channel = server.channels.find(
+      (c) => c.name.toLowerCase() === channelLc,
+    );
     // Try to find the user in the channel's user list first, then fall back to server user list
     const user =
-      channel?.users.find((u) => u.username === username) ||
-      server.users.find((u) => u.username === username);
+      channel?.users.find((u) => u.username.toLowerCase() === nickLc) ||
+      server.users.find((u) => u.username.toLowerCase() === nickLc);
 
-    const hostname = user?.hostname || "*";
-    ircClient.sendRaw(serverId, `MODE ${channelName} +b *!*@${hostname}`);
+    // A ban has to match only the target, so we fall back to their nick when we know no host for them.
+    const mask = user?.hostname ? `*!*@${user.hostname}` : `${username}!*@*`;
+    ircClient.sendRaw(serverId, `MODE ${channelName} +b ${mask}`);
     ircClient.sendRaw(serverId, `KICK ${channelName} ${username} :${reason}`);
   },
 
