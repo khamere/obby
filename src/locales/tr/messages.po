@@ -2510,6 +2510,10 @@ msgid "Display Name"
 msgstr "Görünen Ad"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Birisi bir kanal modunu veya bir kullanıcının durumunu (+o veya +v gibi) değiştirdiğinde göster"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Kullanıcılar kanaldan atıldığında göster"
 
@@ -6483,6 +6487,10 @@ msgstr "daha az göster"
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Daha az göster"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Mod değişikliklerini göster"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"

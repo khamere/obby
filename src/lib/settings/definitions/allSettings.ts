@@ -723,6 +723,24 @@ const preferenceSettings: SettingDefinition[] = [
     ],
   },
   {
+    id: "preferences.showModeChanges",
+    key: "showModeChanges",
+    category: "chat",
+    subcategory: "Events",
+    title: msg`Show Mode Changes`,
+    description: msg`Display when someone changes a channel mode or a user's status, such as +o or +v`,
+    type: "toggle",
+    defaultValue: true,
+    searchKeywords: ["mode", "op", "voice", "status"],
+    priority: 8,
+    dependencies: [
+      {
+        settingId: "preferences.showEvents",
+        condition: (value) => value === true,
+      },
+    ],
+  },
+  {
     id: "preferences.multilineInput",
     key: "enableMultilineInput",
     category: "input",

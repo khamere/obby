@@ -2510,6 +2510,10 @@ msgid "Display Name"
 msgstr "显示名称"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "当有人更改频道模式或用户状态（如 +o 或 +v）时显示"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "显示用户被踢出频道的事件"
 
@@ -6483,6 +6487,10 @@ msgstr "显示更少"
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "收起"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "显示模式变更"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"

@@ -98,6 +98,7 @@ export interface GlobalSettings {
   showJoinsParts: boolean;
   showQuits: boolean;
   showKicks: boolean;
+  showModeChanges: boolean;
   customMentions: string[];
   ignoreList: string[];
   keepHistory: boolean;

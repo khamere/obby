@@ -41,6 +41,7 @@ const rows: [string, string, string | undefined][] = [
     "showJoinsParts",
     "showQuits",
     "showKicks",
+    "showModeChanges",
   ].map((n): [string, string, string | undefined] => [p(n), "chat", "Events"]),
   ...[
     "sendTyping",

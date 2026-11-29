@@ -2509,6 +2509,10 @@ msgid "Display Name"
 msgstr "Display Name"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Display when someone changes a channel mode or a user's status, such as +o or +v"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Display when users are kicked from channels"
 
@@ -6482,6 +6486,10 @@ msgstr "show less"
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Show less"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Show Mode Changes"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"

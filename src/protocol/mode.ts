@@ -75,7 +75,8 @@ function handleChannelMode(
     updateChannelModes(serverId, channel, changes, statusModes, useStore);
   }
 
-  // Send notification message
+  const { showEvents, showModeChanges } = useStore.getState().globalSettings;
+  if (!showEvents || !showModeChanges) return;
   sendModeNotification(
     serverId,
     channel,

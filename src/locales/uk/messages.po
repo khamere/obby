@@ -2510,6 +2510,10 @@ msgid "Display Name"
 msgstr "Відображуване ім'я"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Показувати, коли хтось змінює режим каналу або статус користувача, наприклад +o або +v"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Відображати, коли користувачів виганяють з каналів"
 
@@ -6483,6 +6487,10 @@ msgstr "показати менше"
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Показати менше"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Показувати зміни режимів"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"

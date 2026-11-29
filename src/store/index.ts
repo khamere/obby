@@ -1634,6 +1634,7 @@ const useStore = create<AppState>((set, get) => ({
     showJoinsParts: true,
     showQuits: true,
     showKicks: true,
+    showModeChanges: true,
     // Custom mentions
     customMentions: [],
     // Ignore list

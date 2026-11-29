@@ -2510,6 +2510,10 @@ msgid "Display Name"
 msgstr "표시 이름"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "누군가 채널 모드나 사용자 상태(+o, +v 등)를 변경하면 표시"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "사용자가 채널에서 추방될 때 표시"
 
@@ -6483,6 +6487,10 @@ msgstr "축소"
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "접기"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "모드 변경 표시"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"

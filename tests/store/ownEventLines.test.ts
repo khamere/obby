@@ -55,6 +55,7 @@ function seed() {
       showQuits: true,
       showKicks: true,
       showNickChanges: true,
+      showModeChanges: true,
     },
   } as unknown as Partial<AppState>);
   ircClient.nicks.set(serverId, "me");
