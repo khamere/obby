@@ -125,6 +125,18 @@ msgstr "{c, plural, other {{c} 次}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, other {# 人加入}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {# 人離開}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, other {# 人斷開連線}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {# 筆結果}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>安全風險！</0>此連線可能遭受攔截或中間人攻擊。"
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1 小時"
 
@@ -398,7 +411,12 @@ msgstr "1 小時"
 msgid "1 new mention"
 msgstr "1 則新提及"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1 週"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24 小時"
 
@@ -425,6 +443,10 @@ msgstr "此裝置上已安裝的字型。當聊天字型設為「自訂」時使
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "一個月前"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "回覆橋接使用者，或回覆沒有可連結 ID 的訊息時，會以「名字: 你的文字」的形式傳送，讓看不到回覆連結的讀者也知道你在回覆誰。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "無法載入此連結。它必須指向原始 .json 檔案。"
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "無法連線至檔案主機。請檢查網路連線後重試。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "無法連線至檔案主機。請檢查網路連線，或在主機上允許 expires-at 和 x-zipline-deletes-at 標頭 (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "註冊失敗，請重試"
@@ -2220,6 +2246,10 @@ msgstr "刪除此邀請"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "刪除此訊息？此操作無法復原。"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "上傳檔案刪除時間"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3786,6 +3816,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "標記為機器人——通常為 'on' 或空白"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "標記為已讀"
 
@@ -3793,6 +3826,8 @@ msgstr "標記為已讀"
 msgid "Mark as verified"
 msgstr "標記為已驗證"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "將所有網路的所有聊天標為已讀"
@@ -4146,6 +4181,10 @@ msgstr "网络名称"
 msgid "Networks on {0}"
 msgstr "{0} 上的網路"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "永不"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "新訊息"
@@ -4396,12 +4435,12 @@ msgid "No slash commands yet"
 msgstr "尚無斜線指令"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "此人的訊息不再發出聲音、通知或顯示紅點。"
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "此人的訊息不再發出聲音、通知或顯示未讀標記。"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "此頻道不再發出聲音、通知或顯示紅點，即使有人提及你。"
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "此頻道不再發出聲音、通知或顯示未讀標記，即使有人提及你。"
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5157,6 +5196,7 @@ msgstr "添加表情"
 msgid "reacted to this message"
 msgstr "对此消息做出了回应"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5869,6 +5909,10 @@ msgstr "傳送中"
 msgid "Sending…"
 msgstr "正在寄送…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "將傳送為 <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "未加密傳送，因為 OTR 只加密文字"
@@ -6116,6 +6160,7 @@ msgstr "顯示踢出事件"
 msgid "show less"
 msgstr "顯示更少"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6125,6 +6170,7 @@ msgstr "收起"
 msgid "show more"
 msgstr "顯示更多"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "顯示更多"
@@ -6212,8 +6258,8 @@ msgid "Signed on"
 msgstr "登入時間"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "將此伺服器上的所有內容靜音（包括提及與私訊），並隱藏其紅點。"
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "將此伺服器上的所有內容靜音（包括提及與私訊），並隱藏其未讀標記。"
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6279,6 +6325,10 @@ msgstr "喇叭 {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "此瀏覽器不支援選擇喇叭。"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "回覆時以對方的名字開頭"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7190,6 +7240,7 @@ msgstr "非常宽松"
 msgid "Very Strict"
 msgstr "非常严格"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

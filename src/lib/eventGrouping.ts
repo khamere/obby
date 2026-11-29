@@ -1,5 +1,22 @@
 import { plural, t } from "@lingui/core/macro";
+import { messageTime } from "../store/helpers";
 import type { Message } from "../types";
+
+// A flood is a chain of joins, parts and quits, each at most FLOOD_MAX_GAP_MS
+// after the one before, with at least FLOOD_MIN_EVENTS rows from at least
+// FLOOD_MIN_USERS nicks.
+export const FLOOD_MIN_EVENTS = 10;
+export const FLOOD_MIN_USERS = 5;
+export const FLOOD_MAX_GAP_MS = 5000;
+
+export type FloodCount = { type: "join" | "part" | "quit"; users: number };
+
+export interface FloodOptions {
+  // The stored rows above the displayed ones, oldest first.
+  earlier: Message[];
+  // Lower-cased nicks whose rows never fold: our own and our private-chat partners.
+  keptNicks: ReadonlySet<string>;
+}
 
 export interface UserEventSummary {
   username: string;
@@ -10,11 +27,15 @@ export interface UserEventSummary {
 }
 
 export interface EventGroup {
-  type: "message" | "eventGroup";
+  type: "message" | "eventGroup" | "eventFlood";
   messages: Message[];
   eventType?: string;
   usernames?: string[];
   userSummaries?: UserEventSummary[];
+  // A flood: the id of its first event, hidden ones included, and the
+  // number of nicks per kind. Its messages are the displayed events only.
+  floodId?: string;
+  floodCounts?: FloodCount[];
   timestamp: Date;
 }
 
@@ -57,10 +78,15 @@ function computeUserSummary(types: string[]): string {
  * events. Any chat message or a different user's event flushes the current run.
  * Single-event runs are emitted as individual messages (no collapse).
  *
- * Live events (fromHistory !== true) are never collapsed — they are always
- * emitted as individual messages so the real-time feed stays unambiguous.
+ * A same-user run folds only when it was replayed from history. A flood of
+ * many users (see FLOOD_MIN_EVENTS) folds live and replayed rows alike, so the
+ * same events look the same live and after a reload.
  */
-export function groupConsecutiveEvents(messages: Message[]): EventGroup[] {
+export function groupConsecutiveEvents(
+  messages: Message[],
+  floods?: FloodOptions,
+): EventGroup[] {
+  const floodAt = floods && findFloods(messages, floods);
   const result: EventGroup[] = [];
   let currentUserId: string | null = null;
   let currentRun: Message[] = [];
@@ -103,8 +129,14 @@ export function groupConsecutiveEvents(messages: Message[]): EventGroup[] {
     currentRun = [];
   };
 
-  for (const msg of messages) {
-    if (!COLLAPSIBLE_EVENT_TYPES.includes(msg.type)) {
+  for (let i = 0; i < messages.length; i++) {
+    const msg = messages[i];
+    const flood = floodAt?.get(i);
+    if (flood) {
+      flushRun();
+      result.push(flood.group);
+      i = flood.end - 1;
+    } else if (!COLLAPSIBLE_EVENT_TYPES.includes(msg.type)) {
       flushRun();
       result.push({
         type: "message",
@@ -122,6 +154,101 @@ export function groupConsecutiveEvents(messages: Message[]): EventGroup[] {
 
   flushRun();
   return result;
+}
+
+const isLinked = (prev: Message, row: Message) =>
+  messageTime(row) - messageTime(prev) <= FLOOD_MAX_GAP_MS;
+
+// The floods among the displayed rows, by the index of their first displayed
+// row. A flood that starts above the displayed rows is counted from its start.
+function findFloods(
+  messages: Message[],
+  { earlier, keptNicks }: FloodOptions,
+): Map<number, { end: number; group: EventGroup }> {
+  const seq = [...earlier, ...messages];
+  const offset = earlier.length;
+  // The first row of a day, and the oldest stored row, draw a date separator, so they stay single.
+  const isFoldable = (j: number) => {
+    const row = seq[j];
+    const prev = seq[j - 1];
+    return (
+      COLLAPSIBLE_EVENT_TYPES.includes(row.type) &&
+      !!row.userId &&
+      !keptNicks.has(row.userId.toLowerCase()) &&
+      prev !== undefined &&
+      new Date(prev.timestamp).toDateString() ===
+        new Date(row.timestamp).toDateString()
+    );
+  };
+
+  let start = offset;
+  if (messages.length > 0 && isFoldable(offset)) {
+    while (
+      start > 0 &&
+      isFoldable(start - 1) &&
+      isLinked(seq[start - 1], seq[start])
+    )
+      start--;
+  }
+
+  const found = new Map<number, { end: number; group: EventGroup }>();
+  let j = start;
+  while (j < seq.length) {
+    if (!isFoldable(j)) {
+      j++;
+      continue;
+    }
+    let end = j + 1;
+    while (
+      end < seq.length &&
+      isFoldable(end) &&
+      isLinked(seq[end - 1], seq[end])
+    )
+      end++;
+    const chain = seq.slice(j, end);
+    const nicksByType = new Map<FloodCount["type"], Set<string>>();
+    for (const row of chain) {
+      const type = row.type as FloodCount["type"];
+      const nicks = nicksByType.get(type) ?? new Set<string>();
+      nicks.add(row.userId.toLowerCase());
+      nicksByType.set(type, nicks);
+    }
+    const users = new Set(chain.map((row) => row.userId.toLowerCase()));
+    if (chain.length >= FLOOD_MIN_EVENTS && users.size >= FLOOD_MIN_USERS) {
+      const first = Math.max(j, offset);
+      found.set(first - offset, {
+        end: end - offset,
+        group: {
+          type: "eventFlood",
+          messages: seq.slice(first, end),
+          floodId: chain[0].id,
+          floodCounts: [...nicksByType].map(([type, nicks]) => ({
+            type,
+            users: nicks.size,
+          })),
+          timestamp: new Date(chain[chain.length - 1].timestamp),
+        },
+      });
+    }
+    j = end;
+  }
+  return found;
+}
+
+/**
+ * The summary of a flood: one count per kind, such as "142 quit · 138 joined".
+ */
+export function getEventFloodSummary(counts: FloodCount[]): string {
+  return counts
+    .map((entry) => {
+      const count = entry.users;
+      if (entry.type === "quit")
+        return plural(count, { one: "# quit", other: "# quit" });
+      if (entry.type === "join")
+        return plural(count, { one: "# joined", other: "# joined" });
+      return plural(count, { one: "# left", other: "# left" });
+    })
+    .join(" · ");
 }
 
 /**

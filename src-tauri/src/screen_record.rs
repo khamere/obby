@@ -6,12 +6,25 @@
 //! drive: macOS has `screencapture`, and elsewhere it is ffmpeg, or
 //! wf-recorder on a wlroots compositor.
 
-use base64::Engine;
 use std::path::PathBuf;
 #[cfg(not(target_os = "windows"))]
 use std::process::Child;
 use std::process::Command;
 use std::sync::Mutex;
+use std::time::Duration;
+#[cfg(not(target_os = "windows"))]
+use std::time::Instant;
+use tauri::Manager;
+
+/// How long a recorder gets to finish its file once asked to stop. A slow
+/// machine can still be encoding queued frames, and we wait off the main thread.
+const STOP_TIMEOUT: Duration = Duration::from_secs(120);
+/// How long a recorder gets when its file is thrown away, at cancel or when
+/// the app quits, which nobody should wait on.
+const QUIT_TIMEOUT: Duration = Duration::from_secs(2);
+/// A recorder that cannot open the display or its encoder exits within this.
+#[cfg(not(target_os = "windows"))]
+const STARTUP_CHECK: Duration = Duration::from_millis(500);
 
 /// The rectangle to record, in desktop points with the origin at the top left
 /// of the primary screen.
@@ -81,6 +94,7 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
             return ("wf-recorder".into(), args);
         }
         let mut args = vec![
+            "-nostdin".into(),
             "-f".into(),
             "x11grab".into(),
             "-framerate".into(),
@@ -88,7 +102,7 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
             "-video_size".into(),
             format!("{}x{}", rect.width, rect.height),
             "-i".into(),
-            format!(":0.0+{},{}", rect.x, rect.y),
+            x11_input(std::env::var("DISPLAY").ok().as_deref(), rect.x, rect.y),
         ];
         if audio {
             args.extend(["-f".into(), "pulse".into(), "-i".into(), "default".into()]);
@@ -105,6 +119,16 @@ pub fn record_command(rect: Rect, path: &str, audio: bool) -> (String, Vec<Strin
         ]);
         ("ffmpeg".into(), args)
     }
+}
+
+/// The x11grab input for a rectangle on the display this session runs on,
+/// which is not always the first one.
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn x11_input(display: Option<&str>, x: i32, y: i32) -> String {
+    let display = display
+        .filter(|display| !display.is_empty())
+        .unwrap_or(":0.0");
+    format!("{display}+{x},{y}")
 }
 
 /// What the recorder itself writes. macOS records QuickTime whatever the file
@@ -233,8 +257,26 @@ pub fn screen_recording_allowed() -> bool {
 }
 
 #[tauri::command]
-pub fn start_region_recording(
+pub async fn start_region_recording(
     state: tauri::State<'_, RecorderState>,
+    rect: Rect,
+    crop: Rect,
+    audio: bool,
+    monitor: Option<usize>,
+) -> Result<String, String> {
+    let path = start(&state, rect, crop, audio, monitor)?;
+    // A recorder that fails says so at once, so we report it now rather than
+    // when the person presses stop.
+    #[cfg(not(target_os = "windows"))]
+    {
+        tokio::time::sleep(STARTUP_CHECK).await;
+        check_started(&state)?;
+    }
+    Ok(path)
+}
+
+fn start(
+    state: &RecorderState,
     rect: Rect,
     crop: Rect,
     audio: bool,
@@ -247,7 +289,7 @@ pub fn start_region_recording(
     if rect.width == 0 || rect.height == 0 {
         return Err("the chosen area is empty".into());
     }
-    discard_finished(&state)?;
+    discard_finished(state)?;
 
     let path = std::env::temp_dir().join(format!(
         "obby-screen-{}.{}",
@@ -258,6 +300,8 @@ pub fn start_region_recording(
         capture_extension()
     ));
     let path_str = path.to_string_lossy().to_string();
+    #[cfg(target_os = "linux")]
+    create_private_file(&path)?;
 
     #[cfg(target_os = "windows")]
     let backend = {
@@ -272,34 +316,98 @@ pub fn start_region_recording(
     let backend = {
         let _ = (monitor, crop);
         let (program, args) = record_command(rect, &path_str, audio);
-        Backend::Process(
-            Command::new(&program)
-                .args(&args)
-                .spawn()
-                .map_err(|e| format!("could not start {program}: {e}"))?,
-        )
+        Backend::Process(recorder_command(&program, &args).spawn().map_err(|e| {
+            let _ = std::fs::remove_file(&path);
+            format!("could not start {program}: {e}")
+        })?)
     };
 
     *slot = Some(Recording { backend, path });
     Ok(path_str)
 }
 
+/// We give the recorder no input, since one reading a terminal can wait on a
+/// question nobody sees, such as whether to overwrite the file we created.
+#[cfg(not(target_os = "windows"))]
+fn recorder_command(program: &str, args: &[String]) -> Command {
+    let mut command = Command::new(program);
+    command.args(args).stdin(std::process::Stdio::null());
+    command
+}
+
+#[cfg(not(target_os = "windows"))]
+fn check_started(state: &RecorderState) -> Result<(), String> {
+    let mut slot = state.running.lock().map_err(|e| e.to_string())?;
+    let exited = match slot.as_mut() {
+        Some(Recording {
+            backend: Backend::Process(child),
+            ..
+        }) => child.try_wait().ok().flatten(),
+        None => None,
+    };
+    let Some(status) = exited else {
+        return Ok(());
+    };
+    if let Some(recording) = slot.take() {
+        let _ = std::fs::remove_file(&recording.path);
+    }
+    Err(format!("the recorder stopped at once ({status})"))
+}
+
+/// Waiting for the recorder and moving the file take a while, so we do them
+/// away from the thread that runs the window.
+async fn off_the_main_thread<T: Send + 'static>(
+    app: tauri::AppHandle,
+    work: fn(&RecorderState) -> Result<T, String>,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(move || work(&app.state::<RecorderState>()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// Ends the recording and returns the finished file. The recorder is asked to
 /// stop rather than killed, since only a clean stop writes the index a player
 /// needs to open the file at all.
 #[tauri::command]
-pub fn stop_region_recording(state: tauri::State<'_, RecorderState>) -> Result<String, String> {
+pub async fn stop_region_recording(app: tauri::AppHandle) -> Result<String, String> {
+    off_the_main_thread(app, |state| stop(state, STOP_TIMEOUT)).await
+}
+
+fn stop(state: &RecorderState, timeout: Duration) -> Result<String, String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     let Some(recording) = slot.take() else {
         return Err("nothing is recording".into());
     };
-    finish(recording.backend)?;
-    if !recording.path.exists() {
+    if let Err(e) = finish(recording.backend, timeout) {
+        let _ = std::fs::remove_file(&recording.path);
+        return Err(e);
+    }
+    let written = std::fs::metadata(&recording.path)
+        .map(|meta| meta.len() > 0)
+        .unwrap_or(false);
+    if !written {
+        let _ = std::fs::remove_file(&recording.path);
         return Err("the recorder wrote no file".into());
     }
     let ready = to_mp4(&recording.path);
     *state.finished.lock().map_err(|e| e.to_string())? = Some(PathBuf::from(&ready));
     Ok(ready)
+}
+
+/// Linux shares its temp directory between users, so the recording file is
+/// ours alone before the recorder writes into it, and a name someone else
+/// already took is refused. macOS and Windows give each user a private one.
+#[cfg(target_os = "linux")]
+fn create_private_file(path: &std::path::Path) -> Result<(), String> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .map(|_| ())
+        .map_err(|e| format!("could not create {}: {e}", path.display()))
 }
 
 /// Remuxes into MP4 when this system records something else, keeping the
@@ -324,30 +432,45 @@ fn to_mp4(source: &std::path::Path) -> String {
 }
 
 #[tauri::command]
-pub fn cancel_region_recording(state: tauri::State<'_, RecorderState>) -> Result<(), String> {
+pub async fn cancel_region_recording(app: tauri::AppHandle) -> Result<(), String> {
+    off_the_main_thread(app, |state| cancel(state, QUIT_TIMEOUT)).await
+}
+
+/// Ends a recording still running when the app quits, so its recorder does not
+/// go on filling the disk, and removes the files nobody will take now.
+pub fn shut_down(state: &RecorderState) {
+    let _ = cancel(state, QUIT_TIMEOUT);
+}
+
+fn cancel(state: &RecorderState, timeout: Duration) -> Result<(), String> {
     let mut slot = state.running.lock().map_err(|e| e.to_string())?;
     if let Some(recording) = slot.take() {
-        let _ = finish(recording.backend);
+        let _ = finish(recording.backend, timeout);
         let _ = std::fs::remove_file(&recording.path);
     }
-    discard_finished(&state)
+    discard_finished(state)
 }
 
 /// Takes the waiting recording off disk. A recording never outlives the message
 /// it was made for, so an abandoned one goes before the next one starts.
-fn discard_finished(state: &tauri::State<'_, RecorderState>) -> Result<(), String> {
+fn discard_finished(state: &RecorderState) -> Result<(), String> {
     if let Some(path) = state.finished.lock().map_err(|e| e.to_string())?.take() {
         let _ = std::fs::remove_file(path);
     }
     Ok(())
 }
 
-/// Hands the finished recording to the webview and takes it off disk. Base64
-/// rather than raw bytes, because how a byte response reaches JavaScript depends
-/// on which transport the webview negotiated, and a file that arrives subtly
-/// reshaped is one the filehost refuses without saying why.
+/// Hands the finished recording to the webview as raw bytes and takes it off
+/// disk. The page accepts both shapes a byte response can arrive in, so the
+/// file reaches the filehost exactly as it was written.
 #[tauri::command]
-pub fn take_recording(state: tauri::State<'_, RecorderState>) -> Result<String, String> {
+pub async fn take_recording(app: tauri::AppHandle) -> Result<tauri::ipc::Response, String> {
+    off_the_main_thread(app, take)
+        .await
+        .map(tauri::ipc::Response::new)
+}
+
+fn take(state: &RecorderState) -> Result<Vec<u8>, String> {
     let path = state
         .finished
         .lock()
@@ -356,21 +479,45 @@ pub fn take_recording(state: tauri::State<'_, RecorderState>) -> Result<String, 
         .ok_or("no recording is waiting")?;
     let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
     let _ = std::fs::remove_file(&path);
-    Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
+    Ok(bytes)
 }
 
 /// Ends a recording so the file is complete, whichever way it was made.
-fn finish(backend: Backend) -> Result<(), String> {
+fn finish(backend: Backend, timeout: Duration) -> Result<(), String> {
     match backend {
         #[cfg(not(target_os = "windows"))]
         Backend::Process(mut child) => {
             interrupt(&child);
-            let _ = child.wait();
-            Ok(())
+            if wait_or_kill(&mut child, timeout) {
+                Ok(())
+            } else {
+                Err("the recorder did not finish its file in time".into())
+            }
         }
         #[cfg(target_os = "windows")]
-        Backend::Native(recording) => recording.stop(),
+        Backend::Native(recording) => {
+            let _ = timeout;
+            recording.stop()
+        }
     }
+}
+
+/// Kills a recorder that has not exited within `timeout`, so one that hangs
+/// cannot hold up whoever waits for it. False when it had to be killed, since
+/// a killed recorder leaves a file without the index a player needs.
+#[cfg(not(target_os = "windows"))]
+fn wait_or_kill(child: &mut Child, timeout: Duration) -> bool {
+    let deadline = Instant::now() + timeout;
+    while Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(_)) => return true,
+            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+            Err(_) => break,
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    false
 }
 
 #[cfg(unix)]
@@ -411,6 +558,71 @@ mod tests {
         assert!(joined.contains("/tmp/out.mov"), "{joined}");
     }
 
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn records_from_the_display_the_session_runs_on() {
+        std::env::set_var("DISPLAY", ":1");
+        let (program, args) = record_command(rect(), "/tmp/out.mp4", false);
+        if program == "ffmpeg" {
+            assert_eq!(args[0], "-nostdin");
+            assert!(args.contains(&":1+12,34".to_string()), "{args:?}");
+        }
+        assert_eq!(x11_input(Some(":1.0"), 5, 6), ":1.0+5,6");
+        assert_eq!(x11_input(None, 5, 6), ":0.0+5,6");
+        assert_eq!(x11_input(Some(""), 5, 6), ":0.0+5,6");
+    }
+
+    #[test]
+    fn a_recorder_that_exits_at_once_is_reported_at_start() {
+        let path = std::env::temp_dir().join(format!("obby-early-test-{}.mp4", std::process::id()));
+        std::fs::write(&path, b"").unwrap();
+        let child = Command::new("sh").args(["-c", "exit 1"]).spawn().unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: path.clone(),
+        });
+
+        assert!(check_started(&state).is_err());
+        assert!(state.running.lock().unwrap().is_none());
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn a_recorder_that_keeps_running_counts_as_started() {
+        let child = Command::new("sleep").arg("5").spawn().unwrap();
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: PathBuf::from("/nonexistent/obby-test.mp4"),
+        });
+
+        assert!(check_started(&state).is_ok());
+        let running = state.running.lock().unwrap().take();
+        if let Some(Recording {
+            backend: Backend::Process(mut child),
+            ..
+        }) = running
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_recorder_reads_no_terminal() {
+        let args = ["-c".to_string(), "readlink /proc/self/fd/0".to_string()];
+        let output = recorder_command("sh", &args)
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap()
+            .wait_with_output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "/dev/null");
+    }
+
     #[test]
     fn asks_for_audio_only_when_wanted() {
         let (_, quiet) = record_command(rect(), "/tmp/out.mov", false);
@@ -418,13 +630,103 @@ mod tests {
         assert!(loud.len() > quiet.len());
     }
 
-    // The filehost identifies a file by its first bytes, so a QuickTime header
-    // has to survive the trip to the webview exactly.
     #[test]
-    fn base64_round_trips_the_bytes_a_recording_starts_with() {
-        let header = b"\x00\x00\x00\x14ftypqt  ";
-        let encoded = base64::engine::general_purpose::STANDARD.encode(header);
-        assert_eq!(encoded, "AAAAFGZ0eXBxdCAg");
+    fn a_recorder_that_ignores_the_stop_signal_is_killed() {
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        let pid = child.id() as libc::pid_t;
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            // The shell needs a moment to set the trap before the signal comes.
+            std::thread::sleep(Duration::from_millis(200));
+            let _ = finish(Backend::Process(child), Duration::from_millis(300));
+            let _ = done.send(());
+        });
+        assert!(
+            finished.recv_timeout(Duration::from_secs(5)).is_ok(),
+            "stopping waited for a recorder that never exits"
+        );
+        // SAFETY: signal 0 only asks whether the process still exists.
+        assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+    }
+
+    // We throw a recording away when its recorder is killed at stop, so only a
+    // stuck recorder may be killed there.
+    #[test]
+    fn a_recorder_slow_to_finish_its_file_gets_time_at_stop() {
+        assert!(STOP_TIMEOUT >= Duration::from_secs(60));
+        assert!(QUIT_TIMEOUT < STOP_TIMEOUT);
+    }
+
+    #[test]
+    fn a_recorder_killed_at_stop_hands_over_no_file() {
+        let path =
+            std::env::temp_dir().join(format!("obby-killed-test-{}.mp4", std::process::id()));
+        std::fs::write(&path, b"no index yet").unwrap();
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        // The shell needs a moment to set the trap before the signal comes.
+        std::thread::sleep(Duration::from_millis(200));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: path.clone(),
+        });
+
+        assert!(stop(&state, Duration::from_millis(300)).is_err());
+        assert!(!path.exists());
+        assert!(state.finished.lock().unwrap().is_none());
+        assert!(take(&state).is_err());
+    }
+
+    #[test]
+    fn quitting_ends_the_recorder_and_removes_its_files() {
+        let dir = std::env::temp_dir().join(format!("obby-quit-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let running_path = dir.join("running.mp4");
+        let finished_path = dir.join("finished.mp4");
+        std::fs::write(&running_path, b"partial").unwrap();
+        std::fs::write(&finished_path, b"done").unwrap();
+        let child = Command::new("sh")
+            .args(["-c", "trap '' INT; exec sleep 30"])
+            .spawn()
+            .unwrap();
+        let pid = child.id() as libc::pid_t;
+        std::thread::sleep(Duration::from_millis(200));
+        let state = RecorderState::default();
+        *state.running.lock().unwrap() = Some(Recording {
+            backend: Backend::Process(child),
+            path: running_path.clone(),
+        });
+        *state.finished.lock().unwrap() = Some(finished_path.clone());
+
+        shut_down(&state);
+
+        // SAFETY: signal 0 only asks whether the process still exists.
+        assert_ne!(unsafe { libc::kill(pid, 0) }, 0);
+        assert!(!running_path.exists());
+        assert!(!finished_path.exists());
+        assert!(state.running.lock().unwrap().is_none());
+        let _ = std::fs::remove_dir(&dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_recording_file_is_private_and_never_one_that_already_exists() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let path =
+            std::env::temp_dir().join(format!("obby-private-test-{}.mp4", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        create_private_file(&path).unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+        assert!(create_private_file(&path).is_err());
+        std::fs::remove_file(&path).unwrap();
     }
 
     // Sending QuickTime would mean sending something half the clients reading

@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import type { CompletionProvider } from "../../hooks/useCompletion";
 import { useSuggestionKeys } from "../../hooks/useSuggestionKeys";
 import { BaseModal } from "../../lib/modal/BaseModal";
-import type { User } from "../../types";
+import { type NickCandidate, ViaLabel } from "../chat/completionProviders";
 import SuggestionList from "./SuggestionList";
 import { TextInput } from "./TextInput";
 
 interface MemberPickerProps {
-  provider: CompletionProvider<User>;
+  provider: CompletionProvider<NickCandidate>;
   isOpen: boolean;
   isNarrowView: boolean;
   onSelect: (username: string) => void;
@@ -101,6 +101,7 @@ export function MemberPicker({
                   {user.username.charAt(0).toUpperCase()}
                 </span>
                 <span className="flex-1 min-w-0 truncate">{user.username}</span>
+                {user.bridgedVia && <ViaLabel via={user.bridgedVia} />}
                 {user.isOnline && (
                   <span className="w-2 h-2 rounded-full bg-discord-green shrink-0" />
                 )}
