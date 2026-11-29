@@ -110,8 +110,10 @@ export const ResizableSidebar: React.FC<ResizableSidebarProps> = ({
 
   const handleResizeEnd = useCallback(() => {
     setIsResizing(false);
+    // A drag down to the minimum shuts the sidebar, so we keep the width it reopens at.
+    if (onMinReached && width <= minWidth) return;
     onWidthChange?.(width);
-  }, [width, onWidthChange]);
+  }, [width, minWidth, onMinReached, onWidthChange]);
 
   useEffect(() => {
     if (isResizing) {
