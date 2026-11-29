@@ -445,7 +445,11 @@ describe("Metadata Display Features", () => {
 
       // Should show action message with display name
       expect(
-        screen.getByText("Alice Wonderland (alice) waves hello"),
+        screen.getByText(
+          (_, element) =>
+            element?.classList.contains("italic") === true &&
+            element.textContent === "Alice Wonderland (alice) waves hello",
+        ),
       ).toBeInTheDocument();
     });
   });
