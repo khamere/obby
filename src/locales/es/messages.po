@@ -164,6 +164,10 @@ msgstr "{done} de {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {Falló 1 subida} other {Fallaron # subidas}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Mostrar # reacción más} other {Mostrar # reacciones más}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# línea más} other {# líneas más}}"

@@ -1,4 +1,5 @@
 import { v5 as uuidv5 } from "uuid";
+import { hasHiddenChars } from "../lib/hiddenChars";
 import type { Channel, Message, Server, ServerConfig, User } from "../types";
 import type { AppState } from "./index";
 import type { HistoryWindow } from "./types";
@@ -394,11 +395,12 @@ const MAX_REACTION_LENGTH = 64;
 
 // A reaction is an emoji or a few short words that another client chose, so we
 // keep only text that reads as one chip: spaces between the words, and no line
-// breaks or control characters.
+// breaks, control characters or bidi controls that reorder what it shows.
 export const isReactionValue = (value: string): boolean =>
   value.length > 0 &&
   value.length <= MAX_REACTION_LENGTH &&
-  !/^ | $|[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);
+  !/^ | $|[\p{Cc}\p{Zl}\p{Zp}]/u.test(value) &&
+  !hasHiddenChars(value);
 
 // Nicks compare without case, so a reaction stays ours when only the case of
 // our nick changes.

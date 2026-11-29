@@ -164,6 +164,10 @@ msgstr "{done} van {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 upload mislukt} other {# uploads mislukt}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Nog # reactie tonen} other {Nog # reacties tonen}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# extra regel} other {# extra regels}}"

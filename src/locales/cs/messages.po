@@ -164,6 +164,10 @@ msgstr "{done} z {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 nahrání selhalo} few {# nahrání selhala} other {# nahrání selhalo}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Zobrazit # další reakci} few {Zobrazit # další reakce} many {Zobrazit # dalších reakcí} other {Zobrazit # dalších reakcí}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# dalších řádek} few {# dalších řádky} many {# dalších řádků} other {# dalších řádků}}"
