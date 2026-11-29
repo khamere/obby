@@ -117,10 +117,12 @@ export function markChatRead(
   const marker = new Date(newest).toISOString();
   setReadMarker(store, serverId, chatId, marker);
   closeChatNotification(serverId, targetOf(chat));
-  if (!tracks) return;
+  const registered = isRegistered(state, serverId);
+  // A connection on its way back may still store markers, so we hold the read until its server names one.
+  if (!tracks && registered) return;
   const key = chatKey(serverId, chat);
   unsentMarkers.set(key, marker);
-  if (!isRegistered(state, serverId)) return;
+  if (!registered) return;
   resentMarkers.set(
     serverId,
     (resentMarkers.get(serverId) ?? new Set<string>()).add(key),

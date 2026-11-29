@@ -1029,6 +1029,9 @@ export class IRCClient implements IRCClientContext {
       this.saslMechanisms.delete(server.id);
       server.capabilities = [];
       server.capabilityValues = undefined;
+      // MONITOR waits for this connection's own ISUPPORT, and a refused TAGMSG speaks only for the connection that refused it.
+      this.registered.delete(server.id);
+      this.tagmsgRefused.delete(server.id);
       // Network selection belongs to the session, not just its first socket.
       const bouncerNetid = this.bouncerBindings.get(server.id);
       if (bouncerNetid) this.pendingBouncerBind.set(server.id, bouncerNetid);
@@ -2548,18 +2551,7 @@ export class IRCClient implements IRCClientContext {
     this.pendingMonitor.delete(serverId);
     // A server without MONITOR would only answer "Unknown command".
     if (!pending?.size || !this.supportsMonitor(serverId)) return;
-    let line = "";
-    for (const target of pending) {
-      if (
-        line &&
-        byteLength(line) + byteLength(target) >= MONITOR_LINE_TARGET_BYTES_MAX
-      ) {
-        this.sendRaw(serverId, `MONITOR + ${line}`);
-        line = "";
-      }
-      line = line ? `${line},${target}` : target;
-    }
-    this.sendRaw(serverId, `MONITOR + ${line}`);
+    this.sendMonitorLines(serverId, "+", [...pending]);
   }
 
   monitorRemove(serverId: string, targets: string[]): void {
@@ -2568,8 +2560,36 @@ export class IRCClient implements IRCClientContext {
     for (const target of pending ?? [])
       if (removed.has(target.toLowerCase())) pending?.delete(target);
     if (!this.supportsMonitor(serverId)) return;
-    const targetsStr = targets.join(",");
-    this.sendRaw(serverId, `MONITOR - ${targetsStr}`);
+    this.sendMonitorLines(serverId, "-", targets);
+  }
+
+  // A server drops a MONITOR line longer than 512 bytes whole, and some ignore one naming more targets than NICKLEN, so we spread a long list over several lines.
+  private sendMonitorLines(
+    serverId: string,
+    op: "+" | "-",
+    targets: string[],
+  ): void {
+    const prefix = `MONITOR ${op} `;
+    const perLine =
+      Number(this.isupportValues.get(serverId)?.get("NICKLEN")) ||
+      Number.POSITIVE_INFINITY;
+    let line = "";
+    let count = 0;
+    for (const target of targets) {
+      const next = line ? `${line},${target}` : target;
+      if (
+        line &&
+        (count >= perLine || byteLength(next) > MONITOR_LINE_TARGET_BYTES_MAX)
+      ) {
+        this.sendRaw(serverId, prefix + line);
+        line = target;
+        count = 1;
+      } else {
+        line = next;
+        count += 1;
+      }
+    }
+    if (line) this.sendRaw(serverId, prefix + line);
   }
 
   monitorClear(serverId: string): void {
