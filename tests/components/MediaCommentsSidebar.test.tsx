@@ -308,4 +308,22 @@ describe("MediaCommentsSidebar mentions", () => {
   test("keeps the nick apart from the word before the caret", () => {
     expect(mention("hello")).toBe("hello @bob ");
   });
+
+  test("puts a second nick after the first one in the middle of the text", () => {
+    render(<MediaCommentsSidebar {...defaultProps} />);
+    const textarea = screen.getByPlaceholderText(
+      /Reply in/,
+    ) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "hi there" } });
+    textarea.setSelectionRange(3, 3);
+    const atButton = screen.getByRole("button", { name: "Mention someone" });
+    fireEvent.click(atButton);
+    fireEvent.click(screen.getByRole("option", { name: /bob/ }));
+    expect(textarea.value).toBe("hi @bob there");
+    expect(textarea.selectionStart).toBe("hi @bob ".length);
+
+    fireEvent.click(atButton);
+    fireEvent.click(screen.getByRole("option", { name: /bob/ }));
+    expect(textarea.value).toBe("hi @bob @bob there");
+  });
 });

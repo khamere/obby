@@ -11,7 +11,7 @@ import {
 } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useShallow } from "zustand/react/shallow";
-import { useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
+import { insertText, useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
 import { useMentionAutocorrectGuard } from "../../hooks/useMentionAutocorrectGuard";
 import { useMessageSending } from "../../hooks/useMessageSending";
 import { useReactions } from "../../hooks/useReactions";
@@ -244,17 +244,21 @@ export function MediaCommentsSidebar({
   };
 
   const handleUsernameSelect = (username: string) => {
-    const slot = mentionSlot(
-      commentText,
-      textareaRef.current?.selectionStart ?? commentText.length,
-      textareaRef.current?.selectionEnd ?? commentText.length,
-    );
-    const mention = `${slot.lead}${slot.afterAt ? "" : "@"}${username} `;
-    setCommentText(
-      commentText.slice(0, slot.start) + mention + commentText.slice(slot.end),
-    );
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const slot = mentionSlot(
+        textarea.value,
+        textarea.selectionStart,
+        textarea.selectionEnd,
+      );
+      textarea.setSelectionRange(slot.start, slot.end);
+      insertText(
+        textarea,
+        `${slot.lead}${slot.afterAt ? "" : "@"}${username} `,
+      );
+    }
     setShowMentionDropdown(false);
-    textareaRef.current?.focus();
+    textarea?.focus();
   };
 
   const resizeTextarea = useCallback(() => {
