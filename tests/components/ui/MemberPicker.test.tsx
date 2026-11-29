@@ -72,3 +72,96 @@ describe("MemberPicker with bridged names", () => {
     expect(roomy[2].textContent).toBe("Mmaravia Bot");
   });
 });
+
+describe("MemberPicker filter", () => {
+  const crowd = Array.from({ length: 25 }, (_, i) =>
+    member(`m${String(i).padStart(2, "0")}`),
+  );
+
+  it("filters the floating list, so members past the first twenty are reachable", () => {
+    const onSelect = vi.fn();
+    render(
+      <MemberPicker
+        provider={nickProvider(crowd)}
+        isOpen={true}
+        isNarrowView={false}
+        onSelect={onSelect}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const filter = screen.getByPlaceholderText("Filter members…");
+    expect(document.activeElement).toBe(filter);
+    fireEvent.change(filter, { target: { value: "M24" } });
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Mm24",
+    ]);
+
+    fireEvent.keyDown(filter, { key: "Enter" });
+    expect(onSelect).toHaveBeenCalledWith("m24");
+  });
+
+  it("starts from the text the composer offers and closes on Escape with no match", () => {
+    const onClose = vi.fn();
+    render(
+      <MemberPicker
+        provider={nickProvider([member("alice"), member("bob")])}
+        isOpen={true}
+        isNarrowView={false}
+        initialFilter={() => "bo"}
+        onSelect={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Bbob",
+    ]);
+    const filter = screen.getByPlaceholderText("Filter members…");
+    fireEvent.change(filter, { target: { value: "zz" } });
+    expect(screen.queryAllByRole("option")).toEqual([]);
+    fireEvent.keyDown(filter, { key: "Escape" });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("keeps Escape with no match from closing a dialog behind the list", () => {
+    const onClose = vi.fn();
+    const behind = vi.fn();
+    document.addEventListener("keydown", behind);
+    render(
+      <MemberPicker
+        provider={nickProvider([member("alice")])}
+        isOpen={true}
+        isNarrowView={false}
+        onSelect={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    const filter = screen.getByPlaceholderText("Filter members…");
+    fireEvent.change(filter, { target: { value: "zz" } });
+    fireEvent.keyDown(filter, { key: "Escape" });
+    document.removeEventListener("keydown", behind);
+    expect(onClose).toHaveBeenCalled();
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  it("starts the sheet from the text the composer offers", () => {
+    render(
+      <MemberPicker
+        provider={nickProvider([member("alice"), member("bob")])}
+        isOpen={true}
+        isNarrowView={true}
+        initialFilter={() => "AL"}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText("Filter members…")).toHaveValue("AL");
+    const rows = screen
+      .getAllByRole("button")
+      .filter((b) => b.className.includes("row-interactive"));
+    expect(rows.map((r) => r.textContent)).toEqual(["Aalice"]);
+  });
+});

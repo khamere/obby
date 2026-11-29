@@ -1,4 +1,5 @@
-import { v5 as uuidv5 } from "uuid";
+import { v4 as uuidv4, v5 as uuidv5 } from "uuid";
+import { hasHiddenChars } from "../lib/hiddenChars";
 import type { Channel, Message, Server, ServerConfig, User } from "../types";
 import type { AppState } from "./index";
 import type { HistoryWindow } from "./types";
@@ -125,6 +126,16 @@ export function generateDeterministicId(
   return uuidv5(`${serverId}:${name}`, CHANNEL_NAMESPACE);
 }
 
+// A private chat keeps its id when its peer changes nick, so the next holder of that nick gets an id no open chat holds.
+export function newPrivateChatId(
+  serverId: string,
+  nick: string,
+  chats: readonly { id: string }[] | undefined,
+): string {
+  const id = generateDeterministicId(serverId, nick);
+  return chats?.some((chat) => chat.id === id) ? uuidv4() : id;
+}
+
 /**
  * Normalize host for comparison (extract hostname from URL or return as-is)
  */
@@ -189,6 +200,17 @@ export const MAX_MESSAGES_PER_CHANNEL = 1500;
 
 export const messageTime = (message: Message) =>
   new Date(message.timestamp).getTime();
+
+// Two lines the server gave different ids are two lines, however alike they are, so we match by sender, text and time only when one of them has no id.
+export function isSameLine(a: Message, b: Message): boolean {
+  if (a.id === b.id) return true;
+  if (a.msgid && b.msgid) return a.msgid === b.msgid;
+  return (
+    a.content === b.content &&
+    a.userId === b.userId &&
+    messageTime(a) === messageTime(b)
+  );
+}
 
 // A line waiting for its echo has no server time yet, so we keep it below
 // every line the server stamped, in the order we sent it.
@@ -300,8 +322,12 @@ export function mergeHistoryPage(
 export const isChatMessage = (message: Message) =>
   message.type === "message" || message.type === undefined;
 
-// The newest message we hold for a chat, counting live messages a history
-// window is keeping aside.
+// A channel notice speaks to everyone there, while private notices are mostly services answering, so only the first waits to be read.
+const isReadable = (message: Message, isPrivate: boolean) =>
+  isChatMessage(message) || (!isPrivate && message.type === "notice");
+
+// The newest message or notice we hold for a chat, counting live lines a
+// history window is keeping aside.
 export function newestMessageTime(
   state: AppState,
   key: string,
@@ -314,7 +340,10 @@ export function newestMessageTime(
     const time = message.tags?.time
       ? Date.parse(message.tags.time)
       : messageTime(message);
-    if (isChatMessage(message) && !Number.isNaN(time))
+    if (
+      (isChatMessage(message) || message.type === "notice") &&
+      !Number.isNaN(time)
+    )
       newest = newest === undefined ? time : Math.max(newest, time);
   }
   return newest;
@@ -326,15 +355,23 @@ export function firstUnreadMessageId(
   messages: Message[],
   readUpTo: number,
   ownNick: string | undefined,
+  isPrivate: boolean,
 ): string | undefined {
-  return messages.find((message) => isUnread(message, readUpTo, ownNick))?.id;
+  return messages.find((message) =>
+    isUnread(message, readUpTo, ownNick, isPrivate),
+  )?.id;
 }
 
 export const isOwnMessage = (message: Message, ownNick: string | undefined) =>
   !!ownNick && message.userId.toLowerCase() === ownNick.toLowerCase();
 
-const isUnread = (message: Message, readUpTo: number, ownNick?: string) =>
-  isChatMessage(message) &&
+const isUnread = (
+  message: Message,
+  readUpTo: number,
+  ownNick: string | undefined,
+  isPrivate: boolean,
+) =>
+  isReadable(message, isPrivate) &&
   messageTime(message) > readUpTo &&
   !isOwnMessage(message, ownNick);
 
@@ -358,7 +395,8 @@ export function countUnread(
   let mentionCount = 0;
   for (const message of messages) {
     const id = message.msgid ?? message.id;
-    if (counted.has(id) || !isUnread(message, readUpTo, ownNick)) continue;
+    if (counted.has(id) || !isUnread(message, readUpTo, ownNick, isPrivate))
+      continue;
     counted.add(id);
     unreadCount += 1;
     if (
@@ -416,11 +454,12 @@ const MAX_REACTION_LENGTH = 64;
 
 // A reaction is an emoji or a few short words that another client chose, so we
 // keep only text that reads as one chip: spaces between the words, and no line
-// breaks or control characters.
+// breaks, control characters or bidi controls that reorder what it shows.
 export const isReactionValue = (value: string): boolean =>
   value.length > 0 &&
   value.length <= MAX_REACTION_LENGTH &&
-  !/^ | $|[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);
+  !/^ | $|[\p{Cc}\p{Zl}\p{Zp}]/u.test(value) &&
+  !hasHiddenChars(value);
 
 // Nicks compare without case, so a reaction stays ours when only the case of
 // our nick changes.

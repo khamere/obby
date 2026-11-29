@@ -1,14 +1,9 @@
 // Minimal service worker for the hosted-PWA build mode. Its only jobs:
 //   1. Satisfy the browser's PWA install criteria (must have a registered
 //      SW with a fetch handler).
-//   2. Cache the navigation response so the chrome reloads without the
-//      network when the user opens the installed PWA offline.
-//
-// Hashed asset bundles get their own cache identity automatically since
-// the URL changes on every deploy; we never serve a stale asset, just
-// fall back to whatever's cached when fetch fails. The HTML cache is
-// trimmed to the single latest navigation entry to avoid unbounded
-// growth.
+//   2. Keep the last app shell (`/`) so a navigation made offline still
+//      gets the page; the scripts and styles it loads come from the
+//      browser's HTTP cache, since we cache nothing else.
 
 const NAV_CACHE = "obby-hosted-nav-v1";
 const CONTEXT_CACHE = "obby-push-context";
@@ -32,6 +27,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// We store only the app shell, since another page or an error page makes a broken offline start.
+function isAppShell(req, res) {
+  const url = new URL(req.url);
+  return (
+    res.ok &&
+    url.origin === self.location.origin &&
+    (url.pathname === "/" || url.pathname === "/index.html")
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -42,8 +47,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(NAV_CACHE).then((c) => c.put("/", copy));
+          if (isAppShell(req, res)) {
+            const copy = res.clone();
+            event.waitUntil(
+              caches.open(NAV_CACHE).then((c) => c.put("/", copy)),
+            );
+          }
           return res;
         })
         .catch(() =>
@@ -64,7 +73,8 @@ self.addEventListener("fetch", (event) => {
 
 const BODY_LIMIT = 200;
 const E2EE_BODY_MARKER = "?obe2ee:";
-const CONTEXT_URL = new URL("__obby-push-context", self.registration.scope).href;
+const CONTEXT_URL = new URL("__obby-push-context", self.registration.scope)
+  .href;
 const shownByPage = new Set();
 
 function serverIdOfScope() {
@@ -79,7 +89,8 @@ function isPushContext(context) {
     typeof context.chantypes === "string" &&
     typeof context.nick === "string" &&
     [context.ignoreList, context.customMentions].every(
-      (list) => Array.isArray(list) && list.every((item) => typeof item === "string"),
+      (list) =>
+        Array.isArray(list) && list.every((item) => typeof item === "string"),
     ) &&
     (context.silenced === undefined ||
       (Array.isArray(context.silenced) &&
@@ -107,10 +118,12 @@ self.addEventListener("message", (event) => {
   const data = event.data;
   if (data?.type === "obby-shown" && typeof data.msgid === "string") {
     shownByPage.add(data.msgid);
-    if (shownByPage.size > 200) shownByPage.delete(shownByPage.values().next().value);
+    if (shownByPage.size > 200)
+      shownByPage.delete(shownByPage.values().next().value);
     return;
   }
-  if (data?.type !== "obby-push-context" || !isPushContext(data.context)) return;
+  if (data?.type !== "obby-push-context" || !isPushContext(data.context))
+    return;
   event.waitUntil(
     caches
       .open(CONTEXT_CACHE)
@@ -127,8 +140,9 @@ async function pushContext() {
 }
 
 function unescapeTagValue(value) {
-  return value.replace(/\\(.?)/g, (_, c) =>
-    ({ ":": ";", s: " ", r: "\r", n: "\n", "\\": "\\" })[c] ?? c,
+  return value.replace(
+    /\\(.?)/g,
+    (_, c) => ({ ":": ";", s: " ", r: "\r", n: "\n", "\\": "\\" })[c] ?? c,
   );
 }
 
@@ -183,6 +197,7 @@ function readableText(text, nick, encryptedBody) {
   if (text === E2EE_BODY_MARKER || text.startsWith("?OTR"))
     return encryptedBody;
   if (text.startsWith("\x01")) {
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: CTCP wraps its text in \x01
     const ctcp = text.replace(/^\x01|\x01$/g, "");
     if (ctcp === "ACTION") return `* ${nick}`;
     return ctcp.startsWith("ACTION ") ? `* ${nick} ${ctcp.slice(7)}` : null;
@@ -192,7 +207,9 @@ function readableText(text, nick, encryptedBody) {
 
 function plainBody(text) {
   const plain = text
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: we strip the IRC colour codes
     .replace(/\x03\d{0,2}(,\d{0,2})?/g, "")
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: we strip the IRC formatting codes
     .replace(/[\x02\x0f\x11\x16\x1d\x1e\x1f]/g, "")
     .trim();
   return plain.length > BODY_LIMIT
@@ -213,7 +230,11 @@ function addressesName(content, name) {
   const needle = name.trim().toLowerCase();
   if (!needle) return false;
   const haystack = content.toLowerCase();
-  for (let at = haystack.indexOf(needle); at !== -1; at = haystack.indexOf(needle, at + 1)) {
+  for (
+    let at = haystack.indexOf(needle);
+    at !== -1;
+    at = haystack.indexOf(needle, at + 1)
+  ) {
     const before = haystack[at - 1];
     const after = haystack[at + needle.length];
     if (
@@ -226,8 +247,8 @@ function addressesName(content, name) {
 }
 
 function mentionsUs(text, context) {
-  return [context?.nick ?? "", ...(context?.customMentions ?? [])].some((name) =>
-    addressesName(text, name),
+  return [context?.nick ?? "", ...(context?.customMentions ?? [])].some(
+    (name) => addressesName(text, name),
   );
 }
 
@@ -236,7 +257,10 @@ function mentionsUs(text, context) {
 const QUIET_TAG = "obby-quiet";
 
 async function showQuietly() {
-  await self.registration.showNotification("Obby", { tag: QUIET_TAG, silent: true });
+  await self.registration.showNotification("Obby", {
+    tag: QUIET_TAG,
+    silent: true,
+  });
   await closeChatNotifications(QUIET_TAG);
 }
 
@@ -255,11 +279,20 @@ async function showPush(event) {
   const chat = isChannel ? parsed.target : parsed.nick;
   const tag = `${serverId}:${chat.toLowerCase()}`;
   // Our own message from another client means we already read that chat.
-  if (context?.nick && parsed.nick.toLowerCase() === context.nick.toLowerCase()) {
-    await closeChatNotifications(isChannel ? tag : `${serverId}:${parsed.target.toLowerCase()}`);
+  if (
+    context?.nick &&
+    parsed.nick.toLowerCase() === context.nick.toLowerCase()
+  ) {
+    await closeChatNotifications(
+      isChannel ? tag : `${serverId}:${parsed.target.toLowerCase()}`,
+    );
     return false;
   }
-  if (context?.ignoreList.some((pattern) => matchesIgnorePattern(parsed.source, pattern)))
+  if (
+    context?.ignoreList.some((pattern) =>
+      matchesIgnorePattern(parsed.source, pattern),
+    )
+  )
     return false;
   if (isChannel && !mentionsUs(parsed.text, context)) return false;
   if (isSilenced(context, chat, Date.now())) return false;
@@ -293,7 +326,9 @@ async function showPush(event) {
     data: {
       serverId,
       target: chat,
-      time: Number.isNaN(parsed.time) ? Date.now() : (parsed.time ?? Date.now()),
+      time: Number.isNaN(parsed.time)
+        ? Date.now()
+        : (parsed.time ?? Date.now()),
       msgid: parsed.msgid ?? undefined,
     },
   });

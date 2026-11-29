@@ -72,6 +72,32 @@ describe("useSuggestionKeys", () => {
     expect(onMove).toHaveBeenLastCalledWith(2);
   });
 
+  it("leaves keys that belong to an input method composition alone", () => {
+    const { onMove, onAccept, onClose } = setup(1);
+    const composing = new KeyboardEvent("keydown", {
+      key: "Enter",
+      isComposing: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(composing);
+    // WebKit sends the confirming key after the composition has ended.
+    const confirming = new KeyboardEvent("keydown", {
+      key: "Enter",
+      keyCode: 229,
+      cancelable: true,
+    });
+    document.dispatchEvent(confirming);
+    for (const key of ["ArrowDown", "Escape"])
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key, isComposing: true }),
+      );
+    expect(composing.defaultPrevented).toBe(false);
+    expect(confirming.defaultPrevented).toBe(false);
+    expect(onAccept).not.toHaveBeenCalled();
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("closes on Escape", () => {
     const { onClose } = setup(0);
     press("Escape");

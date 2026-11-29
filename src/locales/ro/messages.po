@@ -115,24 +115,36 @@ msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Se încarcă 1 fișier} other {Se încarcă # fișiere}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 dată} few {{c} ori} other {{c} ori}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, =1 {{names} și-a schimbat porecla} other {{names} și-au schimbat poreclele}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# s-a alăturat} few {# s-au alăturat} other {# s-au alăturat}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, =1 {{names} s-a alăturat} other {{names} s-au alăturat}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# a plecat} few {# au plecat} other {# au plecat}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, =1 {{names} a plecat} other {{names} au plecat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, =1 {{names} s-a deconectat} other {{names} s-au deconectat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, =1 {{names} a fost dat afară} other {{names} au fost dați afară}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} a setat # mod} few {{setter} a setat # moduri} other {{setter} a setat # de moduri}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# mențiune} few {# mențiuni} other {# de mențiuni}}"
 
 #: src/components/ui/MentionJumpBar.tsx
 msgid "{count, plural, one {# new mention} other {# new mentions}}"
 msgstr "{count, plural, one {# mențiune nouă} few {# mențiuni noi} other {# de mențiuni noi}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# s-a deconectat} few {# s-au deconectat} other {# s-au deconectat}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -158,6 +170,10 @@ msgstr "{done} din {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 încărcare a eșuat} other {# încărcări au eșuat}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Arată încă # reacție} few {Arată încă # reacții} other {Arată încă # de reacții}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# rând suplimentar} few {# rânduri suplimentare} other {# de rânduri suplimentare}}"
@@ -173,10 +189,6 @@ msgstr "{inviter} l-a invitat pe {target} să se alăture la {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} te-a invitat să te alături la {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {s-a alăturat} few {s-a alăturat de {joinCount} ori} other {s-a alăturat de {joinCount} ori}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -239,8 +251,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Noua amprentă a lui {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {s-a reconectat} few {s-a reconectat de {reconnectCount} ori} other {s-a reconectat de {reconnectCount} ori}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# altul} few {# alții} other {# de alții}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -279,6 +291,18 @@ msgstr "{serverName}, dezactivat"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} sesiuni conectate. Autentificați-vă cu acest cont sau cereți unui operator IRC să vadă detaliile."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} a dat {mode} lui {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} a setat {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} a luat {mode} de la {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} pentru a schimba modul"
@@ -312,6 +336,14 @@ msgstr "{userCount} utilizatori"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} spectatori"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} te-a dat afară din {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} te-a dat afară din {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -859,11 +891,6 @@ msgstr "aprobă pentru a continua"
 msgid "Approximate"
 msgstr "Aproximativă"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "acum este cunoscut ca **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Sigur doriți să ștergeți acest mesaj? Această acțiune nu poate fi anulată."
@@ -1006,6 +1033,11 @@ msgstr "Spate"
 #: src/components/ui/page/PageShell.tsx
 msgid "Back to {0}"
 msgstr "Înapoi la {0}"
+
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Înapoi la chat"
 
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
@@ -1468,6 +1500,9 @@ msgstr "nume-canal"
 msgid "Channel-scoped"
 msgstr "Specific canalului"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1513,6 +1548,14 @@ msgstr "Verifică acum"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Verifică codul și încearcă din nou"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Verifică numele site-ului de mai sus: conține litere din alte alfabete care pot imita un site cunoscut."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Verifică numele site-ului de mai sus: textul dinaintea „@” din adresă nu face parte din el."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1752,6 +1795,10 @@ msgstr "Restrânge lista de membri"
 #: src/components/layout/ServerList.tsx
 msgid "Collapse server names"
 msgstr "Restrânge numele serverelor"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Restrânge rândurile de stare"
 
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -2495,6 +2542,10 @@ msgstr "Nume afișat"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display Name"
 msgstr "Nume afișat"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Afișează când cineva schimbă un mod al canalului sau starea unui utilizator, cum ar fi +o sau +v"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
@@ -3648,10 +3699,6 @@ msgstr "Membru din"
 msgid "joined {channelName}"
 msgstr "s-a alăturat la {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "s-a alăturat și a ieșit"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "S-a alăturat canalului"
@@ -3764,16 +3811,10 @@ msgstr "Lasă canalul gol pentru o invitație generică în rețea. Descrierea e
 msgid "Leave on disconnect"
 msgstr "Ieși la deconectare"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "a ieșit"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "a părăsit {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "a părăsit {channelName} ({reason})"
@@ -4772,6 +4813,10 @@ msgstr "Notă: serverul returnează același răspuns indiferent dacă contul ar
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Nimic din lista de ignorați nu se potrivește cu {0}. Scrie /ignore pentru a vedea lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Notificare"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Sunet de notificare"
@@ -4890,6 +4935,11 @@ msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
 msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"
@@ -4927,16 +4977,6 @@ msgstr "Deschide un mesaj privat către un utilizator"
 msgid "Open Android settings"
 msgstr "Deschide setările Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Deschide opțiunile canalului"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Deschide opțiunile chatului"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4967,6 +5007,13 @@ msgstr "Deschide harta"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Deschide opțiunile de rețea"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Deschide opțiunile pentru {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5375,8 +5422,6 @@ msgstr "Furnizorul nu a returnat niciun token bearer."
 msgid "Questions about privacy? Contact us:"
 msgstr "Întrebări despre confidențialitate? Contactați-ne:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6306,6 +6351,8 @@ msgstr "La nivel de server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot la nivel de server, accesibil din orice canal"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Servere"
@@ -6467,18 +6514,22 @@ msgstr "Afișați expulzările"
 msgid "show less"
 msgstr "arată mai puțin"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Arată mai puțin"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Afișează schimbările de mod"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "arată mai mult"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Arată mai mult"
 
@@ -6534,6 +6585,10 @@ msgstr "Arată din nou solicitarea de instalare"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Afișează mesajul zilei"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Afișează trei sau mai multe intrări, ieșiri, deconectări, schimbări de poreclă, dări afară și schimbări de mod la rând ca un singur rând extensibil"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7122,6 +7177,10 @@ msgstr "Acest mesaj nu a fost criptat. Poate proveni de la un alt client al aces
 msgid "This network"
 msgstr "Această rețea"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Această rețea nu are o gazdă de fișiere. Adaugă-ți propria gazdă în Setări > Media > Încărcare fișiere."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Acest pachet nu are încă emoji. Adaugă unul mai sus."
@@ -7185,6 +7244,11 @@ msgstr "Amprenta certificatului TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "către"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "către {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7354,6 +7418,11 @@ msgstr "Anulează fixarea conversației private"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Anulează fixarea acestei conversații private"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Mesaje necitite"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7870,11 +7939,6 @@ msgstr "Galben"
 msgid "Yesterday"
 msgstr "Ieri"
 
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Tu"
-
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
 msgstr "Ești pe cale să deschizi un link extern:"
@@ -7898,9 +7962,18 @@ msgstr "Nu ești pe acest canal"
 msgid "You are not logged in"
 msgstr "Nu ești autentificat"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Acum ești cunoscut ca **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Poți închide asta și să continui să discuți."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Ai schimbat subiectul în: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7922,13 +7995,46 @@ msgstr "Nu ai creat încă niciun link de invitație. Folosește formularul de m
 msgid "You invited {target} to join {channel}"
 msgstr "L-ai invitat pe {target} să se alăture la {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Te-ai alăturat canalului {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Ai părăsit {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Ai părăsit {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Ai părăsit acest canal."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Te-ai deconectat"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Te-ai deconectat ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Ai setat modul: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Ați verificat acest contact."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Ai fost dat afară din {channelName} de {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Ai fost dat afară din {channelName} de {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

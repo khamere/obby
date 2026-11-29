@@ -115,24 +115,36 @@ msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Caricamento di 1 file} other {Caricamento di # file}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 volta} other {{c} volte}}"
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, one {{names} ha cambiato nick} other {{names} hanno cambiato nick}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# è entrato} other {# sono entrati}}"
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, one {{names} è entrato} other {{names} sono entrati}}"
 
 #: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# è uscito} other {# sono usciti}}"
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, one {{names} è uscito} other {{names} sono usciti}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, one {{names} si è disconnesso} other {{names} si sono disconnessi}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, one {{names} è stato espulso} other {{names} sono stati espulsi}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} ha impostato # modalità} other {{setter} ha impostato # modalità}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# menzione} other {# menzioni}}"
 
 #: src/components/ui/MentionJumpBar.tsx
 msgid "{count, plural, one {# new mention} other {# new mentions}}"
 msgstr "{count, plural, one {# nuova menzione} other {# nuove menzioni}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# si è disconnesso} other {# si sono disconnessi}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -158,6 +170,10 @@ msgstr "{done} di {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 caricamento non riuscito} other {# caricamenti non riusciti}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Mostra # altra reazione} other {Mostra altre # reazioni}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# riga in più} other {# righe in più}}"
@@ -173,10 +189,6 @@ msgstr "{inviter} ha invitato {target} a unirsi a {channel}"
 #: src/store/handlers/users.ts
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} ti ha invitato a unirti a {channel}"
-
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {si è unito} other {si è unito {joinCount} volte}}"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -239,8 +251,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Nuova impronta di {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {si è riconnesso} other {si è riconnesso {reconnectCount} volte}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# altro} other {# altri}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -279,6 +291,18 @@ msgstr "{serverName}, disattivato"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} sessioni connesse. Accedi con questo account o chiedi a un operatore IRC di vederne i dettagli."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} ha dato {mode} a {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} ha impostato {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} ha tolto {mode} a {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} per cambiare modalità"
@@ -312,6 +336,14 @@ msgstr "{userCount} utenti"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} in visione"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} ti ha espulso da {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} ti ha espulso da {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -859,11 +891,6 @@ msgstr "approva per continuare"
 msgid "Approximate"
 msgstr "Approssimativa"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "ora è conosciuto come **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Sei sicuro di voler eliminare questo messaggio? Questa azione non può essere annullata."
@@ -1006,6 +1033,11 @@ msgstr "Posteriore"
 #: src/components/ui/page/PageShell.tsx
 msgid "Back to {0}"
 msgstr "Torna a {0}"
+
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Torna alla chat"
 
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
@@ -1468,6 +1500,9 @@ msgstr "nome-canale"
 msgid "Channel-scoped"
 msgstr "Limitato al canale"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1513,6 +1548,14 @@ msgstr "Controlla ora"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Controlla il codice e riprova"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Controlla il nome del sito qui sopra: contiene lettere di altri alfabeti che possono sembrare un sito noto."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Controlla il nome del sito qui sopra: il testo prima di «@» nell’indirizzo non ne fa parte."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1752,6 +1795,10 @@ msgstr "Comprimi lista membri"
 #: src/components/layout/ServerList.tsx
 msgid "Collapse server names"
 msgstr "Comprimi i nomi dei server"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Raggruppa le righe di stato"
 
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
@@ -2495,6 +2542,10 @@ msgstr "Nome visualizzato"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display Name"
 msgstr "Nome visualizzato"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Mostra quando qualcuno cambia una modalità del canale o lo stato di un utente, come +o o +v"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
@@ -3648,10 +3699,6 @@ msgstr "Entrato"
 msgid "joined {channelName}"
 msgstr "si è unito a {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "è entrato e uscito"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "È entrato nel canale"
@@ -3764,16 +3811,10 @@ msgstr "Lascia il canale vuoto per un invito generico alla rete. La descrizione 
 msgid "Leave on disconnect"
 msgstr "Esci alla disconnessione"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "è uscito"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "ha lasciato {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "ha lasciato {channelName} ({reason})"
@@ -4772,6 +4813,10 @@ msgstr "Nota: il server restituisce la stessa risposta sia che l'account abbia u
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niente nella lista di ignorati corrisponde a {0}. Scrivi /ignore per vedere la lista"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Avviso"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Suono di notifica"
@@ -4890,6 +4935,11 @@ msgstr "Possono entrare solo gli operatori IRC (impostabile solo dagli operatori
 msgid "Only logged-in (registered) users may join."
 msgstr "Possono entrare solo gli utenti autenticati (registrati)."
 
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Solo i membri con questo grado o superiore vedono questo messaggio"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sono supportati solo websocket sicuri"
@@ -4927,16 +4977,6 @@ msgstr "Apri un messaggio privato a un utente"
 msgid "Open Android settings"
 msgstr "Apri impostazioni di Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Apri opzioni canale"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Apri opzioni chat"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4967,6 +5007,13 @@ msgstr "Apri mappa"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Apri opzioni di rete"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Apri opzioni di {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5375,8 +5422,6 @@ msgstr "Il provider non ha restituito alcun token bearer."
 msgid "Questions about privacy? Contact us:"
 msgstr "Domande sulla privacy? Contattaci:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -6306,6 +6351,8 @@ msgstr "A livello di server"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Bot a livello di server, raggiungibile da qualsiasi canale"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Server"
@@ -6467,18 +6514,22 @@ msgstr "Mostra espulsioni"
 msgid "show less"
 msgstr "mostra meno"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Mostra meno"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Mostra cambi di modalità"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "mostra di più"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Mostra di più"
 
@@ -6534,6 +6585,10 @@ msgstr "Mostra di nuovo la richiesta di installazione"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Mostra il messaggio del giorno"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Mostra tre o più ingressi, uscite, disconnessioni, cambi di nick, espulsioni e cambi di modalità di fila come una sola riga espandibile"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -7122,6 +7177,10 @@ msgstr "Questo messaggio non era cifrato. Potrebbe provenire da un altro client 
 msgid "This network"
 msgstr "Questa rete"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Questa rete non ha un host dei file. Aggiungi il tuo in Impostazioni > Media > Caricamento file."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Questo pacchetto non ha ancora emoji. Aggiungine una qui sopra."
@@ -7185,6 +7244,11 @@ msgstr "Impronta del certificato TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "a"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "a {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7354,6 +7418,11 @@ msgstr "Rimuovi fissaggio chat privata"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Rimuovi il fissaggio di questa conversazione privata"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Messaggi non letti"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7870,11 +7939,6 @@ msgstr "Giallo"
 msgid "Yesterday"
 msgstr "Ieri"
 
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Tu"
-
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
 msgstr "Stai per aprire un link esterno:"
@@ -7898,9 +7962,18 @@ msgstr "Non sei in questo canale"
 msgid "You are not logged in"
 msgstr "Non hai effettuato l’accesso"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Ora sei conosciuto come **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Puoi chiudere questa finestra e continuare a chattare."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Hai cambiato l'argomento in: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7922,13 +7995,46 @@ msgstr "Non hai ancora creato alcun link di invito. Usa il modulo qui sopra per 
 msgid "You invited {target} to join {channel}"
 msgstr "Hai invitato {target} a unirsi a {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Sei entrato in {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Hai lasciato {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Hai lasciato {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Hai lasciato questo canale."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Sei uscito"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Sei uscito ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Hai impostato la modalità: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Hai verificato questo contatto."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Sei stato espulso da {channelName} da {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Sei stato espulso da {channelName} da {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

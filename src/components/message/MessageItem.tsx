@@ -28,6 +28,7 @@ import {
   isUserVerified,
   type LinkLabels,
   makeLinkLabels,
+  mircToHtml,
   processMarkdownInText,
   serverFilehosts,
 } from "../../lib/ircUtils";
@@ -42,6 +43,7 @@ import {
 } from "../../lib/mediaUtils";
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isWhisper } from "../../lib/messageGrouping";
+import { actionText } from "../../lib/messageProtocol";
 import { nickColor, useNickColor } from "../../lib/nickColor";
 import {
   buildNickMatcher,
@@ -410,6 +412,17 @@ export const MessageItem = memo((props: MessageItemProps) => {
         };
       }),
     );
+  const statusChannelName = useStore(
+    useCallback(
+      (state) =>
+        message.statusPrefix
+          ? state.servers
+              .find((s) => s.id === message.serverId)
+              ?.channels.find((c) => c.id === message.channelId)?.name
+          : undefined,
+      [message.statusPrefix, message.serverId, message.channelId],
+    ),
+  );
   const fileHosts = useMemo(
     () => fileHostsKey.split(" ").filter(Boolean),
     [fileHostsKey],
@@ -796,11 +809,11 @@ export const MessageItem = memo((props: MessageItemProps) => {
         message.replyMessage?.userId.toLowerCase() ===
           ircCurrentUser.username.toLowerCase()));
 
-  // Handle ACTION messages
-  if (message.content.substring(0, 7) === "\u0001ACTION") {
-    const actionText = highlightNicks(
+  const actionBody = actionText(message.content);
+  if (actionBody !== undefined) {
+    const actionNode = highlightNicks(
       highlightNames(
-        message.content.substring(7, message.content.length - 1),
+        mircToHtml(actionBody, `${message.id}-action`),
         message.mentioned,
       ),
       nickMatcher,
@@ -822,7 +835,8 @@ export const MessageItem = memo((props: MessageItemProps) => {
             showDate={false}
             messageUser={messageUser}
             isAimedAtUs={isAimedAtUs}
-            actionText={actionText}
+            actionText={actionNode}
+            onIrcLinkClick={onIrcLinkClick}
             onUsernameContextMenu={onUsernameContextMenu}
             setReplyTo={setReplyTo}
             onReactClick={onReactClick}
@@ -978,6 +992,14 @@ export const MessageItem = memo((props: MessageItemProps) => {
               isIrcOp={isIrcOp}
               unprotected={isUnprotected}
               isSavedLocally={message.tags?.[LOCAL_HISTORY_TAG] !== undefined}
+              isNotice={
+                message.type === "notice" &&
+                message.channelId !== "server-notices"
+              }
+              statusTarget={
+                statusChannelName &&
+                `${message.statusPrefix}${statusChannelName}`
+              }
               bridgedVia={message.bridgedVia}
               displayNick={message.displayNick}
               originalLine={
@@ -1068,6 +1090,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
                     <WorkflowLine
                       serverId={message.serverId}
                       workflowId={workflowId}
+                      senderNick={message.userId}
                       isPending={!!message.botToolsPending}
                     />
                   )}
