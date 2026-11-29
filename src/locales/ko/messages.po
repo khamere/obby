@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "이 등급 이상의 멤버만 이 메시지를 볼 수 있습니다"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "받는 사람"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "{statusTarget}에게"
 

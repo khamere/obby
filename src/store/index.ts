@@ -2625,7 +2625,9 @@ const useStore = create<AppState>((set, get) => ({
     const privateChat = server.privateChats?.find(
       (pc) => pc.id === msg.channelId,
     );
-    const wireTarget = channel?.name ?? privateChat?.username;
+    const wireTarget = channel
+      ? `${msg.statusPrefix ?? ""}${channel.name}`
+      : privateChat?.username;
     if (!wireTarget) return;
     if (
       privateChat &&

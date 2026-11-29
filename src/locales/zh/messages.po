@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "只有已登录（已注册）的用户才能加入。"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "只有此等级或更高等级的成员能看到这条消息"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "至"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "发给 {statusTarget}"
 

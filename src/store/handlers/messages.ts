@@ -20,6 +20,7 @@ import {
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
+import { splitStatusTarget } from "../../lib/ircUtils";
 import { isSilenced } from "../../lib/mutes";
 import { upstreamHostForServer } from "../../lib/networkHost";
 import {
@@ -208,7 +209,11 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
   ircClient.on("SEND_REFUSED", ({ serverId, target, reason, label }) => {
     const server = store.getState().servers.find((s) => s.id === serverId);
     if (!server) return;
-    const lower = target.toLowerCase();
+    const lower = splitStatusTarget(
+      target,
+      ircClient.statusmsg(serverId),
+      ircClient.chantypes(serverId),
+    ).target.toLowerCase();
     const bufferId =
       server.channels.find((c) => c.name.toLowerCase() === lower)?.id ??
       server.privateChats?.find((p) => p.username.toLowerCase() === lower)?.id;

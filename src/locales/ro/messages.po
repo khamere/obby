@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "către"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "către {statusTarget}"
 

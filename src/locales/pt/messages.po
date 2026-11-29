@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "Só usuários autenticados (registrados) podem entrar."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Apenas membros com este nível ou superior veem esta mensagem"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "para"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "para {statusTarget}"
 

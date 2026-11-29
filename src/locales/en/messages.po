@@ -4904,6 +4904,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "Only logged-in (registered) users may join."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Only members with this rank or higher see this message"
 
@@ -7204,6 +7205,7 @@ msgid "to"
 msgstr "to"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "to {statusTarget}"
 

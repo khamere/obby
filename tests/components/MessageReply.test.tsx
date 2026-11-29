@@ -20,6 +20,22 @@ const reply = (overrides: Partial<Message>): Message => ({
 });
 
 describe("MessageReply", () => {
+  it("names the ranks a reply goes to in the reply bar", () => {
+    render(
+      <MessageReply
+        replyMessage={reply({ statusPrefix: "@" })}
+        theme="discord"
+        statusTarget="@#lobby"
+        onClose={vi.fn()}
+      />,
+    );
+    const label = screen.getByText("to @#lobby");
+    expect(label).toHaveAttribute(
+      "title",
+      "Only members with this rank or higher see this message",
+    );
+  });
+
   it("keeps the bridge marker next to a bridged author", () => {
     render(
       <MessageReply

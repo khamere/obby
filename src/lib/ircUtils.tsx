@@ -70,6 +70,18 @@ export function splitStatusTarget(
   return { target };
 }
 
+/** The rank signs a reply in `channel` goes out with: a reply to a line only
+ * some ranks of the channel received goes to those ranks again, so it never
+ * reaches the whole channel. */
+export function replyStatusPrefix(
+  channel: { id: string } | null | undefined,
+  replyTo: { channelId: string; statusPrefix?: string } | null | undefined,
+): string {
+  return channel && replyTo?.channelId === channel.id
+    ? (replyTo.statusPrefix ?? "")
+    : "";
+}
+
 // A space or comma starts another argument or list entry in a JOIN line, and
 // NUL, CR or LF ends the line.
 const JOIN_LINE_BREAKS = [" ", ",", "\0", "\r", "\n"];

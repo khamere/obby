@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Vain tämän tai korkeamman arvon jäsenet näkevät tämän viestin"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "vastaanottaja"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "vastaanottaja {statusTarget}"
 

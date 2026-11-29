@@ -4905,6 +4905,7 @@ msgid "Only logged-in (registered) users may join."
 msgstr "Yalnızca oturum açmış (kayıtlı) kullanıcılar katılabilir."
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "Only members with this rank or higher see this message"
 msgstr "Bu mesajı yalnızca bu rütbede veya daha yüksek rütbedeki üyeler görür"
 
@@ -7205,6 +7206,7 @@ msgid "to"
 msgstr "kime"
 
 #: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
 msgid "to {statusTarget}"
 msgstr "{statusTarget} kişilerine"
 

@@ -67,7 +67,7 @@ import { findMessageRow } from "../../lib/highlightRow";
 import { stripImageFile } from "../../lib/imageMetadata";
 import ircClient from "../../lib/ircClient";
 import { parseIrcUrl } from "../../lib/ircUrlParser";
-import { serverFilehosts } from "../../lib/ircUtils";
+import { replyStatusPrefix, serverFilehosts } from "../../lib/ircUtils";
 import { listDevices, screenCaptureSupported } from "../../lib/mediaDevices";
 import {
   describeUploadFailure,
@@ -1035,6 +1035,7 @@ export const ChatArea: React.FC<{
     selectedChannel && !selectedPrivateChat && globalSettings.nameInReplies
       ? replyNameFor(localReplyTo, currentUser?.username)
       : null;
+  const replyRanks = replyStatusPrefix(selectedChannel, localReplyTo);
 
   // Reactions hook
   const {
@@ -2605,6 +2606,11 @@ export const ChatArea: React.FC<{
                   replyMessage={localReplyTo}
                   theme="discord"
                   sentAs={replyName}
+                  statusTarget={
+                    replyRanks && selectedChannel
+                      ? `${replyRanks}${selectedChannel.name}`
+                      : undefined
+                  }
                   onClose={() => {
                     setLocalReplyTo(null);
                     setNavHighlightedMsgId(null);
