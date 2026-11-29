@@ -6342,6 +6342,10 @@ msgstr "Oturumlar"
 msgid "Set a topic…"
 msgstr "Konu belirle…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Kayıtlı geçmişin yaklaşık ne kadar disk alanı kullanabileceğini ayarlayın. Sınıra ulaşıldığında önce en eski mesajlar silinir."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Uzakta olarak ayarla"
@@ -6358,10 +6362,6 @@ msgstr "Ayarlayan:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Sayaçlar sıfırlanmadan önce flood etkinliğinin kaç saniye sayılacağını ayarlayın"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Kayıtlı geçmişin ne kadar disk alanı kullanabileceğini ayarlayın. Sınıra ulaşıldığında önce en eski mesajlar silinir."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."

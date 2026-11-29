@@ -6342,6 +6342,10 @@ msgstr "Sessioni"
 msgid "Set a topic…"
 msgstr "Imposta un topic…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Imposta quanto spazio su disco può usare, all'incirca, la cronologia salvata. Quando si raggiunge il limite, i messaggi più vecchi vengono eliminati per primi."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Imposta come assente"
@@ -6358,10 +6362,6 @@ msgstr "Impostato da:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Imposta quanti secondi conteggiare l'attività di flood prima che i contatori si azzerino"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Imposta quanto spazio su disco può usare la cronologia salvata. Quando si raggiunge il limite, i messaggi più vecchi vengono eliminati per primi."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
