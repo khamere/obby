@@ -4811,6 +4811,10 @@ msgstr "Huom: palvelin antaa saman vastauksen riippumatta siitä, onko tilillä 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Mikään estolistalla ei vastaa hakua {0}. Näet listan kirjoittamalla /ignore"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Tiedote"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Ilmoitusääni"
@@ -4928,6 +4932,11 @@ msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat aset
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Vain tämän tai korkeamman arvon jäsenet näkevät tämän viestin"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7243,11 @@ msgstr "TLS-varmenteen sormenjälki"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "vastaanottaja"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "vastaanottaja {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

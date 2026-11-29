@@ -4811,6 +4811,10 @@ msgstr "注意: アカウントに確認済みメールがあるかどうかに�
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "無視リストに {0} と一致する項目はありません。/ignore と入力するとリストを表示できます"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "通知"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "通知音"
@@ -4928,6 +4932,11 @@ msgstr "IRC オペレーターのみ参加できます (IRC オペレーター�
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "ログイン済み (登録済み) のユーザーのみ参加できます。"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "このランク以上のメンバーだけがこのメッセージを見られます"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7243,11 @@ msgstr "TLS 証明書のフィンガープリント"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "宛て"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "{statusTarget} 宛て"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

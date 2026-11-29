@@ -4811,6 +4811,10 @@ msgstr "Remarque : le serveur renvoie la même réponse que le compte ait ou non
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Rien dans la liste d'ignorés ne correspond à {0}. Saisissez /ignore pour voir la liste"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Avis"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Son de notification"
@@ -4928,6 +4932,11 @@ msgstr "Seuls les opérateurs IRC peuvent rejoindre (réglable uniquement par le
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Seuls les utilisateurs connectés (enregistrés) peuvent rejoindre."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Seuls les membres de ce rang ou plus voient ce message"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7243,11 @@ msgstr "Empreinte du certificat TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "à"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "à {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

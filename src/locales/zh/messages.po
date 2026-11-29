@@ -4811,6 +4811,10 @@ msgstr "注意：无论账户是否有已验证的邮箱，服务器都会返回
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "忽略列表中没有与 {0} 匹配的条目。输入 /ignore 查看列表"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "通知"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "通知声音"
@@ -4928,6 +4932,11 @@ msgstr "只有 IRC 管理员才能加入（仅 IRC 管理员可设置）。"
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "只有已登录（已注册）的用户才能加入。"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "只有此等级或更高等级的成员能看到这条消息"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7243,11 @@ msgstr "TLS 证书指纹"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "至"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "发给 {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

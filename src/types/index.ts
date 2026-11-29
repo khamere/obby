@@ -454,6 +454,8 @@ export interface Message {
   botToolsPending?: boolean;
   // Whisper fields (for draft/channel-context)
   whisperTarget?: string; // The recipient of a whisper
+  // The rank signs of a line sent to part of a channel (`@` for `@#chan`).
+  statusPrefix?: string;
   // Standard reply fields. `command`, `code`, and `context` are
   // computer-readable; only `message` is intended for human display.
   standardReplyType?: "FAIL" | "WARN" | "NOTE";

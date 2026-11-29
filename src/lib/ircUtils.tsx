@@ -36,6 +36,15 @@ export function chantypesOf(isupport: Map<string, string> | undefined): string {
   return isupport?.get("CHANTYPES") || KNOWN_CHANTYPES;
 }
 
+// The rank signs servers commonly accept before a channel name. We use them
+// while the server's ISUPPORT is unknown, so a saved `@#chan` line read back
+// before registration or after a disconnect still lands in its channel.
+export const KNOWN_STATUSMSG = "~&@%+";
+
+export function statusmsgOf(isupport: Map<string, string> | undefined): string {
+  return isupport ? (isupport.get("STATUSMSG") ?? "") : KNOWN_STATUSMSG;
+}
+
 /** True when `name` is a channel as opposed to a nick: it starts with one of
  * `chantypes`, the server's CHANTYPES when the caller has it. */
 export function isChannelTarget(
@@ -43,6 +52,34 @@ export function isChannelTarget(
   chantypes: string = KNOWN_CHANTYPES,
 ): boolean {
   return !!name && chantypes.includes(name[0]);
+}
+
+/** A target such as `@#chan` reaches only the channel's members of that rank
+ * or higher (ISUPPORT STATUSMSG), so we split the rank signs off the channel.
+ * A name the signs leave without a channel is a channel or nick of its own. */
+export function splitStatusTarget(
+  target: string,
+  statusmsg: string,
+  chantypes: string = KNOWN_CHANTYPES,
+): { target: string; statusPrefix?: string } {
+  for (let at = 0; at < target.length && statusmsg.includes(target[at]); ) {
+    at += 1;
+    if (isChannelTarget(target.slice(at), chantypes))
+      return { target: target.slice(at), statusPrefix: target.slice(0, at) };
+  }
+  return { target };
+}
+
+/** The rank signs a reply in `channel` goes out with: a reply to a line only
+ * some ranks of the channel received goes to those ranks again, so it never
+ * reaches the whole channel. */
+export function replyStatusPrefix(
+  channel: { id: string } | null | undefined,
+  replyTo: { channelId: string; statusPrefix?: string } | null | undefined,
+): string {
+  return channel && replyTo?.channelId === channel.id
+    ? (replyTo.statusPrefix ?? "")
+    : "";
 }
 
 // A space or comma starts another argument or list entry in a JOIN line, and

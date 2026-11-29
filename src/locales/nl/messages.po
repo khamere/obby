@@ -4811,6 +4811,10 @@ msgstr "Let op: de server geeft hetzelfde antwoord, ongeacht of het account een 
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Niets op de negeerlijst komt overeen met {0}. Typ /ignore om de lijst te zien"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Mededeling"
+
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
 msgstr "Meldingsgeluid"
@@ -4928,6 +4932,11 @@ msgstr "Alleen IRC-operators mogen binnenkomen (alleen in te stellen door IRC-op
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Alleen ingelogde (geregistreerde) gebruikers mogen binnenkomen."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Alleen leden met deze rang of hoger zien dit bericht"
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -7234,6 +7243,11 @@ msgstr "TLS-certificaatvingerafdruk"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "aan"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "aan {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
