@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemberList } from "../../../src/components/layout/MemberList";
@@ -70,6 +70,26 @@ describe("member rows from the keyboard", () => {
     expect(row).toHaveFocus();
     await user.keyboard(keys);
     expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("shows links and channel names in a member's real name as plain text inside the row", () => {
+    useStore.setState((state) => ({
+      servers: state.servers.map((server) => ({
+        ...server,
+        channels: server.channels.map((channel) => ({
+          ...channel,
+          users: [
+            me,
+            { ...alice, realname: "see https://example.com/x in #chan" },
+          ],
+        })),
+      })),
+    }));
+    render(<MemberList />);
+    const row = screen.getByRole("button", { name: /alice/ });
+    expect(row).toHaveTextContent("example.com/x");
+    expect(within(row).queryByRole("link")).toBeNull();
+    expect(within(row).queryByRole("button")).toBeNull();
   });
 
   it("returns focus to the member row when the menu closes on Escape", async () => {

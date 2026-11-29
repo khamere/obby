@@ -13,11 +13,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { getStatusPriority } from "../../lib/channelStatus";
 import { filterMembers } from "../../lib/filterMembers";
 import ircClient from "../../lib/ircClient";
-import {
-  getColorStyle,
-  processMarkdownInText,
-  serverFilehosts,
-} from "../../lib/ircUtils";
+import { getColorStyle, mircToHtml, serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
 import { useNickColor } from "../../lib/nickColor";
 import useStore from "../../store";
@@ -261,13 +257,14 @@ const UserItem: React.FC<{
               )}
             </>
           )}
+          {/* The whole row is one button, so links and channel names in it stay plain text. */}
           {user.realname && (
             <span className="truncate text-discord-text-muted">
-              {processMarkdownInText(
+              {mircToHtml(
                 user.realname,
-                true,
-                false,
                 `member-${user.id}-realname`,
+                undefined,
+                false,
               )}
             </span>
           )}
@@ -276,11 +273,11 @@ const UserItem: React.FC<{
           )}
           {metadataStatus && (
             <span className="truncate text-discord-text-muted">
-              {processMarkdownInText(
+              {mircToHtml(
                 metadataStatus,
-                true,
-                false,
                 `member-${user.id}-status`,
+                undefined,
+                false,
               )}
             </span>
           )}

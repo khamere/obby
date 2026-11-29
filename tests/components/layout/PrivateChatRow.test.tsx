@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivateChatRow } from "../../../src/components/layout/PrivateChatRow";
@@ -213,6 +213,19 @@ describe("PrivateChatRow keyboard and screen reader access", () => {
     const button = screen.getByRole("button", { name: /^alice/ });
     fireEvent.contextMenu(button);
     expect(onOpenMenu).toHaveBeenCalledWith(button);
+  });
+
+  it("shows links and channel names in the real name as plain text inside the row", () => {
+    renderRow({
+      privateChat: {
+        ...privateChat,
+        realname: "see https://example.com/x in #chan",
+      },
+    });
+    const button = screen.getByRole("button", { name: /^alice/ });
+    expect(button).toHaveTextContent("example.com/x");
+    expect(within(button).queryByRole("link")).toBeNull();
+    expect(within(button).queryByRole("button")).toBeNull();
   });
 
   it("opens the menu beside the whole row on a right click", async () => {

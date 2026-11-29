@@ -10,7 +10,7 @@ import {
 import { useLongPress } from "../../hooks/useLongPress";
 import { useHasDraft } from "../../lib/drafts";
 import { contextMenuAnchor } from "../../lib/focus";
-import { processMarkdownInText, serverFilehosts } from "../../lib/ircUtils";
+import { mircToHtml, serverFilehosts } from "../../lib/ircUtils";
 import { canShowAvatarUrl, type MediaSettings } from "../../lib/mediaUtils";
 import { useMutes } from "../../lib/mutes";
 import { chatUnread, mentionCountLabel } from "../../lib/unreadMentions";
@@ -148,11 +148,12 @@ export const PrivateChatRow: React.FC<PrivateChatRowProps> = ({
   if (!displayName) {
     const realname = privateChat.realname || user?.realname;
     if (realname) {
-      secondPart = processMarkdownInText(
+      // The whole row is one button, so links and channel names in it stay plain text.
+      secondPart = mircToHtml(
         realname,
-        true,
-        false,
         `privatechat-${privateChat.id}-realname`,
+        undefined,
+        false,
       );
     }
   }
