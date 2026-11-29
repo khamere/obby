@@ -237,6 +237,24 @@ describe("a line the server has not answered in time", () => {
       ]);
     });
 
+    it("is left alone by a line of ours with the same text that is already shown", () => {
+      useStore.getState().addMessage(
+        row({
+          id: "shown",
+          msgid: "m0",
+          pendingLabel: undefined,
+          status: undefined,
+          timestamp: new Date(SENT_AT - 10_000),
+        }),
+      );
+      useStore.getState().addMessage(row());
+      page({ msgid: "m0", timestamp: new Date(SENT_AT - 10_000) });
+      expect(rows()).toEqual([
+        ["hello", undefined, "m0"],
+        ["hello", "unconfirmed", undefined],
+      ]);
+    });
+
     it("is left alone by someone else's line with the same text", () => {
       useStore.getState().addMessage(row());
       page({ userId: "alice" });
