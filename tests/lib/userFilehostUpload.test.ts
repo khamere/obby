@@ -135,6 +135,26 @@ describe("uploadToUserFilehost with an expiry", () => {
     expect(lastRequest?.auth).toBeUndefined();
   });
 
+  it("sends an expiry given for this upload instead of the saved one", async () => {
+    allowHeaders = "authorization, expires-at, x-zipline-deletes-at";
+    await uploadToUserFilehost(png(), {
+      host: { url: base, token: "tok", expiry: "1d" },
+      expiry: "1h",
+    });
+    expect(lastRequest?.expiresAt).toBe("1h");
+    expect(lastRequest?.deletesAt).toBe("1h");
+  });
+
+  it("sends no expiry header when never is given for this upload", async () => {
+    await uploadToUserFilehost(png(), {
+      host: { url: base, token: "tok", expiry: "1d" },
+      expiry: "",
+    });
+    expect(lastRequest?.expiresAt).toBeUndefined();
+    expect(lastRequest?.deletesAt).toBeUndefined();
+    expect(preflightHeaders).toBe("authorization");
+  });
+
   it("rejects with network-expiry when the host does not allow the headers", async () => {
     const before = posts;
     await expect(

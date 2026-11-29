@@ -224,7 +224,10 @@ describe("mention catch-up by server search", () => {
       },
     ]);
     expect(messages()).toEqual([]);
-    expect(useStore.getState().servers[0].channels[1].unreadCount).toBe(0);
+    expect(useStore.getState().servers[0].channels[1]).toMatchObject({
+      unreadCount: 0,
+      mentionCount: 1,
+    });
   });
 
   it("asks once per connection", () => {
@@ -283,7 +286,7 @@ describe("mention catch-up by server search", () => {
     it("counts a history reply that came before the marker, lines the chat leaves out included", () => {
       feed(
         ":server BATCH +h chathistory #two",
-        `@batch=h;msgid=n1;time=${at(700)} :announcer!u@h NOTICE #two :a notice, not a chat line`,
+        `@batch=h;msgid=n1;time=${at(700)};+draft/react=👍;+draft/reply=old :announcer!u@h TAGMSG #two`,
         ":server BATCH -h",
       );
       historyLoaded();
@@ -305,7 +308,7 @@ describe("mention catch-up by server search", () => {
       feed(
         `:server MARKREAD #two timestamp=${READ_AT}`,
         ":server BATCH +h chathistory #two",
-        `@batch=h;msgid=n1;time=${at(700)} :announcer!u@h NOTICE #two :a notice, not a chat line`,
+        `@batch=h;msgid=n1;time=${at(700)};+draft/react=👍;+draft/reply=old :announcer!u@h TAGMSG #two`,
         ":server BATCH -h",
       );
       historyLoaded();
@@ -319,7 +322,7 @@ describe("mention catch-up by server search", () => {
       feed(
         `:server MARKREAD #two timestamp=${READ_AT}`,
         ":server BATCH +h chathistory #two",
-        `${tags} :announcer!u@h NOTICE #two :an old notice`,
+        `${tags};+draft/react=👍;+draft/reply=old :announcer!u@h TAGMSG #two`,
         ":server BATCH -h",
       );
       historyLoaded();

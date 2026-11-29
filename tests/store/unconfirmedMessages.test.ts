@@ -265,3 +265,27 @@ describe("a line the server has not answered in time", () => {
     });
   });
 });
+
+describe("a retried line sent to the channel's ops", () => {
+  it("goes back to the same ops, not to the whole channel", () => {
+    useStore.getState().sendPendingLines({
+      serverId: "s1",
+      bufferId: "c1",
+      target: "@#Chan",
+      statusPrefix: "@",
+      lines: ["for ops"],
+      userId: "me",
+      replyMessage: null,
+    });
+    const label = useStore.getState().messages["s1-c1"]?.[0].pendingLabel;
+    const id = useStore.getState().messages["s1-c1"]?.[0].id ?? "";
+    useStore.getState().failPendingMessage("s1", "c1", label ?? "", "banned");
+    vi.mocked(ircClient.sendRaw).mockClear();
+
+    useStore.getState().resendFailedMessage(id);
+
+    const sent = vi.mocked(ircClient.sendRaw).mock.calls.map((c) => c[1]);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatch(/PRIVMSG @#Chan :for ops$/);
+  });
+});

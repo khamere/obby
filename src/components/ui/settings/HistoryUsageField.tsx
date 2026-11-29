@@ -1,13 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type React from "react";
 import { useEffect, useState } from "react";
-import { clearHistory, usageBytes } from "../../../lib/history/historyDb";
+import {
+  clearHistory,
+  whenHistoryTrimmed,
+} from "../../../lib/history/historyDb";
 import BaseModal from "../../../lib/modal/BaseModal";
 import { Button, ModalBody, ModalFooter } from "../../../lib/modal/components";
 import { clearRecents } from "../../../lib/search/recents";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import useStore from "../../../store";
-import { BYTES_PER_MB } from "../../../store/handlers/history";
+import {
+  BYTES_PER_MB,
+  historyDiskBytes,
+} from "../../../store/handlers/history";
 
 export const HistoryUsageField: React.FC<SettingComponentProps> = ({
   disabled,
@@ -16,24 +22,29 @@ export const HistoryUsageField: React.FC<SettingComponentProps> = ({
   const isKeepingHistory = useStore(
     (s) => s.globalSettings.keepHistory !== false,
   );
+  const limitMb = useStore((s) => s.globalSettings.historyLimitMb);
   const [bytes, setBytes] = useState<number | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
+  // A new limit starts a trim, so we show the usage it leaves.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the limit only marks when to read the usage again
   useEffect(() => {
     let isCancelled = false;
-    usageBytes().then((used) => {
-      if (!isCancelled) setBytes(used);
-    });
+    whenHistoryTrimmed()
+      .then(historyDiskBytes)
+      .then((used) => {
+        if (!isCancelled) setBytes(used);
+      });
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [limitMb]);
 
   const handleClear = async () => {
     setIsConfirming(false);
     clearRecents();
     await clearHistory();
-    setBytes(await usageBytes());
+    setBytes(await historyDiskBytes());
   };
 
   const kb = ((bytes ?? 0) / 1000).toFixed(1);

@@ -363,6 +363,119 @@ describe("a reply to a message whose id needs escaping", () => {
   });
 });
 
+// A line only some ranks of the channel received (`@#lobby`) must not reach
+// the whole channel through a reply to it.
+describe("a reply to a line sent to a channel's ranks", () => {
+  const opsLine = {
+    id: "r1",
+    msgid: "ops1",
+    channelId: "c1",
+    serverId: "s1",
+    statusPrefix: "@",
+  } as Message;
+  const commands = (lines: string[]) =>
+    lines.map((line) =>
+      line.startsWith("@") ? line.slice(line.indexOf(" ") + 1) : line,
+    );
+
+  function reply(
+    text: string,
+    replyTo: Message | null,
+    caps: string[] = [],
+  ): string[] {
+    useStore.setState({
+      servers: [{ ...server, capabilities: caps }],
+      messages: {},
+    });
+    vi.spyOn(ircClient, "hasCapability").mockImplementation((_, cap) =>
+      caps.includes(cap),
+    );
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    const { result } = renderHook(() =>
+      useMessageSending({
+        selectedServerId: "s1",
+        ...inLobby,
+        currentUser: me,
+        selectedColor: null,
+        selectedFormatting: [],
+        localReplyTo: replyTo,
+      }),
+    );
+    result.current.sendMessage(text);
+    return lines;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it("sends a single line to the same ranks", () => {
+    expect(commands(reply("hello", opsLine))).toEqual([
+      "PRIVMSG @#lobby :hello",
+    ]);
+  });
+
+  it("sends an action to the same ranks", () => {
+    expect(commands(reply("/me waves", opsLine))).toEqual([
+      "PRIVMSG @#lobby :\u0001ACTION waves\u0001",
+    ]);
+  });
+
+  it("opens a multiline batch for the same ranks", () => {
+    const lines = reply("one\ntwo", opsLine, ["draft/multiline", "batch"]);
+    expect(lines[0]).toMatch(/ BATCH \+\S+ draft\/multiline @#lobby$/);
+  });
+
+  it("sends every line to the same ranks when the server has no batches", () => {
+    useStore.setState((state) => ({
+      globalSettings: {
+        ...state.globalSettings,
+        autoFallbackToSingleLine: false,
+      },
+    }));
+    const lines = reply("one\ntwo", opsLine);
+    useStore.setState((state) => ({
+      globalSettings: {
+        ...state.globalSettings,
+        autoFallbackToSingleLine: true,
+      },
+    }));
+    expect(commands(lines)).toEqual([
+      "PRIVMSG @#lobby :one",
+      "PRIVMSG @#lobby :two",
+    ]);
+  });
+
+  it("marks our pending copy with the ranks and resends it to them", () => {
+    vi.useFakeTimers();
+    const lines = reply("hello", opsLine, [
+      "labeled-response",
+      "echo-message",
+      "batch",
+    ]);
+    const [pending] = useStore.getState().messages["s1-c1"] ?? [];
+    expect(pending).toMatchObject({ status: "pending", statusPrefix: "@" });
+    vi.advanceTimersByTime(30_000);
+    useStore.getState().resendFailedMessage(pending.id);
+    expect(commands(lines)).toEqual([
+      "PRIVMSG @#lobby :hello",
+      "PRIVMSG @#lobby :hello",
+    ]);
+  });
+
+  it("sends to the whole channel without a reply or for a line from another chat", () => {
+    expect(commands(reply("hello", null))).toEqual(["PRIVMSG #lobby :hello"]);
+    expect(
+      commands(reply("hello", { ...opsLine, channelId: "elsewhere" })),
+    ).toEqual(["PRIVMSG #lobby :hello"]);
+  });
+});
+
 describe("a reply to a msgid with a line break", () => {
   const hostile = {
     id: "m1",
@@ -459,8 +572,8 @@ describe("a command with a line break", () => {
 
   it("sends a server command on one line", () => {
     const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
-    runCommand("/quote one\ntwo");
-    expect(sent(sendRaw)).toEqual(["quote one two"]);
+    runCommand("/foo one\ntwo");
+    expect(sent(sendRaw)).toEqual(["foo one two"]);
   });
 });
 
@@ -803,6 +916,244 @@ describe("/topic", () => {
       selectedPrivateChat: null,
     });
     expect(sendRaw).toHaveBeenCalledWith("s1", "topic");
+  });
+
+  describe("longer than the server keeps", () => {
+    const rows = () =>
+      (useStore.getState().messages["s1-c1"] ?? []).map(
+        (m) => `${m.standardReplyType} ${m.standardReplyCode}`,
+      );
+    const send = (text: string) => {
+      const { result } = renderHook(() =>
+        useMessageSending({
+          selectedServerId: "s1",
+          ...inLobby,
+          currentUser: me,
+          selectedColor: null,
+          selectedFormatting: [],
+          localReplyTo: null,
+        }),
+      );
+      return result.current.sendMessage(text);
+    };
+
+    beforeEach(() => {
+      useStore.setState({ messages: {}, historyWindows: {} });
+    });
+
+    afterEach(() => {
+      ircClient.isupportValues.delete("s1");
+      useStore.setState({ messages: {} });
+    });
+
+    it("keeps a topic past TOPICLEN and says how long it may be", () => {
+      ircClient.isupportValues.set("s1", new Map([["TOPICLEN", "10"]]));
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+
+      expect(send("/topic Hello wonderful world")).toBe("withheld");
+      expect(sendRaw).not.toHaveBeenCalled();
+      expect(rows()).toEqual(["FAIL TOO_LONG"]);
+    });
+
+    it("counts TOPICLEN in bytes", () => {
+      ircClient.isupportValues.set("s1", new Map([["TOPICLEN", "10"]]));
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+
+      expect(send("/topic ééééé")).toBeUndefined();
+      expect(send("/topic éééééé")).toBe("withheld");
+      expect(sendRaw.mock.calls).toEqual([["s1", "TOPIC #lobby :ééééé"]]);
+    });
+
+    it("keeps a topic past the line limit where the server names no TOPICLEN", () => {
+      const sendRaw = vi
+        .spyOn(ircClient, "sendRaw")
+        .mockImplementation(() => {});
+      // "TOPIC #lobby :" and the line end leave 496 of the 512 bytes.
+      const fits = "a".repeat(496);
+
+      expect(send(`/topic ${fits}`)).toBeUndefined();
+      expect(send(`/topic ${"é".repeat(249)}`)).toBe("withheld");
+      expect(sendRaw.mock.calls).toEqual([["s1", `TOPIC #lobby :${fits}`]]);
+      expect(rows()).toEqual(["FAIL TOO_LONG"]);
+    });
+  });
+});
+
+describe("a slash with no command name", () => {
+  beforeEach(() => {
+    useStore.setState({ servers: [server] });
+    vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+  });
+
+  it.each(["/", "/ ", "/   "])("sends nothing for %j", (text) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe("text a command passes on", () => {
+  const sent = (sendRaw: ReturnType<typeof vi.spyOn>) =>
+    sendRaw.mock.calls.map(([, line]: string[]) => line);
+
+  beforeEach(() => {
+    useStore.setState({ servers: [server], messages: {} });
+    vi.restoreAllMocks();
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.set(
+      "s1",
+      { channels: [] },
+    );
+  });
+
+  afterEach(() => {
+    (ircClient as unknown as { servers: Map<string, unknown> }).servers.delete(
+      "s1",
+    );
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["//shrug  text", "PRIVMSG #lobby :/shrug  text"],
+    ["//etc/hosts is broken", "PRIVMSG #lobby :/etc/hosts is broken"],
+    ["//", "PRIVMSG #lobby :/"],
+  ])("sends %j as a message that starts with one slash", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
+  });
+
+  it.each([
+    ["/notice bob hello  big world", "notice bob :hello  big world"],
+    ["/NOTICE #lobby hi all", "NOTICE #lobby :hi all"],
+    ["/kick #lobby bob go away now", "kick #lobby bob :go away now"],
+    ["/quit see you soon", "quit :see you soon"],
+    ["/notice bob :already a trailing", "notice bob :already a trailing"],
+    ["/notice bob hi", "notice bob :hi"],
+    ["/kick #lobby bob", "kick #lobby bob"],
+    ["/quit", "quit"],
+  ])("sends %j with its last parameter whole", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
+  });
+
+  it.each([
+    ["/part #other see you  all", "PART #other :see you  all"],
+    ["/part bye for now", "PART #lobby :bye for now"],
+    ["/part #other", "PART #other"],
+    ["/part", "PART #lobby"],
+    ["/part #other see\nyou", "PART #other :see you"],
+    ["/part see\r\nyou", "PART #lobby :see you"],
+  ])("sends %j with the reason", (text, line) => {
+    const sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    runCommand(text);
+    expect(sent(sendRaw)).toEqual([line]);
+  });
+});
+
+describe("a command or a paste with nothing to send", () => {
+  const friend = { id: "p1", username: "friend" } as unknown as PrivateChat;
+  const inChat: Selection = {
+    selectedChannelId: null,
+    selectedPrivateChatId: "p1",
+    selectedChannel: null,
+    selectedPrivateChat: friend,
+  };
+  const rows = (chatId: string) =>
+    (useStore.getState().messages[`s1-${chatId}`] ?? []).map((m) =>
+      m.type === "standard-reply"
+        ? `${m.standardReplyType} ${m.standardReplyCode}`
+        : `${m.userId}: ${m.content}`,
+    );
+  const send = (text: string, selection: Selection = inLobby) => {
+    const { result } = renderHook(() =>
+      useMessageSending({
+        selectedServerId: "s1",
+        ...selection,
+        currentUser: me,
+        selectedColor: null,
+        selectedFormatting: [],
+        localReplyTo: null,
+      }),
+    );
+    return result.current.sendMessage(text);
+  };
+  const withJoining = (autoFallbackToSingleLine: boolean) =>
+    useStore.setState((state) => ({
+      globalSettings: { ...state.globalSettings, autoFallbackToSingleLine },
+    }));
+  let sendRaw: ReturnType<typeof vi.spyOn>;
+  const sent = () => sendRaw.mock.calls.map(([, line]: string[]) => line);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.restoreAllMocks();
+    useStore.setState({
+      servers: [{ ...server, privateChats: [friend] }],
+      messages: {},
+      historyWindows: {},
+    });
+    vi.spyOn(ircClient, "hasCapability").mockReturnValue(false);
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    sendRaw = vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    withJoining(true);
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["/me", inLobby, "c1"],
+    ["/me   ", inLobby, "c1"],
+    ["/me", inChat, "p1"],
+    ["/me   ", inChat, "p1"],
+  ])("keeps %j and shows how to type it", (text, selection, chatId) => {
+    expect(send(text, selection)).toBe("withheld");
+    expect(sent()).toEqual([]);
+    expect(rows(chatId)).toEqual(["FAIL USAGE"]);
+  });
+
+  it.each(["/nick two words", "/nick", "/nick   "])(
+    "keeps %j, changes no nick and shows how to type it",
+    (text) => {
+      const changeNick = vi
+        .spyOn(ircClient, "changeNick")
+        .mockImplementation(() => {});
+      expect(send(text)).toBe("withheld");
+      expect(changeNick).not.toHaveBeenCalled();
+      expect(rows("c1")).toEqual(["FAIL USAGE"]);
+    },
+  );
+
+  it.each(["/part", "/part see you"])(
+    "keeps %j typed outside a channel and shows how to type it",
+    (text) => {
+      expect(send(text, inChat)).toBe("withheld");
+      expect(sent()).toEqual([]);
+      expect(rows("p1")).toEqual(["FAIL USAGE"]);
+    },
+  );
+
+  it("sends no blank line of a paste on a server without batches", () => {
+    withJoining(false);
+    send("one\n\n   \ntwo");
+    expect(sent()).toEqual(["PRIVMSG #lobby :one", "PRIVMSG #lobby :two"]);
+  });
+
+  it("joins the lines of a paste around its blank lines with one space", () => {
+    withJoining(true);
+    send("one\n\n   \ntwo");
+    expect(sent()).toEqual(["PRIVMSG #lobby :one two"]);
   });
 });
 
@@ -1150,6 +1501,70 @@ describe("a command whose text is longer in bytes than one message carries", () 
     expect(send("/whisper bob hi \u{1F600}")).toEqual([
       `${whisperTags}PRIVMSG bob :hi \u{1F600}`,
     ]);
+  });
+});
+
+describe("a long message from a nick longer than most", () => {
+  const nick = "n".repeat(50);
+  const prefix = `:${nick}!~ident@${"h".repeat(63)} `;
+  const relayed = (line: string) =>
+    new TextEncoder().encode(`${prefix}${line.replace(/^@\S+ /, "")}\r\n`)
+      .length;
+  const own = ircClient as unknown as {
+    nicks: Map<string, string>;
+    myIdents: Map<string, string>;
+    myHosts: Map<string, string>;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.restoreAllMocks();
+    useStore.setState({ servers: [server], messages: {} });
+    vi.spyOn(ircClient, "hasCapability").mockReturnValue(false);
+    vi.spyOn(ircClient, "isSocketOpen").mockReturnValue(true);
+    own.nicks.set("s1", nick);
+    own.myIdents.set("s1", "~ident");
+    own.myHosts.set("s1", "h".repeat(63));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    own.nicks.delete("s1");
+    own.myIdents.delete("s1");
+    own.myHosts.delete("s1");
+    useStore.setState({ servers: [server], messages: {} });
+  });
+
+  it.each([
+    ["a message", "word ".repeat(200).trim()],
+    ["an action", `/me ${"word ".repeat(200).trim()}`],
+    ["a /msg", `/msg bob ${"word ".repeat(200).trim()}`],
+    ["a rainbow", `/rainbow ${"word ".repeat(60).trim()}`],
+  ])("sends %s in parts the server relays whole", (_, text) => {
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    runCommand(text, me);
+
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) expect(relayed(line)).toBeLessThanOrEqual(512);
+  });
+
+  it("sends each part of a long action as a whole action", () => {
+    const lines: string[] = [];
+    vi.spyOn(ircClient, "sendRaw").mockImplementation((_, line) => {
+      lines.push(line);
+    });
+    runCommand(`/me ${"word ".repeat(200).trim()}`, me);
+
+    const soh = "\u0001";
+    for (const line of lines) {
+      expect(line.startsWith(`PRIVMSG #lobby :${soh}ACTION `)).toBe(true);
+      expect(line.endsWith(soh)).toBe(true);
+      expect(line.slice(0, -1).split(soh)).toHaveLength(2);
+    }
   });
 });
 

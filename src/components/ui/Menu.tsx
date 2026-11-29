@@ -140,65 +140,69 @@ export const Menu: React.FC<MenuProps> = ({
         onClose={closeAll}
         anchor={anchorElement}
         width={width}
-        role="menu"
+        role="presentation"
         placement={placement}
       >
-        <div
-          ref={listRef}
-          tabIndex={-1}
-          className="surface-list outline-none"
-          onKeyDown={handleKeyDown}
-        >
+        <div className="surface-list">
           {header && <div className="px-2 pt-1 pb-1.5">{header}</div>}
-          {visibleItems.map((item) => (
-            <div key={keyOf(item)}>
-              {item.divider && <hr className="divider-soft" />}
-              <button
-                type="button"
-                role="menuitem"
-                data-menu-key={keyOf(item)}
-                aria-haspopup={item.submenu ? "menu" : undefined}
-                aria-expanded={
-                  item.submenu ? openSubmenu?.id === keyOf(item) : undefined
-                }
-                onMouseEnter={(e) => {
-                  if (!isTouch) openSubmenuFor(item, e.currentTarget);
-                }}
-                onClick={(e) => {
-                  if (item.submenu) {
-                    openSubmenuFor(item, e.currentTarget);
-                    return;
+          {/* We keep the header outside the menu element, since a menu may hold only its items. */}
+          <div
+            ref={listRef}
+            role="menu"
+            tabIndex={-1}
+            className="outline-none"
+            onKeyDown={handleKeyDown}
+          >
+            {visibleItems.map((item) => (
+              <div key={keyOf(item)}>
+                {item.divider && <hr className="divider-soft" />}
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-menu-key={keyOf(item)}
+                  aria-haspopup={item.submenu ? "menu" : undefined}
+                  aria-expanded={
+                    item.submenu ? openSubmenu?.id === keyOf(item) : undefined
                   }
-                  // We put focus back on the trigger before the action runs, so
-                  // a dialog the action opens hands focus back there on close.
-                  if (!isTouch && anchorElement instanceof HTMLElement)
-                    anchorElement.focus();
-                  item.onClick?.();
-                  finishPick();
-                }}
-                className={`row-interactive ${isTouch ? "py-3" : ""} ${itemToneClass(
-                  item,
-                  openSubmenu?.id === keyOf(item),
-                )}`}
-              >
-                {item.icon && <span className="row-icon">{item.icon}</span>}
-                <span className="flex-1 min-w-0">
-                  <span className="block truncate">{item.label}</span>
-                  {item.description && (
-                    <span className="row-meta block truncate">
-                      {item.description}
-                    </span>
+                  onMouseEnter={(e) => {
+                    if (!isTouch) openSubmenuFor(item, e.currentTarget);
+                  }}
+                  onClick={(e) => {
+                    if (item.submenu) {
+                      openSubmenuFor(item, e.currentTarget);
+                      return;
+                    }
+                    // We put focus back on the trigger before the action runs, so
+                    // a dialog the action opens hands focus back there on close.
+                    if (!isTouch && anchorElement instanceof HTMLElement)
+                      anchorElement.focus();
+                    item.onClick?.();
+                    finishPick();
+                  }}
+                  className={`row-interactive ${isTouch ? "py-3" : ""} ${itemToneClass(
+                    item,
+                    openSubmenu?.id === keyOf(item),
+                  )}`}
+                >
+                  {item.icon && <span className="row-icon">{item.icon}</span>}
+                  <span className="flex-1 min-w-0">
+                    <span className="block truncate">{item.label}</span>
+                    {item.description && (
+                      <span className="row-meta block truncate">
+                        {item.description}
+                      </span>
+                    )}
+                  </span>
+                  {item.trailing && (
+                    <span className="row-meta shrink-0">{item.trailing}</span>
                   )}
-                </span>
-                {item.trailing && (
-                  <span className="row-meta shrink-0">{item.trailing}</span>
-                )}
-                {item.submenu && (
-                  <FaChevronRight className="flex-shrink-0 text-[10px] opacity-70" />
-                )}
-              </button>
-            </div>
-          ))}
+                  {item.submenu && (
+                    <FaChevronRight className="flex-shrink-0 text-[10px] opacity-70" />
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </Popover>
       {isOpen && openSubmenu && (

@@ -7,6 +7,11 @@ import {
   restoreStorage,
   snapshotStorage,
 } from "../../src/lib/backup";
+import {
+  getUserFilehost,
+  resetUserFilehostForTests,
+  setUserFilehost,
+} from "../../src/lib/userFilehost";
 
 const entries = {
   savedServers: JSON.stringify([{ host: "irc.example", password: "hunter2" }]),
@@ -126,6 +131,21 @@ describe("encrypted backup", () => {
     restoreStorage(entries);
     expect(localStorage.getItem("stale")).toBeNull();
     expect(snapshotStorage()).toEqual(entries);
+  });
+
+  it("carries the own file host's expiry choice through a restore", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "1d",
+      perUpload: true,
+    });
+    const saved = snapshotStorage();
+    localStorage.clear();
+    restoreStorage(saved);
+    resetUserFilehostForTests();
+    expect(getUserFilehost()).toMatchObject({ expiry: "1d", perUpload: true });
+    resetUserFilehostForTests();
   });
 
   it("leaves the device as it was when the backup does not fit", () => {

@@ -11,7 +11,7 @@ import {
 } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useShallow } from "zustand/react/shallow";
-import { useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
+import { insertText, useAutoFocusTyping } from "../../hooks/useAutoFocusTyping";
 import { useMentionAutocorrectGuard } from "../../hooks/useMentionAutocorrectGuard";
 import { useMessageSending } from "../../hooks/useMessageSending";
 import { useReactions } from "../../hooks/useReactions";
@@ -31,7 +31,7 @@ import { isMobileDevice, isTauriMobile } from "../../lib/platformUtils";
 import useStore from "../../store";
 import { isReactionBy } from "../../store/helpers";
 import type { Message } from "../../types";
-import { nickProvider } from "../chat/completionProviders";
+import { mentionSlot, nickProvider } from "../chat/completionProviders";
 import { MessageItem } from "../message/MessageItem";
 import { MessageReactions } from "../message/MessageReactions";
 import ColorPicker from "./ColorPicker";
@@ -69,7 +69,6 @@ export function MediaCommentsSidebar({
   onImageClick,
 }: MediaCommentsSidebarProps) {
   const [commentText, setCommentText] = useState("");
-  const [cursorPosition, setCursorPosition] = useState(0);
   const [isEmojiSelectorOpen, setIsEmojiSelectorOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
@@ -244,22 +243,22 @@ export function MediaCommentsSidebar({
     setIsEmojiSelectorOpen(false);
   };
 
-  const trackCursor = (e: React.SyntheticEvent<HTMLTextAreaElement>) => {
-    setCursorPosition((e.target as HTMLTextAreaElement).selectionStart ?? 0);
-  };
-
   const handleUsernameSelect = (username: string) => {
-    // Replace the @-word before cursor (or just insert @username if @ button triggered)
-    const before = commentText.slice(0, cursorPosition);
-    const after = commentText.slice(cursorPosition);
-    const atIndex = before.lastIndexOf("@");
-    const newText =
-      atIndex >= 0
-        ? `${before.slice(0, atIndex)}@${username} ${after}`
-        : `${before}@${username} ${after}`;
-    setCommentText(newText);
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const slot = mentionSlot(
+        textarea.value,
+        textarea.selectionStart,
+        textarea.selectionEnd,
+      );
+      textarea.setSelectionRange(slot.start, slot.end);
+      insertText(
+        textarea,
+        `${slot.lead}${slot.afterAt ? "" : "@"}${username} `,
+      );
+    }
     setShowMentionDropdown(false);
-    textareaRef.current?.focus();
+    textarea?.focus();
   };
 
   const resizeTextarea = useCallback(() => {
@@ -542,8 +541,6 @@ export function MediaCommentsSidebar({
                 typingNotification.notifyTyping(channelName, e.target.value);
             }}
             onKeyDown={handleKeyDown}
-            onKeyUp={trackCursor}
-            onClick={trackCursor}
             onBeforeInput={onBeforeInputGuard}
             autoCorrect={isMobileInput ? "on" : "off"}
             autoCapitalize={isMobileInput ? "sentences" : "off"}

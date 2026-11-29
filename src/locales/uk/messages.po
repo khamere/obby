@@ -114,27 +114,57 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} в ефірі · {1} дивляться"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Завантаження 1 файлу} few {Завантаження # файлів} many {Завантаження # файлів} other {Завантаження # файлу}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 раз} few {{c} рази} many {{c} разів} other {{c} рази}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "Каналу {channelName} немає на цьому сервері"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "Канал {channelName} заповнений. Спробуйте увійти пізніше"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "Канал {channelName} лише за запрошенням. Попросіть оператора каналу запросити вас"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} — неприпустима назва каналу"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "Канал {channelName} приймає лише захищені з’єднання. Під’єднайтеся через TLS, щоб увійти"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, =1 {{names} змінив нік} other {{names} змінили ніки}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, =1 {{names} приєднався} other {{names} приєдналися}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, =1 {{names} пішов} other {{names} пішли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, =1 {{names} вийшов} other {{names} вийшли}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, =1 {{names} був вигнаний} other {{names} були вигнані}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} встановив # режим} few {{setter} встановив # режими} many {{setter} встановив # режимів} other {{setter} встановив # режиму}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# згадка} few {# згадки} many {# згадок} other {# згадки}}"
+
 #: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# приєднався} few {# приєдналися} many {# приєдналися} other {# приєдналися}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# вийшов} few {# вийшли} many {# вийшли} other {# вийшли}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# від’єднався} few {# від’єдналися} many {# від’єдналися} other {# від’єдналися}}"
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# нова згадка} few {# нові згадки} many {# нових згадок} other {# нової згадки}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -143,10 +173,6 @@ msgstr "{count, plural, one {# результат} few {# результати} 
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Підключено до # мережі} few {Підключено до # мереж} many {Підключено до # мереж} other {Підключено до # мереж}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "Нових згадок: {count}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -164,6 +190,10 @@ msgstr "{done} з {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {Не вдалося завантажити 1 файл} few {Не вдалося завантажити # файли} many {Не вдалося завантажити # файлів} other {Не вдалося завантажити # файлу}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Показати ще # реакцію} few {Показати ще # реакції} many {Показати ще # реакцій} other {Показати ще # реакції}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {ще # рядок} few {ще # рядки} many {ще # рядків} other {ще # рядків}}"
@@ -180,9 +210,9 @@ msgstr "{inviter} запросив {target} приєднатися до {channel
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} запросив вас приєднатися до {channel}"
 
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {приєднався} few {приєднався {joinCount} рази} many {приєднався {joinCount} разів} other {приєднався {joinCount} рази}}"
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} запрошує вас до {channel}. Відкрийте «Повідомлення сервера», щоб увійти"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -199,6 +229,10 @@ msgstr "{name} · введення"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · вивід"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -245,8 +279,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "Новий відбиток {nick}"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {перепідключився} few {перепідключився {reconnectCount} рази} many {перепідключився {reconnectCount} разів} other {перепідключився {reconnectCount} рази}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# інший} few {# інших} many {# інших} other {# інших}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +319,18 @@ msgstr "{serverName}, вимкнено"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "Підключено сесій: {sessionCount}. Увійдіть у цей обліковий запис або попросіть IRC-оператора переглянути їхні дані."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} надав {mode}: {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} встановив {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} зняв {mode}: {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} змінити режим"
@@ -318,6 +364,14 @@ msgstr "{userCount} користувачів"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} дивляться"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} вигнав вас з {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} вигнав вас з {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -422,20 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Ризик безпеки!</0> Це з'єднання може бути вразливим до перехоплення або атак типу «людина посередині»."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 година"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 нова згадка"
-
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 тиждень"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 години"
 
@@ -533,12 +583,14 @@ msgid "Account name"
 msgstr "Ім'я облікового запису"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Ім'я акаунту"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Пароль облікового запису"
 
@@ -681,6 +733,7 @@ msgstr "Додати правило"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Додайте правила, які визначають, за якою активністю стежити та що робити, коли перевищено поріг."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Додати сервер"
@@ -869,11 +922,6 @@ msgstr "схвалити для продовження"
 msgid "Approximate"
 msgstr "Приблизне"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "тепер відомий як **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Ви впевнені, що хочете видалити це повідомлення? Цю дію неможливо скасувати."
@@ -894,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Щонайменше {PASSWORD_MIN_LENGTH} символів"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1017,6 +1066,11 @@ msgstr "Задня"
 msgid "Back to {0}"
 msgstr "Назад до {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Назад до чату"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Назад до зображення"
@@ -1104,6 +1158,10 @@ msgstr "Перед завантаженням зображення видаля�
 msgid "Biometric / security key"
 msgstr "Біометрія / ключ безпеки"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Чорний"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Блокувати кольорові коди"
@@ -1147,6 +1205,14 @@ msgstr "Блокувати команду /INVITE."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Блокувати команду /KNOCK."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Синій"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Жирний"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1261,10 @@ msgstr "Мости"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Перемкніться на це вікно та спробуйте ще раз."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Коричневий"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1307,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Змінити акцентний колір"
 
@@ -1478,6 +1549,9 @@ msgstr "назва-каналу"
 msgid "Channel-scoped"
 msgstr "Для каналу"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1504,6 +1578,10 @@ msgstr "Фонове зображення чату"
 msgid "Chat font"
 msgstr "Шрифт чату"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Історія чату більше не зберігається: сховище браузера заповнене"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Чати й мережі"
@@ -1523,6 +1601,14 @@ msgstr "Перевірити"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Перевірте код і спробуйте ще раз"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Перевірте назву сайту вище: у ній є літери інших абеток, які можуть виглядати як знайомий сайт."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Перевірте назву сайту вище: текст перед «@» в адресі не є її частиною."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1553,6 +1639,7 @@ msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Оберіть готовий профіль захисту від флуду для типових сценаріїв."
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Виберіть надійний пароль"
 
@@ -1567,6 +1654,10 @@ msgstr "Вибрати файл копії"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "Вибрати файл"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Обирати для кожного завантаження"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -1631,8 +1722,8 @@ msgid "Clear search"
 msgstr "Очистити пошук"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Очистити цей вигляд і залишити збережену історію"
+msgid "Clear this view until history loads again"
+msgstr "Очистити цей вигляд до наступного завантаження історії"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -1763,6 +1854,10 @@ msgstr "Згорнути список учасників"
 msgid "Collapse server names"
 msgstr "Згорнути назви серверів"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Згортати рядки стану"
+
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
 msgid "Collapse workflow"
@@ -1779,6 +1874,10 @@ msgstr "Колір і форматування"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Кольорові нікнейми"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Колір {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2079,9 +2178,17 @@ msgstr "Не вдалося вчасно визначити ваше місце�
 msgid "Could not get your location."
 msgstr "Не вдалося визначити ваше місцезнаходження."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Не вдалося увійти до {channelName}"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "Не вдалося завантажити GIF. Повторіть пошук."
+
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Не вдалося завантажити вибір емодзі. Перезавантажте Obby, щоб спробувати ще раз."
 
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
@@ -2230,6 +2337,10 @@ msgstr "Власна: {0}"
 msgid "Custom…"
 msgstr "Власний…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Бірюзовий"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Дані"
@@ -2276,6 +2387,10 @@ msgstr "За замовчуванням"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "За замовчуванням (без профілю)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Колір за замовчуванням"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2507,6 +2622,10 @@ msgid "Display Name"
 msgstr "Відображуване ім'я"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Показувати, коли хтось змінює режим каналу або статус користувача, наприклад +o або +v"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Відображати, коли користувачів виганяють з каналів"
 
@@ -2647,6 +2766,7 @@ msgstr "Редагувати сервер"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Електронна пошта"
 
@@ -2993,6 +3113,10 @@ msgstr "Розгорнути список учасників"
 msgid "Expand workflow"
 msgstr "Розгорнути робочий процес"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Термін зберігання"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Експортувати"
@@ -3275,9 +3399,14 @@ msgstr "Перейти до {name}"
 msgid "Go to reply"
 msgstr "Перейти до відповіді"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Зелений"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Сірий"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3723,10 @@ msgstr "URL видавця"
 msgid "Issuer URL is required."
 msgstr "Вкажіть URL видавця."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Курсив"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Збережена історія чату залишиться на цьому пристрої. Додана знову мережа з тим самим сервером, ніком та іменем користувача, що й у цієї, отримає її назад."
@@ -3658,13 +3791,13 @@ msgstr "Приєднано"
 msgid "joined {channelName}"
 msgstr "приєднався до {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "приєднався та вийшов"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "Приєднався до каналу"
+
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Надто часті входи. Зачекайте трохи й увійдіть до {channelName} знову"
 
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
@@ -3724,6 +3857,7 @@ msgid "Kill User"
 msgstr "Відключити користувача"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Мова"
@@ -3774,16 +3908,10 @@ msgstr "Залиште поле каналу порожнім для загал�
 msgid "Leave on disconnect"
 msgstr "Виходити під час відключення"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "вийшов"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "покинув {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "покинув {channelName} ({reason})"
@@ -3819,6 +3947,22 @@ msgstr "Повідомляти інших, коли ви друкуєте"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Блакитний"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Світло-бірюзовий"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Світло-зелений"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Світло-сірий"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3934,6 +4078,10 @@ msgstr "Увійти"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Увійти знову"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Увійдіть у зареєстрований обліковий запис, щоб увійти до {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4071,6 +4219,7 @@ msgid "Media"
 msgstr "Медіа"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Попередній перегляд медіа"
@@ -4125,6 +4274,7 @@ msgstr "Повідомлення"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Повідомлення {0}"
 
@@ -4143,6 +4293,7 @@ msgid "Message {username}"
 msgstr "Написати {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Повідомлення @{0}"
@@ -4267,6 +4418,10 @@ msgstr "Режими:"
 msgid "Monochrome"
 msgstr "Монохромні"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Моноширинний"
+
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4382,7 +4537,7 @@ msgstr "Назва мережі"
 msgid "Networks on {0}"
 msgstr "Мережі на {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Ніколи"
 
@@ -4770,6 +4925,14 @@ msgstr "Не надіслано. Запишіть команду в один р�
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Не надіслано. Перепідключіться або скористайтеся чатом, де бот пропонує цю команду"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Не надіслано. Скоротіть тему до {limit} байтів"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Не надіслано. Введіть /whisper у каналі"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Вхід не виконано"
@@ -4786,6 +4949,10 @@ msgstr "Примітка: сервер повертає однакову від�
 #: src/hooks/useMessageSending.ts
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "У списку ігнорування немає записів, що відповідають {0}. Введіть /ignore, щоб побачити список"
+
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Сповіщення"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
@@ -4897,6 +5064,10 @@ msgstr "Увійти можуть лише клієнти, підключені 
 msgid "Only connect to servers you choose"
 msgstr "Підключатися лише до обраних вами серверів"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Входити до {channelName} можуть лише IRC-оператори"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "Увійти можуть лише IRC-оператори (встановлюють лише IRC-оператори)."
@@ -4904,6 +5075,15 @@ msgstr "Увійти можуть лише IRC-оператори (встано�
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Увійти можуть лише користувачі, що увійшли в обліковий запис (зареєстровані)."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Це повідомлення бачать лише учасники з цим рангом або вищим"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Пошук виконано лише серед повідомлень, збережених на цьому пристрої."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4942,16 +5122,6 @@ msgstr "Відкрити приватне повідомлення з корис
 msgid "Open Android settings"
 msgstr "Відкрити налаштування Android"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Відкрити параметри каналу"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Відкрити параметри чату"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4982,6 +5152,13 @@ msgstr "Відкрити карту"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Відкрити параметри мережі"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Відкрити параметри: {chatName}"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5043,6 +5220,10 @@ msgstr "необов'язково"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Необов'язкові звіти про збої для покращення додатку"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Помаранчевий"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5236,6 +5417,7 @@ msgstr "Закріпити приватну розмову"
 msgid "Pin this private message conversation"
 msgstr "Закріпити цю приватну розмову"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Рожевий"
@@ -5386,12 +5568,14 @@ msgstr "Шаблон провайдера"
 msgid "Provider returned no bearer token."
 msgstr "Провайдер не повернув bearer-токен."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Фіолетовий"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
 msgstr "Питання про конфіденційність? Зв'яжіться з нами:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -5575,6 +5759,7 @@ msgstr "Записати голосове повідомлення"
 msgid "Recovery failed: {0}"
 msgstr "Відновлення не вдалося: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Червоний"
@@ -5890,6 +6075,10 @@ msgstr "виконується · {elapsed}"
 msgid "Safe"
 msgstr "Безпечно"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Однаково для всіх завантажень"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Приклад повідомлення"
@@ -5998,7 +6187,7 @@ msgstr "Шукати знову"
 msgid "Search channels..."
 msgstr "Пошук каналів..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Шукати емодзі..."
 
@@ -6283,6 +6472,7 @@ msgid "Server password"
 msgstr "Пароль сервера"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Пароль сервера"
 
@@ -6321,6 +6511,8 @@ msgstr "По всьому серверу"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Бот на рівні сервера, доступний з будь-якого каналу"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Сервери"
@@ -6343,6 +6535,10 @@ msgstr "Сеанси"
 msgid "Set a topic…"
 msgstr "Встановити тему…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Задайте, скільки приблизно місця на диску може займати збережена історія. Після досягнення ліміту найстаріші повідомлення видаляються першими."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Встановити статус «відсутній»"
@@ -6359,10 +6555,6 @@ msgstr "Встановлено:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Вкажіть, скільки секунд рахувати активність флуду до скидання лічильників"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Задайте, скільки місця на диску може займати збережена історія. Після досягнення ліміту найстаріші повідомлення видаляються першими."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6482,18 +6674,22 @@ msgstr "Показати виключення"
 msgid "show less"
 msgstr "показати менше"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Показати менше"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Показувати зміни режимів"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "показати більше"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Показати більше"
 
@@ -6549,6 +6745,10 @@ msgstr "Показати запит на встановлення ще раз"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Показувати повідомлення дня"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Показувати три або більше поспіль входів, виходів, від'єднань, змін ніка, вигнань і змін режимів одним рядком, який можна розгорнути"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -6795,6 +6995,10 @@ msgstr "Строгий"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Строгий - більш агресивний захист"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Закреслений"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
@@ -7137,6 +7341,10 @@ msgstr "Це повідомлення не було зашифроване. Мо
 msgid "This network"
 msgstr "Ця мережа"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "У цій мережі немає файлосховища. Додайте власне в Налаштування > Медіа > Завантаження файлів."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "У цьому наборі ще немає емодзі. Додайте їх вище."
@@ -7189,6 +7397,7 @@ msgstr "час минув"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7200,6 +7409,11 @@ msgstr "Відбиток TLS-сертифіката"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "до"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "для {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7317,6 +7531,7 @@ msgid "Type"
 msgstr "Тип"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Введіть повідомлення..."
 
@@ -7331,6 +7546,10 @@ msgstr "Набір, надсилання та відповіді"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Увімкнути звук"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Підкреслений"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7369,6 +7588,11 @@ msgstr "Відкріпити приватну розмову"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Відкріпити цю приватну розмову"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Непрочитані повідомлення"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7492,6 +7716,10 @@ msgstr "Використовуйте щонайменше {PASSWORD_MIN_LENGTH} 
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Входити через OAuth2 (SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Використовуйте лише літери, цифри, пробіли, крапки, дефіси та підкреслення. Доти показується типовий шрифт."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7814,6 +8042,10 @@ msgstr "Чим відшмагати (типово — великою форел�
 msgid "What you're doing"
 msgstr "Що ви робите"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Коли обирати термін"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
 msgstr "Після відключення ви залишаєтеся в каналах як привид і можете продовжити з того ж місця, коли знову підключитеся з тим самим обліковим записом."
@@ -7829,6 +8061,10 @@ msgstr "ШЕПІТ"
 #: src/lib/clientCommands.ts
 msgid "Whisper to a user in the current channel context"
 msgstr "Шепнути користувачу в контексті поточного каналу"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Білий"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
@@ -7877,6 +8113,7 @@ msgstr "Неправильний ключ, спробуйте ще раз"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Неправильний пароль, або файл змінено після збереження."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Жовтий"
@@ -7884,11 +8121,6 @@ msgstr "Жовтий"
 #: src/components/search/messageSearchProviders.tsx
 msgid "Yesterday"
 msgstr "Учора"
-
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Ви"
 
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
@@ -7899,6 +8131,14 @@ msgstr "Ви збираєтеся відкрити зовнішнє посила
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Ви є IRC-оператором"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Вас заблоковано на каналі {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Ви в надто багатьох каналах, щоб увійти до {channelName}. Спершу вийдіть з одного"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
@@ -7913,9 +8153,18 @@ msgstr "Ви не на цьому каналі"
 msgid "You are not logged in"
 msgstr "Ви не ввійшли"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Тепер ви відомі як **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Це можна закрити й далі спілкуватися."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Ви змінили тему на: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7937,13 +8186,46 @@ msgstr "Ви ще не створили жодного запрошувальн�
 msgid "You invited {target} to join {channel}"
 msgstr "Ви запросили {target} приєднатися до {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Ви приєдналися до {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Ви покинули {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Ви покинули {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Ви покинули цей канал."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Ви вийшли"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Ви вийшли ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Ви встановили режим: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Ви перевірили цей контакт."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "Вас вигнав з {channelName} користувач {username}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "Вас вигнав з {channelName} користувач {username} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

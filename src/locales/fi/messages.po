@@ -114,27 +114,57 @@ msgstr "{0}/{STREAM_MAX_STREAMERS} striimaa · {1} katsoo"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {Ladataan 1 tiedostoa} other {Ladataan # tiedostoa}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, one {1 kerta} other {{c} kertaa}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "Kanavaa {channelName} ei ole tällä palvelimella"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} on täynnä. Yritä liittyä myöhemmin uudelleen"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} on vain kutsutuille. Pyydä kanavan operaattoria kutsumaan sinut"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName} ei ole kelvollinen kanavan nimi"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName} hyväksyy vain suojatut yhteydet. Yhdistä TLS:llä liittyäksesi"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, one {{names} vaihtoi nimimerkkiä} other {{names} vaihtoivat nimimerkkiä}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, one {{names} liittyi} other {{names} liittyivät}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, one {{names} poistui} other {{names} poistuivat}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, one {{names} katkaisi yhteyden} other {{names} katkaisivat yhteyden}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, one {{names} potkittiin} other {{names} potkittiin}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, one {{setter} asetti # tilan} other {{setter} asetti # tilaa}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, one {# maininta} other {# mainintaa}}"
+
 #: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, one {# liittyi} other {# liittyi}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# poistui} other {# poistui}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, one {# katkaisi yhteyden} other {# katkaisi yhteyden}}"
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, one {# uusi maininta} other {# uutta mainintaa}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -143,10 +173,6 @@ msgstr "{count, plural, one {# tulos} other {# tulosta}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, one {Yhdistetty # verkkoon} other {Yhdistetty # verkkoon}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "{count} uutta mainintaa"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -164,6 +190,10 @@ msgstr "{done} / {all}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {1 lataus epäonnistui} other {# latausta epäonnistui}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, one {Näytä # reaktio lisää} other {Näytä # reaktiota lisää}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, one {# lisärivin} other {# lisäriviä}}"
@@ -180,9 +210,9 @@ msgstr "{inviter} kutsui {target} liittymään kanavalle {channel}"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter} kutsui sinut liittymään kanavalle {channel}"
 
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, one {liittyi} other {liittyi {joinCount} kertaa}}"
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter} kutsui sinut kanavalle {channel}. Avaa Palvelintiedotteet liittyäksesi"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -199,6 +229,10 @@ msgstr "{name} · syöte"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · tuloste"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -245,8 +279,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "{nick}:n uusi sormenjälki"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, one {yhdisti uudelleen} other {yhdisti uudelleen {reconnectCount} kertaa}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, one {# muu} other {# muuta}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +319,18 @@ msgstr "{serverName}, pois päältä"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount} istuntoa yhdistetty. Kirjaudu sisään tälle tilille tai pyydä IRC-operaattoria näyttämään tiedot."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter} antoi {mode}: {names}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter} asetti {modes}"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter} poisti {mode}: {names}"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} vaihtaaksesi tilaa"
@@ -318,6 +364,14 @@ msgstr "{userCount} käyttäjää"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "{userCount} katsojaa"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username} potkaisi sinut kanavalta {channel}"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username} potkaisi sinut kanavalta {channel}: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -422,20 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>Tietoturvariski!</0> Tämä yhteys voi olla altis sieppaukselle tai välikäsihyökkäyksille."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1 tunti"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "1 uusi maininta"
-
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1 viikko"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24 tuntia"
 
@@ -533,12 +583,14 @@ msgid "Account name"
 msgstr "Tilin nimi"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "Tilin nimi"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "Tilin salasana"
 
@@ -681,6 +733,7 @@ msgstr "Lisää sääntö"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "Lisää säännöt, jotka määrittävät seurattavan toiminnan ja toimenpiteen rajan ylittyessä."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "Lisää palvelin"
@@ -869,11 +922,6 @@ msgstr "hyväksy jatkaaksesi"
 msgid "Approximate"
 msgstr "Likimääräinen"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "on nyt tunnettu nimellä **{newNick}**"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "Haluatko varmasti poistaa tämän viestin? Tätä toimintoa ei voi kumota."
@@ -894,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "Vähintään {PASSWORD_MIN_LENGTH} merkkiä"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1017,6 +1066,11 @@ msgstr "Takakamera"
 msgid "Back to {0}"
 msgstr "Takaisin: {0}"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "Takaisin keskusteluun"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "Takaisin kuvaan"
@@ -1104,6 +1158,10 @@ msgstr "Poista ennen kuvan lähettämistä EXIF-, GPS-, kamera-, kommentti- ja k
 msgid "Biometric / security key"
 msgstr "Biometrinen tunniste / turva-avain"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "Musta"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "Estä värikoodit"
@@ -1147,6 +1205,14 @@ msgstr "Estä /INVITE-komento."
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "Estä /KNOCK-komento."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "Sininen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "Lihavointi"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1261,10 @@ msgstr "Sillat"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "Nosta tämä ikkuna eteen ja yritä uudelleen."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "Ruskea"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1307,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "Vaihda korostusväri"
 
@@ -1478,6 +1549,9 @@ msgstr "kanavan-nimi"
 msgid "Channel-scoped"
 msgstr "Kanavakohtainen"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1504,6 +1578,10 @@ msgstr "Keskustelun taustakuva"
 msgid "Chat font"
 msgstr "Keskustelun fontti"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "Keskusteluhistoriaa ei enää tallenneta: selaimen tallennustila on täynnä"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "Keskustelut ja verkot"
@@ -1523,6 +1601,14 @@ msgstr "Tarkista nyt"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "Tarkista koodi ja yritä uudelleen"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "Tarkista sivuston nimi yllä: siinä on muiden aakkostojen kirjaimia, jotka voivat näyttää tutulta sivustolta."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "Tarkista sivuston nimi yllä: osoitteessa ennen merkkiä ”@” oleva teksti ei kuulu siihen."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1553,6 +1639,7 @@ msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "Valitse valmis tulvasuojaprofiili yleisiin käyttötarkoituksiin."
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "Valitse turvallinen salasana"
 
@@ -1567,6 +1654,10 @@ msgstr "Valitse varmuuskopiotiedosto"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "Valitse tiedosto"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "Valitse jokaiselle lataukselle"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -1631,8 +1722,8 @@ msgid "Clear search"
 msgstr "Tyhjennä haku"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "Tyhjennä tämä näkymä ja säilytä tallennettu historia"
+msgid "Clear this view until history loads again"
+msgstr "Tyhjennä tämä näkymä, kunnes historia latautuu uudelleen"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -1763,6 +1854,10 @@ msgstr "Pienennä jäsenlista"
 msgid "Collapse server names"
 msgstr "Piilota palvelinten nimet"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "Tiivistä tilarivit"
+
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
 msgid "Collapse workflow"
@@ -1779,6 +1874,10 @@ msgstr "Väri ja muotoilu"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "Värilliset nimimerkit"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "Väri {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2079,9 +2178,17 @@ msgstr "Sijaintiasi ei löytynyt ajoissa. Yritä uudelleen paikassa, josta on pa
 msgid "Could not get your location."
 msgstr "Sijaintiasi ei saatu selville."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "Kanavalle {channelName} ei voitu liittyä"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF-kuvien lataus epäonnistui. Hae uudelleen yrittääksesi."
+
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "Emojivalitsinta ei voitu ladata. Lataa Obby uudelleen ja yritä uudestaan."
 
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
@@ -2230,6 +2337,10 @@ msgstr "Mukautettu: {0}"
 msgid "Custom…"
 msgstr "Mukautettu…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "Syaani"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "Tiedot"
@@ -2276,6 +2387,10 @@ msgstr "Oletus"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "Oletus (ei profiilia)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "Oletusväri"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2507,6 +2622,10 @@ msgid "Display Name"
 msgstr "Näyttönimi"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "Näytä, kun joku muuttaa kanavan tilaa tai käyttäjän asemaa, kuten +o tai +v"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "Näytä kun käyttäjiä poistetaan kanavilta"
 
@@ -2647,6 +2766,7 @@ msgstr "Muokkaa palvelinta"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "Sähköposti"
 
@@ -2993,6 +3113,10 @@ msgstr "Laajenna jäsenlista"
 msgid "Expand workflow"
 msgstr "Laajenna työnkulku"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "Vanhenee"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "Vie"
@@ -3275,9 +3399,14 @@ msgstr "Siirry kanavalle {name}"
 msgid "Go to reply"
 msgstr "Siirry vastaukseen"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "Vihreä"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "Harmaa"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3723,10 @@ msgstr "Myöntäjän URL"
 msgid "Issuer URL is required."
 msgstr "Myöntäjän URL vaaditaan."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "Kursiivi"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "Tallennettu keskusteluhistoria säilyy tällä laitteella. Uudelleen lisätty verkko, jolla on sama palvelin, nimimerkki ja käyttäjänimi kuin tällä, saa sen takaisin."
@@ -3658,13 +3791,13 @@ msgstr "Liittyi"
 msgid "joined {channelName}"
 msgstr "liittyi kanavalle {channelName}"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "liittyi ja poistui"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "Liittyi kanavalle"
+
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "Liityt liian nopeasti. Odota hetki ja liity sitten uudelleen kanavalle {channelName}"
 
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
@@ -3724,6 +3857,7 @@ msgid "Kill User"
 msgstr "Katkaise yhteys"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "Kieli"
@@ -3774,16 +3908,10 @@ msgstr "Jätä kanava tyhjäksi yleistä verkkokutsua varten. Kuvaus on vain oma
 msgid "Leave on disconnect"
 msgstr "Poistu yhteyden katketessa"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "poistui"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "poistui kanavalta {channelName}"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "poistui kanavalta {channelName} ({reason})"
@@ -3819,6 +3947,22 @@ msgstr "Ilmoita muille, kun kirjoitat"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "Vaaleansininen"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "Vaaleansyaani"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "Vaaleanvihreä"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "Vaaleanharmaa"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3934,6 +4078,10 @@ msgstr "Kirjaudu sisään"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "Kirjaudu uudelleen"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "Kirjaudu rekisteröidylle tilille liittyäksesi kanavalle {channelName}"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4071,6 +4219,7 @@ msgid "Media"
 msgstr "Media"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "Median esikatselut"
@@ -4125,6 +4274,7 @@ msgstr "Viesti"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "Viesti {0}"
 
@@ -4143,6 +4293,7 @@ msgid "Message {username}"
 msgstr "Lähetä viesti käyttäjälle {username}"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "Viesti @{0}"
@@ -4267,6 +4418,10 @@ msgstr "Tilat:"
 msgid "Monochrome"
 msgstr "Yksivärinen"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "Tasalevyinen"
+
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4382,7 +4537,7 @@ msgstr "Verkon nimi"
 msgid "Networks on {0}"
 msgstr "Verkot palvelimella {0}"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "Ei koskaan"
 
@@ -4770,6 +4925,14 @@ msgstr "Ei lähetetty. Kirjoita komento yhdelle riville"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "Ei lähetetty. Yhdistä uudelleen tai käytä keskustelua, jossa botti tarjoaa tämän komennon"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "Ei lähetetty. Lyhennä aihe {limit} tavuun"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "Ei lähetetty. Kirjoita /whisper kanavalla"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "Ei kirjautunut"
@@ -4786,6 +4949,10 @@ msgstr "Huom: palvelin antaa saman vastauksen riippumatta siitä, onko tilillä 
 #: src/hooks/useMessageSending.ts
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "Mikään estolistalla ei vastaa hakua {0}. Näet listan kirjoittamalla /ignore"
+
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "Tiedote"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
@@ -4897,6 +5064,10 @@ msgstr "Vain TLS/SSL-yhteydellä yhdistetyt asiakkaat voivat liittyä."
 msgid "Only connect to servers you choose"
 msgstr "Yhdistä vain valitsemiisi palvelimiin"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "Vain IRC-operaattorit voivat liittyä kanavalle {channelName}"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat asettaa)."
@@ -4904,6 +5075,15 @@ msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat aset
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Vain tämän tai korkeamman arvon jäsenet näkevät tämän viestin"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "Haku kattoi vain tälle laitteelle tallennetut viestit."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4942,16 +5122,6 @@ msgstr "Avaa yksityisviesti käyttäjälle"
 msgid "Open Android settings"
 msgstr "Avaa Androidin asetukset"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "Avaa kanavan valinnat"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "Avaa keskustelun asetukset"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4982,6 +5152,13 @@ msgstr "Avaa kartta"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "Avaa verkon asetukset"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "Avaa kohteen {chatName} asetukset"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5043,6 +5220,10 @@ msgstr "valinnainen"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Valinnaiset kaatumisraportit sovelluksen parantamiseksi"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "Oranssi"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5236,6 +5417,7 @@ msgstr "Kiinnitä yksityiskeskustelu"
 msgid "Pin this private message conversation"
 msgstr "Kiinnitä tämä yksityisviesteistä"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "Pinkki"
@@ -5386,12 +5568,14 @@ msgstr "Palveluntarjoajan pohja"
 msgid "Provider returned no bearer token."
 msgstr "Palveluntarjoaja ei palauttanut bearer-tunnusta."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "Violetti"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
 msgstr "Yksityisyyteen liittyviä kysymyksiä? Ota yhteyttä:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -5575,6 +5759,7 @@ msgstr "Nauhoita ääniviesti"
 msgid "Recovery failed: {0}"
 msgstr "Palautus epäonnistui: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "Punainen"
@@ -5890,6 +6075,10 @@ msgstr "käynnissä · {elapsed}"
 msgid "Safe"
 msgstr "Turvallinen"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "Sama kaikille latauksille"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "Esimerkkiviesti"
@@ -5998,7 +6187,7 @@ msgstr "Hae uudelleen"
 msgid "Search channels..."
 msgstr "Hae kanavia..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "Hae emojeja..."
 
@@ -6283,6 +6472,7 @@ msgid "Server password"
 msgstr "Palvelimen salasana"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "Palvelimen salasana"
 
@@ -6321,6 +6511,8 @@ msgstr "Palvelimenlaajuinen"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "Palvelinlaajuinen botti, saavutettavissa mistä tahansa kanavasta"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "Palvelimet"
@@ -6343,6 +6535,10 @@ msgstr "Istunnot"
 msgid "Set a topic…"
 msgstr "Aseta aihe…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "Aseta, kuinka paljon levytilaa tallennettu historia saa suunnilleen käyttää. Vanhimmat viestit poistetaan ensin, kun raja täyttyy."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "Aseta poissa"
@@ -6359,10 +6555,6 @@ msgstr "Asettanut:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "Aseta, kuinka monta sekuntia tulvatoimintaa lasketaan ennen laskurien nollausta"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "Aseta, kuinka paljon levytilaa tallennettu historia saa käyttää. Vanhimmat viestit poistetaan ensin, kun raja täyttyy."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6482,18 +6674,22 @@ msgstr "Näytä poistamiset"
 msgid "show less"
 msgstr "näytä vähemmän"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "Näytä vähemmän"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "Näytä tilamuutokset"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "näytä lisää"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "Näytä lisää"
 
@@ -6549,6 +6745,10 @@ msgstr "Näytä asennuskehote uudelleen"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "Näytä päivän viesti"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "Näytä kolme tai useampi peräkkäinen liittyminen, poistuminen, yhteyden katkaisu, nimimerkin vaihto, potku ja tilamuutos yhtenä avattavana rivinä"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -6795,6 +6995,10 @@ msgstr "Tiukka"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "Tiukka – aggressiivisempi suojaus"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "Yliviivaus"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
@@ -7137,6 +7341,10 @@ msgstr "Tätä viestiä ei ollut salattu. Se voi tulla henkilön toisesta ohjelm
 msgid "This network"
 msgstr "Tämä verkko"
 
+#: src/components/layout/ChatArea.tsx
+msgid "This network has no file host. Add your own in Settings > Media > File uploads."
+msgstr "Tässä verkossa ei ole tiedostopalvelinta. Lisää oma kohdassa Asetukset > Media > Tiedostojen lähetys."
+
 #: src/components/pages/EmojiPacksPage.tsx
 msgid "This pack has no emoji yet. Add one above."
 msgstr "Tässä paketissa ei ole vielä emojeita. Lisää yksi yllä."
@@ -7189,6 +7397,7 @@ msgstr "aikakatkaisu"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7200,6 +7409,11 @@ msgstr "TLS-varmenteen sormenjälki"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "vastaanottaja"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "vastaanottaja {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7317,6 +7531,7 @@ msgid "Type"
 msgstr "Tyyppi"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "Kirjoita viesti..."
 
@@ -7331,6 +7546,10 @@ msgstr "Kirjoittaminen, lähettäminen ja vastaukset"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "Poista kuuntelun mykistys"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "Alleviivaus"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7369,6 +7588,11 @@ msgstr "Irrota yksityiskeskustelu"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "Irrota tämä yksityisviestiketju"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "Lukemattomia viestejä"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7492,6 +7716,10 @@ msgstr "Käytä vähintään {PASSWORD_MIN_LENGTH} merkkiä."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "Kirjaudu OAuth2:lla (SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "Käytä vain kirjaimia, numeroita, välilyöntejä, pisteitä, yhdysmerkkejä ja alaviivoja. Siihen asti näytetään oletusfontti."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7814,6 +8042,10 @@ msgstr "Millä läimäytetään (oletuksena iso taimen)"
 msgid "What you're doing"
 msgstr "Mitä olet tekemässä"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "Milloin aika valitaan"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
 msgstr "Kun yhteys katkeaa, pysyt kanavillasi haamuna, joten voit jatkaa siitä mihin jäit, kun yhdistät uudelleen samalla tilillä."
@@ -7829,6 +8061,10 @@ msgstr "WHISPER"
 #: src/lib/clientCommands.ts
 msgid "Whisper to a user in the current channel context"
 msgstr "Kuiskaa käyttäjälle nykyisen kanavan kontekstissa"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "Valkoinen"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
@@ -7877,6 +8113,7 @@ msgstr "Väärä avain, yritä uudelleen"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "Väärä salasana, tai tiedostoa on muutettu tallentamisen jälkeen."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "Keltainen"
@@ -7884,11 +8121,6 @@ msgstr "Keltainen"
 #: src/components/search/messageSearchProviders.tsx
 msgid "Yesterday"
 msgstr "Eilen"
-
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "Sinä"
 
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
@@ -7899,6 +8131,14 @@ msgstr "Olet avaamassa ulkoista linkkiä:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "Olet IRC-operaattori"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "Sinulla on porttikielto kanavalle {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "Olet liian monella kanavalla liittyäksesi kanavalle {channelName}. Poistu ensin jostakin"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
@@ -7913,9 +8153,18 @@ msgstr "Et ole tällä kanavalla"
 msgid "You are not logged in"
 msgstr "Et ole kirjautunut sisään"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "Olet nyt nimellä **{newNick}**"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "Voit sulkea tämän ja jatkaa keskustelua."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "Vaihdoit aiheeksi: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7937,13 +8186,46 @@ msgstr "Et ole vielä luonut yhtään kutsulinkkiä. Käytä yllä olevaa lomake
 msgid "You invited {target} to join {channel}"
 msgstr "Kutsuit {target} liittymään kanavalle {channel}"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "Liityit kanavalle {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "Poistuit kanavalta {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "Poistuit kanavalta {channelName} ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "Poistuit tältä kanavalta."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "Katkaisit yhteyden"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "Katkaisit yhteyden ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "Asetit tilan: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "Vahvistit tämän yhteystiedon."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "{username} potkaisi sinut kanavalta {channelName}"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "{username} potkaisi sinut kanavalta {channelName} ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

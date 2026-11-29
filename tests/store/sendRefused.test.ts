@@ -73,6 +73,19 @@ describe("a refused send", () => {
     ]);
   });
 
+  it("fails the labelled line sent to the channel's ranks", () => {
+    useStore.getState().addMessage(pending("one", "l1"));
+    ircClient.triggerEvent("SEND_REFUSED", {
+      serverId: "s1",
+      target: "@#chan",
+      reason: "Cannot send to channel (+m)",
+      label: "l1",
+    });
+    expect(lines().map((m) => [m.content, m.status])).toEqual([
+      ["one", "failed"],
+    ]);
+  });
+
   it("fails the labelled line of a chat that went back to show the past", () => {
     useStore.setState({
       messages: { "s1-c1": [] },

@@ -184,6 +184,8 @@ export const BouncerNetworkForm: React.FC<BouncerNetworkFormProps> = ({
           <button
             type="button"
             onClick={() => setValues((s) => ({ ...s, tls: !s.tls }))}
+            aria-pressed={values.tls}
+            aria-label={t`TLS`}
             className={`flex items-center gap-2 rounded px-3 py-1.5 text-sm transition-colors border ${
               values.tls
                 ? "bg-green-600/20 text-green-300 border-green-600/50"

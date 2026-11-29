@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import exifr from "exifr";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type * as React from "react";
 import { lazy, memo, Suspense, useEffect, useRef, useState } from "react";
@@ -92,8 +91,133 @@ function extractJpegComment(uint8Array: Uint8Array): string | null {
   return null;
 }
 
+type FilehostExif = {
+  author?: string;
+  jwt_expiry?: string;
+  server_expiry?: string;
+};
+
+// Reading the uploader takes a second download of the whole image, so we keep
+// each image's answer for when its message is shown again.
+const filehostExifCache = new Map<string, FilehostExif | null>();
+const FILEHOST_EXIF_CACHE_SIZE = 500;
+
+function rememberFilehostExif(url: string, exif: FilehostExif | null): void {
+  if (filehostExifCache.size >= FILEHOST_EXIF_CACHE_SIZE) {
+    const oldest = filehostExifCache.keys().next().value;
+    if (oldest !== undefined) filehostExifCache.delete(oldest);
+  }
+  filehostExifCache.set(url, exif);
+}
+
+/** The uploader metadata of a file host image: null when the file carries
+ *  none we can read, undefined when the download did not complete. */
+async function readFilehostExif(
+  url: string,
+  signal: AbortSignal,
+): Promise<FilehostExif | null | undefined> {
+  let blob: Blob;
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) return undefined;
+    blob = await response.blob();
+  } catch {
+    return undefined;
+  }
+
+  try {
+    // We load the EXIF parser only for filehost images, so it stays out of the startup bundle.
+    const { default: exifr } = await import("exifr");
+    const exif = await exifr.parse(blob);
+
+    let commentData = null;
+    if (exif?.Comment) {
+      commentData = exif.Comment;
+    } else if (exif?.UserComment) {
+      commentData = exif.UserComment;
+    } else if (exif?.ImageDescription) {
+      commentData = exif.ImageDescription;
+    } else if (exif?.iptc?.Caption) {
+      commentData = exif.iptc.Caption;
+    } else if (exif?.xmp?.description) {
+      commentData = exif.xmp.description;
+    }
+
+    if (!commentData) {
+      try {
+        const arrayBuffer = await blob.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
+        commentData = extractJpegComment(uint8Array);
+      } catch (error) {
+        console.warn("Failed to manually parse JPEG comment:", error);
+      }
+    }
+
+    if (!commentData) return null;
+    const parsedData = JSON.parse(commentData);
+    // The comment is whatever the uploader's file carried, so we read the
+    // author only when it is text.
+    return {
+      author:
+        typeof parsedData.author === "string" ? parsedData.author : undefined,
+      jwt_expiry: parsedData.jwt_expiry,
+      server_expiry: parsedData.server_expiry,
+    };
+  } catch {
+    return null;
+  }
+}
+
+type PendingFilehostExif = {
+  promise: Promise<FilehostExif | null | undefined>;
+  controller: AbortController;
+  previews: number;
+};
+
+// Previews of one image share its download, so we cancel it only once the
+// last of them has left.
+const pendingFilehostExif = new Map<string, PendingFilehostExif>();
+
+function loadFilehostExif(url: string): {
+  promise: Promise<FilehostExif | null | undefined>;
+  release: () => void;
+} {
+  let pending = pendingFilehostExif.get(url);
+  if (!pending) {
+    const controller = new AbortController();
+    const entry: PendingFilehostExif = {
+      controller,
+      previews: 0,
+      promise: readFilehostExif(url, controller.signal).then((exif) => {
+        if (exif !== undefined && !controller.signal.aborted)
+          rememberFilehostExif(url, exif);
+        if (pendingFilehostExif.get(url) === entry)
+          pendingFilehostExif.delete(url);
+        return exif;
+      }),
+    };
+    pendingFilehostExif.set(url, entry);
+    pending = entry;
+  }
+  const shared = pending;
+  shared.previews++;
+  let released = false;
+  return {
+    promise: shared.promise,
+    release: () => {
+      if (released) return;
+      released = true;
+      shared.previews--;
+      if (shared.previews > 0) return;
+      shared.controller.abort();
+      if (pendingFilehostExif.get(url) === shared)
+        pendingFilehostExif.delete(url);
+    },
+  };
+}
+
 const FilehostImageBanner: React.FC<{
-  exifData: { author?: string; jwt_expiry?: string; server_expiry?: string };
+  exifData: FilehostExif;
   serverId?: string;
   onOpenProfile?: (username: string) => void;
 }> = ({ exifData, serverId, onOpenProfile }) => {
@@ -104,6 +228,7 @@ const FilehostImageBanner: React.FC<{
   const [ircNick, ircAccount] = exifData.author.split(":");
   const isVerified =
     currentUser?.account &&
+    ircAccount !== undefined &&
     ircAccount !== "0" &&
     currentUser.account.toLowerCase() === ircAccount.toLowerCase();
 
@@ -172,14 +297,11 @@ const ImagePreview: React.FC<{
   const [imageLoaded, setImageLoaded] = useState(false);
   const openMedia = useStore((state) => state.openMedia);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
-  const [exifData, setExifData] = useState<{
-    author?: string;
-    jwt_expiry?: string;
-    server_expiry?: string;
-  } | null>(null);
-  const [exifError, setExifError] = useState(false);
+  const [exifData, setExifData] = useState<FilehostExif | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let releaseExif: (() => void) | undefined;
     const resolveTenorUrl = async (sharingUrl: string) => {
       try {
         const gifId = tenorGifId(sharingUrl);
@@ -222,59 +344,25 @@ const ImagePreview: React.FC<{
       }
 
       if (isFilehostImage) {
-        try {
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          const blob = await response.blob();
-
-          const exif = await exifr.parse(blob);
-
-          let commentData = null;
-          if (exif?.Comment) {
-            commentData = exif.Comment;
-          } else if (exif?.UserComment) {
-            commentData = exif.UserComment;
-          } else if (exif?.ImageDescription) {
-            commentData = exif.ImageDescription;
-          } else if (exif?.iptc?.Caption) {
-            commentData = exif.iptc.Caption;
-          } else if (exif?.xmp?.description) {
-            commentData = exif.xmp.description;
-          }
-
-          if (!commentData) {
-            try {
-              const arrayBuffer = await blob.arrayBuffer();
-              const uint8Array = new Uint8Array(arrayBuffer);
-              commentData = extractJpegComment(uint8Array);
-            } catch (error) {
-              console.warn("Failed to manually parse JPEG comment:", error);
-            }
-          }
-
-          if (commentData) {
-            try {
-              const parsedData = JSON.parse(commentData);
-              setExifData({
-                author: parsedData.author,
-                jwt_expiry: parsedData.jwt_expiry,
-                server_expiry: parsedData.server_expiry,
-              });
-            } catch {
-              setExifError(true);
-            }
-          } else {
-            setExifError(true);
-          }
-        } catch {
-          setExifError(true);
+        const cached = filehostExifCache.get(url);
+        if (cached !== undefined) {
+          setExifData(cached);
+          return;
         }
+        if (controller.signal.aborted) return;
+        const read = loadFilehostExif(url);
+        releaseExif = read.release;
+        const exif = await read.promise;
+        if (exif === undefined || controller.signal.aborted) return;
+        setExifData(exif);
       }
     };
 
     processUrl();
+    return () => {
+      controller.abort();
+      releaseExif?.();
+    };
   }, [url, isFilehostImage]);
 
   const displayUrl = resolvedUrl || url;
@@ -890,7 +978,7 @@ const SoundCloudEmbed: React.FC<{
 
     const handleMessage = (e: MessageEvent) => {
       if (e.origin !== "https://w.soundcloud.com") return;
-      if (iframeRef.current && e.source !== iframeRef.current.contentWindow)
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow)
         return;
       let data: { method?: string };
       try {

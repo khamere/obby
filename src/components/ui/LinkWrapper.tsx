@@ -26,9 +26,11 @@ export const EnhancedLinkWrapper: React.FC<EnhancedLinkWrapperProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   // dangerouslySetInnerHTML content doesn't go through React's synthetic event
-  // system, so we need a DOM listener to intercept those link clicks.
+  // system, so we need a DOM listener to intercept those link clicks. A middle
+  // click opens a link without a click event, so we catch it as well.
   useEffect(() => {
-    const handleDomLinkClick = (e: Event) => {
+    const handleDomLinkClick = (e: MouseEvent) => {
+      if (e.type === "auxclick" && e.button !== 1) return;
       const target = e.target as HTMLElement;
       let element: HTMLElement | null = target;
       while (element) {
@@ -41,7 +43,10 @@ export const EnhancedLinkWrapper: React.FC<EnhancedLinkWrapperProps> = ({
           }
           break;
         }
-        if (element.classList.contains("external-link-security")) {
+        if (
+          element.classList.contains("external-link-security") ||
+          (element.matches("a[href]") && element.closest(".markdown-content"))
+        ) {
           e.preventDefault();
           e.stopPropagation();
           const url = element.getAttribute("href");
@@ -57,8 +62,11 @@ export const EnhancedLinkWrapper: React.FC<EnhancedLinkWrapperProps> = ({
     const container = containerRef.current;
     if (container) {
       container.addEventListener("click", handleDomLinkClick, true);
-      return () =>
+      container.addEventListener("auxclick", handleDomLinkClick, true);
+      return () => {
         container.removeEventListener("click", handleDomLinkClick, true);
+        container.removeEventListener("auxclick", handleDomLinkClick, true);
+      };
     }
   }, [onIrcLinkClick]);
 

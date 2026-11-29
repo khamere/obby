@@ -23,6 +23,7 @@ vi.mock("../../src/lib/ircClient", () => ({
     on: vi.fn(),
     getCurrentUser: vi.fn(() => ({ id: "test-user", username: "tester" })),
     getNick: vi.fn(() => "tester"),
+    ownPrefix: vi.fn(() => ({ nick: "tester" })),
     hasCapability: vi.fn(() => false),
     waitingLines: vi.fn(() => ({ waiting: 0, total: 0 })),
     deleteHook: vi.fn(),
@@ -174,6 +175,70 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("hello bob ");
   });
 
+  it("completes a nick typed after an @", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "thanks @bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("thanks @bob ");
+  });
+
+  it("adds no second space when completing before more text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+
+    await userEvent.type(input, "bo world");
+    input.setSelectionRange(2, 2);
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("bob: world");
+  });
+
+  it("completes a channel name of this server", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "see #ge");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("see #general ");
+  });
+
+  it("completes a nick that starts with a channel prefix when no channel name matches", async () => {
+    useStore.setState({
+      servers: [
+        {
+          ...mockServer,
+          channels: [
+            {
+              ...mockChannel,
+              users: [
+                ...mockUsers,
+                { id: "5", username: "^bob", isOnline: true },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "hi ^bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("hi ^bob ");
+  });
+
   it("should reset completion on other key presses", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 
@@ -199,6 +264,25 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("xyz");
   });
 
+  it("names the message box by the chat it writes to, also while it holds text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByRole("textbox", { name: "Message #general" });
+    await userEvent.type(input, "hello");
+    expect(screen.getByRole("textbox", { name: "Message #general" })).toBe(
+      input,
+    );
+  });
+
+  it("gives the attach button a hover hint", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    expect(screen.getByRole("button", { name: "Attach" })).toHaveAttribute(
+      "title",
+      "Attach",
+    );
+  });
+
   it("should send message on Enter key", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 
@@ -213,6 +297,48 @@ describe("ChatArea Tab Completion Integration", () => {
     );
 
     expect(input).toHaveValue("");
+  });
+
+  it("keeps the text when Enter confirms an input method candidate", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    await userEvent.type(input, "konnichiwa");
+
+    fireEvent.keyDown(input, {
+      key: "Enter",
+      code: "Enter",
+      isComposing: true,
+    });
+    // WebKit sends the confirming key after the composition has ended.
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("konnichiwa");
+    expect(ircClient.sendRaw).not.toHaveBeenCalledWith(
+      "server1",
+      expect.stringContaining("PRIVMSG"),
+    );
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(ircClient.sendRaw).toHaveBeenCalledWith(
+      "server1",
+      expect.stringContaining("PRIVMSG #general :konnichiwa"),
+    );
+  });
+
+  it("leaves an open suggestion list alone when Enter confirms an input method candidate", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    const input = screen.getByPlaceholderText(/Message #general/i);
+    await userEvent.type(input, "/joi");
+
+    fireEvent.keyDown(input, {
+      key: "Enter",
+      code: "Enter",
+      isComposing: true,
+    });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("/joi");
+
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    expect(input).toHaveValue("/join ");
   });
 
   it("shows the unsent draft again when the message box comes back after a kick and a rejoin", async () => {
@@ -702,6 +828,7 @@ describe("ChatArea reply keyboard navigation", () => {
       messages: {
         [NAV_CHANNEL_KEY]: [makeMsg("msg-old"), makeMsg("msg-new")],
       },
+      replyTargets: {},
       ui: {
         messageJump: null,
         selectedServerId: "server1",
@@ -819,6 +946,61 @@ describe("ChatArea reply keyboard navigation", () => {
     // A regular key press exits nav mode (highlight removed) but localReplyTo stays
     fireEvent.keyDown(input, { key: "h" });
     expect(container.querySelector(".rounded-t-lg")).not.toBeNull();
+  });
+
+  const cancelReply = () => screen.queryByTitle("Cancel reply");
+  const selectChannel = (selectedChannelId: string) =>
+    act(() =>
+      useStore.setState((state) => ({
+        ui: {
+          ...state.ui,
+          perServerSelections: {
+            server1: { selectedChannelId, selectedPrivateChatId: null },
+          },
+        },
+      })),
+    );
+
+  it("keeps a chat's reply while another chat is open", () => {
+    useStore.setState({
+      servers: [
+        {
+          ...mockServer,
+          channels: [
+            mockChannel,
+            { ...mockChannel, id: "channel2", name: "#random" },
+          ],
+        },
+      ],
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    fireEvent.keyDown(screen.getByPlaceholderText(/Message #general/i), {
+      key: "ArrowUp",
+      ctrlKey: true,
+    });
+    expect(cancelReply()).not.toBeNull();
+
+    selectChannel("channel2");
+    expect(screen.getByPlaceholderText(/Message #random/i)).toBeInTheDocument();
+    expect(cancelReply()).toBeNull();
+
+    selectChannel("channel1");
+    expect(cancelReply()).not.toBeNull();
+  });
+
+  it("keeps the reply when the chat area is shown again, as after a rotation", () => {
+    const first = render(
+      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
+    );
+    fireEvent.keyDown(screen.getByPlaceholderText(/Message #general/i), {
+      key: "ArrowUp",
+      ctrlKey: true,
+    });
+    expect(cancelReply()).not.toBeNull();
+    first.unmount();
+
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+    expect(cancelReply()).not.toBeNull();
   });
 
   it("ignores Ctrl+↑ when there are no repliable messages", () => {
@@ -950,6 +1132,49 @@ describe("ChatArea drafts", () => {
     expect(getDraft("server1", "#general")).toBe("alice: ");
   });
 
+  it("closes a command list left open in the chat we left", async () => {
+    // jsdom lays nothing out, and the list waits for its anchor to have a size.
+    const rect = vi
+      .spyOn(HTMLTextAreaElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, 500, 400, 52));
+    renderChat();
+    await userEvent.type(
+      screen.getByPlaceholderText(/Message #general/i),
+      "/jo",
+    );
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+    act(() => selectChannel("channel2"));
+    const random = screen.getByPlaceholderText(/Message #random/i);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.keyDown(random, { key: "Enter", code: "Enter" });
+    expect(random).toHaveValue("");
+    rect.mockRestore();
+  });
+
+  it("completes a nick at the end of the opened chat's draft on the first Tab", async () => {
+    setDraft("server1", "#random", "hi bo");
+    renderChat();
+    await userEvent.type(screen.getByPlaceholderText(/Message #general/i), "x");
+
+    act(() => selectChannel("channel2"));
+    const random = screen.getByPlaceholderText(/Message #random/i);
+    expect(random).toHaveValue("hi bo");
+    fireEvent.keyDown(random, { key: "Tab", code: "Tab" });
+    expect(random).toHaveValue("hi bob ");
+  });
+
+  it("completes the nick at the caret after the caret is moved", async () => {
+    renderChat();
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+    await userEvent.type(input, "bo said hi");
+    input.setSelectionRange(2, 2);
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+    expect(input.value).toMatch(/^bob: +said hi$/);
+  });
+
   it("records under the new nick after the person in the open chat changes nick", async () => {
     setServer({ privateChats: [alice] });
     select({ selectedChannelId: null, selectedPrivateChatId: "pm1" });
@@ -1049,5 +1274,43 @@ describe("ChatArea drafts", () => {
     act(() => selectChannel("channel1"));
     expect(screen.getByPlaceholderText(/Message #general/i)).toHaveValue("");
     expect(getDraft("server1", "#general")).toBe("");
+  });
+
+  describe("typing notices", () => {
+    const typingCalls = (target: string, isActive: boolean) =>
+      vi
+        .mocked(ircClient.sendTyping)
+        .mock.calls.filter(
+          ([serverId, to, active]) =>
+            serverId === "server1" && to === target && active === isActive,
+        ).length;
+
+    it("tells the chat we leave that we stopped typing there", async () => {
+      renderChat();
+      await userEvent.type(
+        screen.getByPlaceholderText(/Message #general/i),
+        "hi",
+      );
+      expect(typingCalls("#general", true)).toBe(1);
+
+      act(() => selectChannel("channel2"));
+      expect(typingCalls("#general", false)).toBe(1);
+      await userEvent.type(
+        screen.getByPlaceholderText(/Message #random/i),
+        "yo",
+      );
+      expect(typingCalls("#random", true)).toBe(1);
+    });
+
+    it("tells the chat at once that we type the next message after a send", async () => {
+      renderChat();
+      const input = screen.getByPlaceholderText(/Message #general/i);
+      await userEvent.type(input, "one");
+      fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+      expect(typingCalls("#general", false)).toBe(1);
+
+      await userEvent.type(input, "t");
+      expect(typingCalls("#general", true)).toBe(2);
+    });
   });
 });

@@ -108,7 +108,12 @@ describe("store", () => {
   });
 
   it("is empty by default and persists what is saved", () => {
-    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+    expect(getUserFilehost()).toEqual({
+      url: "",
+      token: "",
+      expiry: "",
+      perUpload: false,
+    });
     expect(userFilehostOrigin()).toBeNull();
     setUserFilehost({
       url: " https://img.example.com/ ",
@@ -119,6 +124,7 @@ describe("store", () => {
       url: "https://img.example.com",
       token: "tok",
       expiry: "",
+      perUpload: false,
     });
     expect(userFilehostOrigin()).toBe("https://img.example.com");
     resetUserFilehostForTests();
@@ -126,6 +132,7 @@ describe("store", () => {
       url: "https://img.example.com",
       token: "tok",
       expiry: "",
+      perUpload: false,
     });
   });
 
@@ -136,7 +143,12 @@ describe("store", () => {
       expiry: "1d",
     });
     setUserFilehost({ url: "", token: "tok", expiry: "1d" });
-    expect(getUserFilehost()).toEqual({ url: "", token: "", expiry: "" });
+    expect(getUserFilehost()).toEqual({
+      url: "",
+      token: "",
+      expiry: "",
+      perUpload: false,
+    });
     expect(localStorage.getItem("obby.userFilehost.token")).toBeNull();
     expect(localStorage.getItem("obby.userFilehost.expiry")).toBeNull();
   });
@@ -166,6 +178,27 @@ describe("store", () => {
     store.delete("obby.userFilehost.url");
     store.set("obby.userFilehost.expiry", "1d");
     expect(getUserFilehost().expiry).toBe("");
+  });
+
+  it("persists the per-upload choice and drops it without a host", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "1d",
+      perUpload: true,
+    });
+    expect(getUserFilehost().perUpload).toBe(true);
+    expect(localStorage.getItem("obby.userFilehost.perUpload")).toBe("1");
+    resetUserFilehostForTests();
+    expect(getUserFilehost().perUpload).toBe(true);
+    setUserFilehost({ url: "", token: "", expiry: "1d", perUpload: true });
+    expect(getUserFilehost().perUpload).toBe(false);
+    expect(localStorage.getItem("obby.userFilehost.perUpload")).toBeNull();
+  });
+
+  it("loads a stored per-upload choice without a host as off", () => {
+    store.set("obby.userFilehost.perUpload", "1");
+    expect(getUserFilehost().perUpload).toBe(false);
   });
 
   it("notifies subscribers", () => {

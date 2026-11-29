@@ -5,6 +5,7 @@ import {
   BOT_TOOLS_TAG,
   decodeBotToolsValue,
 } from "../../lib/botTools";
+import { isUserIgnored } from "../../lib/ignoreUtils";
 import ircClient from "../../lib/ircClient";
 import { extractMentions } from "../../lib/notifications";
 import type { Message } from "../../types";
@@ -15,6 +16,44 @@ import {
   type AppState,
   rememberMsgIds,
 } from "../index";
+
+const MAX_WORKFLOWS_PER_SERVER = 200;
+
+// A run draws rows and pills in the chat, so we take one only from a nick the
+// server marks as a bot, on the line itself or in its WHO reply.
+function isKnownBot(
+  state: AppState,
+  serverId: string,
+  nick: string,
+  mtags: Record<string, string> | undefined,
+): boolean {
+  if (mtags?.bot !== undefined) return true;
+  const lower = nick.toLowerCase();
+  const server = state.servers.find((s) => s.id === serverId);
+  return (
+    !!server?.channels.some((c) =>
+      c.users.some((u) => u.isBot && u.username.toLowerCase() === lower),
+    ) ||
+    !!server?.privateChats?.some(
+      (pc) => pc.isBot && pc.username.toLowerCase() === lower,
+    )
+  );
+}
+
+// We keep the newest runs of each server only, so a busy bot cannot grow the session without bound.
+function withWorkflow(
+  workflows: Record<string, AiWorkflow>,
+  workflow: AiWorkflow,
+): Record<string, AiWorkflow> {
+  const next = { ...workflows, [workflow.id]: workflow };
+  const others = Object.keys(next).filter((id) => id !== workflow.id);
+  if (others.length < MAX_WORKFLOWS_PER_SERVER) return next;
+  const oldest = others.reduce((a, b) =>
+    next[a].updatedAt <= next[b].updatedAt ? a : b,
+  );
+  delete next[oldest];
+  return next;
+}
 
 // We date runs by server-time so a run replayed from history keeps its real age.
 function eventTime(mtags: Record<string, string> | undefined): number {
@@ -143,9 +182,26 @@ export function registerBotToolsHandlers(store: StoreApi<AppState>): void {
   }): void => {
     const raw = mtags?.[BOT_TOOLS_TAG];
     if (!raw) return;
+    const current = store.getState();
+    if (
+      isUserIgnored(
+        sender,
+        undefined,
+        undefined,
+        current.globalSettings.ignoreList,
+      ) ||
+      !isKnownBot(current, serverId, sender, mtags)
+    )
+      return;
     const msg = decodeBotToolsValue(raw);
     if (!msg) return;
-    const historical = isHistoryEvent(store.getState(), serverId, mtags);
+    // Every frame of a run comes from the nick that started it, so another
+    // nick can neither rename nor finish it.
+    const runId =
+      msg.msg === "workflow" ? msg.id : msg.msg === "step" ? msg.wid : "";
+    const run = current.aiWorkflows[serverId]?.[runId];
+    if (run && run.senderNick.toLowerCase() !== sender.toLowerCase()) return;
+    const historical = isHistoryEvent(current, serverId, mtags);
     const at = eventTime(mtags);
 
     if (msg.msg === "workflow") {
@@ -169,7 +225,7 @@ export function registerBotToolsHandlers(store: StoreApi<AppState>): void {
         }
         const aiWorkflows = {
           ...state.aiWorkflows,
-          [serverId]: { ...server, [msg.id]: merged },
+          [serverId]: withWorkflow(server, merged),
         };
 
         // In-chat placeholder Message owned by botTools. We create one

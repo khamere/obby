@@ -1,6 +1,6 @@
 # Obby — Agent Reference
 
-React + TypeScript + TailwindCSS + DaisyUI + Zustand + Tauri (desktop/mobile).
+React + TypeScript + TailwindCSS + Zustand + Tauri (desktop/mobile).
 IRC client over WebSocket in the browser. Tauri wraps the web app with native bindings for TCP sockets
 (WebSocket-compatible wrapper), file viewing (Swift plugin on iOS/macOS via `src-tauri/plugins/`),
 and share-sheet. The web build also runs standalone via Docker/Nginx.
@@ -18,6 +18,8 @@ with `git diff --exit-code`, so a hook that rewrites a file fails the job:
 | `npx lefthook run pre-commit --commands i18n --all-files`                  | Lingui catalogs extracted, compiled |
 | `npx lefthook run pre-commit --commands docs-format,docs-lint --all-files` | Prettier and markdownlint on docs   |
 | `npx lefthook run pre-commit --commands rust-fmt,rust-clippy --all-files`  | `src-tauri/` and the plugins        |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                          | Rust unit tests on the host         |
+| `npx tsc --noEmit`                                                         | TypeScript types                    |
 | `npm run test`                                                             | Vitest                              |
 
 - Read `npm run test`'s exit code: an unhandled error fails the run while every test passes.
@@ -25,7 +27,7 @@ with `git diff --exit-code`, so a hook that rewrites a file fails the job:
 
 CI does not run these, so run them yourself when the change touches them:
 
-- `npm run build` (`tsc -b` and Vite). A type error passes every CI job above.
+- `npm run build` (`tsc -b` and Vite), for a change to the Vite build or its config.
 - swift-format, for the Swift plugin sources (macOS only, through the pre-commit hook).
 - A native app build (`npx tauri build`), for anything under `src-tauri/`.
 
@@ -236,8 +238,9 @@ Making a request to an arbitrary external URL reveals the user's IP.
 Trust levels (checked before any network request):
 
 1. **Safe media** — server-accepted filehost or server-marked-trusted origin → probe allowed
-2. **Allowed sites** — a site the user added in Settings > Media, at Safe and Trusted Sources → probe
-   allowed with redirects refused and no media-element sniffing
+2. **Allowed sites** — a site the user added in Settings > Media, or the user's own upload host
+   (Settings > File uploads), at Safe and Trusted Sources → probe allowed with redirects refused and
+   no media-element sniffing
 3. **Trusted sources** — embeddable services (YouTube, etc.) from a known-safe list → probe allowed
 4. **External content** — user explicitly enabled "show all external content" → probe allowed
 5. **Anything else** — show a plain link, no preview, no request

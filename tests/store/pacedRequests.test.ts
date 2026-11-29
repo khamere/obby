@@ -59,6 +59,23 @@ describe("pacing startup requests", () => {
     expect(sent).toEqual(["#a", "#b", "#c", "#d", "#f"]);
   });
 
+  it("keeps a second between requests that arrive one by one after the queue ran dry", () => {
+    const sent = queueTargets(["#a"]);
+    vi.advanceTimersByTime(0);
+    expect(sent).toEqual(["#a"]);
+    vi.advanceTimersByTime(10);
+    sendPaced(SERVER, "#b", () => sent.push("#b"));
+    vi.advanceTimersByTime(10);
+    expect(sent).toEqual(["#a"]);
+    vi.advanceTimersByTime(980);
+    expect(sent).toEqual(["#a", "#b"]);
+    sendPaced(SERVER, "#c", () => sent.push("#c"));
+    vi.advanceTimersByTime(999);
+    expect(sent).toEqual(["#a", "#b"]);
+    vi.advanceTimersByTime(1);
+    expect(sent).toEqual(["#a", "#b", "#c"]);
+  });
+
   it("queues a target once", () => {
     const sent = queueTargets(["#a", "#A", "#a"]);
     vi.advanceTimersByTime(5000);

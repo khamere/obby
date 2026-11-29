@@ -350,6 +350,14 @@ describe("/raw", () => {
     expect(sendRaw.mock.calls).toEqual([["s1", "version"]]);
   });
 
+  it("is also typed as /quote", () => {
+    expect(run("/quote PRIVMSG #a :two  spaces")).toBeUndefined();
+    expect(sendRaw.mock.calls).toEqual([["s1", "PRIVMSG #a :two  spaces"]]);
+    expect(rows()).toMatchObject([
+      { type: "NOTE", command: "QUOTE", code: "SENT" },
+    ]);
+  });
+
   it.each(["/raw", "/raw   "])("answers %j with how to type it", (text) => {
     expectRefused(text, "USAGE");
     expect(sendRaw).not.toHaveBeenCalled();
@@ -426,18 +434,61 @@ describe("a bot that publishes one of our names", () => {
   });
 });
 
+describe("a client command typed without what it needs", () => {
+  it.each([
+    ["/join", "/join <channel>"],
+    ["/join   ", "/join <channel>"],
+    ["/whisper bob", "/whisper <user> <message>"],
+    ["/slap", "/slap <user> [item]"],
+  ])("answers %j with how to type it and keeps the draft", (text, usage) => {
+    expectRefused(text, "USAGE");
+    expect(rows()[0].text).toContain(usage);
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+
+  it("says where a whisper can be sent from", () => {
+    expectRefused("/whisper bob hello", "CHANNEL_ONLY", withPeer(bob));
+    expect(sendRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe("/kick and /invite without a channel", () => {
+  it.each([
+    ["/kick bob", "KICK #lounge bob"],
+    ["/KICK bob go away  now", "KICK #lounge bob :go away  now"],
+    ["/invite carol", "INVITE carol #lounge"],
+  ])("send %j to the channel on screen", (text, line) => {
+    run(text);
+    expect(sendRaw.mock.calls).toEqual([["s1", line]]);
+  });
+
+  it.each([
+    ["/kick #other bob", inLounge, "kick #other bob"],
+    ["/invite carol #other", inLounge, "invite carol #other"],
+    ["/invite carol", withPeer(bob), "invite carol"],
+    ["/kick", inLounge, "kick"],
+  ])("send %j as typed otherwise", (text, place, line) => {
+    run(text, place);
+    expect(sendRaw.mock.calls).toEqual([["s1", line]]);
+  });
+});
+
 describe("commands the client already had", () => {
   it("still leaves a channel on /part", () => {
     run("/part");
-    expect(actions.leaveChannel).toHaveBeenCalledWith("s1", "#lounge");
+    expect(actions.leaveChannel).toHaveBeenCalledWith(
+      "s1",
+      "#lounge",
+      undefined,
+    );
   });
 
   it("still sends an unknown command to the server", () => {
     run("/foo bar");
-    run("/quote one\ntwo");
+    run("/bar one\ntwo");
     expect(sendRaw.mock.calls).toEqual([
       ["s1", "foo bar"],
-      ["s1", "quote one two"],
+      ["s1", "bar one two"],
     ]);
     expect(rows()).toEqual([]);
   });

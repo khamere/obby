@@ -62,6 +62,7 @@ import {
   handleRedact,
   handleTagmsg,
   handleUnknownError,
+  replyLabel,
 } from "./messages";
 import {
   handleMetadata,
@@ -173,7 +174,7 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
   // ERR_UNKNOWNCOMMAND: only a command the user could have typed is worth a
   // line; the ones Obby sends on its own (typing notices, presence, history,
   // metadata) just mean the network lacks that extension.
-  "421": (ctx, serverId, source, parv) => {
+  "421": (ctx, serverId, source, parv, mtags) => {
     const verb = (parv[1] ?? "").toUpperCase();
     if (verb === "TAGMSG") ctx.noteTagmsgRefused(serverId);
     if (verb === "CHATHISTORY")
@@ -184,6 +185,7 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
       source,
       numeric: "421",
       text: parv.slice(1).join(" "),
+      label: replyLabel(ctx, serverId, mtags),
     });
   },
   // ERR_NOMOTD: soju sends one on every connect ("Use /motd ..."), so only an
@@ -272,8 +274,15 @@ export const IRC_DISPATCH: Record<string, HandlerFn> = {
       "520",
     ].map((code) => [
       code,
-      ((ctx, serverId, _source, parv) =>
-        handleJoinRefused(ctx, serverId, parv, code)) satisfies HandlerFn,
+      ((ctx, serverId, source, parv, mtags) =>
+        handleJoinRefused(
+          ctx,
+          serverId,
+          source,
+          parv,
+          mtags,
+          code,
+        )) satisfies HandlerFn,
     ]),
   ),
   "400": (ctx, serverId, source, parv, mtags) =>

@@ -14,6 +14,7 @@ import { FaChevronLeft, FaTimes } from "react-icons/fa";
 import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import { escapeRegExp } from "../../lib/escapeRegExp";
 import type { HistoryGap } from "../../lib/history/historyDb";
+import { hasNoSpaceScript } from "../../lib/history/searchFields";
 import ircClient from "../../lib/ircClient";
 import { isChannelTarget } from "../../lib/ircUtils";
 import {
@@ -58,11 +59,15 @@ const LOAD_MORE_MARGIN_PX = 200;
 
 type AboutTab = "all" | "mention" | "reply";
 
+// A Chinese or Japanese word can start anywhere inside a run of letters.
+const termStart = (term: string) =>
+  hasNoSpaceScript(term) ? "" : "(?<![\\p{L}\\p{N}])";
+
 function termPattern(text: string): RegExp | null {
   const terms = text.match(/[\p{L}\p{N}]+/gu);
   if (!terms) return null;
   return new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${terms.map(escapeRegExp).join("|")})`,
+    terms.map((term) => `${termStart(term)}${escapeRegExp(term)}`).join("|"),
     "giu",
   );
 }
@@ -177,6 +182,9 @@ export const SearchPane: React.FC<{ query: SearchQuery }> = ({ query }) => {
   const { i18n } = useLingui();
   const servers = useStore((s) => s.servers);
   const isNarrowView = useStore((s) => s.ui.isNarrowView);
+  const isHistorySaved = useStore(
+    (s) => s.globalSettings.keepHistory !== false,
+  );
   const closeSearchResults = useStore((s) => s.closeSearchResults);
   const requestChatInputFocus = useStore((s) => s.requestChatInputFocus);
   const isTouch = useIsTouchInput();
@@ -472,6 +480,11 @@ export const SearchPane: React.FC<{ query: SearchQuery }> = ({ query }) => {
             <Trans>
               No messages match. Search more chats or change the filters
             </Trans>
+            {isHistorySaved && (
+              <span>
+                <Trans>Only messages saved on this device were searched.</Trans>
+              </span>
+            )}
             {query.scope.kind !== "everywhere" && (
               <button
                 type="button"

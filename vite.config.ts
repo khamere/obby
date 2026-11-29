@@ -159,6 +159,24 @@ function emojiSlimPlugin(): Plugin {
   };
 }
 
+// We match every file of a package, so entry points such as react-dom/client
+// land in the vendor chunk, which a release keeps cached while the versions stay.
+const VENDOR_CHUNKS: Record<string, string[]> = {
+  'vendor-react': ['react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom'],
+  'vendor-markdown': ['marked', 'dompurify'],
+  'vendor-zustand': ['zustand'],
+};
+
+function vendorChunk(id: string): string | undefined {
+  const parts = id.split('/node_modules/');
+  if (parts.length < 2) return undefined;
+  const [scope, name] = parts[parts.length - 1].split('/');
+  const pkg = scope.startsWith('@') ? `${scope}/${name}` : scope;
+  return Object.keys(VENDOR_CHUNKS).find((chunk) =>
+    VENDOR_CHUNKS[chunk].includes(pkg),
+  );
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   process.env = { ...process.env, ...loadEnv(mode, process.cwd()) };
@@ -218,8 +236,8 @@ export default defineConfig(({ mode }) => {
     // to access the Tauri environment variables set by the CLI with information about the current target
     envPrefix: ['VITE_', 'TAURI_PLATFORM', 'TAURI_ARCH', 'TAURI_FAMILY', 'TAURI_PLATFORM_VERSION', 'TAURI_PLATFORM_TYPE', 'TAURI_DEBUG', 'TAURI_ENV_'],
     build: {
-      // Main chunk includes the full app + react-icons/fa (~35 files); gzip is ~570KB which is fine.
-      chunkSizeWarningLimit: 3000,
+      // We keep the limit just above the startup chunk, so a build that grows it warns.
+      chunkSizeWarningLimit: 1600,
       // Tauri uses Chromium on Windows, the system WebView on Android, and
       // WebKit on macOS, Linux and iOS. Android WebViews lag years behind,
       // so that bundle targets an older Chrome.
@@ -235,11 +253,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: tauriDebug,
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-markdown': ['marked', 'dompurify'],
-            'vendor-zustand': ['zustand'],
-          },
+          manualChunks: vendorChunk,
         },
       },
     }
