@@ -112,10 +112,12 @@ import type { Channel, Message as MessageType, User } from "../../types";
 import { COMMAND_DETAIL_ID, CommandArgHint } from "../chat/CommandArgHint";
 import { CommandArgPill, CommandChip } from "../chat/CommandChip";
 import {
+  addressNick,
   bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
@@ -2886,9 +2888,22 @@ export const ChatArea: React.FC<{
                 provider={memberProvider}
                 isOpen={showMembersDropdown}
                 onSelect={(username) => {
-                  const isAtMessageStart = messageTextRef.current.trim() === "";
-                  const suffix = isAtMessageStart ? ": " : " ";
-                  applyText(messageTextRef.current + username + suffix);
+                  const input = inputRef.current;
+                  if (input) {
+                    const text = input.value;
+                    const slot = mentionSlot(
+                      text,
+                      input.selectionStart,
+                      input.selectionEnd,
+                    );
+                    const before = text.slice(0, slot.start) + slot.lead;
+                    input.setSelectionRange(slot.start, slot.end);
+                    insertText(
+                      input,
+                      slot.lead +
+                        addressNick(username, before, text.slice(slot.end)),
+                    );
+                  }
                   setShowMembersDropdown(false);
                   inputRef.current?.focus();
                 }}

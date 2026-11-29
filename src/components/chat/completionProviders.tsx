@@ -59,6 +59,38 @@ export function ViaLabel({ via }: { via: string }) {
   );
 }
 
+// IRC convention: "nick: " addresses someone at the start of a line. We add
+// no space before text that already starts with one.
+export function addressNick(
+  username: string,
+  before: string,
+  after: string,
+): string {
+  const named = before.trim() ? username : `${username}:`;
+  return /^\s/.test(after) ? named : `${named} `;
+}
+
+export interface MentionSlot {
+  start: number;
+  end: number;
+  // A space that keeps the nick apart from the word before the caret.
+  lead: string;
+}
+
+// A nick picked from the @ list completes an @word typed before the caret, or
+// goes in at the caret as a word of its own.
+export function mentionSlot(
+  text: string,
+  start: number,
+  end = start,
+): MentionSlot {
+  const before = text.slice(0, start);
+  const typed = /(?:^|\s)@([^\s@]*)$/.exec(before);
+  if (typed) return { start: start - typed[1].length, end, lead: "" };
+  const lead = before === "" || /\s$/.test(before) ? "" : " ";
+  return { start, end, lead };
+}
+
 function byUsername(a: User, b: User): number {
   return a.username.toLowerCase().localeCompare(b.username.toLowerCase());
 }

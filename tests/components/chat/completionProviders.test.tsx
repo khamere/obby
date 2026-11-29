@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  addressNick,
   type BridgedSender,
   bridgedSenders,
   type EmojiItem,
   emojiProvider,
   getActiveSlashQuery,
+  mentionSlot,
   NO_BRIDGED_SENDERS,
   nickProvider,
   type SlashSuggestion,
@@ -64,6 +66,53 @@ describe("nickProvider", () => {
   it("offers nothing on an empty word and every member for the picker", () => {
     expect(nicks.match("hello ", 6)).toBeNull();
     expect(nicks.getItems("")).toHaveLength(users.length);
+  });
+});
+
+describe("mentionSlot", () => {
+  it("puts the nick at the caret, apart from the word before it", () => {
+    expect(mentionSlot("hello world", 5)).toEqual({
+      start: 5,
+      end: 5,
+      lead: " ",
+    });
+    expect(mentionSlot("hello ", 6).lead).toBe("");
+    expect(mentionSlot("", 0).lead).toBe("");
+  });
+
+  it("covers the selection", () => {
+    expect(mentionSlot("hello world", 6, 11)).toMatchObject({
+      start: 6,
+      end: 11,
+      lead: "",
+    });
+  });
+
+  it("completes an @word typed before the caret and keeps its @", () => {
+    expect(mentionSlot("hi @al", 6)).toEqual({ start: 4, end: 6, lead: "" });
+    expect(mentionSlot("@", 1)).toEqual({ start: 1, end: 1, lead: "" });
+  });
+
+  it("leaves an @ inside a word alone", () => {
+    expect(mentionSlot("mail alice@example.com and ping ", 32)).toEqual({
+      start: 32,
+      end: 32,
+      lead: "",
+    });
+    expect(mentionSlot("mail a@b", 8)).toEqual({ start: 8, end: 8, lead: " " });
+  });
+});
+
+describe("addressNick", () => {
+  it("addresses at the start of a line and names mid-line", () => {
+    expect(addressNick("alice", "", "")).toBe("alice: ");
+    expect(addressNick("alice", "hi ", "")).toBe("alice ");
+  });
+
+  it("adds no space before text that starts with one", () => {
+    expect(addressNick("alice", "", " world")).toBe("alice:");
+    expect(addressNick("alice", "hi ", " there")).toBe("alice");
+    expect(addressNick("alice", "hi ", "x")).toBe("alice ");
   });
 });
 
