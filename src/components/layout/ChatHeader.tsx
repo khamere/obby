@@ -27,6 +27,7 @@ import { useIsTouchInput } from "../../hooks/useIsTouchInput";
 import {
   getChannelAvatarUrl,
   getChannelDisplayName,
+  hasOpPermission,
   serverFilehosts,
 } from "../../lib/ircUtils";
 import { canShowAvatarUrl, mediaLevelToSettings } from "../../lib/mediaUtils";
@@ -315,11 +316,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     if (!selectedServer) return false;
 
     const channelUser = selectedChannel.users.find(
-      (u) => u.username === currentUser?.username,
+      (u) => u.username.toLowerCase() === currentUser?.username.toLowerCase(),
     );
-    return (
-      channelUser?.status?.includes("@") || channelUser?.status?.includes("~")
-    );
+    return hasOpPermission(channelUser?.status);
   }, [selectedChannel, selectedServerId, servers, currentUser]);
 
   // Quick check: does this chat have any messages with URLs?

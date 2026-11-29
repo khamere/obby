@@ -335,4 +335,30 @@ describe("QuickActions palette", () => {
     press("Escape");
     expect(useStore.getState().ui.quickActions).toBeNull();
   });
+
+  it("offers operator actions by our nick on the selected server in any case", () => {
+    const input = setup();
+    act(() =>
+      useStore.setState((state) => ({
+        currentUser: { ...user("other"), id: "other-connection" },
+        servers: state.servers.map((s) => ({
+          ...s,
+          channels: s.channels.map((c) =>
+            c.id === "c1"
+              ? {
+                  ...c,
+                  users: [{ ...user("Me"), status: "&" }, ...c.users.slice(1)],
+                }
+              : c,
+          ),
+        })),
+      })),
+    );
+    type(input, "rename");
+    expect(
+      screen
+        .getAllByRole("option")
+        .some((o) => o.textContent?.includes("Rename Channel")),
+    ).toBe(true);
+  });
 });

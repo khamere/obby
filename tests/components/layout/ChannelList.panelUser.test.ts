@@ -26,4 +26,23 @@ describe("panelUser", () => {
     } as unknown as AppState;
     expect(panelUser(state, "s2", user("max"))).toBe(inChannel);
   });
+
+  test("keeps another connection's user off the panel when the nick matches", () => {
+    const fromA = { ...user("Me"), id: "me-a", isIrcOp: true, isAway: true };
+    const state = {
+      currentUser: fromA,
+      servers: [{ id: "s2", channels: [] }],
+    } as unknown as AppState;
+    const onB = { ...user("Me"), id: "me-b" };
+    expect(panelUser(state, "s2", onB)).toBe(onB);
+  });
+
+  test("shows our user on the connection it was built from", () => {
+    const fromA = { ...user("Me"), id: "me-a", isIrcOp: true };
+    const state = {
+      currentUser: fromA,
+      servers: [{ id: "s1", channels: [] }],
+    } as unknown as AppState;
+    expect(panelUser(state, "s1", { ...user("Me"), id: "me-a" })).toBe(fromA);
+  });
 });

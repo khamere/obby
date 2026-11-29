@@ -333,7 +333,7 @@ const ChannelSettingsPage: React.FC<PageProps<"channelSettings">> = ({
 
   const currentUser = ircClient.getCurrentUser(serverId);
   const currentUserInChannel = channel?.users.find(
-    (u) => u.username === currentUser?.username,
+    (u) => u.username.toLowerCase() === currentUser?.username.toLowerCase(),
   );
   const userHasOpPermission = hasOpPermission(currentUserInChannel?.status);
   const { canEditMetadata, canEditAdvanced } =

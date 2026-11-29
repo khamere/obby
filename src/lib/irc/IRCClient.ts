@@ -1059,8 +1059,9 @@ export class IRCClient implements IRCClientContext {
         !!(_saslAccountName && _saslPassword) || wantOauth,
       );
 
+      // Our user keeps its id across reconnects so the store can tell it is still the same connection's user.
       this.currentUsers.set(server.id, {
-        id: uuidv4(),
+        id: this.currentUsers.get(server.id)?.id ?? uuidv4(),
         username: nickname,
         isOnline: true,
         status: "online",
