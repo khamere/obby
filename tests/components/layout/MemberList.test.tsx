@@ -156,4 +156,20 @@ describe("MemberList", () => {
     expect(screen.getByText("Send Message")).toBeTruthy();
     expect(rowRenders()).toBe(0);
   });
+
+  it("renders no member row again when only the own user changes", () => {
+    render(<MemberList />);
+    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+
+    act(() => {
+      useStore.setState((state) => ({
+        currentUser: state.currentUser && {
+          ...state.currentUser,
+          modes: "i",
+        },
+      }));
+    });
+
+    expect(rowRenders()).toBe(0);
+  });
 });

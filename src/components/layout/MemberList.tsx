@@ -525,9 +525,8 @@ export const MemberList: React.FC = () => {
       // Calculate user's status in the specific channel
       let userStatusInChannel: string | undefined;
       if (channelId && channelId !== "server-notices") {
-        const selectedServer = useStore
-          .getState()
-          .servers.find((s) => s.id === serverId);
+        const { servers, currentUser } = useStore.getState();
+        const selectedServer = servers.find((s) => s.id === serverId);
         const channel = selectedServer?.channels.find(
           (c) => c.id === channelId,
         );
@@ -552,7 +551,7 @@ export const MemberList: React.FC = () => {
         userStatusInChannel,
       });
     },
-    [currentUser],
+    [],
   );
   const measureFirstItem = useCallback((el: HTMLDivElement | null) => {
     firstItemRef.current = el;
