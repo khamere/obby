@@ -122,23 +122,23 @@ msgstr "{count, plural, one {{0}} other {{1}}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
-msgstr "{count, plural, other {{names} がニックネームを変更しました}}"
+msgstr "{count, plural, other {{names}がニックネームを変更しました}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} joined} other {{names} joined}}"
-msgstr "{count, plural, other {{names} が参加しました}}"
+msgstr "{count, plural, other {{names}が参加しました}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} left} other {{names} left}}"
-msgstr "{count, plural, other {{names} が退出しました}}"
+msgstr "{count, plural, other {{names}が退出しました}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} quit} other {{names} quit}}"
-msgstr "{count, plural, other {{names} が切断しました}}"
+msgstr "{count, plural, other {{names}が切断しました}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
-msgstr "{count, plural, other {{names} がキックされました}}"
+msgstr "{count, plural, other {{names}がキックされました}}"
 
 #: src/lib/eventGrouping.ts
 msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
@@ -291,7 +291,7 @@ msgstr "{sessionCount} 件のセッションが接続中です。このアカウ
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} gave {mode} to {names}"
-msgstr "{setter} が {names} に {mode} を付与"
+msgstr "{setter} が {names}に {mode} を付与"
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} set {modes}"
@@ -299,7 +299,7 @@ msgstr "{setter} が {modes} を設定"
 
 #: src/lib/eventGrouping.ts
 msgid "{setter} took {mode} from {names}"
-msgstr "{setter} が {names} の {mode} を解除"
+msgstr "{setter} が {names}の {mode} を解除"
 
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
