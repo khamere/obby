@@ -44,7 +44,10 @@ both need accounts the fork does not have.
 
 3. Watch the run under Actions. The release appears on the Releases page as
    a draft named `Obby 0.4.0-cf1.0.0` with generated notes since the previous
-   community release. Publish it from there when it is ready for others.
+   community release as soon as the first build job finishes. Publish it from
+   there once the whole run has passed, since publishing moves `:latest` to
+   the Docker image the run pushed. If `tag-docker-latest` fails, re-run it
+   from its run under Actions.
 
 If the tag is not `v` plus the `package.json` version plus `-cf<a>.<b>.<c>`,
 the run stops in its first job before building anything. The Android version
