@@ -435,6 +435,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
           ...bridgedFields,
         };
 
@@ -709,6 +710,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
         };
 
         if (!replayed && mtags?.bot !== undefined) {
@@ -1453,6 +1455,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         replyMessage: null,
         mentioned: [],
         tags: mtags,
+        ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
       };
       if (replayed && mtags?.batch) {
         bufferChathistoryMessage(server.id, mtags.batch, notice);

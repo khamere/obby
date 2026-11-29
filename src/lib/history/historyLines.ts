@@ -3,7 +3,7 @@ import { classifyInbound } from "../e2ee/classify";
 import { E2EE_TAG } from "../e2ee/protocol";
 import type { ParsedLine } from "../irc/IRCClient";
 import { parseServerTime } from "../irc/utils";
-import { isChannelTarget } from "../ircUtils";
+import { isChannelTarget, splitStatusTarget } from "../ircUtils";
 import type { HistoryGap, HistoryRow, NewHistoryRow } from "./historyDb";
 import {
   isTimeTag,
@@ -66,6 +66,7 @@ export interface RecorderEnv {
   isOpenConversation: (target: string) => boolean;
   hasChathistory: () => boolean;
   chantypes: () => string;
+  statusmsg: () => string;
   isEncryptedPm: (nick: string) => boolean;
   now: () => number;
 }
@@ -343,7 +344,11 @@ export class HistoryRecorder {
         const text = parv[1] ?? "";
         if (text.startsWith("\x01") && !text.startsWith("\x01ACTION"))
           return [];
-        if (command === "NOTICE" && !historyTarget && !this.isChannel(parv[0]))
+        if (
+          command === "NOTICE" &&
+          !historyTarget &&
+          !this.isChannel(this.withoutStatus(parv[0]))
+        )
           return [];
         const target = this.conversationOf(parsed, parv[0], historyTarget);
         return target && this.isStorable(mtags, text, target, source)
@@ -372,7 +377,8 @@ export class HistoryRecorder {
   ): string | undefined {
     if (historyTarget) return historyTarget.toLowerCase();
     if (!target) return;
-    if (this.isChannel(target)) return target.toLowerCase();
+    const channel = this.withoutStatus(target);
+    if (this.isChannel(channel)) return channel.toLowerCase();
     const sender = nickOf(parsed.source);
     const own = this.env.ownNick();
     const other =
@@ -382,6 +388,12 @@ export class HistoryRecorder {
 
   private isChannel(target: string | undefined): boolean {
     return isChannelTarget(target, this.env.chantypes());
+  }
+
+  // A line to `@#chan` is part of the channel's conversation.
+  private withoutStatus(target = ""): string {
+    return splitStatusTarget(target, this.env.statusmsg(), this.env.chantypes())
+      .target;
   }
 
   // A chathistory server matches our rows back only by msgid, so we skip

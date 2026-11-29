@@ -45,6 +45,22 @@ export function isChannelTarget(
   return !!name && chantypes.includes(name[0]);
 }
 
+/** A target such as `@#chan` reaches only the channel's members of that rank
+ * or higher (ISUPPORT STATUSMSG), so we split the rank signs off the channel.
+ * A name the signs leave without a channel is a channel or nick of its own. */
+export function splitStatusTarget(
+  target: string,
+  statusmsg: string,
+  chantypes: string = KNOWN_CHANTYPES,
+): { target: string; statusPrefix?: string } {
+  for (let at = 0; at < target.length && statusmsg.includes(target[at]); ) {
+    at += 1;
+    if (isChannelTarget(target.slice(at), chantypes))
+      return { target: target.slice(at), statusPrefix: target.slice(0, at) };
+  }
+  return { target };
+}
+
 // A space or comma starts another argument or list entry in a JOIN line, and
 // NUL, CR or LF ends the line.
 const JOIN_LINE_BREAKS = [" ", ",", "\0", "\r", "\n"];

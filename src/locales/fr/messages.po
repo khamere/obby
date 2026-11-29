@@ -4904,6 +4904,10 @@ msgstr "Seuls les opérateurs IRC peuvent rejoindre (réglable uniquement par le
 msgid "Only logged-in (registered) users may join."
 msgstr "Seuls les utilisateurs connectés (enregistrés) peuvent rejoindre."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Seuls les membres de ce rang ou plus voient ce message"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Seuls les websockets sécurisés sont pris en charge"
@@ -7199,6 +7203,10 @@ msgstr "Empreinte du certificat TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "à"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "à {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

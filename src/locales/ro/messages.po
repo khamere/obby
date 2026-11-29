@@ -4904,6 +4904,10 @@ msgstr "Pot intra doar operatorii IRC (setabil doar de operatorii IRC)."
 msgid "Only logged-in (registered) users may join."
 msgstr "Pot intra doar utilizatorii autentificați (înregistrați)."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Doar membrii cu acest rang sau mai mare văd acest mesaj"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Sunt acceptate numai websocket-uri securizate"
@@ -7199,6 +7203,10 @@ msgstr "Amprenta certificatului TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "către"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "către {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

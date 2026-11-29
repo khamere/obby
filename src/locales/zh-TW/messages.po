@@ -4904,6 +4904,10 @@ msgstr "只有 IRC 管理員才能加入（僅 IRC 管理員可設定）。"
 msgid "Only logged-in (registered) users may join."
 msgstr "只有已登入（已註冊）的使用者才能加入。"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "只有此等級或更高等級的成員能看到這則訊息"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "仅支持安全的 WebSocket 连接"
@@ -7199,6 +7203,10 @@ msgstr "TLS 憑證指紋"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "至"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "發給 {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

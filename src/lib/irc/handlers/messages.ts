@@ -1,5 +1,9 @@
 import type { WhoisSession } from "../../../types";
-import { chantypesOf, isChannelTarget } from "../../ircUtils";
+import {
+  chantypesOf,
+  isChannelTarget,
+  splitStatusTarget,
+} from "../../ircUtils";
 import type { SearchResult } from "../IRCClient";
 import type { IRCClientContext } from "../IRCClientContext";
 import { getNickFromNuh, getTimestampFromTags } from "../utils";
@@ -9,6 +13,19 @@ const isChannelOn = (
   serverId: string,
   name: string | undefined,
 ) => isChannelTarget(name, chantypesOf(ctx.isupportValues.get(serverId)));
+
+const statusTargetOn = (
+  ctx: IRCClientContext,
+  serverId: string,
+  target: string,
+) => {
+  const isupport = ctx.isupportValues.get(serverId);
+  return splitStatusTarget(
+    target,
+    isupport?.get("STATUSMSG") ?? "",
+    chantypesOf(isupport),
+  );
+};
 
 // Labeled-response wraps every multi-line server reply (e.g. PRIVMSG-to-away,
 // where the server emits both 301 RPL_AWAY and the echo) in a batch whose
@@ -110,7 +127,12 @@ export function handlePrivmsg(
   mtags: Record<string, string> | undefined,
 ): void {
   const target = parv[0];
-  const isChannel = isChannelOn(ctx, serverId, target);
+  const { target: channelName, statusPrefix } = statusTargetOn(
+    ctx,
+    serverId,
+    target ?? "",
+  );
+  const isChannel = isChannelOn(ctx, serverId, channelName);
   const sender = getNickFromNuh(source);
   const message = parv.slice(1).join(" ");
 
@@ -159,12 +181,12 @@ export function handlePrivmsg(
   const effectiveMtags = inheritLabelFromBatch(mtags, ctx, serverId);
 
   if (isChannel) {
-    const channelName = target;
     ctx.triggerEvent("CHANMSG", {
       serverId,
       mtags: effectiveMtags,
       sender,
       channelName,
+      ...(statusPrefix && { statusPrefix }),
       message,
       timestamp: getTimestampFromTags(effectiveMtags),
     });
@@ -188,7 +210,12 @@ export function handleNotice(
   mtags: Record<string, string> | undefined,
 ): void {
   const target = parv[0];
-  const isChannel = isChannelOn(ctx, serverId, target);
+  const { target: channelName, statusPrefix } = statusTargetOn(
+    ctx,
+    serverId,
+    target ?? "",
+  );
+  const isChannel = isChannelOn(ctx, serverId, channelName);
   const sender = getNickFromNuh(source);
   const message = parv.slice(1).join(" ");
 
@@ -204,12 +231,12 @@ export function handleNotice(
   if (isSearchResult) return;
 
   if (isChannel) {
-    const channelName = target;
     ctx.triggerEvent("CHANNNOTICE", {
       serverId,
       mtags,
       sender,
       channelName,
+      ...(statusPrefix && { statusPrefix }),
       message,
       timestamp: getTimestampFromTags(mtags),
     });
@@ -232,7 +259,11 @@ export function handleTagmsg(
   mtags: Record<string, string> | undefined,
 ): void {
   const rawTarget = parv[0] || "";
-  const target = rawTarget.startsWith(":") ? rawTarget.substring(1) : rawTarget;
+  const { target } = statusTargetOn(
+    ctx,
+    serverId,
+    rawTarget.startsWith(":") ? rawTarget.substring(1) : rawTarget,
+  );
   const sender = getNickFromNuh(source);
   ctx.triggerEvent("TAGMSG", {
     serverId,
@@ -352,6 +383,11 @@ export function handleBatch(
           ? batch.parameters[0]
           : "";
       const sender = batch.sender || "unknown";
+      const { target: channelName, statusPrefix } = statusTargetOn(
+        ctx,
+        serverId,
+        target,
+      );
 
       let combinedMessage = "";
       batch.messages.forEach((message, index) => {
@@ -374,8 +410,11 @@ export function handleBatch(
           batch.batchTags ||
           (batch.batchMsgId ? { msgid: batch.batchMsgId } : undefined),
         sender,
-        channelName: isChannelOn(ctx, serverId, target) ? target : undefined,
+        channelName: isChannelOn(ctx, serverId, channelName)
+          ? channelName
+          : undefined,
         target,
+        ...(statusPrefix && { statusPrefix }),
         message: combinedMessage,
         lines: batch.messages,
         messageIds: batch.messageIds || [],

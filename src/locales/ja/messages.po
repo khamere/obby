@@ -4904,6 +4904,10 @@ msgstr "IRC オペレーターのみ参加できます (IRC オペレーター�
 msgid "Only logged-in (registered) users may join."
 msgstr "ログイン済み (登録済み) のユーザーのみ参加できます。"
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "このランク以上のメンバーだけがこのメッセージを見られます"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "安全なWebSocketのみサポートされています"
@@ -7199,6 +7203,10 @@ msgstr "TLS 証明書のフィンガープリント"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "宛て"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "{statusTarget} 宛て"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

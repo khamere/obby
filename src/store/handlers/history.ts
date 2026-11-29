@@ -482,6 +482,7 @@ function recorderFor(
       hasChathistory: () =>
         serverSupportsChathistory(store.getState(), serverId),
       chantypes: () => ircClient.chantypes(serverId),
+      statusmsg: () => ircClient.statusmsg(serverId),
       isOpenConversation: (target) =>
         findConversation(store, serverId, target) !== undefined,
       isEncryptedPm: (nick) =>

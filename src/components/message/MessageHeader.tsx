@@ -20,6 +20,8 @@ interface MessageHeaderProps {
   unprotected?: boolean;
   isSavedLocally?: boolean;
   isNotice?: boolean;
+  // A line only members of some rank received, as `@#chan`.
+  statusTarget?: string;
   // A line relayed by a shoutbox bridge: the bot nick or the rule label shown
   // after the time, the unwrapped name for web users, and the original line
   // for the hover.
@@ -42,6 +44,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
   unprotected = false,
   isSavedLocally = false,
   isNotice = false,
+  statusTarget,
   bridgedVia,
   displayNick,
   originalLine,
@@ -89,6 +92,14 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
       {isNotice && (
         <span className={`ml-2 text-xs text-${theme}-text-muted`}>
           <Trans>Notice</Trans>
+        </span>
+      )}
+      {statusTarget && (
+        <span
+          className={`ml-2 text-xs text-${theme}-text-muted`}
+          title={t`Only members with this rank or higher see this message`}
+        >
+          <Trans>to {statusTarget}</Trans>
         </span>
       )}
       {bridgedVia && (

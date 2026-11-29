@@ -410,6 +410,17 @@ export const MessageItem = memo((props: MessageItemProps) => {
         };
       }),
     );
+  const statusChannelName = useStore(
+    useCallback(
+      (state) =>
+        message.statusPrefix
+          ? state.servers
+              .find((s) => s.id === message.serverId)
+              ?.channels.find((c) => c.id === message.channelId)?.name
+          : undefined,
+      [message.statusPrefix, message.serverId, message.channelId],
+    ),
+  );
   const fileHosts = useMemo(
     () => fileHostsKey.split(" ").filter(Boolean),
     [fileHostsKey],
@@ -981,6 +992,10 @@ export const MessageItem = memo((props: MessageItemProps) => {
               isNotice={
                 message.type === "notice" &&
                 message.channelId !== "server-notices"
+              }
+              statusTarget={
+                statusChannelName &&
+                `${message.statusPrefix}${statusChannelName}`
               }
               bridgedVia={message.bridgedVia}
               displayNick={message.displayNick}

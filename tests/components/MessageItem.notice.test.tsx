@@ -102,3 +102,26 @@ describe("a notice row", () => {
     expect(screen.queryByText("Notice")).not.toBeInTheDocument();
   });
 });
+
+describe("a line sent to a channel's ranks", () => {
+  it("names the ranks it was sent to", () => {
+    render(
+      <MessageItem
+        message={makeMessage({ type: "message", statusPrefix: "@" })}
+        {...baseProps}
+      />,
+    );
+    const label = screen.getByText("to @#chan");
+    expect(label).toHaveAttribute(
+      "title",
+      "Only members with this rank or higher see this message",
+    );
+  });
+
+  it("names nothing for a line to the whole channel", () => {
+    render(
+      <MessageItem message={makeMessage({ type: "message" })} {...baseProps} />,
+    );
+    expect(screen.queryByText(/^to /)).not.toBeInTheDocument();
+  });
+});

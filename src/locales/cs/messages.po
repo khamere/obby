@@ -4904,6 +4904,10 @@ msgstr "Připojit se mohou jen operátoři IRC (nastavit mohou jen operátoři I
 msgid "Only logged-in (registered) users may join."
 msgstr "Připojit se mohou jen přihlášení (registrovaní) uživatelé."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Tuto zprávu vidí jen členové s touto hodností nebo vyšší"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Jsou podporovány pouze zabezpečené websocket připojení"
@@ -7199,6 +7203,10 @@ msgstr "Otisk certifikátu TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "do"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "pro {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

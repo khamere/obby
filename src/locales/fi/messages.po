@@ -4904,6 +4904,10 @@ msgstr "Vain IRC-operaattorit voivat liittyä (vain IRC-operaattorit voivat aset
 msgid "Only logged-in (registered) users may join."
 msgstr "Vain kirjautuneet (rekisteröityneet) käyttäjät voivat liittyä."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Vain tämän tai korkeamman arvon jäsenet näkevät tämän viestin"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Vain suojatut WebSocket-yhteydet ovat tuettuja"
@@ -7199,6 +7203,10 @@ msgstr "TLS-varmenteen sormenjälki"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "vastaanottaja"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "vastaanottaja {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

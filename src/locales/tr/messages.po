@@ -4904,6 +4904,10 @@ msgstr "Yalnızca IRC operatörleri katılabilir (yalnızca IRC operatörleri ay
 msgid "Only logged-in (registered) users may join."
 msgstr "Yalnızca oturum açmış (kayıtlı) kullanıcılar katılabilir."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Bu mesajı yalnızca bu rütbede veya daha yüksek rütbedeki üyeler görür"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Yalnızca güvenli websocket'ler desteklenmektedir"
@@ -7199,6 +7203,10 @@ msgstr "TLS sertifikası parmak izi"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "kime"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "{statusTarget} kişilerine"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

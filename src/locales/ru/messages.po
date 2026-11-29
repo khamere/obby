@@ -4904,6 +4904,10 @@ msgstr "Войти могут только IRC-операторы (устана�
 msgid "Only logged-in (registered) users may join."
 msgstr "Войти могут только вошедшие в аккаунт (зарегистрированные) пользователи."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Это сообщение видят только участники с этим рангом или выше"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Поддерживаются только защищённые WebSocket-соединения"
@@ -7199,6 +7203,10 @@ msgstr "Отпечаток сертификата TLS"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "кому"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "для {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"

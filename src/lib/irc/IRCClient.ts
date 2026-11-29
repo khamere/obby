@@ -151,12 +151,15 @@ export interface EventMap {
   };
   CHANMSG: BaseMessageEvent & {
     channelName: string;
+    // The rank signs of a STATUSMSG target such as `@#chan`.
+    statusPrefix?: string;
   };
   USERMSG: BaseMessageEvent & {
     target: string; // The recipient of the PRIVMSG (for whispers)
   };
   CHANNNOTICE: BaseMessageEvent & {
     channelName: string;
+    statusPrefix?: string;
   };
   USERNOTICE: BaseMessageEvent;
   TAGMSG: EventWithTags & {
@@ -221,6 +224,7 @@ export interface EventMap {
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
     target: string; // raw BATCH recipient (channel name or username)
+    statusPrefix?: string;
     lines: string[];
     messageIds: string[]; // All message IDs that make up this multiline message
   };
@@ -1950,6 +1954,10 @@ export class IRCClient implements IRCClientContext {
 
   isChannel(serverId: string, name: string | undefined | null): boolean {
     return isChannelTarget(name, this.chantypes(serverId));
+  }
+
+  statusmsg(serverId: string): string {
+    return this.isupportValues.get(serverId)?.get("STATUSMSG") ?? "";
   }
 
   // We prefix a bare name with the server's first channel type, so `/join foo` reaches a channel the server allows.

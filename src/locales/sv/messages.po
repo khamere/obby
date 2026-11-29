@@ -4904,6 +4904,10 @@ msgstr "Endast IRC-operatörer får gå med (kan bara sättas av IRC-operatörer
 msgid "Only logged-in (registered) users may join."
 msgstr "Endast inloggade (registrerade) användare får gå med."
 
+#: src/components/message/MessageHeader.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "Bara medlemmar med den här rangen eller högre ser det här meddelandet"
+
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
 msgstr "Endast säkra websockets stöds"
@@ -7199,6 +7203,10 @@ msgstr "TLS-certifikatets fingeravtryck"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "till"
+
+#: src/components/message/MessageHeader.tsx
+msgid "to {statusTarget}"
+msgstr "till {statusTarget}"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
