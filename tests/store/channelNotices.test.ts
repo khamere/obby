@@ -149,14 +149,32 @@ describe("a NOTICE sent to a channel", () => {
   });
 
   it("goes to the channel at the end of a history page, once however often it is replayed", () => {
-    const page = (id: string) => [
-      `BATCH +${id} chathistory #chan`,
+    const page = (id: string, source = "") => [
+      `${source}BATCH +${id} chathistory #chan`,
       `@batch=${id};msgid=n1;time=2026-11-20T10:00:00.000Z :bot!u@h NOTICE #chan :build passed`,
-      `BATCH -${id}`,
+      `${source}BATCH -${id}`,
     ];
-    feed(...page("b1"));
+    feed(...page("b1", ":irc.example.com "));
     feed(...page("obby-local-b2"));
     expect(rows(channelKey).map((m) => m.content)).toEqual(["build passed"]);
+    expect(rows(noticesKey)).toEqual([]);
+  });
+
+  it("counts toward a history page, so older history can still be asked for", () => {
+    feed(
+      ":irc.example.com BATCH +b1 chathistory #chan",
+      "@batch=b1;msgid=n1;time=2026-11-20T10:00:00.000Z :bot!u@h NOTICE #chan :build passed",
+      ":irc.example.com BATCH -b1",
+    );
+    expect(channel().hasMoreHistory).toBe(true);
+  });
+
+  it("stays out of Server Notices when a history page replays the server's own notice", () => {
+    feed(
+      ":irc.example.com BATCH +b1 chathistory #chan",
+      "@batch=b1;time=2026-11-20T10:00:00.000Z :irc.example.com NOTICE #chan :channel created",
+      ":irc.example.com BATCH -b1",
+    );
     expect(rows(noticesKey)).toEqual([]);
   });
 
