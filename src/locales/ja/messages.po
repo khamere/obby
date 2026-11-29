@@ -125,6 +125,18 @@ msgstr "{c, plural, other {{c}回}}"
 msgid "{count, plural, one {{0}} other {{1}}}"
 msgstr "{count, plural, one {{0}} other {{1}}}"
 
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# joined} other {# joined}}"
+msgstr "{count, plural, other {# 人が参加}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {# 人が退室}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {# quit} other {# quit}}"
+msgstr "{count, plural, other {# 人が切断}}"
+
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, other {# 件の結果}}"
@@ -391,6 +403,7 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>セキュリティリスク!</0> この接続は、傍受や中間者攻撃を受ける可能性があります。"
 
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "1 hour"
 msgstr "1時間"
 
@@ -398,7 +411,12 @@ msgstr "1時間"
 msgid "1 new mention"
 msgstr "新しいメンション 1 件"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "1 week"
+msgstr "1週間"
+
 #: src/components/ui/MuteModal.tsx
+#: src/components/ui/settings/UserFilehostField.tsx
 msgid "24 hours"
 msgstr "24時間"
 
@@ -425,6 +443,10 @@ msgstr "この端末にインストールされているフォント。チャッ
 #: src/components/search/messageSearchProviders.tsx
 msgid "A month ago"
 msgstr "1か月前"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "A reply to a bridged user, or to a message with no ID to link to, is sent as \"name: your text\", so readers who see no reply link know who you answer."
+msgstr "ブリッジされたユーザーへの返信、またはリンク先の ID がないメッセージへの返信は「名前: あなたのテキスト」の形で送信されます。返信リンクが見えない読み手にも、誰に返信しているかが伝わります。"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "A stylesheet applied on top of Obby, from a shared link and/or your own. Sidebar rows carry data-network-host so you can style individual networks. Anything that would load other files is removed."
@@ -1974,6 +1996,10 @@ msgstr "このリンクを読み込めませんでした。生の .json ファ�
 msgid "Could not reach the file host. Check your connection and try again."
 msgstr "ファイルホストに接続できませんでした。接続を確認して、もう一度お試しください。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
+msgstr "ファイルホストに接続できませんでした。接続を確認するか、ホストで expires-at と x-zipline-deletes-at ヘッダーを許可してください (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "登録できませんでした。もう一度お試しください"
@@ -2220,6 +2246,10 @@ msgstr "この招待を削除"
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Delete this message? This cannot be undone."
 msgstr "このメッセージを削除しますか？この操作は元に戻せません。"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Delete uploads after"
+msgstr "アップロードを削除するまでの期間"
 
 #: src/components/layout/BotPane.tsx
 msgid "deleted"
@@ -3781,6 +3811,9 @@ msgid "Mark as bot - usually 'on' or empty"
 msgstr "ボットとしてマーク — 通常は「on」または空欄"
 
 #: src/components/layout/ChannelContextMenu.tsx
+#: src/components/layout/NetworkMenu.tsx
+#: src/components/layout/ServerRowMenu.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Mark as read"
 msgstr "既読にする"
 
@@ -3788,6 +3821,8 @@ msgstr "既読にする"
 msgid "Mark as verified"
 msgstr "確認済みにする"
 
+#: src/components/layout/ServerList.tsx
+#: src/components/layout/ServerList.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Mark every chat on every network read"
 msgstr "すべてのネットワークのすべてのチャットを既読にする"
@@ -4141,6 +4176,10 @@ msgstr "ネットワーク名"
 msgid "Networks on {0}"
 msgstr "{0} のネットワーク"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Never"
+msgstr "削除しない"
+
 #: src/components/layout/ChannelMessageList.tsx
 msgid "New"
 msgstr "新着"
@@ -4391,12 +4430,12 @@ msgid "No slash commands yet"
 msgstr "スラッシュコマンドはまだありません"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot for messages from this person."
-msgstr "この人からのメッセージで音・通知・赤い点を出しません。"
+msgid "No sound, notification or unread mark for messages from this person."
+msgstr "この人からのメッセージで音・通知・未読マークを出しません。"
 
 #: src/components/ui/MuteModal.tsx
-msgid "No sound, notification or red dot from this channel, even when someone mentions you."
-msgstr "このチャンネルでは音・通知・赤い点を出しません（メンションされた場合も含む）。"
+msgid "No sound, notification or unread mark from this channel, even when someone mentions you."
+msgstr "このチャンネルでは音・通知・未読マークを出しません（メンションされた場合も含む）。"
 
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "No speaker detected."
@@ -5152,6 +5191,7 @@ msgstr "リアクション"
 msgid "reacted to this message"
 msgstr "このメッセージにリアクションしました"
 
+#: src/components/layout/ServerList.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/ui/MentionsInbox.tsx
 msgid "Read all"
@@ -5865,6 +5905,10 @@ msgstr "送信中"
 msgid "Sending…"
 msgstr "送信中…"
 
+#: src/components/message/MessageReply.tsx
+msgid "Sent as <0>{sample}</0>"
+msgstr "送信内容: <0>{sample}</0>"
+
 #: src/components/ui/UploadProgressBar.tsx
 msgid "Sent unencrypted because OTR encrypts text only"
 msgstr "OTR はテキストのみを暗号化するため、暗号化なしで送信しました"
@@ -6112,6 +6156,7 @@ msgstr "キックを表示"
 msgid "show less"
 msgstr "縮小"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
@@ -6121,6 +6166,7 @@ msgstr "折りたたむ"
 msgid "show more"
 msgstr "展開"
 
+#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
 msgid "Show more"
 msgstr "もっと表示"
@@ -6208,8 +6254,8 @@ msgid "Signed on"
 msgstr "サインオン"
 
 #: src/components/ui/MuteModal.tsx
-msgid "Silences everything on this server, including mentions and private messages, and hides its red dot."
-msgstr "このサーバーのすべてをミュートし（メンションや個人メッセージを含む）、赤い点も非表示にします。"
+msgid "Silences everything on this server, including mentions and private messages, and hides its unread marks."
+msgstr "このサーバーのすべてをミュートし（メンションや個人メッセージを含む）、未読マークも非表示にします。"
 
 #: src/lib/clientCommands.ts
 msgid "Slap someone around a bit with a large trout"
@@ -6275,6 +6321,10 @@ msgstr "スピーカー {0}"
 #: src/components/ui/settings/CallSpeakerField.tsx
 msgid "Speaker selection isn't supported in this browser."
 msgstr "このブラウザではスピーカーの選択がサポートされていません。"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Start a reply with the person's name"
+msgstr "返信を相手の名前で始める"
 
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "Start a stream on {serverName}"
@@ -7186,6 +7236,7 @@ msgstr "とても緩め"
 msgid "Very Strict"
 msgstr "とても厳格"
 
+#: src/components/chat/completionProviders.tsx
 #: src/components/message/MessageHeader.tsx
 #: src/components/message/MessageReply.tsx
 #: src/lib/chatMarkdownCopy.ts

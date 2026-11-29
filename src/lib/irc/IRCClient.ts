@@ -750,8 +750,6 @@ export class IRCClient implements IRCClientContext {
   private saslMechanisms: Map<string, string[]> = new Map();
   private capLsAccumulated: Map<string, Set<string>> = new Map();
   private saslEnabled: Map<string, boolean> = new Map();
-  private saslCredentials: Map<string, { username: string; password: string }> =
-    new Map();
   private pendingConnections: Map<string, Promise<Server>> = new Map();
   private cancelPendingConnection: Map<string, () => void> = new Map();
   // Requested capabilities still awaiting an ACK. A long CAP REQ is split
@@ -1053,14 +1051,6 @@ export class IRCClient implements IRCClientContext {
         server.id,
         !!(_saslAccountName && _saslPassword) || wantOauth,
       );
-
-      // Store SASL credentials if provided
-      if (_saslAccountName && _saslPassword) {
-        this.saslCredentials.set(server.id, {
-          username: _saslAccountName,
-          password: _saslPassword,
-        });
-      }
 
       this.currentUsers.set(server.id, {
         id: uuidv4(),
@@ -1478,10 +1468,6 @@ export class IRCClient implements IRCClientContext {
         saslPassword: storedPassword,
       });
     this.saslEnabled.set(serverId, true);
-    this.saslCredentials.set(serverId, {
-      username: account,
-      password: storedPassword,
-    });
   }
 
   sendRaw(serverId: string, command: string): void {
@@ -2839,10 +2825,14 @@ export class IRCClient implements IRCClientContext {
       // Now request the caps we want from the accumulated list
       const capsToRequest: string[] = [];
       const saslEnabled = this.saslEnabled.get(serverId) ?? false;
+      // The control connection follows the bouncer's network list, so a
+      // connection bound to one network leaves the list updates to it.
+      const isBoundNetwork = this.bouncerBindings.has(serverId);
       for (const cap of accumulated) {
         if (
           (this.ourCaps.includes(cap) || cap.startsWith("draft/metadata")) &&
-          (cap !== "sasl" || saslEnabled)
+          (cap !== "sasl" || saslEnabled) &&
+          (cap !== "soju.im/bouncer-networks-notify" || !isBoundNetwork)
         ) {
           capsToRequest.push(cap);
         }

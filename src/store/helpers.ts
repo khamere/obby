@@ -3,6 +3,19 @@ import type { Channel, Message, Server, ServerConfig, User } from "../types";
 import type { AppState } from "./index";
 import type { HistoryWindow } from "./types";
 
+// A bouncer network logs in with its bouncer's saved login, so its own saved
+// row keeps no copy of a password or token.
+export function withoutSecrets(config: ServerConfig): ServerConfig {
+  const {
+    password: _password,
+    saslPassword: _saslPassword,
+    operPassword: _operPassword,
+    oauth: _oauth,
+    ...rest
+  } = config;
+  return rest;
+}
+
 export function findServerUser(
   server: Server | undefined,
   nick: string,
