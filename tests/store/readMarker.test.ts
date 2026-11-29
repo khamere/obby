@@ -786,6 +786,48 @@ describe("read markers", () => {
     expect(service()).toMatchObject({ unreadCount: 0, readMarker: read });
   });
 
+  // A direct connection forgets its account while it is away, so it has no
+  // login yet to say whether the server stores markers.
+  it("sends a read made while a direct connection is away once the server names its older marker", async () => {
+    const { useStore, ircClient, markreadSet, channel } = await boot({
+      selected: false,
+    });
+    vi.spyOn(ircClient, "markreadGet").mockImplementation(() => {});
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    const state = (connectionState: string) =>
+      ircClient.triggerEvent("connectionStateChange", {
+        serverId: SERVER,
+        connectionState,
+      } as never);
+    state("disconnected");
+    state("reconnecting");
+    expect(useStore.getState().servers[0].account).toBeUndefined();
+    useStore.getState().markChannelAsRead(SERVER, "chan-1");
+    expect(markreadSet).not.toHaveBeenCalled();
+    expect(channel()).toMatchObject({ unreadCount: 0, readMarker: READ });
+
+    state("connecting");
+    state("connected");
+    ircClient.triggerEvent("CAP ACK", {
+      serverId: SERVER,
+      cliCaps: "draft/read-marker",
+    });
+    ircClient.triggerEvent("LOGGED_IN", { serverId: SERVER, account: "me" });
+    ircClient.triggerEvent("ready", {
+      serverId: SERVER,
+      serverName: "irc.test",
+      nickname: "tester",
+    });
+    ircClient.triggerEvent("MARKREAD", {
+      serverId: SERVER,
+      target: "#chan",
+      timestamp: STORED,
+    } as never);
+
+    expect(markreadSet.mock.calls).toEqual([[SERVER, "#chan", READ]]);
+    expect(channel()).toMatchObject({ unreadCount: 0, readMarker: READ });
+  });
+
   it("counts a private chat's older lines once a login shows the server stores no marker for it", async () => {
     const { useStore, ircClient } = await boot({ selected: false });
     vi.spyOn(ircClient, "markreadGet").mockImplementation(() => {});

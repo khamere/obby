@@ -19,7 +19,10 @@ const LINK_KEY = "obby.customCss.link";
 const LINK_CACHE_KEY = "obby.customCss.linkCache";
 const STYLE_ID = "obby-custom-css";
 const LINK_STYLE_ID = "obby-custom-css-link";
-export const MAX_CSS_CHARS = 5_000_000;
+// Browsers keep only a few million characters per site for all of Obby's
+// local data, so we let a stylesheet take a small share of it.
+export const MAX_CSS_CHARS = 1_000_000;
+const MAX_LINKED_CSS_CHARS = 5_000_000;
 
 export type LinkStatus = "none" | "loading" | "ok" | "cached" | "error";
 
@@ -751,7 +754,7 @@ async function fetchLink(link: string): Promise<string> {
   });
   if (!res.ok) throw new Error(`http-${res.status}`);
   const text = await res.text();
-  if (text.length > MAX_CSS_CHARS) throw new Error("too-large");
+  if (text.length > MAX_LINKED_CSS_CHARS) throw new Error("too-large");
   // a file host's preview page instead of the raw file
   if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("not-css");
   return sanitizeOrThrow(text);
@@ -767,7 +770,7 @@ async function refreshLink(): Promise<void> {
     const css = await fetchLink(link);
     if (seq !== refreshSeq) return;
     // the copy only bridges the next start, so the stylesheet still applies when storage has no room for it
-    storageSet(LINK_CACHE_KEY, css);
+    storageSet(LINK_CACHE_KEY, css.length > MAX_CSS_CHARS ? "" : css);
     update({ linkCss: css, linkStatus: "ok" });
   } catch {
     if (seq !== refreshSeq) return;

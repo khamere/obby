@@ -20,7 +20,9 @@ export const useJoinAndSelectChannel = () => {
       );
 
       if (channel) {
-        useStore.getState().selectChannel(channel.id, { navigate: true });
+        useStore
+          .getState()
+          .selectChannel(channel.id, { navigate: true, hasSentJoin: true });
       }
     },
     [],

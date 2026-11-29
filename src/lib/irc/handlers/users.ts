@@ -169,10 +169,7 @@ export function handleKick(
   if (!channelName || !target || !isNick(target)) return;
   parv[0] = "";
   parv[1] = "";
-  const reasonText = parv.join(" ").trim();
-  const reason = reasonText.startsWith(":")
-    ? reasonText.substring(1)
-    : reasonText;
+  const reason = parv.join(" ").trim();
   ctx.triggerEvent("KICK", {
     serverId,
     mtags,
@@ -306,7 +303,7 @@ export function handleNickError432(
   _mtags: Record<string, string> | undefined,
 ): void {
   const nick = parv[1];
-  const message = parv.slice(2).join(" ").substring(1);
+  const message = parv.slice(2).join(" ");
   ctx.triggerEvent("NICK_ERROR", {
     serverId,
     code: "432",
@@ -324,7 +321,7 @@ export function handleNickError433(
   _mtags: Record<string, string> | undefined,
 ): void {
   const nick = parv[1];
-  const message = parv.slice(2).join(" ").substring(1);
+  const message = parv.slice(2).join(" ");
   ctx.triggerEvent("NICK_ERROR", {
     serverId,
     code: "433",
@@ -342,7 +339,7 @@ export function handleNickError436(
   _mtags: Record<string, string> | undefined,
 ): void {
   const nick = parv[1];
-  const message = parv.slice(2).join(" ").substring(1);
+  const message = parv.slice(2).join(" ");
   ctx.triggerEvent("NICK_ERROR", {
     serverId,
     code: "436",
