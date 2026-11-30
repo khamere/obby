@@ -275,12 +275,21 @@ describe("ChatArea Tab Completion Integration", () => {
   });
 
   it("gives the attach button a hover hint", () => {
+    useStore.setState({
+      servers: [{ ...mockServer, filehost: "https://files.example" }],
+    });
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 
     expect(screen.getByRole("button", { name: "Attach" })).toHaveAttribute(
       "title",
       "Attach",
     );
+  });
+
+  it("leaves out the attach button when there is nothing to attach", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    expect(screen.queryByRole("button", { name: "Attach" })).toBeNull();
   });
 
   it("should send message on Enter key", async () => {

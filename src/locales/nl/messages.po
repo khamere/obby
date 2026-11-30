@@ -7497,6 +7497,14 @@ msgstr "Alle geluiden uit"
 msgid "Turn all sounds on"
 msgstr "Alle geluiden aan"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Zaklamp uitzetten"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Zaklamp aanzetten"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Schakel mediavoorvertoningen uit."

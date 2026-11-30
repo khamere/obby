@@ -7497,6 +7497,14 @@ msgstr "Oprește toate sunetele"
 msgid "Turn all sounds on"
 msgstr "Pornește toate sunetele"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Oprește lanterna"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Pornește lanterna"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Dezactivați previzualizările media."

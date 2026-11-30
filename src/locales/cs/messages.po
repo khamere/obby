@@ -7497,6 +7497,14 @@ msgstr "Vypnout všechny zvuky"
 msgid "Turn all sounds on"
 msgstr "Zapnout všechny zvuky"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Vypnout svítilnu"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Zapnout svítilnu"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Vypněte náhledy médií."

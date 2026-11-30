@@ -7497,6 +7497,14 @@ msgstr "Stäng av alla ljud"
 msgid "Turn all sounds on"
 msgstr "Slå på alla ljud"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Stäng av ficklampan"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Slå på ficklampan"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Stäng av förhandsvisningar av media."
