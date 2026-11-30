@@ -328,7 +328,10 @@ function requestMillisecond(
   const mostLines = ircClient.chathistoryMostLines(serverId);
   const askMoreOrMark = (limit: number, end: HistoryPage) => {
     if (limit < mostLines) send(() => fromStart(mostLines, end));
-    else void markMillisecondMissing(serverId, target, time).finally(onDone);
+    else
+      void markMillisecondMissing(serverId, target, time)
+        .catch((error: unknown) => console.warn("history mark failed", error))
+        .finally(onDone);
   };
   const fromStart = (limit: number, end?: HistoryPage) =>
     requestPageAfter(
