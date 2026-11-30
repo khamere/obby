@@ -7497,6 +7497,14 @@ msgstr "Вимкнути всі звуки"
 msgid "Turn all sounds on"
 msgstr "Увімкнути всі звуки"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Вимкнути ліхтарик"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Увімкнути ліхтарик"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Вимкнути попередній перегляд медіа."

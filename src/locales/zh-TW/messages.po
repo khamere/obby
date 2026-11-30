@@ -7497,6 +7497,14 @@ msgstr "關閉所有聲音"
 msgid "Turn all sounds on"
 msgstr "開啟所有聲音"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "關閉手電筒"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "開啟手電筒"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "關閉媒體預覽。"

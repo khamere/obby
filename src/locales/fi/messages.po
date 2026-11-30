@@ -7497,6 +7497,14 @@ msgstr "Poista kaikki äänet käytöstä"
 msgid "Turn all sounds on"
 msgstr "Ota kaikki äänet käyttöön"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Sammuta taskulamppu"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Sytytä taskulamppu"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Poista mediaesikatselut käytöstä."

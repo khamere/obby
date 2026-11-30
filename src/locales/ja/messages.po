@@ -7497,6 +7497,14 @@ msgstr "すべての音をオフ"
 msgid "Turn all sounds on"
 msgstr "すべての音をオン"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "ライトをオフにする"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "ライトをオンにする"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "メディアのプレビューをオフにします。"

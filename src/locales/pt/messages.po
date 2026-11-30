@@ -7497,6 +7497,14 @@ msgstr "Desligar todos os sons"
 msgid "Turn all sounds on"
 msgstr "Ligar todos os sons"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Desligar a lanterna"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Ligar a lanterna"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Desativar prévias de mídia."

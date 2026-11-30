@@ -1077,6 +1077,8 @@ export class IRCClient implements IRCClientContext {
       // Network selection belongs to the session, not just its first socket.
       const bouncerNetid = this.bouncerBindings.get(server.id);
       if (bouncerNetid) this.pendingBouncerBind.set(server.id, bouncerNetid);
+      // A reconnect reuses this server object, so we ignore late events from a socket we already replaced.
+      const isCurrentSocket = () => this.sockets.get(server.id) === socket;
       this.serverConnectParams.set(server.id, {
         name,
         host,
@@ -1148,7 +1150,7 @@ export class IRCClient implements IRCClientContext {
         // to ensure connection is fully established before sending PINGs
 
         socket.onclose = () => {
-          if (!this.servers.has(server.id)) {
+          if (!this.servers.has(server.id) || !isCurrentSocket()) {
             return;
           }
 
@@ -1188,6 +1190,7 @@ export class IRCClient implements IRCClientContext {
       };
 
       socket.onerror = (error) => {
+        if (!isCurrentSocket()) return;
         const cause =
           error instanceof Error
             ? error.message

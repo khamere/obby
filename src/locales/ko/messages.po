@@ -7497,6 +7497,14 @@ msgstr "모든 소리 끄기"
 msgid "Turn all sounds on"
 msgstr "모든 소리 켜기"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "손전등 끄기"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "손전등 켜기"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "미디어 미리 보기를 끄세요."

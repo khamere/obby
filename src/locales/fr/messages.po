@@ -7497,6 +7497,14 @@ msgstr "Couper tous les sons"
 msgid "Turn all sounds on"
 msgstr "Activer tous les sons"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "Éteindre la lampe torche"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "Allumer la lampe torche"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Désactiver les aperçus de médias."

@@ -7497,6 +7497,14 @@ msgstr "Tüm sesleri kapat"
 msgid "Turn all sounds on"
 msgstr "Tüm sesleri aç"
 
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight off"
+msgstr "El fenerini kapat"
+
+#: src/components/ui/CameraCaptureModal.tsx
+msgid "Turn flashlight on"
+msgstr "El fenerini aç"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Turn off media previews."
 msgstr "Medya önizlemelerini kapatın."
