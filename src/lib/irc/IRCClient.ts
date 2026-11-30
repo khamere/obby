@@ -25,16 +25,19 @@ import {
   isJoinableChannelName,
   joinKeyArgument,
   parseMessageTags,
+  statusmsgOf,
 } from "../ircUtils";
 import {
   byteLength,
   createBatchId,
   type LineSplitter,
   maxMessageBytes,
+  type OwnPrefix,
   splitToBytes,
 } from "../messageProtocol";
 import { createSocket, type ISocket } from "../socket";
 import { IRC_DISPATCH } from "./handlers";
+import { isLiveReply, replyLabel } from "./handlers/messages";
 import type { IRCClientContext } from "./IRCClientContext";
 import {
   chunkForMultiline,
@@ -154,12 +157,15 @@ export interface EventMap {
   };
   CHANMSG: BaseMessageEvent & {
     channelName: string;
+    // The rank signs of a STATUSMSG target such as `@#chan`.
+    statusPrefix?: string;
   };
   USERMSG: BaseMessageEvent & {
     target: string; // The recipient of the PRIVMSG (for whispers)
   };
   CHANNNOTICE: BaseMessageEvent & {
     channelName: string;
+    statusPrefix?: string;
   };
   USERNOTICE: BaseMessageEvent;
   TAGMSG: EventWithTags & {
@@ -225,6 +231,7 @@ export interface EventMap {
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
     target: string; // raw BATCH recipient (channel name or username)
+    statusPrefix?: string;
     lines: string[];
     messageIds: string[]; // All message IDs that make up this multiline message
   };
@@ -271,6 +278,8 @@ export interface EventMap {
     target?: string;
     context: string[];
     message: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   WARN: EventWithTags & {
     command: string;
@@ -350,6 +359,8 @@ export interface EventMap {
     source: string;
     numeric: string;
     text: string;
+    // The label of the command it answers, under labeled-response.
+    label?: string;
   };
   // ERR_NOMOTD that answers nothing we asked: a bouncer's "use /motd" on connect.
   MOTD_UNSOLICITED: BaseIRCEvent;
@@ -739,6 +750,18 @@ function splitCapToken(token: string): { cap: string; value?: string } {
     : { cap: token.slice(0, eq), value: token.slice(eq + 1) };
 }
 
+const LINE_TAGS = /^(@\S+) /;
+
+// The 512-byte limit counts the line after its tags, with its CR LF.
+function exceedsLineLimit(line: string): boolean {
+  return byteLength(line.replace(LINE_TAGS, "")) + 2 > 512;
+}
+
+function lineLabel(line: string): string | undefined {
+  const tags = LINE_TAGS.exec(line)?.[1];
+  return tags ? parseMessageTags(tags).label : undefined;
+}
+
 /** A connect that we closed on purpose before its socket opened. */
 export class ConnectionClosedError extends Error {
   constructor(address: string) {
@@ -759,6 +782,10 @@ interface SendLane {
 export class IRCClient implements IRCClientContext {
   private sockets: Map<string, ISocket> = new Map();
   private sendLanes = new WeakMap<ISocket, SendLane>();
+  private overlongLines = new WeakMap<
+    ISocket,
+    { label?: string; at: number }[]
+  >();
   private memberRequestNumbers = new WeakMap<ISocket, number>();
   servers: Map<string, Server> = new Map();
   nicks: Map<string, string> = new Map();
@@ -1466,6 +1493,51 @@ export class IRCClient implements IRCClientContext {
   // reaction to the same channel.
   private recentSends = new Map<string, Map<string, number>>();
   private static readonly RECENT_SEND_MS = 10_000;
+  private static readonly OVERLONG_ANSWER_MS = 30_000;
+
+  // The lines handed over in one go to one target are one send, so a refusal repeated for each of them can be told apart from a later send.
+  private openSendRuns = new Map<string, number>();
+  private lastSendRun = 0;
+  // A refusal answers a line that has left, so we keep the send of each line until it is written, then the send of the last line written to each target.
+  private sendRunsBySocket = new WeakMap<
+    ISocket,
+    { waiting: Map<string, number[]>; written: Map<string, number> }
+  >();
+
+  private noteSendRun(
+    serverId: string,
+    socket: ISocket,
+    target: string,
+    line: string,
+  ): void {
+    const key = `${serverId}\n${target.toLowerCase()}`;
+    let run = this.openSendRuns.get(key);
+    if (run === undefined) {
+      run = ++this.lastSendRun;
+      this.openSendRuns.set(key, run);
+      queueMicrotask(() => this.openSendRuns.delete(key));
+    }
+    const runs = this.sendRunsBySocket.get(socket) ?? {
+      waiting: new Map(),
+      written: new Map(),
+    };
+    this.sendRunsBySocket.set(socket, runs);
+    runs.waiting.set(line, [...(runs.waiting.get(line) ?? []), run]);
+  }
+
+  private noteRunWritten(socket: ISocket, target: string, line: string): void {
+    const runs = this.sendRunsBySocket.get(socket);
+    const queued = runs?.waiting.get(line);
+    const run = queued?.shift();
+    if (queued && !queued.length) runs?.waiting.delete(line);
+    if (run !== undefined) runs?.written.set(target.toLowerCase(), run);
+  }
+
+  sendRun(serverId: string, target: string): number | undefined {
+    const socket = this.sockets.get(serverId);
+    if (!socket) return undefined;
+    return this.sendRunsBySocket.get(socket)?.written.get(target.toLowerCase());
+  }
 
   takeRecentSend(serverId: string, target: string): boolean {
     const byTarget = this.recentSends.get(serverId);
@@ -1494,6 +1566,8 @@ export class IRCClient implements IRCClientContext {
   }
 
   sendRaw(serverId: string, command: string): void {
+    // A bouncer closes the connection on a line with no command, so we never send one.
+    if (!command.trim()) return;
     if (/[\r\n\0]/.test(command)) {
       console.warn(`Dropped a line with CR, LF or NUL for ${serverId}`);
       this.triggerEvent("rawLine", {
@@ -1513,8 +1587,13 @@ export class IRCClient implements IRCClientContext {
         direction: "info",
         line: `** dropped TX (socket not open): ${command}`,
       });
+      if (/^(?:@\S+ )?PRIVMSG /i.test(command))
+        this.triggerEvent("linesNotSent", { serverId, lines: [command] });
       return;
     }
+    const privmsgTarget = /^(?:@\S+ )?PRIVMSG (\S+) /i.exec(command)?.[1];
+    if (privmsgTarget)
+      this.noteSendRun(serverId, socket, privmsgTarget, command);
     const kind = sendLaneKind(command);
     const waiting = this.sendLanes.get(socket)?.waiting;
     if (kind === "batch" && waiting?.length) {
@@ -1563,14 +1642,33 @@ export class IRCClient implements IRCClientContext {
       const byTarget = this.recentSends.get(serverId) ?? new Map();
       byTarget.set(privmsg[1].toLowerCase(), Date.now());
       this.recentSends.set(serverId, byTarget);
+      this.noteRunWritten(socket, privmsg[1], line);
     }
     socket.send(line);
+    if (exceedsLineLimit(line)) {
+      const sent = this.overlongLines.get(socket) ?? [];
+      sent.push({ label: lineLabel(line), at: Date.now() });
+      this.overlongLines.set(socket, sent);
+    }
     this.triggerEvent("rawLine", {
       serverId,
       direction: "tx",
       line,
       ...(afterWaiting && { afterWaiting }),
     });
+  }
+
+  // A server refuses a line over the limit with 417, which names neither the line nor its label, so we pair each 417 with the over-long lines in the order they left.
+  takeOverlongLine(serverId: string): { label?: string } | undefined {
+    const socket = this.sockets.get(serverId);
+    const sent = socket && this.overlongLines.get(socket);
+    const now = Date.now();
+    while (sent?.length) {
+      const oldest = sent.shift();
+      if (oldest && now - oldest.at <= IRCClient.OVERLONG_ANSWER_MS)
+        return oldest;
+    }
+    return undefined;
   }
 
   // A listener or a socket that throws on one line still leaves the timer armed for the lines behind it.
@@ -1976,15 +2074,22 @@ export class IRCClient implements IRCClientContext {
     return isChannelTarget(name, this.chantypes(serverId));
   }
 
+  statusmsg(serverId: string): string {
+    return statusmsgOf(this.isupportValues.get(serverId));
+  }
+
   // We prefix a bare name with the server's first channel type, so `/join foo` reaches a channel the server allows.
   withChannelPrefix(serverId: string, name: string): string {
     if (this.isChannel(serverId, name)) return name;
     return `${this.chantypes(serverId)[0]}${name}`;
   }
 
-  leaveChannel(serverId: string, channelName: string): void {
+  leaveChannel(serverId: string, channelName: string, reason?: string): void {
     if (this.servers.has(serverId))
-      this.sendRaw(serverId, `PART ${channelName}`);
+      this.sendRaw(
+        serverId,
+        reason ? `PART ${channelName} :${reason}` : `PART ${channelName}`,
+      );
   }
 
   forgetChannel(serverId: string, channelName: string): void {
@@ -2057,19 +2162,33 @@ export class IRCClient implements IRCClientContext {
       this.sendSeparately(serverId, target, line, tags, splitToBytes);
   }
 
-  setTopic(serverId: string, channelName: string, topic: string): void {
+  setTopic(
+    serverId: string,
+    channelName: string,
+    topic: string,
+    tags = "",
+  ): void {
     // Send TOPIC command to set the channel topic
     // Format: TOPIC #channel :New topic text
     this.sendRaw(
       serverId,
-      `TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
+      `${tags}TOPIC ${channelName} :${topic.replace(/[\r\n]+/g, " ")}`,
     );
   }
 
-  getTopic(serverId: string, channelName: string): void {
+  // A server cuts a topic past TOPICLEN or past the line limit, so we tell the reader before it goes out.
+  maxTopicBytes(serverId: string, channelName: string): number {
+    const lineRoom = 512 - byteLength(`TOPIC ${channelName} :\r\n`);
+    const topicLength = Number(
+      this.isupportValues.get(serverId)?.get("TOPICLEN"),
+    );
+    return topicLength > 0 ? Math.min(topicLength, lineRoom) : lineRoom;
+  }
+
+  getTopic(serverId: string, channelName: string, tags = ""): void {
     // Send TOPIC command without parameters to get current topic
     // Format: TOPIC #channel
-    this.sendRaw(serverId, `TOPIC ${channelName}`);
+    this.sendRaw(serverId, `${tags}TOPIC ${channelName}`);
   }
 
   whois(serverId: string, nickname: string): void {
@@ -2111,7 +2230,7 @@ export class IRCClient implements IRCClientContext {
     split: LineSplitter = splitToBytes,
   ): void {
     const limits = this.multilineLimits(serverId);
-    const lineBytes = maxMessageBytes(target);
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
     let batchable: string[][] = [];
     const sendBatches = () => {
       for (const batch of chunkForMultiline(batchable, limits))
@@ -2138,7 +2257,8 @@ export class IRCClient implements IRCClientContext {
     tags: string,
     split: LineSplitter,
   ): void {
-    for (const part of split(line, maxMessageBytes(target), false))
+    const lineBytes = maxMessageBytes(target, this.ownPrefix(serverId));
+    for (const part of split(line, lineBytes, false))
       if (part) this.sendRaw(serverId, `${tags}PRIVMSG ${target} :${part}`);
   }
 
@@ -2693,6 +2813,14 @@ export class IRCClient implements IRCClientContext {
     return this.myHosts.get(serverId);
   }
 
+  ownPrefix(serverId: string): OwnPrefix {
+    return {
+      nick: this.nicks.get(serverId),
+      user: this.myIdents.get(serverId),
+      host: this.myHosts.get(serverId),
+    };
+  }
+
   userOnConnect(serverId: string) {
     const nickname = this.nicks.get(serverId);
     if (!nickname) {
@@ -2842,13 +2970,14 @@ export class IRCClient implements IRCClientContext {
       if (command === "BATCH") this.trackNestedDiskOnlyBatch(serverId, parv);
     } else if (handler) {
       handler(this, serverId, source, parv, mtags, trailing);
-    } else if (/^\d{3}$/.test(command) && !mtags.batch) {
+    } else if (/^\d{3}$/.test(command) && isLiveReply(this, serverId, mtags)) {
       // parv[0] is our own nick; the rest is what the server has to say.
       this.triggerEvent("SERVER_REPLY", {
         serverId,
         source,
         numeric: command,
         text: parv.slice(1).join(" "),
+        label: replyLabel(this, serverId, mtags),
       });
     }
   }

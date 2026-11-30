@@ -114,27 +114,57 @@ msgstr "{0}/{STREAM_MAX_STREAMERS}명 스트리밍 중 · {1}명 시청 중"
 msgid "{activeCount, plural, one {Uploading 1 file} other {Uploading # files}}"
 msgstr "{activeCount, plural, one {파일 1개 업로드 중} other {파일 #개 업로드 중}}"
 
-#: src/lib/eventGrouping.ts
-msgid "{c, plural, one {1 time} other {{c} times}}"
-msgstr "{c, plural, other {{c}번}}"
+#: src/store/handlers/users.ts
+msgid "{channelName} does not exist on this server"
+msgstr "{channelName} 채널이 이 서버에 없습니다"
 
-#. placeholder {0}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
-#. placeholder {1}: import { plural } from "@lingui/core/macro"; import { useLingui } from "@lingui/react/macro"; import type React from "react"; import { useMemo } from "react"; import { FaArrowUp, FaAt, FaTimes } from "react-icons/fa"; import useStore from "../../store"; import { unseenMentions } from "../../store/mentionLog"; // Floats over the top of a channel while it has mentions you haven't been // taken to yet; each click jumps to the oldest one. export const MentionJumpBar: React.FC<{ channelKey: string }> = ({ channelKey, }) => { const { t } = useLingui(); const mentionLog = useStore((state) => state.mentionLog); const pending = useMemo( () => unseenMentions(mentionLog, channelKey), [mentionLog, channelKey], ); if (pending.length === 0) return null; const count = pending.length; return ( <div className="relative h-0 z-40"> <div className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center rounded-full bg-red-500 text-white text-xs font-semibold shadow-lg whitespace-nowrap"> <button type="button" className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-l-full hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().jumpToMention(pending[0])} title={t`Jump to the oldest one`} > <FaAt className="w-3 h-3" /> {plural(count, { one: t`1 new mention`, other: t`${count} new mentions`, })} <FaArrowUp className="w-3 h-3" /> </button> <button type="button" className="px-2 py-1.5 rounded-r-full border-l border-white/30 hover:bg-red-600 transition-colors" onMouseDown={(e) => e.preventDefault()} onClick={() => useStore.getState().dismissMentions(channelKey)} aria-label={t`Dismiss mentions`} > <FaTimes className="w-3 h-3" /> </button> </div> </div> ); }; 
+#: src/store/handlers/users.ts
+msgid "{channelName} is full. Try joining again later"
+msgstr "{channelName} 채널이 가득 찼습니다. 나중에 다시 참여해 보세요"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is invite-only. Ask a channel operator to invite you"
+msgstr "{channelName} 채널은 초대 전용입니다. 채널 운영자에게 초대를 요청하세요"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} is not a valid channel name"
+msgstr "{channelName}은(는) 올바른 채널 이름이 아닙니다"
+
+#: src/store/handlers/users.ts
+msgid "{channelName} takes secure connections only. Connect with TLS to join it"
+msgstr "{channelName}은(는) 보안 연결만 허용합니다. 참여하려면 TLS로 연결하세요"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} changed nick} other {{names} changed nicks}}"
+msgstr "{count, plural, other {{names}님이 닉네임을 변경했습니다}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} joined} other {{names} joined}}"
+msgstr "{count, plural, other {{names}님이 참가했습니다}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} left} other {{names} left}}"
+msgstr "{count, plural, other {{names}님이 나갔습니다}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} quit} other {{names} quit}}"
+msgstr "{count, plural, other {{names}님이 접속을 종료했습니다}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{names} was kicked} other {{names} were kicked}}"
+msgstr "{count, plural, other {{names}님이 추방되었습니다}}"
+
+#: src/lib/eventGrouping.ts
+msgid "{count, plural, one {{setter} set # mode} other {{setter} set # modes}}"
+msgstr "{count, plural, other {{setter}님이 모드 #개를 설정했습니다}}"
+
+#: src/lib/unreadMentions.ts
+msgid "{count, plural, one {# mention} other {# mentions}}"
+msgstr "{count, plural, other {멘션 #개}}"
+
 #: src/components/ui/MentionJumpBar.tsx
-msgid "{count, plural, one {{0}} other {{1}}}"
-msgstr "{count, plural, one {{0}} other {{1}}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# joined} other {# joined}}"
-msgstr "{count, plural, other {# 명 입장}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {# 명 퇴장}}"
-
-#: src/lib/eventGrouping.ts
-msgid "{count, plural, one {# quit} other {# quit}}"
-msgstr "{count, plural, other {# 명 접속 종료}}"
+msgid "{count, plural, one {# new mention} other {# new mentions}}"
+msgstr "{count, plural, other {새 멘션 #개}}"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count, plural, one {# result} other {# results}}"
@@ -143,10 +173,6 @@ msgstr "{count, plural, other {결과 #개}}"
 #: src/store/handlers/keepAlive.ts
 msgid "{count, plural, one {Connected to # network} other {Connected to # networks}}"
 msgstr "{count, plural, other {# 개 네트워크에 연결됨}}"
-
-#: src/components/ui/MentionJumpBar.tsx
-msgid "{count} new mentions"
-msgstr "새 멘션 {count}개"
 
 #: src/components/layout/SearchPane.tsx
 msgid "{count}+ results"
@@ -164,6 +190,10 @@ msgstr "{all} 중 {done}"
 msgid "{failedCount, plural, one {1 upload failed} other {# uploads failed}}"
 msgstr "{failedCount, plural, one {업로드 1건 실패} other {업로드 #건 실패}}"
 
+#: src/components/message/MessageReactions.tsx
+msgid "{hiddenCount, plural, one {Show # more reaction} other {Show # more reactions}}"
+msgstr "{hiddenCount, plural, other {반응 #개 더 보기}}"
+
 #: src/components/message/CollapsibleMessage.tsx
 msgid "{hiddenLines, plural, one {# more line} other {# more lines}}"
 msgstr "{hiddenLines, plural, other {# 개 더 보기}}"
@@ -180,9 +210,9 @@ msgstr "{inviter}이(가) {target}을(를) {channel}에 초대했습니다"
 msgid "{inviter} has invited you to join {channel}"
 msgstr "{inviter}이(가) 당신을 {channel}에 초대했습니다"
 
-#: src/lib/eventGrouping.ts
-msgid "{joinCount, plural, one {joined} other {joined {joinCount} times}}"
-msgstr "{joinCount, plural, other {{joinCount}번 참가했음}}"
+#: src/store/handlers/users.ts
+msgid "{inviter} invited you to {channel}. Open Server Notices to join"
+msgstr "{inviter}님이 {channel}에 초대했습니다. 참여하려면 서버 알림을 여세요"
 
 #: src/components/ui/settings/HistoryUsageField.tsx
 msgid "{kb} KB used"
@@ -199,6 +229,10 @@ msgstr "{name} · 입력"
 #: src/components/ui/WorkflowStepRow.tsx
 msgid "{name} · output"
 msgstr "{name} · 출력"
+
+#: src/lib/serverDisplayName.ts
+msgid "{name} ({nick})"
+msgstr "{name} ({nick})"
 
 #: src/components/ui/E2EERequestBanner.tsx
 msgid "{nick} declined encryption."
@@ -245,8 +279,8 @@ msgid "{nick}'s new fingerprint"
 msgstr "{nick} 님의 새 지문"
 
 #: src/lib/eventGrouping.ts
-msgid "{reconnectCount, plural, one {reconnected} other {reconnected {reconnectCount} times}}"
-msgstr "{reconnectCount, plural, other {{reconnectCount}번 재연결됨}}"
+msgid "{rest, plural, one {# other} other {# others}}"
+msgstr "{rest, plural, other {외 #명}}"
 
 #: src/components/message/EncryptedMediaPreview.tsx
 msgid "{safeName} is no longer available on the server."
@@ -285,6 +319,18 @@ msgstr "{serverName}, 꺼짐"
 msgid "{sessionCount} sessions connected. Sign in as this account or ask an IRC operator to see their details."
 msgstr "{sessionCount}개의 세션이 연결되어 있습니다. 이 계정으로 로그인하거나 IRC 운영자에게 세부 정보를 요청하세요."
 
+#: src/lib/eventGrouping.ts
+msgid "{setter} gave {mode} to {names}"
+msgstr "{setter}님이 {names}님에게 {mode} 부여"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} set {modes}"
+msgstr "{setter}님이 {modes} 설정"
+
+#: src/lib/eventGrouping.ts
+msgid "{setter} took {mode} from {names}"
+msgstr "{setter}님이 {names}님의 {mode} 해제"
+
 #: src/components/ui/QuickActions.tsx
 msgid "{shortcut} to switch mode"
 msgstr "{shortcut} 모드 전환"
@@ -318,6 +364,14 @@ msgstr "사용자 {userCount}명"
 #: src/components/ui/QuickActions/joinChannelResults.ts
 msgid "{userCount} watching"
 msgstr "시청 중 {userCount}명"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}"
+msgstr "{username}님이 {channel}에서 나를 추방했습니다"
+
+#: src/store/handlers/users.ts
+msgid "{username} kicked you from {channel}: {reason}"
+msgstr "{username}님이 {channel}에서 나를 추방했습니다: {reason}"
 
 #: src/components/pages/ChannelBrowser.tsx
 msgid "*channel*"
@@ -422,20 +476,16 @@ msgid "<0>Security Risk!</0> This connection may be vulnerable to interception o
 msgstr "<0>보안 위험!</0> 이 연결은 도청이나 중간자 공격에 취약할 수 있습니다."
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 hour"
 msgstr "1시간"
 
-#: src/components/ui/MentionJumpBar.tsx
-msgid "1 new mention"
-msgstr "새 멘션 1개"
-
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "1 week"
 msgstr "1주"
 
 #: src/components/ui/MuteModal.tsx
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "24 hours"
 msgstr "24시간"
 
@@ -533,12 +583,14 @@ msgid "Account name"
 msgstr "계정 이름"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 #: src/components/ui/PasswordRecoveryModal.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Account Name"
 msgstr "계정 이름"
 
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Account password"
 msgstr "계정 비밀번호"
 
@@ -681,6 +733,7 @@ msgstr "규칙 추가"
 msgid "Add rules that set which activity to watch and what to do when a threshold is exceeded."
 msgstr "감시할 활동과 임계값을 넘었을 때의 동작을 정하는 규칙을 추가하세요."
 
+#: src/components/layout/ServerList.tsx
 #: src/components/layout/ServerList.tsx
 msgid "Add Server"
 msgstr "서버 추가"
@@ -869,11 +922,6 @@ msgstr "계속하려면 승인"
 msgid "Approximate"
 msgstr "대략적인 위치"
 
-#: src/store/handlers/users.ts
-#: src/store/handlers/users.ts
-msgid "are now known as **{newNick}**"
-msgstr "이제 **{newNick}**(으)로 알려져 있습니다"
-
 #: src/components/layout/ChatArea.tsx
 msgid "Are you sure you want to delete this message? This action cannot be undone."
 msgstr "이 메시지를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
@@ -894,6 +942,7 @@ msgstr "ASN"
 msgid "At least {PASSWORD_MIN_LENGTH} characters"
 msgstr "최소 {PASSWORD_MIN_LENGTH}자"
 
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 #: src/components/ui/CameraCaptureModal.tsx
 #: src/components/ui/RecordingPanel.tsx
@@ -1017,6 +1066,11 @@ msgstr "후면"
 msgid "Back to {0}"
 msgstr "{0}(으)로 돌아가기"
 
+#: src/components/layout/MemberList.tsx
+#: src/components/layout/MemberList.tsx
+msgid "Back to chat"
+msgstr "채팅으로 돌아가기"
+
 #: src/components/ui/MediaCommentsSidebar.tsx
 msgid "Back to image"
 msgstr "이미지로 돌아가기"
@@ -1104,6 +1158,10 @@ msgstr "이미지를 업로드하기 전에 PNG, JPEG, WebP 파일에서 EXIF, G
 msgid "Biometric / security key"
 msgstr "생체 인증 / 보안 키"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Black"
+msgstr "검정"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Block Color Codes"
 msgstr "색상 코드 차단"
@@ -1147,6 +1205,14 @@ msgstr "/INVITE 명령 차단"
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "Block the /KNOCK command."
 msgstr "/KNOCK 명령 차단"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Blue"
+msgstr "파랑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Bold"
+msgstr "굵게"
 
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ChatHeader.tsx
@@ -1195,6 +1261,10 @@ msgstr "브리지"
 #: src/lib/voiceErrors.ts
 msgid "Bring this window to the front and try again."
 msgstr "이 창을 앞으로 가져온 뒤 다시 시도하세요."
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Brown"
+msgstr "갈색"
 
 #: src/components/pages/ChannelBrowserPage.tsx
 #: src/components/ui/QuickActions/pageTargets.ts
@@ -1307,6 +1377,7 @@ msgstr "Cert FP"
 
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
+#: src/components/mobile/ServerBottomSheet.tsx
 msgid "Change accent color"
 msgstr "강조 색상 변경"
 
@@ -1478,6 +1549,9 @@ msgstr "채널-이름"
 msgid "Channel-scoped"
 msgstr "채널 전용"
 
+#: src/components/chat/completionProviders.tsx
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/BotPane.tsx
 #: src/components/layout/ProfilePane.tsx
@@ -1504,6 +1578,10 @@ msgstr "채팅 배경 이미지"
 msgid "Chat font"
 msgstr "채팅 글꼴"
 
+#: src/components/ui/GlobalNotifications.tsx
+msgid "Chat history is no longer being saved: browser storage is full"
+msgstr "채팅 기록이 더 이상 저장되지 않습니다: 브라우저 저장 공간이 가득 찼습니다"
+
 #: src/components/search/messageSearchProviders.tsx
 msgid "Chats and networks"
 msgstr "채팅 및 네트워크"
@@ -1523,6 +1601,14 @@ msgstr "지금 확인"
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Check the code and try again"
 msgstr "코드를 확인하고 다시 시도하세요"
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: it has letters from other alphabets that can look like a familiar site."
+msgstr "위의 사이트 이름을 확인하세요. 익숙한 사이트처럼 보일 수 있는 다른 문자 체계의 글자가 들어 있습니다."
+
+#: src/components/ui/ExternalLinkWarningModal.tsx
+msgid "Check the site name above: the text before “@” in the address is not part of it."
+msgstr "위의 사이트 이름을 확인하세요. 주소에서 “@” 앞의 텍스트는 사이트 이름이 아닙니다."
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "Checking the download"
@@ -1553,6 +1639,7 @@ msgid "Choose a predefined flood protection profile for common use cases."
 msgstr "일반적인 용도에 맞는 미리 정의된 도배 방지 프로필을 선택하세요."
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Choose a secure password"
 msgstr "안전한 비밀번호를 선택하세요"
 
@@ -1567,6 +1654,10 @@ msgstr "백업 파일 선택"
 #: src/components/ui/settings/SettingRenderer.tsx
 msgid "Choose file"
 msgstr "파일 선택"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Choose for each upload"
+msgstr "업로드할 때마다 선택"
 
 #: src/components/pages/SettingsPage.tsx
 msgid "Choose how much external media loads in chat."
@@ -1631,8 +1722,8 @@ msgid "Clear search"
 msgstr "검색 지우기"
 
 #: src/lib/clientCommands.ts
-msgid "Clear this view and keep saved history"
-msgstr "이 보기를 지우고 저장된 기록은 유지"
+msgid "Clear this view until history loads again"
+msgstr "기록을 다시 불러올 때까지 이 보기를 지우기"
 
 #: src/components/ui/InvitationsPanel.tsx
 msgid "Click again to confirm"
@@ -1763,6 +1854,10 @@ msgstr "멤버 목록 접기"
 msgid "Collapse server names"
 msgstr "서버 이름 접기"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Collapse Status Rows"
+msgstr "상태 줄 접기"
+
 #: src/components/ui/BotToolsCard.tsx
 #: src/components/ui/BotToolsCard.tsx
 msgid "Collapse workflow"
@@ -1779,6 +1874,10 @@ msgstr "색상 및 서식"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colored Nicknames"
 msgstr "색상 닉네임"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Colour {index}"
+msgstr "색상 {index}"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Colours for the whole app. Your custom CSS still applies on top."
@@ -2079,9 +2178,17 @@ msgstr "제시간에 위치를 찾지 못했습니다. 하늘이 더 잘 보이�
 msgid "Could not get your location."
 msgstr "위치를 확인할 수 없습니다."
 
+#: src/store/handlers/users.ts
+msgid "Could not join {channelName}"
+msgstr "{channelName}에 참여할 수 없습니다"
+
 #: src/components/ui/GifSelector.tsx
 msgid "Could not load GIFs. Search again to retry."
 msgstr "GIF를 불러오지 못했습니다. 다시 검색하세요."
+
+#: src/components/ui/AppEmojiPicker.tsx
+msgid "Could not load the emoji picker. Reload Obby to try again."
+msgstr "이모지 선택기를 불러오지 못했습니다. Obby를 새로고침한 뒤 다시 시도하세요."
 
 #: src/components/ui/settings/ThemeLinkField.tsx
 msgid "Could not load this link."
@@ -2230,6 +2337,10 @@ msgstr "사용자 지정: {0}"
 msgid "Custom…"
 msgstr "사용자 지정…"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Cyan"
+msgstr "청록"
+
 #: src/components/pages/pageSections.tsx
 msgid "Data"
 msgstr "데이터"
@@ -2276,6 +2387,10 @@ msgstr "기본값"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Default (no profile)"
 msgstr "기본값 (프로필 없음)"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Default colour"
+msgstr "기본 색상"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Default message when marking yourself as away"
@@ -2507,6 +2622,10 @@ msgid "Display Name"
 msgstr "표시 이름"
 
 #: src/lib/settings/definitions/allSettings.ts
+msgid "Display when someone changes a channel mode or a user's status, such as +o or +v"
+msgstr "누군가 채널 모드나 사용자 상태(+o, +v 등)를 변경하면 표시"
+
+#: src/lib/settings/definitions/allSettings.ts
 msgid "Display when users are kicked from channels"
 msgstr "사용자가 채널에서 추방될 때 표시"
 
@@ -2647,6 +2766,7 @@ msgstr "서버 편집"
 
 #: src/components/pages/RegisterAccountSection.tsx
 #: src/components/pages/RegisterAccountSection.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Email"
 msgstr "이메일"
 
@@ -2993,6 +3113,10 @@ msgstr "멤버 목록 펼치기"
 msgid "Expand workflow"
 msgstr "워크플로우 확장"
 
+#: src/components/ui/UploadExpiryPicker.tsx
+msgid "Expires"
+msgstr "만료"
+
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Export"
 msgstr "내보내기"
@@ -3275,9 +3399,14 @@ msgstr "{name}(으)로 이동"
 msgid "Go to reply"
 msgstr "답장으로 이동"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Green"
 msgstr "녹색"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Grey"
+msgstr "회색"
 
 #: src/components/message/JsonLogMessage.tsx
 msgid "GZ-Line"
@@ -3594,6 +3723,10 @@ msgstr "발급자 URL"
 msgid "Issuer URL is required."
 msgstr "발급자 URL이 필요합니다."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Italic"
+msgstr "기울임꼴"
+
 #: src/components/ui/BouncerNetworkDisconnectConfirmModal.tsx
 msgid "Its saved chat history stays on this device. A network you add again with the same server, nickname and username as this one gets it back."
 msgstr "저장된 채팅 기록은 이 기기에 남습니다. 이 네트워크와 같은 서버, 닉네임, 사용자 이름으로 다시 추가한 네트워크는 기록을 되찾습니다."
@@ -3658,13 +3791,13 @@ msgstr "가입"
 msgid "joined {channelName}"
 msgstr "{channelName}에 참가했습니다"
 
-#: src/lib/eventGrouping.ts
-msgid "joined and quit"
-msgstr "참여했다가 퇴장했습니다"
-
 #: src/components/message/EventMessage.tsx
 msgid "Joined the channel"
 msgstr "채널에 참여했습니다"
+
+#: src/store/handlers/users.ts
+msgid "Joining too fast. Wait a moment, then join {channelName} again"
+msgstr "너무 빠르게 참여하고 있습니다. 잠시 기다린 후 {channelName}에 다시 참여하세요"
 
 #: src/components/ui/MentionsInbox.tsx
 msgid "Jump to message"
@@ -3724,6 +3857,7 @@ msgid "Kill User"
 msgstr "사용자 연결 끊기"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Language"
 msgstr "언어"
@@ -3774,16 +3908,10 @@ msgstr "일반 네트워크 초대를 보내려면 채널을 비워두세요. �
 msgid "Leave on disconnect"
 msgstr "연결 끊을 때 나가기"
 
-#: src/lib/eventGrouping.ts
-msgid "left"
-msgstr "퇴장했습니다"
-
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName}"
 msgstr "{channelName}에서 나갔습니다"
 
-#: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "left {channelName} ({reason})"
 msgstr "{channelName}에서 나갔습니다 ({reason})"
@@ -3819,6 +3947,22 @@ msgstr "입력 중임을 다른 사람에게 알림"
 #: src/components/ui/BouncerNetworkForm.tsx
 msgid "Libera Chat"
 msgstr "Libera Chat"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light blue"
+msgstr "연파랑"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light cyan"
+msgstr "연청록"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light green"
+msgstr "연두색"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Light grey"
+msgstr "연회색"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Line spacing"
@@ -3934,6 +4078,10 @@ msgstr "로그인"
 #: src/components/ui/BouncerNetworksPanel.tsx
 msgid "Log in again"
 msgstr "다시 로그인"
+
+#: src/store/handlers/users.ts
+msgid "Log in to a registered account to join {channelName}"
+msgstr "{channelName}에 참여하려면 등록된 계정으로 로그인하세요"
 
 #. placeholder {0}: server?.account ?? ""
 #: src/components/pages/ServerSettingsPage.tsx
@@ -4071,6 +4219,7 @@ msgid "Media"
 msgstr "미디어"
 
 #: src/components/pages/SettingsPage.tsx
+#: src/components/pages/SettingsPage.tsx
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Media Previews"
 msgstr "미디어 미리보기"
@@ -4125,6 +4274,7 @@ msgstr "메시지"
 
 #. placeholder {0}: voiceDisplayName(selectedChannel.name)
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Message {0}"
 msgstr "{0}에 메시지 보내기"
 
@@ -4143,6 +4293,7 @@ msgid "Message {username}"
 msgstr "{username}에게 메시지"
 
 #. placeholder {0}: selectedPrivateChat.username
+#: src/components/layout/ChatArea.tsx
 #: src/components/layout/ChatArea.tsx
 msgid "Message @{0}"
 msgstr "@{0}에게 메시지 보내기"
@@ -4267,6 +4418,10 @@ msgstr "모드:"
 msgid "Monochrome"
 msgstr "단색"
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Monospace"
+msgstr "고정폭"
+
 #: src/components/layout/ChatHeader.tsx
 #: src/components/layout/ChatHeader.tsx
 #: src/components/voice/VoiceDock.tsx
@@ -4382,7 +4537,7 @@ msgstr "네트워크 이름"
 msgid "Networks on {0}"
 msgstr "{0}의 네트워크"
 
-#: src/components/ui/settings/UserFilehostField.tsx
+#: src/components/ui/UploadExpiryPicker.tsx
 msgid "Never"
 msgstr "안 함"
 
@@ -4717,7 +4872,12 @@ msgstr "기본 - 표준 보호"
 msgid "Not closed. Unpin this conversation first"
 msgstr "닫히지 않았습니다. 먼저 이 대화의 고정을 해제하세요"
 
+#: src/components/message/MessageStatusIndicator.tsx
+msgid "Not confirmed yet"
+msgstr "아직 확인되지 않음"
+
 #: src/components/pages/ServerSettingsPage.tsx
+#: src/hooks/useMessageSending.ts
 #: src/hooks/useMessageSending.ts
 msgid "Not connected"
 msgstr "연결되지 않음"
@@ -4765,6 +4925,14 @@ msgstr "전송되지 않았습니다. 명령어를 한 줄로 입력하세요"
 msgid "Not sent. Reconnect, or use a chat where the bot offers this command"
 msgstr "전송되지 않았습니다. 다시 연결하거나 봇이 이 명령을 제공하는 채팅에서 사용하세요"
 
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Shorten the topic to {limit} bytes"
+msgstr "전송되지 않았습니다. 주제를 {limit}바이트 이하로 줄이세요"
+
+#: src/hooks/useMessageSending.ts
+msgid "Not sent. Type /whisper in a channel"
+msgstr "전송되지 않았습니다. /whisper는 채널에서 입력하세요"
+
 #: src/components/ui/OAuthSection.tsx
 msgid "Not signed in"
 msgstr "로그인하지 않음"
@@ -4781,6 +4949,10 @@ msgstr "참고: 계정에 인증된 이메일이 있든 없든 서버는 같은 
 #: src/hooks/useMessageSending.ts
 msgid "Nothing on the ignore list matches {0}. Type /ignore to see the list"
 msgstr "무시 목록에 {0}와(과) 일치하는 항목이 없습니다. 목록을 보려면 /ignore를 입력하세요"
+
+#: src/components/message/MessageHeader.tsx
+msgid "Notice"
+msgstr "알림"
 
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Notification Sound"
@@ -4892,6 +5064,10 @@ msgstr "TLS/SSL로 연결한 클라이언트만 입장할 수 있습니다."
 msgid "Only connect to servers you choose"
 msgstr "직접 선택한 서버에만 연결합니다"
 
+#: src/store/handlers/users.ts
+msgid "Only IRC operators can join {channelName}"
+msgstr "IRC 운영자만 {channelName}에 참여할 수 있습니다"
+
 #: src/lib/namedModeRegistry.ts
 msgid "Only IRC operators may join (settable by IRC operators only)."
 msgstr "IRC 운영자만 입장할 수 있습니다(IRC 운영자만 설정 가능)."
@@ -4899,6 +5075,15 @@ msgstr "IRC 운영자만 입장할 수 있습니다(IRC 운영자만 설정 가�
 #: src/lib/namedModeRegistry.ts
 msgid "Only logged-in (registered) users may join."
 msgstr "로그인한(등록된) 사용자만 입장할 수 있습니다."
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "Only members with this rank or higher see this message"
+msgstr "이 등급 이상의 멤버만 이 메시지를 볼 수 있습니다"
+
+#: src/components/layout/SearchPane.tsx
+msgid "Only messages saved on this device were searched."
+msgstr "이 기기에 저장된 메시지만 검색했습니다."
 
 #: src/components/ui/AddServerModal.tsx
 msgid "Only secure websockets are supported"
@@ -4937,16 +5122,6 @@ msgstr "사용자에게 개인 메시지 열기"
 msgid "Open Android settings"
 msgstr "Android 설정 열기"
 
-#: src/components/layout/ChannelRow.tsx
-#: src/components/layout/ChannelRow.tsx
-msgid "Open channel options"
-msgstr "채널 옵션 열기"
-
-#: src/components/layout/PrivateChatRow.tsx
-#: src/components/layout/PrivateChatRow.tsx
-msgid "Open chat options"
-msgstr "채팅 옵션 열기"
-
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
 #: src/components/ui/MediaViewerModal.tsx
@@ -4977,6 +5152,13 @@ msgstr "지도 열기"
 #: src/components/layout/ChannelList.tsx
 msgid "Open network options"
 msgstr "네트워크 옵션 열기"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Open options for {chatName}"
+msgstr "{chatName} 옵션 열기"
 
 #: src/components/layout/StartPrivateChatRow.tsx
 #: src/lib/clientCommands.ts
@@ -5038,6 +5220,10 @@ msgstr "선택"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "앱 개선을 위한 선택적 충돌 보고서"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Orange"
+msgstr "주황"
 
 #: src/components/ui/ChangePasswordModal.tsx
 msgid "Other open sessions for this account will be signed out as part of the change. Two-factor authentication settings, if any, are left unchanged."
@@ -5231,6 +5417,7 @@ msgstr "비공개 채팅 고정"
 msgid "Pin this private message conversation"
 msgstr "이 비공개 메시지 대화 고정"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Pink"
 msgstr "분홍"
@@ -5381,12 +5568,14 @@ msgstr "제공자 프리셋"
 msgid "Provider returned no bearer token."
 msgstr "제공자가 bearer 토큰을 반환하지 않았습니다."
 
+#: src/components/ui/ColorPicker.tsx
+msgid "Purple"
+msgstr "보라"
+
 #: src/components/pages/SettingsPage.tsx
 msgid "Questions about privacy? Contact us:"
 msgstr "개인정보 보호에 관한 문의사항이 있으신가요? 문의처:"
 
-#: src/lib/eventGrouping.ts
-#: src/lib/eventGrouping.ts
 #: src/store/handlers/users.ts
 #: src/store/handlers/users.ts
 msgid "quit"
@@ -5570,6 +5759,7 @@ msgstr "음성 메시지 녹음"
 msgid "Recovery failed: {0}"
 msgstr "복구에 실패했습니다: {0}"
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Red"
 msgstr "빨강"
@@ -5885,6 +6075,10 @@ msgstr "실행 중 · {elapsed}"
 msgid "Safe"
 msgstr "안전"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Same for every upload"
+msgstr "모든 업로드에 동일하게"
+
 #: src/components/ui/settings/ThemeField.tsx
 msgid "Sample message"
 msgstr "예시 메시지"
@@ -5993,7 +6187,7 @@ msgstr "다시 검색"
 msgid "Search channels..."
 msgstr "채널 검색..."
 
-#: src/components/ui/AppEmojiPicker.tsx
+#: src/components/ui/AppEmojiPickerPanel.tsx
 msgid "Search emojis..."
 msgstr "이모지 검색..."
 
@@ -6278,6 +6472,7 @@ msgid "Server password"
 msgstr "서버 비밀번호"
 
 #: src/components/ui/AddServerModal.tsx
+#: src/components/ui/AddServerModal.tsx
 msgid "Server Password"
 msgstr "서버 비밀번호"
 
@@ -6316,6 +6511,8 @@ msgstr "서버 전체"
 msgid "Server-wide bot, reachable from any channel"
 msgstr "모든 채널에서 접근 가능한 서버 전체 봇"
 
+#: src/components/layout/AppLayout.tsx
+#: src/components/layout/AppLayout.tsx
 #: src/components/ui/QuickActions/resultMeta.tsx
 msgid "Servers"
 msgstr "서버"
@@ -6338,6 +6535,10 @@ msgstr "세션"
 msgid "Set a topic…"
 msgstr "주제 설정…"
 
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Set about how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
+msgstr "저장된 기록이 사용할 수 있는 대략적인 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
+
 #: src/components/layout/ProfilePane.tsx
 msgid "Set away"
 msgstr "자리 비움 설정"
@@ -6354,10 +6555,6 @@ msgstr "설정자:"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
 msgstr "카운터가 초기화되기 전까지 도배 활동을 셀 시간(초)을 설정하세요"
-
-#: src/lib/settings/definitions/allSettings.ts
-msgid "Set how much disk space saved history can use. The oldest messages are deleted first when the limit is reached."
-msgstr "저장된 기록이 사용할 수 있는 디스크 공간을 설정하세요. 한도에 도달하면 가장 오래된 메시지부터 삭제됩니다."
 
 #: src/components/ui/settings/MediaAllowedHostsField.tsx
 msgid "Set Media Previews to Trusted Sources to preview {host}. It also loads from other sites, so it cannot be added here."
@@ -6477,18 +6674,22 @@ msgstr "추방 표시"
 msgid "show less"
 msgstr "축소"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 #: src/components/message/MessageItem.tsx
 msgid "Show less"
 msgstr "접기"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show Mode Changes"
+msgstr "모드 변경 표시"
 
 #: src/components/ui/JsonTree.tsx
 msgid "show more"
 msgstr "확장"
 
-#: src/components/message/CollapsedEventMessage.tsx
 #: src/components/message/CollapsibleMessage.tsx
+#: src/components/message/EventRunRow.tsx
 msgid "Show more"
 msgstr "더 보기"
 
@@ -6544,6 +6745,10 @@ msgstr "설치 확인 창 다시 표시"
 #: src/lib/settings/definitions/allSettings.ts
 msgid "Show the message of the day"
 msgstr "오늘의 메시지 보기"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Show three or more joins, parts, quits, nick changes, kicks and mode changes in a row as one line you can expand"
+msgstr "참가, 나감, 접속 종료, 닉네임 변경, 추방, 모드 변경이 3개 이상 연속되면 펼칠 수 있는 한 줄로 표시"
 
 #: src/components/layout/VoiceChannelView.tsx
 msgid "Show video"
@@ -6790,6 +6995,10 @@ msgstr "엄격"
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Strict - More aggressive protection"
 msgstr "엄격 - 더 강력한 보호"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Strikethrough"
+msgstr "취소선"
 
 #: src/lib/namedModeRegistry.ts
 msgid "Strip Color Codes"
@@ -7188,6 +7397,7 @@ msgstr "시간 초과"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/components/ui/BouncerNetworkForm.tsx
+#: src/components/ui/BouncerNetworkForm.tsx
 msgid "TLS"
 msgstr "TLS"
 
@@ -7199,6 +7409,11 @@ msgstr "TLS 인증서 지문"
 #: src/components/message/WhisperMessage.tsx
 msgid "to"
 msgstr "받는 사람"
+
+#: src/components/message/MessageHeader.tsx
+#: src/components/message/MessageReply.tsx
+msgid "to {statusTarget}"
+msgstr "{statusTarget}에게"
 
 #: src/components/search/messageSearchProviders.tsx
 msgid "Today"
@@ -7316,6 +7531,7 @@ msgid "Type"
 msgstr "유형"
 
 #: src/components/layout/ChatArea.tsx
+#: src/components/layout/ChatArea.tsx
 msgid "Type a message..."
 msgstr "메시지를 입력하세요..."
 
@@ -7330,6 +7546,10 @@ msgstr "입력, 전송, 답장"
 #: src/components/voice/VoiceDock.tsx
 msgid "Undeafen"
 msgstr "헤드셋 음소거 해제"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "Underline"
+msgstr "밑줄"
 
 #: src/components/layout/ProfilePane.tsx
 #: src/lib/clientCommands.ts
@@ -7368,6 +7588,11 @@ msgstr "비공개 채팅 고정 해제"
 #: src/components/ui/QuickActions/uiActionConfig.tsx
 msgid "Unpin this private message conversation"
 msgstr "이 비공개 메시지 대화 고정 해제"
+
+#: src/components/layout/ChannelRow.tsx
+#: src/components/layout/PrivateChatRow.tsx
+msgid "Unread messages"
+msgstr "읽지 않은 메시지"
 
 #: src/components/layout/BotPane.tsx
 msgid "Unsuspend"
@@ -7491,6 +7716,10 @@ msgstr "최소 {PASSWORD_MIN_LENGTH}자를 사용하세요."
 #: src/components/ui/OAuthSection.tsx
 msgid "Use OAuth2 to sign in (SASL IRCV3BEARER)"
 msgstr "OAuth2로 로그인(SASL IRCV3BEARER)"
+
+#: src/lib/settings/definitions/allSettings.ts
+msgid "Use only letters, numbers, spaces, dots, hyphens and underscores. The default font is shown until then."
+msgstr "문자, 숫자, 공백, 마침표, 하이픈, 밑줄만 사용하세요. 그때까지는 기본 글꼴이 표시됩니다."
 
 #: src/components/ui/CameraCaptureModal.tsx
 msgid "Use photo"
@@ -7813,6 +8042,10 @@ msgstr "때릴 물건 (기본값: 큰 송어)"
 msgid "What you're doing"
 msgstr "현재 하고 있는 일"
 
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "When to choose the time"
+msgstr "기간을 선택할 시점"
+
 #: src/components/ui/PersistenceSettingsPanel.tsx
 msgid "When you disconnect, you remain in your channels as a ghost so you can pick up where you left off when you reconnect with the same account."
 msgstr "연결이 끊겨도 고스트로 채널에 남아 있어, 같은 계정으로 다시 연결하면 이어서 계속할 수 있습니다."
@@ -7828,6 +8061,10 @@ msgstr "WHISPER"
 #: src/lib/clientCommands.ts
 msgid "Whisper to a user in the current channel context"
 msgstr "현재 채널에서 사용자에게 귓속말 보내기"
+
+#: src/components/ui/ColorPicker.tsx
+msgid "White"
+msgstr "흰색"
 
 #: src/components/ui/MuteModal.tsx
 msgid "Whole server: {serverName}"
@@ -7876,6 +8113,7 @@ msgstr "잘못된 키입니다. 다시 시도하세요"
 msgid "Wrong password, or the file was changed since it was saved."
 msgstr "비밀번호가 틀렸거나 저장 후 파일이 변경되었습니다."
 
+#: src/components/ui/ColorPicker.tsx
 #: src/components/ui/settings/ThemeEditorField.tsx
 msgid "Yellow"
 msgstr "노랑"
@@ -7883,11 +8121,6 @@ msgstr "노랑"
 #: src/components/search/messageSearchProviders.tsx
 msgid "Yesterday"
 msgstr "어제"
-
-#: src/components/message/CollapsedEventMessage.tsx
-#: src/components/message/EventMessage.tsx
-msgid "You"
-msgstr "나"
 
 #: src/components/ui/ExternalLinkWarningModal.tsx
 msgid "You are about to open an external link:"
@@ -7898,6 +8131,14 @@ msgstr "외부 링크를 열려고 합니다:"
 #: src/store/handlers/channels.ts
 msgid "You are an IRC Operator"
 msgstr "당신은 IRC Operator입니다"
+
+#: src/store/handlers/users.ts
+msgid "You are banned from {channelName}"
+msgstr "{channelName} 채널에서 차단되었습니다"
+
+#: src/store/handlers/users.ts
+msgid "You are in too many channels to join {channelName}. Leave one first"
+msgstr "참여한 채널이 너무 많아 {channelName}에 참여할 수 없습니다. 먼저 한 채널에서 나가세요"
 
 #: src/components/pages/ChannelSettingsPage.tsx
 msgid "You are no longer in this channel"
@@ -7912,9 +8153,18 @@ msgstr "이 채널에 참여하고 있지 않습니다"
 msgid "You are not logged in"
 msgstr "로그인하지 않았습니다"
 
+#: src/store/handlers/users.ts
+#: src/store/handlers/users.ts
+msgid "You are now known as **{newNick}**"
+msgstr "이제 **{newNick}**(으)로 알려져 있습니다"
+
 #: src/components/ui/UpdateSheet.tsx
 msgid "You can close this and keep chatting."
 msgstr "이 창을 닫고 계속 채팅할 수 있습니다."
+
+#: src/store/handlers/channels.ts
+msgid "You changed the topic to: {topic}"
+msgstr "주제를 다음으로 변경했습니다: {topic}"
 
 #: src/components/ui/UpdateSheet.tsx
 msgid "You have {current}"
@@ -7936,13 +8186,46 @@ msgstr "아직 초대 링크를 생성하지 않았습니다. 위 양식을 사�
 msgid "You invited {target} to join {channel}"
 msgstr "{target}을(를) {channel}에 초대했습니다"
 
+#: src/store/handlers/users.ts
+msgid "You joined {channelName}"
+msgstr "{channelName}에 참가했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName}"
+msgstr "{channelName}에서 나갔습니다"
+
+#: src/store/handlers/users.ts
+msgid "You left {channelName} ({reason})"
+msgstr "{channelName}에서 나갔습니다 ({reason})"
+
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You left this channel."
 msgstr "이 채널에서 나갔습니다."
 
+#: src/store/handlers/users.ts
+msgid "You quit"
+msgstr "접속을 종료했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You quit ({reason})"
+msgstr "접속을 종료했습니다 ({reason})"
+
+#. placeholder {0}: modeParts.join(" ")
+#: src/protocol/mode.ts
+msgid "You set mode: {0}"
+msgstr "모드를 설정했습니다: {0}"
+
 #: src/components/ui/E2EEVerifyModal.tsx
 msgid "You verified this contact."
 msgstr "이 연락처를 확인했습니다."
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username}"
+msgstr "{username}님이 {channelName}에서 나를 추방했습니다"
+
+#: src/store/handlers/users.ts
+msgid "You were kicked from {channelName} by {username} ({reason})"
+msgstr "{username}님이 {channelName}에서 나를 추방했습니다 ({reason})"
 
 #: src/components/layout/RejoinChannelBar.tsx
 msgid "You were kicked from this channel."

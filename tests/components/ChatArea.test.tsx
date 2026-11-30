@@ -16,12 +16,14 @@ import { defaultUIExtensions } from "../fixtures/uiState";
 vi.mock("../../src/lib/ircClient", () => ({
   default: {
     sendRaw: vi.fn(),
+    isSocketOpen: vi.fn(() => true),
     isChannel: (_serverId: string, name?: string) =>
       !!name && "#&+!^$".includes(name[0]),
     sendTyping: vi.fn(),
     on: vi.fn(),
     getCurrentUser: vi.fn(() => ({ id: "test-user", username: "tester" })),
     getNick: vi.fn(() => "tester"),
+    ownPrefix: vi.fn(() => ({ nick: "tester" })),
     hasCapability: vi.fn(() => false),
     waitingLines: vi.fn(() => ({ waiting: 0, total: 0 })),
     deleteHook: vi.fn(),
@@ -173,6 +175,70 @@ describe("ChatArea Tab Completion Integration", () => {
     expect(input).toHaveValue("hello bob ");
   });
 
+  it("completes a nick typed after an @", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "thanks @bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("thanks @bob ");
+  });
+
+  it("adds no second space when completing before more text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(
+      /Message #general/i,
+    ) as HTMLTextAreaElement;
+
+    await userEvent.type(input, "bo world");
+    input.setSelectionRange(2, 2);
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("bob: world");
+  });
+
+  it("completes a channel name of this server", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "see #ge");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("see #general ");
+  });
+
+  it("completes a nick that starts with a channel prefix when no channel name matches", async () => {
+    useStore.setState({
+      servers: [
+        {
+          ...mockServer,
+          channels: [
+            {
+              ...mockChannel,
+              users: [
+                ...mockUsers,
+                { id: "5", username: "^bob", isOnline: true },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByPlaceholderText(/Message #general/i);
+
+    await userEvent.type(input, "hi ^bo");
+    fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
+
+    expect(input).toHaveValue("hi ^bob ");
+  });
+
   it("should reset completion on other key presses", async () => {
     render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
 
@@ -196,6 +262,25 @@ describe("ChatArea Tab Completion Integration", () => {
     fireEvent.keyDown(input, { key: "Tab", code: "Tab" });
 
     expect(input).toHaveValue("xyz");
+  });
+
+  it("names the message box by the chat it writes to, also while it holds text", async () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    const input = screen.getByRole("textbox", { name: "Message #general" });
+    await userEvent.type(input, "hello");
+    expect(screen.getByRole("textbox", { name: "Message #general" })).toBe(
+      input,
+    );
+  });
+
+  it("gives the attach button a hover hint", () => {
+    render(<ChatArea onToggleChanList={() => {}} isChanListVisible={true} />);
+
+    expect(screen.getByRole("button", { name: "Attach" })).toHaveAttribute(
+      "title",
+      "Attach",
+    );
   });
 
   it("should send message on Enter key", async () => {

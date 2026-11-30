@@ -153,6 +153,49 @@ describe("text", () => {
     expect(await ids({ text: sha.slice(0, 36) })).toEqual(["h1"]);
   });
 
+  it("finds one-word and link-only messages sent without a colon", async () => {
+    const bare = (id: string, time: number, text: string): NewHistoryRow => ({
+      ...message({ id, time, text }),
+      raw: `@msgid=${id} :alice!u@h PRIVMSG #a ${text}`,
+    });
+    await db.appendRows([
+      bare("w1", 5, "thanks"),
+      bare("w2", 6, "https://example.com/page"),
+    ]);
+    expect(await ids({ text: "thanks" })).toEqual(["w1"]);
+    expect(await ids({ hasLink: true })).toEqual(["w2"]);
+    expect((await find({ text: "example" })).hits[0]?.text).toBe(
+      "https://example.com/page",
+    );
+  });
+
+  it("finds a word inside Chinese and Japanese sentences", async () => {
+    await db.appendRows([
+      message({ id: "z1", time: 5, text: "今天天气很好" }),
+      message({ id: "j1", time: 6, text: "東京は今日も雨です" }),
+      message({
+        id: "z2",
+        time: 7,
+        text: `${"我们明天去北京开会".repeat(4)}上海`,
+      }),
+    ]);
+    expect(await ids({ text: "天气" })).toEqual(["z1"]);
+    expect(await ids({ text: "很好" })).toEqual(["z1"]);
+    expect(await ids({ text: "今日" })).toEqual(["j1"]);
+    expect(await ids({ text: "雨" })).toEqual(["j1"]);
+    expect(await ids({ text: "上海" })).toEqual(["z2"]);
+  });
+
+  it("finds a Chinese or Japanese word still being typed", async () => {
+    await db.appendRows([
+      message({ id: "j1", time: 5, text: "おはようございます" }),
+      message({ id: "z1", time: 6, text: "今天天气很好" }),
+    ]);
+    expect(await ids({ text: "おはよ" })).toEqual(["j1"]);
+    expect(await ids({ text: "おはようございま" })).toEqual(["j1"]);
+    expect(await ids({ text: "今天的天气" })).toEqual([]);
+  });
+
   it("returns the hit with its plain text and display nick", async () => {
     const [hit] = (await find({ text: "nothing" })).hits;
     expect(hit).toEqual({
@@ -532,6 +575,125 @@ describe("upgrading from version 1", () => {
     expect(byText).toEqual(["o1"]);
     expect(bySender).toEqual(["o1"]);
     expect(aboutMe).toEqual(["r1"]);
+  });
+});
+
+describe("upgrading from version 3", () => {
+  // Rows as version 3 saved them: a one-word line without its colon got
+  // empty text, and a Chinese sentence one word for the whole run.
+  function seedV3(): Promise<void> {
+    const bare = {
+      ...message({ id: "w1", time: 1, text: "thanks" }),
+      raw: "@msgid=w1 :alice!u@h PRIVMSG #a thanks",
+      nick: "alice",
+      text: "",
+      bytes: 100,
+    };
+    const zh = {
+      ...message({ id: "z1", time: 2, text: "今天天气很好 啊" }),
+      nick: "alice",
+      text: "今天天气很好 啊",
+      bytes: 100,
+    };
+    // A reply to our message, saved after the message itself was pruned.
+    const replyToPruned = {
+      ...message({ id: "r1", time: 3, text: "sure", nick: "bob", reply: "x" }),
+      nick: "bob",
+      text: "sure",
+      replyTo: "x",
+      replyToOwn: 1,
+      bytes: 100,
+    };
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history", 3);
+      open.onupgradeneeded = () => {
+        const v3 = open.result;
+        const rows = v3.createObjectStore("rows", {
+          keyPath: "id",
+          autoIncrement: true,
+        });
+        rows.createIndex("conv", ["server", "target", "time"]);
+        rows.createIndex("dedupe", ["server", "target", "key"], {
+          unique: true,
+        });
+        rows.createIndex("time", "time");
+        rows.createIndex("server", "server");
+        rows.createIndex("ref", ["server", "ref"]);
+        rows.createIndex("msgid", ["server", "target", "msgid"]);
+        rows.createIndex("nick", ["nick", "time"]);
+        rows.createIndex("serverTime", ["server", "time"]);
+        rows.createIndex("reply", ["server", "target", "replyTo"]);
+        rows.createIndex("replyToOwn", ["replyToOwn", "time"]);
+        v3.createObjectStore("gaps", {
+          keyPath: "id",
+          autoIncrement: true,
+        }).createIndex("conv", ["server", "target"]);
+        v3.createObjectStore("meta", { keyPath: "name" });
+        v3.createObjectStore("terms", { keyPath: ["term", "time", "rowId"] });
+      };
+      open.onsuccess = () => {
+        const tx = open.result.transaction(
+          ["rows", "terms", "meta"],
+          "readwrite",
+        );
+        tx.objectStore("rows").add({ ...bare, id: 1 });
+        tx.objectStore("rows").add({ ...zh, id: 2 });
+        tx.objectStore("rows").add({ ...replyToPruned, id: 3 });
+        tx.objectStore("terms").put({
+          term: "今天天气很好",
+          time: 2,
+          rowId: 2,
+        });
+        tx.objectStore("meta").put({ name: "bytes", value: 200 });
+        tx.oncomplete = () => {
+          open.result.close();
+          resolve();
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  function hasTerm(term: string): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("obby-history");
+      open.onsuccess = () => {
+        const request = open.result
+          .transaction("terms")
+          .objectStore("terms")
+          .count(IDBKeyRange.bound([term], [term, []]));
+        request.onsuccess = () => {
+          open.result.close();
+          resolve(request.result > 0);
+        };
+      };
+      open.onerror = () => reject(open.error);
+    });
+  }
+
+  it("reads saved rows again and indexes them with the words found now", async () => {
+    await seedV3();
+    await load();
+
+    const [whileIndexing, cjkWhileIndexing, aboutMeWhileIndexing] =
+      await Promise.all([
+        ids({ text: "thanks" }),
+        ids({ text: "天气" }),
+        ids({ aboutMe: true }),
+      ]);
+    expect(whileIndexing).toEqual(["w1"]);
+    expect(cjkWhileIndexing).toEqual(["z1"]);
+    expect(aboutMeWhileIndexing).toEqual(["r1"]);
+
+    await vi.waitFor(async () => expect(await isBackfilling()).toBe(false), {
+      timeout: 5_000,
+      interval: 50,
+    });
+    expect(await ids({ text: "thanks" })).toEqual(["w1"]);
+    expect(await ids({ text: "天气" })).toEqual(["z1"]);
+    expect(await ids({ aboutMe: true })).toEqual(["r1"]);
+    expect(await hasTerm("今天天气很好")).toBe(false);
+    expect(await hasTerm("天气")).toBe(true);
   });
 });
 

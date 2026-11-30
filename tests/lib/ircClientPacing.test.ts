@@ -414,6 +414,15 @@ describe("what the rest of the app is told", () => {
     expect(client.waitingLines(SERVER)).toEqual({ waiting: 0, total: 0 });
     expect(socket.said()).toEqual([]);
   });
+
+  it("reports a message dropped for a closed socket, so its chat can say so", () => {
+    const { client, socket, notSent } = connectedClient();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    socket.readyState = 3;
+    client.sendRaw(SERVER, "@label=l1 PRIVMSG #c :hello");
+    client.sendRaw(SERVER, "@+typing=done TAGMSG #c");
+    expect(notSent).toEqual([["@label=l1 PRIVMSG #c :hello"]]);
+  });
 });
 
 describe("a line the user sends while others wait", () => {

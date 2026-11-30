@@ -1,5 +1,10 @@
 import type { WhoisSession } from "../../../types";
-import { chantypesOf, isChannelTarget } from "../../ircUtils";
+import {
+  chantypesOf,
+  isChannelTarget,
+  splitStatusTarget,
+  statusmsgOf,
+} from "../../ircUtils";
 import type { SearchResult } from "../IRCClient";
 import type { IRCClientContext } from "../IRCClientContext";
 import { getNickFromNuh, getTimestampFromTags } from "../utils";
@@ -9,6 +14,19 @@ const isChannelOn = (
   serverId: string,
   name: string | undefined,
 ) => isChannelTarget(name, chantypesOf(ctx.isupportValues.get(serverId)));
+
+const statusTargetOn = (
+  ctx: IRCClientContext,
+  serverId: string,
+  target: string,
+) => {
+  const isupport = ctx.isupportValues.get(serverId);
+  return splitStatusTarget(
+    target,
+    statusmsgOf(isupport),
+    chantypesOf(isupport),
+  );
+};
 
 // Labeled-response wraps every multi-line server reply (e.g. PRIVMSG-to-away,
 // where the server emits both 301 RPL_AWAY and the echo) in a batch whose
@@ -26,6 +44,29 @@ function inheritLabelFromBatch(
   const label = batch.batchTags?.label;
   if (!label) return mtags;
   return { ...mtags, label };
+}
+
+/** The label of the command a line answers, read from the line itself or
+ *  from the labeled-response batch around it. */
+export function replyLabel(
+  ctx: IRCClientContext,
+  serverId: string,
+  mtags: Record<string, string> | undefined,
+): string | undefined {
+  return inheritLabelFromBatch(mtags, ctx, serverId)?.label;
+}
+
+// A server answers a labelled command of several lines inside a labeled-response batch, and those lines answer us now as much as unbatched ones.
+export function isLiveReply(
+  ctx: IRCClientContext,
+  serverId: string,
+  mtags: Record<string, string> | undefined,
+): boolean {
+  if (!mtags?.batch) return true;
+  return (
+    ctx.activeBatches.get(serverId)?.get(mtags.batch)?.type ===
+    "labeled-response"
+  );
 }
 
 /** ERR_CANNOTSENDTOCHAN (404): "<target> :Cannot send to channel" */
@@ -55,20 +96,41 @@ export function handleUnknownError(
   parv: string[],
   mtags: Record<string, string> | undefined,
 ): void {
-  if (!mtags?.batch)
+  const label = replyLabel(ctx, serverId, mtags);
+  if (isLiveReply(ctx, serverId, mtags))
     ctx.triggerEvent("SERVER_REPLY", {
       serverId,
       source,
       numeric: "400",
       text: parv.slice(1).join(" "),
+      label,
     });
-  const label = inheritLabelFromBatch(mtags, ctx, serverId)?.label;
   if (label)
     ctx.triggerEvent("SEND_FAILED", {
       serverId,
       label,
       reason: parv[parv.length - 1] ?? "",
     });
+}
+
+/** ERR_INPUTTOOLONG (417): "<client> :Input line too long" */
+export function handleInputTooLong(
+  ctx: IRCClientContext,
+  serverId: string,
+  source: string,
+  parv: string[],
+  mtags: Record<string, string> | undefined,
+): void {
+  const reason = parv.slice(1).join(" ");
+  if (!mtags?.batch)
+    ctx.triggerEvent("SERVER_REPLY", {
+      serverId,
+      source,
+      numeric: "417",
+      text: reason,
+    });
+  const label = ctx.takeOverlongLine(serverId)?.label;
+  if (label) ctx.triggerEvent("SEND_FAILED", { serverId, label, reason });
 }
 
 const SEARCH_BATCH = "soju.im/search";
@@ -110,7 +172,12 @@ export function handlePrivmsg(
   mtags: Record<string, string> | undefined,
 ): void {
   const target = parv[0];
-  const isChannel = isChannelOn(ctx, serverId, target);
+  const { target: channelName, statusPrefix } = statusTargetOn(
+    ctx,
+    serverId,
+    target ?? "",
+  );
+  const isChannel = isChannelOn(ctx, serverId, channelName);
   const sender = getNickFromNuh(source);
   const message = parv.slice(1).join(" ");
 
@@ -159,12 +226,12 @@ export function handlePrivmsg(
   const effectiveMtags = inheritLabelFromBatch(mtags, ctx, serverId);
 
   if (isChannel) {
-    const channelName = target;
     ctx.triggerEvent("CHANMSG", {
       serverId,
       mtags: effectiveMtags,
       sender,
       channelName,
+      ...(statusPrefix && { statusPrefix }),
       message,
       timestamp: getTimestampFromTags(effectiveMtags),
     });
@@ -188,7 +255,12 @@ export function handleNotice(
   mtags: Record<string, string> | undefined,
 ): void {
   const target = parv[0];
-  const isChannel = isChannelOn(ctx, serverId, target);
+  const { target: channelName, statusPrefix } = statusTargetOn(
+    ctx,
+    serverId,
+    target ?? "",
+  );
+  const isChannel = isChannelOn(ctx, serverId, channelName);
   const sender = getNickFromNuh(source);
   const message = parv.slice(1).join(" ");
 
@@ -204,12 +276,12 @@ export function handleNotice(
   if (isSearchResult) return;
 
   if (isChannel) {
-    const channelName = target;
     ctx.triggerEvent("CHANNNOTICE", {
       serverId,
       mtags,
       sender,
       channelName,
+      ...(statusPrefix && { statusPrefix }),
       message,
       timestamp: getTimestampFromTags(mtags),
     });
@@ -232,7 +304,11 @@ export function handleTagmsg(
   mtags: Record<string, string> | undefined,
 ): void {
   const rawTarget = parv[0] || "";
-  const target = rawTarget.startsWith(":") ? rawTarget.substring(1) : rawTarget;
+  const { target } = statusTargetOn(
+    ctx,
+    serverId,
+    rawTarget.startsWith(":") ? rawTarget.substring(1) : rawTarget,
+  );
   const sender = getNickFromNuh(source);
   ctx.triggerEvent("TAGMSG", {
     serverId,
@@ -352,6 +428,11 @@ export function handleBatch(
           ? batch.parameters[0]
           : "";
       const sender = batch.sender || "unknown";
+      const { target: channelName, statusPrefix } = statusTargetOn(
+        ctx,
+        serverId,
+        target,
+      );
 
       let combinedMessage = "";
       batch.messages.forEach((message, index) => {
@@ -374,8 +455,11 @@ export function handleBatch(
           batch.batchTags ||
           (batch.batchMsgId ? { msgid: batch.batchMsgId } : undefined),
         sender,
-        channelName: isChannelOn(ctx, serverId, target) ? target : undefined,
+        channelName: isChannelOn(ctx, serverId, channelName)
+          ? channelName
+          : undefined,
         target,
+        ...(statusPrefix && { statusPrefix }),
         message: combinedMessage,
         lines: batch.messages,
         messageIds: batch.messageIds || [],

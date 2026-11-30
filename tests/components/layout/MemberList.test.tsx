@@ -13,14 +13,14 @@ vi.mock("@tauri-apps/plugin-os", () => ({
   platform: vi.fn().mockResolvedValue("linux"),
 }));
 
-// Each member row runs the realname through processMarkdownInText once per
+// Each member row runs the realname through mircToHtml once per
 // render, so its call count is the number of rows React rendered.
 vi.mock("../../../src/lib/ircUtils", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../../src/lib/ircUtils")>();
   return {
     ...actual,
-    processMarkdownInText: vi.fn(actual.processMarkdownInText),
+    mircToHtml: vi.fn(actual.mircToHtml),
   };
 });
 
@@ -66,8 +66,7 @@ const server: Server = {
   connectionState: "connected",
 };
 
-const rowRenders = () =>
-  vi.mocked(ircUtils.processMarkdownInText).mock.calls.length;
+const rowRenders = () => vi.mocked(ircUtils.mircToHtml).mock.calls.length;
 
 const updateServer = (fn: (s: Server) => Server) =>
   act(() => {
@@ -89,7 +88,7 @@ describe("MemberList", () => {
         },
       },
     });
-    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    vi.mocked(ircUtils.mircToHtml).mockClear();
   });
 
   afterEach(() => {
@@ -119,7 +118,7 @@ describe("MemberList", () => {
   it("renders no member row again when another channel changes", () => {
     render(<MemberList />);
     expect(rowRenders()).toBe(members.length);
-    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    vi.mocked(ircUtils.mircToHtml).mockClear();
 
     updateServer((s) => ({
       ...s,
@@ -133,7 +132,7 @@ describe("MemberList", () => {
 
   it("renders only the member whose details changed", () => {
     render(<MemberList />);
-    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    vi.mocked(ircUtils.mircToHtml).mockClear();
 
     updateServer((s) => ({
       ...s,
@@ -155,7 +154,7 @@ describe("MemberList", () => {
 
   it("renders no member row again when the member menu opens", () => {
     const { container } = render(<MemberList />);
-    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    vi.mocked(ircUtils.mircToHtml).mockClear();
     const row = container.querySelector('[data-username="carol"]');
     if (!row) throw new Error("no row for carol");
     fireEvent.click(row);
@@ -165,7 +164,7 @@ describe("MemberList", () => {
 
   it("renders no member row again when only the own user changes", () => {
     render(<MemberList />);
-    vi.mocked(ircUtils.processMarkdownInText).mockClear();
+    vi.mocked(ircUtils.mircToHtml).mockClear();
 
     act(() => {
       useStore.setState((state) => ({

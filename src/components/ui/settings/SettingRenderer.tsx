@@ -5,7 +5,7 @@ import type {
   SettingDefinition,
   SettingValue,
 } from "../../../lib/settings/types";
-import { SettingRow, Switch } from "../page/SettingRow";
+import { SettingRow, Switch, useSettingTitleId } from "../page/SettingRow";
 import { TextArea, TextInput } from "../TextInput";
 
 // The browser renders native file input labels in its own language, so we translate them here.
@@ -61,8 +61,10 @@ export const TextDraftInput: React.FC<{
 }> = ({ value, onCommit, isComplete, placeholder, disabled }) => {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
+  const titleId = useSettingTitleId();
   return (
     <TextInput
+      aria-labelledby={titleId}
       className="field-input"
       value={draft}
       placeholder={placeholder}
@@ -88,24 +90,28 @@ const ColorField: React.FC<{
   onChange: (value: SettingValue) => void;
   placeholder?: string;
   disabled: boolean;
-}> = ({ value, defaultColor, onChange, placeholder, disabled }) => (
-  <div className="flex items-center gap-2">
-    <input
-      type="color"
-      value={value || defaultColor || "#000000"}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled}
-      className="w-10 h-9 shrink-0 rounded-lg border-none cursor-pointer bg-transparent disabled:opacity-50"
-    />
-    <TextDraftInput
-      value={value}
-      onCommit={onChange}
-      isComplete={isCompleteColor}
-      placeholder={placeholder ?? defaultColor ?? "#000000"}
-      disabled={disabled}
-    />
-  </div>
-);
+}> = ({ value, defaultColor, onChange, placeholder, disabled }) => {
+  const titleId = useSettingTitleId();
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="color"
+        aria-labelledby={titleId}
+        value={value || defaultColor || "#000000"}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className="w-10 h-9 shrink-0 rounded-lg border-none cursor-pointer bg-transparent disabled:opacity-50"
+      />
+      <TextDraftInput
+        value={value}
+        onCommit={onChange}
+        isComplete={isCompleteColor}
+        placeholder={placeholder ?? defaultColor ?? "#000000"}
+        disabled={disabled}
+      />
+    </div>
+  );
+};
 
 export interface SettingRendererProps {
   setting: SettingDefinition;
@@ -123,6 +129,7 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
   disabled = false,
 }) => {
   const { i18n } = useLingui();
+  const titleId = useSettingTitleId();
 
   if (setting.customComponent) {
     const CustomComponent = setting.customComponent;
@@ -166,6 +173,7 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
       return (
         <input
           type="number"
+          aria-labelledby={titleId}
           className="field-input"
           value={value as number}
           onChange={(e) => onChange(Number(e.target.value))}
@@ -180,6 +188,7 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
     case "textarea":
       return (
         <TextArea
+          aria-labelledby={titleId}
           className="field-input"
           value={value as string}
           onChange={(e) => onChange(e.target.value)}
@@ -192,6 +201,7 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
     case "select":
       return (
         <select
+          aria-labelledby={titleId}
           className="field-input"
           value={value as string}
           onChange={(e) =>
@@ -270,6 +280,7 @@ export const SettingRenderer: React.FC<SettingRendererProps> = ({
         <div className="flex items-center gap-4">
           <input
             type="range"
+            aria-labelledby={titleId}
             value={value as number}
             onChange={(e) => onChange(Number(e.target.value))}
             min={setting.min}

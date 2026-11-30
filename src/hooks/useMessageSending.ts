@@ -4,7 +4,6 @@
  */
 import { t } from "@lingui/core/macro";
 import { useCallback } from "react";
-import { v4 as uuidv4 } from "uuid";
 import { useShallow } from "zustand/react/shallow";
 import { base64EncodeUtf8 } from "../lib/base64";
 import { botPriority } from "../lib/botPriority";
@@ -13,6 +12,7 @@ import {
   isNickWord,
   slapAction,
   typedAppCommand,
+  withTextParameter,
 } from "../lib/clientCommands";
 import { coerceOptionValue } from "../lib/commandInvocation";
 import {
@@ -26,18 +26,18 @@ import {
 } from "../lib/ignoreUtils";
 import { LINE_BREAK } from "../lib/irc/IRCClient";
 import ircClient from "../lib/ircClient";
-import { parseJoinCommand, replyTags } from "../lib/ircUtils";
 import {
-  failWhenUnanswered,
-  makeLabel,
-  shouldUseLabeledResponse,
-  withLabel,
-} from "../lib/labeledResponse";
+  parseJoinCommand,
+  replyStatusPrefix,
+  replyTags,
+} from "../lib/ircUtils";
+import { shouldUseLabeledResponse } from "../lib/labeledResponse";
 import {
   type FormattingType,
   formatMessageForIrc,
 } from "../lib/messageFormatter";
 import {
+  byteLength,
   exceedsLineLimit,
   splitAction,
   splitLongMessage,
@@ -56,7 +56,10 @@ import { withReplyName } from "../lib/replyName";
 import useStore, { serverSupportsMultiline } from "../store";
 import { routeOutgoingPM } from "../store/handlers/e2eeOutbound";
 import { showPresent } from "../store/handlers/history";
-import { showCommandReply } from "../store/handlers/serverReplies";
+import {
+  showCommandReply,
+  typedCommandTags,
+} from "../store/handlers/serverReplies";
 import type { BotCommand, Channel, Message, PrivateChat, User } from "../types";
 import { canCarryPassword } from "./useMessageHistory";
 
@@ -176,35 +179,60 @@ interface AppCommandContext {
   privateChat: PrivateChat | null;
 }
 
+// Answers a command with a row in the chat where it was typed.
+function answerCommand(
+  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  name: string,
+  type: "fail" | "note",
+  code: string,
+  message: string,
+): void {
+  const chatTarget = channel?.name ?? privateChat?.username;
+  // A chat showing older history keeps new rows aside, so we return to the present first.
+  if (chatTarget) showPresent(useStore, serverId, chatTarget);
+  showCommandReply(
+    useStore,
+    { serverId, type, command: name.toUpperCase(), code, message },
+    chatId,
+  );
+}
+
+// A refused command keeps its draft, so the user can correct it.
+function refuseCommand(
+  context: AppCommandContext,
+  name: string,
+  code: string,
+  message: string,
+): "withheld" {
+  answerCommand(context, name, "fail", code, message);
+  return "withheld";
+}
+
+function refuseUsage(context: AppCommandContext, name: string): "withheld" {
+  return refuseCommand(
+    context,
+    name,
+    "USAGE",
+    t`Not run. Type it as ${clientCommandUsage(name)}`,
+  );
+}
+
 // The commands that open or change something in the app. Each one calls the
-// store action its menu entry calls, and answers with a row in the chat where
-// it was typed, so a refused command never just empties the composer.
+// store action its menu entry calls.
 function runAppCommand(
   name: string,
   argumentText: string,
-  { serverId, chatId, channel, privateChat }: AppCommandContext,
+  context: AppCommandContext,
 ): "withheld" | undefined {
+  const { serverId, chatId, channel, privateChat } = context;
   const store = useStore.getState();
-  const chatTarget = channel?.name ?? privateChat?.username;
-  const reply = (type: "fail" | "note", code: string, message: string) => {
-    // A chat showing older history keeps new rows aside, so we return to the present first.
-    if (chatTarget) showPresent(useStore, serverId, chatTarget);
-    showCommandReply(
-      useStore,
-      { serverId, type, command: name.toUpperCase(), code, message },
-      chatId,
-    );
-  };
-  const refuse = (code: string, text: string) => {
-    reply("fail", code, text);
-    return "withheld" as const;
-  };
+  const refuse = (code: string, text: string) =>
+    refuseCommand(context, name, code, text);
   const note = (code: string, text: string) => {
-    reply("note", code, text);
+    answerCommand(context, name, "note", code, text);
     return undefined;
   };
-  const usage = () =>
-    refuse("USAGE", t`Not run. Type it as ${clientCommandUsage(name)}`);
+  const usage = () => refuseUsage(context, name);
 
   const words = argumentText.split(/\s+/).filter(Boolean);
   const ownNick = ircClient.getNick(serverId);
@@ -293,7 +321,8 @@ function runAppCommand(
       store.openPage({ kind: "channelBrowser", serverId });
       return;
     }
-    case "raw": {
+    case "raw":
+    case "quote": {
       // We check for a line break before trimming, so a second line is refused and never sent as a command of its own.
       if (/[\r\n\0]/.test(argumentText))
         return refuse("ONE_LINE", t`Not sent. Put the command on one line`);
@@ -306,6 +335,29 @@ function runAppCommand(
       return note("SENT", t`Sent. The raw log shows the reply`);
     }
   }
+}
+
+// A line typed while the connection is down would be lost, so the composer keeps it and the chat says why.
+function refuseNotConnected(
+  serverId: string,
+  chatId: string,
+  chatTarget: string | undefined,
+  command: string,
+): "withheld" {
+  // A chat showing older history keeps new rows aside, so we return to the present first.
+  if (chatTarget) showPresent(useStore, serverId, chatTarget);
+  showCommandReply(
+    useStore,
+    {
+      serverId,
+      type: "fail",
+      command,
+      code: "NOT_CONNECTED",
+      message: t`Not connected`,
+    },
+    chatId,
+  );
+  return "withheld";
 }
 
 // Where a command may be invoked. Prefer the spec `contexts`; fall back to the
@@ -428,26 +480,6 @@ function getWhisperContext(
   };
 }
 
-type MessageSendCallback = (formattedLine: string) => void;
-
-function sendViaWhisperOrRegular(
-  serverId: string,
-  whisperContext: WhisperContext | null,
-  formattedText: string,
-  sendViaNormalChannel: MessageSendCallback,
-): void {
-  if (whisperContext) {
-    ircClient.sendWhisper(
-      serverId,
-      whisperContext.targetUser,
-      whisperContext.channelContext,
-      formattedText,
-    );
-  } else {
-    sendViaNormalChannel(formattedText);
-  }
-}
-
 /**
  * Hook for handling message sending logic including IRC commands,
  * multiline messages, and protocol formatting
@@ -463,6 +495,7 @@ export function useMessageSending({
   selectedFormatting,
   localReplyTo,
 }: UseMessageSendingOptions): UseMessageSendingReturn {
+  const replyRanks = replyStatusPrefix(selectedChannel, localReplyTo);
   const { globalSettings, setAway, clearAway } = useStore(
     useShallow((state) => ({
       globalSettings: state.globalSettings,
@@ -476,18 +509,19 @@ export function useMessageSending({
    */
   const handleCommand = useCallback(
     (cleanedText: string) => {
-      if (!selectedServerId) return;
-      const typed = typedAppCommand(cleanedText);
       const chatId = selectedChannelId ?? selectedPrivateChatId;
-      if (typed && chatId)
-        return runAppCommand(typed.name, typed.argumentText, {
-          serverId: selectedServerId,
-          chatId,
-          channel: selectedChannel,
-          privateChat: selectedPrivateChat,
-        });
+      if (!selectedServerId || !chatId) return;
+      const context: AppCommandContext = {
+        serverId: selectedServerId,
+        chatId,
+        channel: selectedChannel,
+        privateChat: selectedPrivateChat,
+      };
+      const typed = typedAppCommand(cleanedText);
+      if (typed) return runAppCommand(typed.name, typed.argumentText, context);
 
       const command = cleanedText.substring(1).trim();
+      if (!command) return;
       const [commandName, ...args] = command.split(" ");
       // IRC commands are case-insensitive, so /JOIN and /Me get the same
       // client handling as /join and /me. Unknown commands reach the server
@@ -495,7 +529,12 @@ export function useMessageSending({
       const lowerName = commandName.toLowerCase();
 
       if (lowerName === "nick") {
-        if (args[0]) useStore.getState().changeNick(selectedServerId, args[0]);
+        const words = command
+          .slice(commandName.length)
+          .split(/\s+/)
+          .filter(Boolean);
+        if (words.length !== 1) return refuseUsage(context, "nick");
+        useStore.getState().changeNick(selectedServerId, words[0]);
       } else if (lowerName === "join") {
         // We read the arguments from the typed text, where only plain spaces are padding.
         const targets = parseJoinCommand(
@@ -503,17 +542,29 @@ export function useMessageSending({
             cleanedText.indexOf(commandName) + commandName.length,
           ),
         );
-        if (targets.length > 0) {
-          for (const { name, key } of targets)
-            useStore.getState().joinChannel(selectedServerId, name, key);
-        } else {
-          console.error("No channel specified for /join command");
-        }
+        if (targets.length === 0) return refuseUsage(context, "join");
+        for (const { name, key } of targets)
+          useStore.getState().joinChannel(selectedServerId, name, key);
       } else if (lowerName === "part") {
-        const partTarget = args[0] || selectedChannel?.name;
-        if (partTarget) {
-          useStore.getState().leaveChannel(selectedServerId, partTarget);
-        }
+        const rest = command.slice(commandName.length).trimStart();
+        const [first = ""] = rest.split(/\s/, 1);
+        const named = ircClient.isChannel(selectedServerId, first);
+        const partTarget = named ? first : selectedChannel?.name;
+        // The client drops a line with a line break, so a reason typed over two lines goes out as one.
+        const reason = (
+          named ? rest.slice(first.length).trimStart() : rest
+        ).replace(/[\r\n]+/g, " ");
+        if (!partTarget) return refuseUsage(context, "part");
+        useStore
+          .getState()
+          .leaveChannel(selectedServerId, partTarget, reason || undefined);
+      } else if (chatId && !ircClient.isSocketOpen(selectedServerId)) {
+        return refuseNotConnected(
+          selectedServerId,
+          chatId,
+          selectedChannel?.name ?? selectedPrivateChat?.username,
+          lowerName.toUpperCase(),
+        );
       } else if (lowerName === "msg") {
         const [target, ...messageParts] = args;
         const message = messageParts.join(" ");
@@ -544,14 +595,15 @@ export function useMessageSending({
           );
       } else if (lowerName === "whisper") {
         const [targetUser, ...messageParts] = args;
-        if (!selectedChannel) {
-          console.error("Whispers can only be sent from a channel");
-          return;
-        }
-        if (!targetUser || messageParts.length === 0) {
-          console.error("Usage: /whisper <username> <message>");
-          return;
-        }
+        if (!selectedChannel)
+          return refuseCommand(
+            context,
+            "whisper",
+            "CHANNEL_ONLY",
+            t`Not sent. Type /whisper in a channel`,
+          );
+        if (!targetUser || messageParts.length === 0)
+          return refuseUsage(context, "whisper");
         const message = messageParts.join(" ");
         ircClient.sendWhisper(
           selectedServerId,
@@ -564,15 +616,21 @@ export function useMessageSending({
           lowerName === "slap"
             ? slapAction(args)
             : cleanedText.substring(4).trim();
-        if (actionMessage === null) return;
+        if (actionMessage === null) return refuseUsage(context, "slap");
+        if (!actionMessage) return refuseUsage(context, "me");
         const whisperContext = getWhisperContext(localReplyTo, currentUser);
-        const target =
-          selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
+        const target = selectedChannel
+          ? `${replyRanks}${selectedChannel.name}`
+          : (selectedPrivateChat?.username ?? "");
         const actionLines = actionMessage
           .split(/[\r\n]+/)
           .filter(Boolean)
           .flatMap((line) =>
-            splitAction(line, whisperContext?.targetUser ?? target),
+            splitAction(
+              line,
+              whisperContext?.targetUser ?? target,
+              ircClient.ownPrefix(selectedServerId),
+            ),
           )
           .join("\n");
         if (whisperContext) {
@@ -613,6 +671,7 @@ export function useMessageSending({
           );
         }
       } else if (lowerName === "topic") {
+        const tags = typedCommandTags(selectedServerId, chatId, commandName);
         // The topic is the trailing parameter, so a topic with spaces reaches
         // the server whole.
         const rest = command.slice(commandName.length).trimStart();
@@ -621,12 +680,25 @@ export function useMessageSending({
         const channelName = named ? first : selectedChannel?.name;
         if (!channelName) {
           // Outside a channel we send the line as typed, so the server tells the reader why it fails.
-          ircClient.sendRaw(selectedServerId, command);
+          ircClient.sendRaw(selectedServerId, `${tags}${command}`);
           return;
         }
-        const topic = named ? rest.slice(first.length).trimStart() : rest;
-        if (topic) ircClient.setTopic(selectedServerId, channelName, topic);
-        else ircClient.getTopic(selectedServerId, channelName);
+        const topic = (
+          named ? rest.slice(first.length).trimStart() : rest
+        ).replace(/[\r\n]+/g, " ");
+        if (!topic) {
+          ircClient.getTopic(selectedServerId, channelName, tags);
+          return;
+        }
+        const limit = ircClient.maxTopicBytes(selectedServerId, channelName);
+        if (byteLength(topic) > limit)
+          return refuseCommand(
+            context,
+            "topic",
+            "TOO_LONG",
+            t`Not sent. Shorten the topic to ${limit} bytes`,
+          );
+        ircClient.setTopic(selectedServerId, channelName, topic, tags);
       } else if (lowerName === "away") {
         const message = args.join(" ");
         if (message) {
@@ -648,12 +720,33 @@ export function useMessageSending({
         )
       ) {
         // bot-cmd dispatched, nothing else to do
+      } else if (
+        selectedChannel &&
+        args[0] &&
+        ((lowerName === "kick" &&
+          !ircClient.isChannel(selectedServerId, args[0])) ||
+          (lowerName === "invite" && args.length === 1))
+      ) {
+        // A kick or invite that names no channel is about the channel on screen.
+        const reason = args.slice(1).join(" ").trim();
+        const line =
+          lowerName === "kick"
+            ? `KICK ${selectedChannel.name} ${args[0]}${reason ? ` :${reason}` : ""}`
+            : `INVITE ${args[0]} ${selectedChannel.name}`;
+        ircClient.sendRaw(
+          selectedServerId,
+          `${typedCommandTags(selectedServerId, chatId, commandName)}${line.replace(/[\r\n]+/g, " ")}`,
+        );
       } else {
         const fullCommand =
           args.length > 0 ? `${commandName} ${args.join(" ")}` : commandName;
+        // A line the user starts with tags of their own goes out as typed.
+        const tags = commandName.startsWith("@")
+          ? ""
+          : typedCommandTags(selectedServerId, chatId, commandName);
         ircClient.sendRaw(
           selectedServerId,
-          fullCommand.replace(/[\r\n]+/g, " "),
+          `${tags}${withTextParameter(fullCommand.replace(/[\r\n]+/g, " "))}`,
         );
       }
     },
@@ -667,6 +760,7 @@ export function useMessageSending({
       localReplyTo,
       setAway,
       clearAway,
+      replyRanks,
     ],
   );
 
@@ -686,7 +780,11 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
           const chunks = rainbow
-            ? splitRainbowMessage(formattedLine, whisperContext.targetUser)
+            ? splitRainbowMessage(
+                formattedLine,
+                whisperContext.targetUser,
+                ircClient.ownPrefix(selectedServerId),
+              )
             : [formattedLine];
           for (const chunk of chunks) {
             ircClient.sendWhisper(
@@ -729,11 +827,15 @@ export function useMessageSending({
    * Send multiline fallback when server doesn't support BATCH
    */
   const sendMultilineFallback = useCallback(
-    (lines: string[], target: string, rainbow = false) => {
-      const split: typeof splitLongMessage = rainbow
-        ? splitRainbowMessage
-        : splitLongMessage;
+    (pastedLines: string[], target: string, rainbow = false) => {
       if (!selectedServerId) return;
+      const own = ircClient.ownPrefix(selectedServerId);
+      const split = (line: string) =>
+        rainbow
+          ? splitRainbowMessage(line, target, own)
+          : splitLongMessage(line, target, false, own);
+      // A server refuses a message with no text, so a blank line of a paste goes nowhere.
+      const lines = pastedLines.filter((line) => line.trim());
 
       const whisperContext = getWhisperContext(localReplyTo, currentUser);
 
@@ -744,7 +846,11 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
           const chunks = rainbow
-            ? splitRainbowMessage(formattedLine, whisperContext.targetUser)
+            ? splitRainbowMessage(
+                formattedLine,
+                whisperContext.targetUser,
+                ircClient.ownPrefix(selectedServerId),
+              )
             : [formattedLine];
           for (const chunk of chunks) {
             ircClient.sendWhisper(
@@ -767,7 +873,7 @@ export function useMessageSending({
           formatting: selectedFormatting,
         });
 
-        const splitLines = split(formattedText, target);
+        const splitLines = split(formattedText);
         splitLines.forEach((line: string) => {
           ircClient.sendRaw(
             selectedServerId,
@@ -781,7 +887,7 @@ export function useMessageSending({
             formatting: selectedFormatting,
           });
 
-          const splitLines = split(formattedLine, target);
+          const splitLines = split(formattedLine);
           splitLines.forEach((splitLine: string) => {
             ircClient.sendRaw(
               selectedServerId,
@@ -806,10 +912,12 @@ export function useMessageSending({
    */
   const sendRegularMessage = useCallback(
     (cleanedText: string, target: string, rainbow = false) => {
-      const split: typeof splitLongMessage = rainbow
-        ? splitRainbowMessage
-        : splitLongMessage;
       if (!selectedServerId) return;
+      const own = ircClient.ownPrefix(selectedServerId);
+      const split = (line: string) =>
+        rainbow
+          ? splitRainbowMessage(line, target, own)
+          : splitLongMessage(line, target, false, own);
 
       const formattedText = formatMessageForIrc(cleanedText, {
         color: selectedColor || "inherit",
@@ -818,72 +926,48 @@ export function useMessageSending({
 
       const whisperContext = getWhisperContext(localReplyTo, currentUser);
 
-      // labeled-response: when the cap is acked, we generate one label
-      // for the whole send (even when split across multiple PRIVMSGs by
-      // splitLongMessage; the spec lets us reuse the same label across
-      // them as long as we don't reuse before the response completes).
-      const useLabel =
-        !whisperContext && shouldUseLabeledResponse(selectedServerId);
-      const label = useLabel ? makeLabel() : null;
-
-      // Buffer id for the pending placeholder.  Channels are matched
-      // by id from the store; PMs use the PrivateChat record's id.
-      const bufferId = selectedChannel
-        ? selectedChannel.id
-        : selectedPrivateChat
-          ? selectedPrivateChat.id
-          : null;
-
-      // Insert pending placeholder (only when we have a label *and* a
-      // store buffer to put it in -- whisper has neither).
-      if (label && bufferId && currentUser && selectedServerId) {
-        const placeholder: Message = {
-          id: uuidv4(),
-          content: cleanedText,
-          timestamp: new Date(),
-          userId: currentUser.username || currentUser.id,
-          channelId: bufferId,
-          serverId: selectedServerId,
-          type: "message",
-          reactions: [],
-          replyMessage: localReplyTo,
-          mentioned: [],
-          pendingLabel: label,
-          status: "pending",
-        };
-        useStore.getState().addMessage(placeholder);
-      }
-
-      const replyPrefix = replyTags(localReplyTo?.msgid);
-      const tagPrefix = withLabel(replyPrefix, label);
-
       const outgoingLines = rainbow
         ? splitRainbowMessage(
             formattedText,
             whisperContext?.targetUser ?? target,
+            own,
           )
         : [formattedText];
-      for (const outgoingLine of outgoingLines) {
-        sendViaWhisperOrRegular(
-          selectedServerId,
-          whisperContext,
-          outgoingLine,
-          (formattedLine) => {
-            const splitLines = split(formattedLine, target);
-            splitLines.forEach((line: string) => {
-              ircClient.sendRaw(
-                selectedServerId,
-                `${tagPrefix}PRIVMSG ${target} :${line}`,
-              );
-            });
-          },
-        );
+      if (whisperContext) {
+        for (const line of outgoingLines)
+          ircClient.sendWhisper(
+            selectedServerId,
+            whisperContext.targetUser,
+            whisperContext.channelContext,
+            line,
+          );
+        return;
       }
-      if (label && bufferId && currentUser)
-        failWhenUnanswered(selectedServerId, () =>
-          useStore
-            .getState()
-            .failPendingMessage(selectedServerId, bufferId, label),
+
+      const lines = outgoingLines.flatMap((line) => split(line));
+      const bufferId = selectedChannel?.id ?? selectedPrivateChat?.id;
+      if (
+        bufferId &&
+        currentUser &&
+        shouldUseLabeledResponse(selectedServerId)
+      ) {
+        useStore.getState().sendPendingLines({
+          serverId: selectedServerId,
+          bufferId,
+          target,
+          lines,
+          userId: currentUser.username || currentUser.id,
+          replyMessage: localReplyTo,
+          ...(replyRanks && { statusPrefix: replyRanks }),
+        });
+        return;
+      }
+
+      const replyPrefix = replyTags(localReplyTo?.msgid);
+      for (const line of lines)
+        ircClient.sendRaw(
+          selectedServerId,
+          `${replyPrefix}PRIVMSG ${target} :${line}`,
         );
     },
     [
@@ -894,6 +978,7 @@ export function useMessageSending({
       currentUser,
       selectedChannel,
       selectedPrivateChat,
+      replyRanks,
     ],
   );
 
@@ -919,15 +1004,24 @@ export function useMessageSending({
       if (!selectedServerId || (!selectedChannelId && !selectedPrivateChatId))
         return;
 
-      // Handle commands
-      if (!rainbow && cleanedText.startsWith("/")) {
+      // A doubled slash is how a message that starts with a slash is typed.
+      if (!rainbow && cleanedText.startsWith("//"))
+        cleanedText = cleanedText.slice(1);
+      else if (!rainbow && cleanedText.startsWith("/"))
         return handleCommand(cleanedText);
-      }
 
       // Handle regular messages
-      const target =
-        selectedChannel?.name ?? selectedPrivateChat?.username ?? "";
+      const target = selectedChannel
+        ? `${replyRanks}${selectedChannel.name}`
+        : (selectedPrivateChat?.username ?? "");
       if (!target) return;
+      if (!ircClient.isSocketOpen(selectedServerId))
+        return refuseNotConnected(
+          selectedServerId,
+          selectedChannelId ?? selectedPrivateChatId ?? "",
+          target,
+          "PRIVMSG",
+        );
 
       if (
         useStore.getState().servers.find((s) => s.id === selectedServerId)
@@ -963,7 +1057,12 @@ export function useMessageSending({
       const hasMultipleLines = lines.length > 1;
 
       const isSingleLongLine =
-        lines.length === 1 && exceedsLineLimit(cleanedText, target);
+        lines.length === 1 &&
+        exceedsLineLimit(
+          cleanedText,
+          target,
+          ircClient.ownPrefix(selectedServerId),
+        );
 
       // Determine sending strategy
       if (supportsMultiline && (hasMultipleLines || isSingleLongLine)) {
@@ -998,6 +1097,7 @@ export function useMessageSending({
       sendMultilineMessage,
       sendMultilineFallback,
       sendRegularMessage,
+      replyRanks,
     ],
   );
 

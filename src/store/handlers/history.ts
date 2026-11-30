@@ -18,6 +18,9 @@ import {
   hasParkedHistory,
   hasRowForEach,
   hasServerHistory,
+  isHistoryRefused,
+  isHistorySavingStopped,
+  isQuotaError,
   type NewHistoryRow,
   newestEventRows,
   orderRowsAtPageEdge,
@@ -27,6 +30,7 @@ import {
   rowByMsgid,
   savedSenders,
   updateGap,
+  usageBytes,
 } from "../../lib/history/historyDb";
 import {
   buildReplayLines,
@@ -75,6 +79,7 @@ import * as storage from "../localStorage";
 import { gapFillKey, isOpenChat, sendPaced } from "../pacedRequests";
 
 export const BYTES_PER_MB = 1_000_000;
+export const HISTORY_FULL_COMMAND = "HISTORY_FULL";
 const PRUNE_EVERY_WRITES = 200;
 const MAX_AUTO_FILL_PAGES = 10;
 // Servers throttle CHATHISTORY (obbyircd allows about one command a second
@@ -695,6 +700,7 @@ function recorderFor(
       hasChathistory: () =>
         serverSupportsChathistory(store.getState(), serverId),
       chantypes: () => ircClient.chantypes(serverId),
+      statusmsg: () => ircClient.statusmsg(serverId),
       isOpenConversation: (target) =>
         findConversation(store, serverId, target) !== undefined,
       isEncryptedPm: (nick) =>
@@ -709,21 +715,49 @@ function recorderFor(
 }
 
 function isEnabled(store: StoreApi<AppState>): boolean {
-  return store.getState().globalSettings.keepHistory !== false;
+  return (
+    store.getState().globalSettings.keepHistory !== false && !isHistoryRefused()
+  );
 }
 
 async function saveRows(store: StoreApi<AppState>, rows: NewHistoryRow[]) {
-  const inserted = await appendRows(rows);
+  let inserted: boolean[];
+  try {
+    inserted = await appendRows(rows);
+  } catch (error) {
+    if (!isQuotaError(error)) throw error;
+    store.getState().addGlobalNotification({
+      type: "warn",
+      command: HISTORY_FULL_COMMAND,
+      code: "",
+      message: HISTORY_FULL_COMMAND,
+      serverId: "",
+    });
+    return rows.map(() => false);
+  }
   writesSincePrune += rows.length;
   if (writesSincePrune >= PRUNE_EVERY_WRITES) {
     writesSincePrune = 0;
     // The trim runs in the background, so the rows we just saved go on to
     // the chat without waiting for it.
-    pruneToLimit(
-      store.getState().globalSettings.historyLimitMb * BYTES_PER_MB,
-    ).catch((error: unknown) => console.warn("history trim failed", error));
+    trimToLimit(store);
   }
   return inserted;
+}
+
+// The browser stores each saved row with its indexes and search terms, which
+// take about three times the bytes we count for the row.
+const DISK_BYTES_PER_COUNTED_BYTE = 3;
+
+export async function historyDiskBytes(): Promise<number> {
+  return (await usageBytes()) * DISK_BYTES_PER_COUNTED_BYTE;
+}
+
+function trimToLimit(store: StoreApi<AppState>) {
+  pruneToLimit(
+    (store.getState().globalSettings.historyLimitMb * BYTES_PER_MB) /
+      DISK_BYTES_PER_COUNTED_BYTE,
+  ).catch((error: unknown) => console.warn("history trim failed", error));
 }
 
 // A page fetched around a time can land apart from the rows we had, or inside
@@ -879,6 +913,13 @@ async function saveHistoryPage(
     return;
   }
   const inserted = rows.length ? await saveRows(store, rows) : [];
+  // A page we could not save leaves the gaps on disk as they were, and a page fetched for the disk is asked for again to be shown.
+  if (isHistorySavingStopped()) {
+    if (request && request.kind !== "latest")
+      request.fill?.onSettled?.(false, page);
+    await refreshHasMore(store, serverId, target, page.size > 0);
+    return;
+  }
   if (page.oldest !== undefined && inserted.some((wasNew) => wasNew)) {
     const { oldest, newest = oldest, msgids } = page;
     const anchor =
@@ -1688,9 +1729,18 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
       void persistHistoryAction(store, serverId, action);
   });
 
+  // A limit lowered in an earlier session, or while nothing is being saved,
+  // takes effect without waiting for new rows.
+  if (isEnabled(store)) trimToLimit(store);
   store.subscribe((state, previous) => {
     const update = moveArrivalsToPresent(store.getState());
     if (update) store.setState(update);
+    if (
+      state.globalSettings.historyLimitMb !==
+        previous.globalSettings.historyLimitMb &&
+      isEnabled(store)
+    )
+      trimToLimit(store);
     if (state.globalSettings.ignoreList !== previous.globalSettings.ignoreList)
       readBackTo.clear();
     else if (readBackTo.size > 0 && state.servers !== previous.servers)
@@ -1715,8 +1765,16 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     const target = parameters?.[0];
     if (type !== "chathistory" || !target) return;
     if (batchId.startsWith(LOCAL_BATCH_PREFIX)) return;
-    const [request] =
-      pendingRequests.get(conversationKey(serverId, target)) ?? [];
+    const key = conversationKey(serverId, target);
+    // Nothing records a page once the user turns history off or the browser refuses its database, so the requests sent before that end here and their page shows in the chat.
+    if (!isEnabled(store)) {
+      const stale = pendingRequests.get(key) ?? [];
+      pendingRequests.delete(key);
+      for (const request of stale)
+        if (request.kind !== "latest") request.fill?.onSettled?.(false);
+      return;
+    }
+    const [request] = pendingRequests.get(key) ?? [];
     if (request && request.kind !== "latest" && request.fill?.isDiskOnly)
       ircClient.markDiskOnlyBatch(serverId, batchId);
     if (request && request.kind !== "latest" && request.fill?.isEdgeMillisecond)
@@ -2159,6 +2217,12 @@ function diskFirstFill(
     isDiskOnly: true,
     onSettled: (isSaved, page) => {
       void (async () => {
+        // A page that arrives once saving has stopped never shows from disk, so we ask for it again to be shown.
+        if (page && isHistorySavingStopped()) {
+          if (!(await loadOlderMessages(store, serverId, target, oldestTime)))
+            setLoading(serverId, target, false);
+          return;
+        }
         if (isSaved && (await replayOlderDiskPage(store, serverId, target)))
           return;
         // The page had lines but none we could save, so the server does not
@@ -2236,7 +2300,8 @@ export async function loadOlderMessages(
           target,
           plan.before,
           ircClient.isChannel(serverId, target) &&
-            !historyWithoutMsgids.has(serverId)
+            !historyWithoutMsgids.has(serverId) &&
+            !isHistorySavingStopped()
             ? diskFirstFill(store, serverId, target, before, plan.gap)
             : plan.gap && { gap: plan.gap },
           true,
@@ -2379,14 +2444,16 @@ export async function loadNewerMessages(
     const current = store.getState().historyWindows[conversation.key];
     return current?.until === window.until && current.jumpId === window.jumpId;
   };
-  if (rows.length === 0 && hole) {
+  // Once saving has stopped, a page past the gap can never be read back from disk, so the gap ends the window and it joins the present.
+  const gapAhead = isHistorySavingStopped() ? undefined : hole;
+  if (rows.length === 0 && gapAhead) {
     if (!serverSupportsChathistory(store.getState(), serverId)) return;
     const isSaved = await fetchForwardToDisk(
       store,
       serverId,
       target,
-      Math.max(window.until, hole.from),
-      hole,
+      Math.max(window.until, gapAhead.from),
+      gapAhead,
     ).isSaved;
     if (!isSaved) onMissed?.();
     else if (isSameWindow())
@@ -2411,7 +2478,7 @@ export async function loadNewerMessages(
     isShown = true;
     return true;
   };
-  if (rows.length < WINDOW_ROWS && !hole) {
+  if (rows.length < WINDOW_ROWS && !gapAhead) {
     if (!isSameWindow()) return;
     // The last saved rows land while the window still stands, so the reader keeps their place when it joins the present.
     if (newest) {
@@ -2425,6 +2492,16 @@ export async function loadNewerMessages(
         return;
     }
     joinWindowToPresent(store, conversation.key);
+    // A gap that ends the window leaves the lines in it off screen, so we mark where they are missing.
+    const isInHole = (m: Message) =>
+      hole !== undefined &&
+      messageTime(m) > hole.from &&
+      messageTime(m) < hole.to;
+    if (
+      hole &&
+      !(store.getState().messages[conversation.key] ?? []).some(isInHole)
+    )
+      showMissingMarker(store, serverId, conversation.channelId, hole);
     if (serverSupportsChathistory(store.getState(), serverId))
       ircClient.requestChathistoryLatest(serverId, target);
     return;
@@ -2432,8 +2509,8 @@ export async function loadNewerMessages(
   await replayRows(store, serverId, target, rows, showInWindow, "newest");
   if (dropOldestInWindow(store, conversation.key))
     await refreshHasMore(store, serverId, target, false);
-  if (isShown && hole)
-    await readAheadOfGap(store, serverId, target, newest, hole);
+  if (isShown && gapAhead)
+    await readAheadOfGap(store, serverId, target, newest, gapAhead);
 }
 
 // A page from the server takes a round trip, so we fetch the one past the gap

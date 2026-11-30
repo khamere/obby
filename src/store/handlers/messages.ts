@@ -20,6 +20,7 @@ import {
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import { readUnsent } from "../../lib/irc/unsentLines";
 import ircClient from "../../lib/ircClient";
+import { splitStatusTarget } from "../../lib/ircUtils";
 import { isSilenced } from "../../lib/mutes";
 import { upstreamHostForServer } from "../../lib/networkHost";
 import {
@@ -33,11 +34,13 @@ import {
   compareMessageOrder,
   generateDeterministicId,
   getViewedSelection,
+  hasLabel,
   isHistoryEvent,
   redactedMessage,
   resolveReplyMessage,
   serverSupportsMetadata,
   updateMessageByMsgid,
+  waitingRowFor,
   withoutReaction,
   withReaction,
 } from "../helpers";
@@ -67,9 +70,10 @@ function isAlreadyProcessed(
   );
 }
 
-// A mention in the open channel of a visible window has been seen as it
-// arrived; anywhere else it waits in the jump bar. One from a muted channel
-// is kept for the inbox's muted list and never waits anywhere.
+// A mention in the open channel of a visible window, read at its newest
+// lines, has been seen as it arrived; anywhere else it waits in the jump bar.
+// One from a muted channel is kept for the inbox's muted list and never waits
+// anywhere.
 function recordChannelMention(
   store: StoreApi<AppState>,
   message: Message,
@@ -77,6 +81,10 @@ function recordChannelMention(
   isActiveChannel: boolean,
 ): void {
   const isMuted = isSilenced(message.serverId, message.channelId, true);
+  const isInView =
+    isActiveChannel &&
+    !store.getState().ui.isChatAwayFromPresent &&
+    document.visibilityState === "visible";
   store.getState().recordMention({
     messageId: message.id,
     msgid: message.msgid,
@@ -86,8 +94,7 @@ function recordChannelMention(
     sender: message.userId,
     content: message.content,
     timestamp: new Date(message.timestamp).toISOString(),
-    seen:
-      isMuted || (isActiveChannel && document.visibilityState === "visible"),
+    seen: isMuted || isInView,
   });
 }
 
@@ -195,7 +202,24 @@ function hasPendingRow(state: AppState, key: string, label: string): boolean {
   return [
     ...(state.messages[key] ?? []),
     ...(state.historyWindows[key]?.present ?? []),
-  ].some((m) => m.pendingLabel === label);
+  ].some((m) => hasLabel(m, label));
+}
+
+// Our line can come back without its label after the connection changed, so we settle the oldest of our rows that waits for that text.
+function waitingLabelFor(
+  state: AppState,
+  key: string,
+  text: string,
+  time: Date | string | number,
+): string | undefined {
+  return waitingRowFor(
+    [
+      ...(state.messages[key] ?? []),
+      ...(state.historyWindows[key]?.present ?? []),
+    ],
+    text,
+    new Date(time).getTime(),
+  )?.pendingLabel;
 }
 
 function notDeliveredRow(
@@ -218,6 +242,7 @@ function notDeliveredRow(
 }
 
 export function registerMessageHandlers(store: StoreApi<AppState>): void {
+  const refusedRuns = new Map<string, number>();
   // A refused send: the pending line it belongs to turns failed with the
   // server's reason under it; without a pending line (no labeled-response)
   // the reason is posted into the chat on its own, as long as we did just
@@ -226,7 +251,11 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
   ircClient.on("SEND_REFUSED", ({ serverId, target, reason, label }) => {
     const server = store.getState().servers.find((s) => s.id === serverId);
     if (!server) return;
-    const lower = target.toLowerCase();
+    const lower = splitStatusTarget(
+      target,
+      ircClient.statusmsg(serverId),
+      ircClient.chantypes(serverId),
+    ).target.toLowerCase();
     const bufferId =
       server.channels.find((c) => c.name.toLowerCase() === lower)?.id ??
       server.privateChats?.find((p) => p.username.toLowerCase() === lower)?.id;
@@ -250,17 +279,21 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     if (!ircClient.takeRecentSend(serverId, target)) return;
     const content = t`Not delivered: ${reason}`;
     // A server refuses every line of a long send with the same words, and one
-    // row says it while more lines wait for that chat. A later send gets a row
-    // of its own. Pending lines sort below every row, so we look above them.
-    const last = [...(actions.messages[`${serverId}-${bufferId}`] ?? [])]
+    // row says it for that send. A later send gets a row of its own. Pending
+    // lines sort below every row, so we look above them.
+    const key = `${serverId}-${bufferId}`;
+    const run = ircClient.sendRun(serverId, target);
+    const last = [...(actions.messages[key] ?? [])]
       .reverse()
       .find((m) => m.status !== "pending");
     if (
-      ircClient.hasWaitingLines(serverId, target) &&
+      run !== undefined &&
+      refusedRuns.get(key) === run &&
       last?.type === "error" &&
       last.content === content
     )
       return;
+    if (run !== undefined) refusedRuns.set(key, run);
     actions.addMessage(notDeliveredRow(serverId, bufferId, content));
   });
 
@@ -456,6 +489,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
           ...bridgedFields,
         };
 
@@ -463,11 +497,17 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         // sent, the server MUST repeat the same label tag back.  Find
         // the local pending placeholder by label and update it in
         // place with the server's authoritative msgid + content.
-        if (mtags?.label && isOwnMessage) {
+        const pendingLabel =
+          mtags?.label ??
+          (isOwnMessage &&
+          !isHistoryEvent(currentState, response.serverId, mtags)
+            ? waitingLabelFor(currentState, channelKey, message, timestamp)
+            : undefined);
+        if (pendingLabel && isOwnMessage) {
           const matched = store
             .getState()
-            .confirmPendingMessage(server.id, channel.id, mtags.label, {
-              msgid: mtags.msgid,
+            .confirmPendingMessage(server.id, channel.id, pendingLabel, {
+              msgid: mtags?.msgid,
               content: message,
               userId: response.sender,
               timestamp,
@@ -475,12 +515,13 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
             });
           if (matched) {
             // Track the msgid so subsequent duplicate-echo guards work.
-            if (mtags.msgid) {
+            const msgid = mtags?.msgid;
+            if (msgid) {
               store.setState((state) => ({
                 processedMessageIds: rememberMsgId(
                   state.processedMessageIds,
                   server.id,
-                  mtags.msgid as string,
+                  msgid,
                 ),
               }));
             }
@@ -561,19 +602,16 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           const channelKey = `${newMessage.serverId}-${newMessage.channelId}`;
           const currentMessages = state.messages[channelKey] || [];
 
-          // Check for duplicate messages
-          const isDuplicate = currentMessages.some((existingMessage) => {
-            return (
-              existingMessage.id === newMessage.id ||
-              (existingMessage.content === newMessage.content &&
-                existingMessage.timestamp === newMessage.timestamp &&
-                existingMessage.userId === newMessage.userId)
-            );
-          });
-
-          if (isDuplicate) {
+          // We match by id only, so a pasted run of identical lines keeps
+          // every row on a server that sends no msgids.
+          if (
+            currentMessages.some(
+              (m) =>
+                m.id === newMessage.id ||
+                (!!m.msgid && m.msgid === newMessage.msgid),
+            )
+          )
             return state;
-          }
 
           const updatedMessages = [...currentMessages, newMessage].sort(
             compareMessageOrder,
@@ -741,6 +779,7 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           replyMessage: replyMessage,
           mentioned: mentions,
           tags: mtags,
+          ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
         };
 
         if (!replayed && mtags?.bot !== undefined) {
@@ -1263,23 +1302,34 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
         if (privateChat) {
           // labeled-response: replace the pending placeholder we
           // inserted on send instead of appending a new entry.
-          if (mtags?.label) {
+          const pendingLabel =
+            mtags?.label ??
+            (replayed
+              ? undefined
+              : waitingLabelFor(
+                  store.getState(),
+                  `${server.id}-${privateChat.id}`,
+                  message,
+                  timestamp,
+                ));
+          if (pendingLabel) {
             const matched = store
               .getState()
-              .confirmPendingMessage(server.id, privateChat.id, mtags.label, {
-                msgid: mtags.msgid,
+              .confirmPendingMessage(server.id, privateChat.id, pendingLabel, {
+                msgid: mtags?.msgid,
                 content: message,
                 userId: sender,
                 timestamp,
                 tags: mtags,
               });
             if (matched) {
-              if (mtags.msgid) {
+              const msgid = mtags?.msgid;
+              if (msgid) {
                 store.setState((state) => ({
                   processedMessageIds: rememberMsgId(
                     state.processedMessageIds,
                     server.id,
-                    mtags.msgid as string,
+                    msgid,
                   ),
                 }));
               }
@@ -1442,9 +1492,10 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
   ircClient.on("CHANNNOTICE", (response) => {
     const { mtags, channelName, message, timestamp } = response;
+    const replayed = isHistoryEvent(store.getState(), response.serverId, mtags);
 
-    // Check for duplicate messages based on msgid
-    if (mtags?.msgid) {
+    // History is deduplicated at batch end so cached pages still count as nonempty.
+    if (!replayed && mtags?.msgid) {
       const currentState = store.getState();
       if (isAlreadyProcessed(currentState, response.serverId, mtags)) {
         console.log(
@@ -1477,6 +1528,48 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
 
     // Check if this is a JSON log notice
     const isJsonLog = mtags?.["unrealircd.org/json-log"];
+    // A member or bot speaks to everyone in the channel, while a server's own
+    // notice and its log entries belong with the other server text.
+    const channel =
+      isJsonLog || response.sender.includes(".")
+        ? undefined
+        : server.channels.find(
+            (c) => c.name.toLowerCase() === channelName.toLowerCase(),
+          );
+    if (channel) {
+      const notice: Message = {
+        id: uuidv4(),
+        msgid: mtags?.msgid,
+        type: "notice",
+        content: message,
+        timestamp,
+        userId: response.sender,
+        channelId: channel.id,
+        serverId: server.id,
+        reactions: [],
+        replyMessage: null,
+        mentioned: [],
+        tags: mtags,
+        ...(response.statusPrefix && { statusPrefix: response.statusPrefix }),
+      };
+      if (replayed && mtags?.batch) {
+        bufferChathistoryMessage(server.id, mtags.batch, notice);
+        return;
+      }
+      if (mtags?.msgid)
+        store.setState((state) => ({
+          processedMessageIds: rememberMsgId(
+            state.processedMessageIds,
+            server.id,
+            mtags.msgid,
+          ),
+        }));
+      store.getState().addMessage(notice);
+      return;
+    }
+    // A history page names its own chat, and Server Notices is none.
+    if (replayed) return;
+
     let jsonLogData = null;
     if (isJsonLog) {
       try {

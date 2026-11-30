@@ -46,6 +46,17 @@ describe("useAutoFocusTyping", () => {
     expect(document.activeElement).toBe(el);
   });
 
+  it.each([
+    ["a letter", "1"],
+    ["Space", " "],
+  ])("leaves %s with a focused select so it can pick an option", (_n, key) => {
+    const el = focusNew(
+      "<select><option value=''>Never</option><option value='1h'>1 hour</option></select>",
+    );
+    press(key);
+    expect(document.activeElement).toBe(el);
+  });
+
   it("still sends a letter typed on a button to the composer", () => {
     focusNew("<button>Mentions</button>");
     press("a");

@@ -173,10 +173,14 @@ export const AddServerModal: React.FC = () => {
           {!hideServerInfo && (
             <>
               <div className="mb-4">
-                <label className="block text-discord-text-muted text-sm font-medium mb-1">
+                <label
+                  htmlFor="addServerName"
+                  className="block text-discord-text-muted text-sm font-medium mb-1"
+                >
                   <Trans>Network Name</Trans>
                 </label>
                 <TextInput
+                  id="addServerName"
                   value={serverName || serverHost || ""}
                   onChange={(e) => setServerName(e.target.value)}
                   placeholder={t`ExampleNET`}
@@ -185,10 +189,14 @@ export const AddServerModal: React.FC = () => {
               </div>
 
               <div className="mb-4">
-                <label className="block text-discord-text-muted text-sm font-medium mb-1">
+                <label
+                  htmlFor="addServerHost"
+                  className="block text-discord-text-muted text-sm font-medium mb-1"
+                >
                   <Trans>Server Host</Trans>
                 </label>
                 <TextInput
+                  id="addServerHost"
                   inputMode="url"
                   value={
                     disableServerConnectionInfo && serverHost.includes("://")
@@ -215,7 +223,10 @@ export const AddServerModal: React.FC = () => {
 
               <div className="mb-4 flex items-end gap-4">
                 <div className="w-24 sm:w-28">
-                  <label className="block text-discord-text-muted text-sm font-medium mb-1">
+                  <label
+                    htmlFor="addServerPort"
+                    className="block text-discord-text-muted text-sm font-medium mb-1"
+                  >
                     <Trans>Port</Trans>{" "}
                     <FaQuestionCircle
                       title={t`Only secure websockets are supported`}
@@ -223,6 +234,7 @@ export const AddServerModal: React.FC = () => {
                     />
                   </label>
                   <TextInput
+                    id="addServerPort"
                     inputMode="numeric"
                     value={serverPort}
                     onChange={(e) => setServerPort(e.target.value)}
@@ -277,10 +289,14 @@ export const AddServerModal: React.FC = () => {
           )}
 
           <div className="mb-4">
-            <label className="block text-discord-text-muted text-sm font-medium mb-1">
+            <label
+              htmlFor="addServerNickname"
+              className="block text-discord-text-muted text-sm font-medium mb-1"
+            >
               <Trans>Nickname</Trans>
             </label>
             <TextInput
+              id="addServerNickname"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               placeholder={t`YourNickname`}
@@ -312,6 +328,7 @@ export const AddServerModal: React.FC = () => {
                     value={saslAccountName || nickname}
                     onChange={(e) => setSaslAccountName(e.target.value)}
                     placeholder={t`Account Name`}
+                    aria-label={t`Account Name`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
                   <TextInput
@@ -319,6 +336,7 @@ export const AddServerModal: React.FC = () => {
                     value={saslPassword}
                     onChange={(e) => setSaslPassword(e.target.value)}
                     placeholder={t`Password`}
+                    aria-label={t`Account password`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
                 </div>
@@ -349,6 +367,7 @@ export const AddServerModal: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t`Server Password`}
+                    aria-label={t`Server Password`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
                 </div>
@@ -379,6 +398,7 @@ export const AddServerModal: React.FC = () => {
                     value={registerEmail}
                     onChange={(e) => setRegisterEmail(e.target.value)}
                     placeholder={t`your@email.com`}
+                    aria-label={t`Email`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
                   <TextInput
@@ -386,6 +406,7 @@ export const AddServerModal: React.FC = () => {
                     value={registerPassword}
                     onChange={(e) => setRegisterPassword(e.target.value)}
                     placeholder={t`Choose a secure password`}
+                    aria-label={t`Choose a secure password`}
                     className="w-full bg-discord-dark-400 text-discord-text-normal rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-discord-primary"
                   />
                 </div>
@@ -394,7 +415,7 @@ export const AddServerModal: React.FC = () => {
           </div>
 
           {(error || connectionError) && (
-            <div className="mt-3 text-discord-red text-sm">
+            <div role="alert" className="mt-3 text-discord-red text-sm">
               {error || connectionError}
             </div>
           )}

@@ -15,6 +15,7 @@ vi.mock("../../../src/lib/ircClient", () => ({
   default: {
     sendRaw: vi.fn(),
     requestChathistoryBefore: vi.fn(() => true),
+    chathistoryPageSize: () => 50,
     isChannel: (_serverId: string, name?: string) =>
       !!name && "#&+!^$".includes(name[0]),
     on: vi.fn(),
@@ -1310,6 +1311,36 @@ describe("ChannelMessageList history window", () => {
     fireEvent.click(getByRole("button", { name: "Scroll to bottom" }));
     expect(useStore.getState().historyWindows[KEY]).toBeUndefined();
     expect(container.querySelector('[data-message-id="now-2"]')).not.toBeNull();
+  });
+
+  it("counts the unread lines on the way back to the present", () => {
+    useStore.setState({
+      servers: [
+        {
+          ...server(),
+          privateChats: [
+            { ...server().privateChats[0], readMarker: "2023-06-01T00:00:00Z" },
+          ],
+        },
+      ] as never,
+    });
+    const { getByRole } = render(<ChannelMessageList {...props} />);
+
+    showPast();
+
+    expect(getByRole("button", { name: "Scroll to bottom" }).textContent).toBe(
+      "2",
+    );
+  });
+
+  it("shows no count on the way back to the present when nothing is unread", () => {
+    const { getByRole } = render(<ChannelMessageList {...props} />);
+
+    showPast();
+
+    expect(getByRole("button", { name: "Scroll to bottom" }).textContent).toBe(
+      "",
+    );
   });
 
   it("still jumps while a history request never finished", () => {

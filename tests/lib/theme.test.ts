@@ -194,6 +194,35 @@ describe("effectiveAccent", () => {
   });
 });
 
+// WCAG 2 contrast ratio between two #rrggbb colours.
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe("sidebar text contrast", () => {
+  it("channel and muted text reach 4.5:1 on the channel and member lists in the dark Obby presets", () => {
+    for (const id of ["obby-dark", "oled-black"]) {
+      const c = getTheme(id).colors;
+      for (const fg of ["fg-channel", "fg-muted"] as const) {
+        for (const bg of ["bg-input", "bg-member"] as const) {
+          expect(
+            contrast(c[fg], c[bg]),
+            `${id} ${fg} on ${bg}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+});
+
 describe("light themes and derived tokens", () => {
   it("derives the text and surface tokens when a theme file predates them", () => {
     const old = {

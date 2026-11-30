@@ -34,6 +34,13 @@ describe("MentionJumpBar", () => {
     expect(screen.getByText("1 new mention")).toBeVisible();
   });
 
+  // The oldest unseen mention can lie above the view or below it.
+  it("shows no arrow that could point away from the mention", () => {
+    render(<MentionJumpBar channelKey="s1-c1" />);
+    const jump = screen.getByText("2 new mentions").closest("button");
+    expect(jump?.querySelectorAll("svg")).toHaveLength(1);
+  });
+
   it("dismisses every mention in the channel", () => {
     const { container } = render(<MentionJumpBar channelKey="s1-c1" />);
     fireEvent.click(screen.getByLabelText("Dismiss mentions"));

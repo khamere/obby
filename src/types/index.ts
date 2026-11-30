@@ -354,6 +354,8 @@ export interface Channel {
   // happened since your first ping".
   mentionCount?: number;
   isMentioned: boolean;
+  // Unread lines older than the ones we hold may exist, so unreadCount is a lower bound.
+  hasUnreadBeyondLoaded?: boolean;
   messages: Message[];
   users: User[];
   isRead?: boolean;
@@ -386,6 +388,8 @@ export interface PrivateChat {
   // Highlight counter (PMs always count as mentions; this is per-PM).
   mentionCount?: number;
   isMentioned: boolean;
+  // Unread lines older than the ones we hold may exist, so unreadCount is a lower bound.
+  hasUnreadBeyondLoaded?: boolean;
   isLoadingHistory?: boolean;
   hasMoreHistory?: boolean;
   // When the server last refused an older page it may serve on a later try.
@@ -454,6 +458,8 @@ export interface Message {
   botToolsPending?: boolean;
   // Whisper fields (for draft/channel-context)
   whisperTarget?: string; // The recipient of a whisper
+  // The rank signs of a line sent to part of a channel (`@` for `@#chan`).
+  statusPrefix?: string;
   // Standard reply fields. `command`, `code`, and `context` are
   // computer-readable; only `message` is intended for human display.
   standardReplyType?: "FAIL" | "WARN" | "NOTE";
@@ -489,6 +495,17 @@ export interface Message {
   motdLines?: string[];
   // True when the message was replayed from chathistory (not a live event)
   fromHistory?: boolean;
+  // An event line about us: its text is a whole sentence with "You" as the
+  // subject, so the line shows no nick before it.
+  isOwnEvent?: boolean;
+  // The line names us besides its subject (a mode change on us, a kick we
+  // made), so it stays a line of its own.
+  involvesUs?: boolean;
+  // The nick that made the change a line reports when `userId` names someone
+  // else (the kicker of a kick) or no one; a system line shows it before its text.
+  actor?: string;
+  // A mode line's changes, each marked when it sets a member's status (+o, +v).
+  modeChanges?: ModeLineChange[];
   // Server text (MOTD, numeric replies): shown as is, in a monospace block,
   // never as markdown, so ASCII art and indented lines survive.
   preformatted?: boolean;
@@ -498,14 +515,24 @@ export interface Message {
   // `pendingLabel` is the label tag value we attached on send, set
   // only on the local placeholder until the echo arrives.
   pendingLabel?: string;
+  // The labels of earlier sends of this text, so a late echo of any of them settles the row.
+  retriedLabels?: string[];
   // labeled-response: lifecycle state of an outgoing message.
   // - "pending": placeholder awaiting server echo
-  // - "failed": no echo / FAIL arrived in the timeout window
+  // - "unconfirmed": no answer arrived in the timeout window, so it may still be delivered
+  // - "failed": the server refused it, or it never left
   // undefined => normal received message (no pending lifecycle).
-  status?: "pending" | "failed";
+  status?: "pending" | "unconfirmed" | "failed";
   // The server's own words for refusing a "failed" message (ERR_CANNOTSENDTOCHAN
   // and friends), shown under the line so the user knows why it never arrived.
   failReason?: string;
+}
+
+export interface ModeLineChange {
+  action: "+" | "-";
+  mode: string;
+  arg?: string;
+  isStatus: boolean;
 }
 
 // Alias for backwards compatibility

@@ -44,6 +44,7 @@ import {
 import { stripIrcFormatting } from "../../lib/messageFormatter";
 import { isWhisper } from "../../lib/messageGrouping";
 import { actionText } from "../../lib/messageProtocol";
+import { formatMessageTime } from "../../lib/messageTime";
 import { nickColor, useNickColor } from "../../lib/nickColor";
 import {
   buildNickMatcher,
@@ -412,6 +413,17 @@ export const MessageItem = memo((props: MessageItemProps) => {
         };
       }),
     );
+  const statusChannelName = useStore(
+    useCallback(
+      (state) =>
+        message.statusPrefix
+          ? state.servers
+              .find((s) => s.id === message.serverId)
+              ?.channels.find((c) => c.id === message.channelId)?.name
+          : undefined,
+      [message.statusPrefix, message.serverId, message.channelId],
+    ),
+  );
   const fileHosts = useMemo(
     () => fileHostsKey.split(" ").filter(Boolean),
     [fileHostsKey],
@@ -447,14 +459,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
     isSystem,
     message.bridgedVia,
   );
-  const copyTime = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(message.timestamp)),
-    [message.timestamp],
-  );
+  const copyTime = formatMessageTime(new Date(message.timestamp));
 
   // draft/custom-emoji: gather pack URLs for this message's channel +
   // network in priority order so a channel pack can shadow a network
@@ -934,7 +939,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
             ? " border-l-2 border-discord-dark-500"
             : ""
       }${
-        message.status === "pending"
+        message.status === "pending" || message.status === "unconfirmed"
           ? " opacity-60"
           : message.status === "failed"
             ? " opacity-60 line-through text-discord-red"
@@ -981,6 +986,14 @@ export const MessageItem = memo((props: MessageItemProps) => {
               isIrcOp={isIrcOp}
               unprotected={isUnprotected}
               isSavedLocally={message.tags?.[LOCAL_HISTORY_TAG] !== undefined}
+              isNotice={
+                message.type === "notice" &&
+                message.channelId !== "server-notices"
+              }
+              statusTarget={
+                statusChannelName &&
+                `${message.statusPrefix}${statusChannelName}`
+              }
               bridgedVia={message.bridgedVia}
               displayNick={message.displayNick}
               originalLine={
@@ -1080,7 +1093,7 @@ export const MessageItem = memo((props: MessageItemProps) => {
               )}
             </EnhancedLinkWrapper>
 
-            {(message.status === "pending" || message.status === "failed") && (
+            {message.status && (
               <span className="inline-flex" style={{ textDecoration: "none" }}>
                 <MessageStatusIndicator
                   status={message.status}

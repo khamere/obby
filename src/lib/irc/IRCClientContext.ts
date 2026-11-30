@@ -60,6 +60,8 @@ export interface IRCClientContext {
     oldNick: string,
     newNick: string,
   ): void;
+  // The over-long line of ours that a 417 answers, oldest first.
+  takeOverlongLine(serverId: string): { label?: string } | undefined;
   // The server answered TAGMSG with "Unknown command"; no more go out.
   noteTagmsgRefused(serverId: string): void;
   // The server called a metadata key invalid, so we no longer ask for it.

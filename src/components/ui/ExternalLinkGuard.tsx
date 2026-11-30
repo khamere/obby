@@ -12,7 +12,9 @@ export const ExternalLinkGuard: React.FC = () => {
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    // A middle click opens a link without a click event, so we catch it too.
     const onClick = (event: MouseEvent) => {
+      if (event.type === "auxclick" && event.button !== 1) return;
       const link = (event.target as Element | null)?.closest?.(EXTERNAL_LINK);
       if (!link || link.closest(WRAPPED)) return;
       event.preventDefault();
@@ -21,7 +23,11 @@ export const ExternalLinkGuard: React.FC = () => {
       if (url) setPendingUrl(url);
     };
     window.addEventListener("click", onClick, true);
-    return () => window.removeEventListener("click", onClick, true);
+    window.addEventListener("auxclick", onClick, true);
+    return () => {
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("auxclick", onClick, true);
+    };
   }, []);
 
   return (

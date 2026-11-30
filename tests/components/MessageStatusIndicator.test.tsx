@@ -44,4 +44,13 @@ describe("MessageStatusIndicator", () => {
     fireEvent.click(button);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  test("says a line the server has not answered yet is not confirmed, and offers a retry", () => {
+    const onRetry = vi.fn();
+    render(<MessageStatusIndicator status="unconfirmed" onRetry={onRetry} />);
+    expect(screen.getByText("Not confirmed yet")).toBeTruthy();
+    expect(screen.queryByText(/Not delivered/)).toBeNull();
+    fireEvent.click(screen.getByLabelText("Retry sending"));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

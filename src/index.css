@@ -289,7 +289,7 @@
   --obby-fg: 220 221 222;
   --obby-fg-muted: 163 166 170;
   --obby-link: 0 175 244;
-  --obby-fg-channel: 142 146 151;
+  --obby-fg-channel: 150 154 159;
   --obby-fg-channel-active: 255 255 255;
   --obby-success: 87 242 135;
   --obby-success-hover: 76 175 80;
@@ -307,6 +307,7 @@
   --obby-font-ui: 'Roboto Mono', monospace;
   --obby-font-chat: 'Roboto Mono', monospace;
   --obby-font-size: 14px;
+  --obby-font-scale: 1;
   --obby-line-height: 1.5;
 
   /* Chat look (lib/chatLook) */
@@ -404,6 +405,12 @@ html[data-appearance="light"][data-nick-palette="mono"] {
   --obby-nick-15: #6d6d6d;
 }
 
+/* We scale rem with the font size setting so every text size and spacing grows
+   with it, starting from the browser's own size at the default. */
+html {
+  font-size: calc(var(--obby-font-scale) * 100%);
+}
+
 body {
   font-family: var(--obby-font-ui);
   width: 100%;
@@ -411,6 +418,20 @@ body {
   overflow: hidden;
   font-size: var(--obby-font-size);
   background-color: rgb(var(--obby-bg-sidebar));
+}
+
+/* Scrollbars draw a translucent thumb in each surface's text colour, with no track. */
+:root {
+  scrollbar-color: color-mix(in oklch, currentColor 35%, transparent) transparent;
+}
+
+/* iOS zooms the page into any field set below 16px when it takes focus, so we keep fields at least that large there */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
 }
 
 /* Native controls, scrollbars and form widgets follow the theme */
@@ -421,9 +442,16 @@ html[data-appearance="dark"] {
   color-scheme: dark;
 }
 
-/* Chat text uses its own font and spacing */
+/* Chat text uses its own font and spacing, on every row of the message list */
+.obby-chat-area,
 .obby-message-row {
   font-family: var(--obby-font-chat);
+  line-height: var(--obby-line-height);
+}
+
+/* Tailwind's text-sm carries its own line height, so we set the line spacing
+   on it for the event and notice rows of the message list. */
+.obby-chat-area .text-sm:not([class*="leading-"]) {
   line-height: var(--obby-line-height);
 }
 
@@ -830,6 +858,11 @@ html.window-blurred .group:hover .message-actions-container {
   50% {
     opacity: 0.5;
   }
+}
+
+/* We isolate every link and name in chat text, so a sender's bidi control characters cannot reverse what they show. */
+[data-link-wrapper] :is(a, button, .obby-mention-self, .addressed-name) {
+  unicode-bidi: isolate;
 }
 
 /* Markdown styling */

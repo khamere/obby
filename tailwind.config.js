@@ -106,6 +106,11 @@ module.exports = {
           "surface-sunken": "rgb(var(--obby-surface-sunken) / <alpha-value>)",
         },
       },
+      // The font size setting scales rem, so we keep the 11 step at 44px or more
+      // and the w-11/h-11 touch targets stay tappable at the smallest size.
+      spacing: {
+        11: "max(2.75rem, 44px)",
+      },
       fontFamily: {
         sans: ["Roboto Mono", "monospace"],
         mono: ["Roboto Mono", "monospace"],
@@ -168,25 +173,5 @@ module.exports = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    require("daisyui"),
   ],
-  daisyui: {
-    themes: [
-      {
-        discord: {
-          primary: "#5865F2",
-          secondary: "#4F545C",
-          accent: "#00AFF4",
-          neutral: "#36393F",
-          "base-100": "#2F3136",
-          "base-200": "#36393F",
-          "base-300": "#202225",
-          info: "#00AFF4",
-          success: "#57F287",
-          warning: "#FEE75C",
-          error: "#ED4245",
-        },
-      },
-    ],
-  },
 };

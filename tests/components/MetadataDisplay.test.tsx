@@ -192,6 +192,8 @@ describe("Metadata Display Features", () => {
         showJoinsParts: true,
         showQuits: true,
         showKicks: true,
+        showModeChanges: true,
+        collapseEvents: true,
         customMentions: [],
         ignoreList: ["HistServ!*@*"],
         keepHistory: true,

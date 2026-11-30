@@ -4,9 +4,11 @@ import type { StoreApi } from "zustand";
 import { releaseAutoAway } from "../../lib/autoAway";
 import { voiceDisplayName } from "../../lib/channelMentions";
 import { moveDraft } from "../../lib/drafts";
+import { isUserIgnored } from "../../lib/ignoreUtils";
 import ircClient from "../../lib/ircClient";
 import { saveLeftReason } from "../../lib/leftChannels";
-import { moveChatMute } from "../../lib/mutes";
+import { isSilenced, moveChatMute } from "../../lib/mutes";
+import { playNotificationSound } from "../../lib/notificationSounds";
 import { releaseVoiceClient } from "../../lib/voice";
 import type { Channel, Message, User } from "../../types";
 import {
@@ -35,9 +37,38 @@ import {
   noteMemberLeft,
   noteMemberRenamed,
 } from "../whoReplyBatcher";
-import { reportServerReply } from "./serverReplies";
+import { reportServerReply, SERVER_NOTICES_ID } from "./serverReplies";
 
 const ERR_BADCHANNELKEY = "475";
+
+// The server's own words stay in Server Notices, and the toast says it in the user's language.
+function joinRefusalText(numeric: string, channelName: string): string {
+  switch (numeric) {
+    case "403":
+      return t`${channelName} does not exist on this server`;
+    case "405":
+      return t`You are in too many channels to join ${channelName}. Leave one first`;
+    case "471":
+      return t`${channelName} is full. Try joining again later`;
+    case "473":
+      return t`${channelName} is invite-only. Ask a channel operator to invite you`;
+    case "474":
+      return t`You are banned from ${channelName}`;
+    case "476":
+    case "479":
+      return t`${channelName} is not a valid channel name`;
+    case "477":
+      return t`Log in to a registered account to join ${channelName}`;
+    case "489":
+      return t`${channelName} takes secure connections only. Connect with TLS to join it`;
+    case "500":
+      return t`Joining too fast. Wait a moment, then join ${channelName} again`;
+    case "520":
+      return t`Only IRC operators can join ${channelName}`;
+    default:
+      return t`Could not join ${channelName}`;
+  }
+}
 
 function setNeedsKey(
   store: StoreApi<AppState>,
@@ -221,6 +252,7 @@ function makeEventMessage(
   serverId: string,
   timestamp: Date,
   fromHistory?: boolean,
+  isOwnEvent?: boolean,
 ): Message {
   return {
     id: uuidv4(),
@@ -234,7 +266,39 @@ function makeEventMessage(
     replyMessage: null,
     mentioned: [],
     fromHistory,
+    ...(isOwnEvent && { isOwnEvent }),
   };
+}
+
+function partContent(
+  channelName: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You left ${{ channelName: channel }} (${reason})`
+      : t`You left ${{ channelName: channel }}`;
+  return reason
+    ? t`left ${{ channelName: channel }} (${reason})`
+    : t`left ${{ channelName: channel }}`;
+}
+
+function kickContent(
+  channelName: string,
+  username: string,
+  reason: string | undefined,
+  isOwn: boolean,
+): string {
+  const channel = voiceDisplayName(channelName);
+  if (isOwn)
+    return reason
+      ? t`You were kicked from ${{ channelName: channel }} by ${username} (${reason})`
+      : t`You were kicked from ${{ channelName: channel }} by ${username}`;
+  return reason
+    ? t`was kicked from ${{ channelName: channel }} by ${username} (${reason})`
+    : t`was kicked from ${{ channelName: channel }} by ${username}`;
 }
 
 // Our own JOINs this soon after registration only restore membership: a
@@ -262,9 +326,21 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const isNewJoin = takePendingJoin(serverId, channelName);
     const hadKey = takeKeyedJoin(serverId, channelName);
     if (isNewJoin) store.getState().forgetChannel(serverId, channelName);
-    if (numeric !== ERR_BADCHANNELKEY) return;
+    const isAutomatic = isAutomaticJoin(serverId, channelName);
+    if (numeric !== ERR_BADCHANNELKEY) {
+      if (!isAutomatic)
+        store.getState().addGlobalNotification({
+          type: "fail",
+          command: "JOIN",
+          code: numeric,
+          message: joinRefusalText(numeric, channelName),
+          target: channelName,
+          serverId,
+        });
+      return;
+    }
     if (!isNewJoin) setNeedsKey(store, serverId, channelName, true);
-    if (!isAutomaticJoin(serverId, channelName))
+    if (!isAutomatic)
       store.setState({
         channelKeyPrompt: { serverId, channelName, isWrongKey: hadKey },
       });
@@ -494,11 +570,15 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             channel.id,
             makeEventMessage(
               "join",
-              t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
+              isOurJoin
+                ? t`You joined ${{ channelName: voiceDisplayName(channelName) }}`
+                : t`joined ${{ channelName: voiceDisplayName(channelName) }}`,
               username,
               channel.id,
               serverId,
               time ? new Date(time) : new Date(),
+              undefined,
+              isOurJoin,
             ),
           );
         }
@@ -523,9 +603,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               (c) => c.name.toLowerCase() === channelName.toLowerCase(),
             );
             if (channel) {
-              const ourNick = ircClient.getNick(serverId);
               const isOurNickChange =
-                oldNick === ourNick || newNick === ourNick;
+                isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
               appendMessage(
                 store,
                 serverId,
@@ -533,13 +612,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 makeEventMessage(
                   "nick",
                   isOurNickChange
-                    ? t`are now known as **${newNick}**`
+                    ? t`You are now known as **${newNick}**`
                     : t`is now known as **${newNick}**`,
                   oldNick,
                   channel.id,
                   serverId,
                   mtags?.time ? new Date(mtags.time) : new Date(),
                   true,
+                  isOurNickChange,
                 ),
               );
             }
@@ -638,10 +718,10 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
       state.globalSettings.showEvents &&
       state.globalSettings.showNickChanges
     ) {
-      const ourNick = ircClient.getNick(serverId);
-      const isOurNickChange = oldNick === ourNick || newNick === ourNick;
+      const isOurNickChange =
+        isOwnNick(serverId, oldNick) || isOwnNick(serverId, newNick);
       const nickContent = isOurNickChange
-        ? t`are now known as **${newNick}**`
+        ? t`You are now known as **${newNick}**`
         : t`is now known as **${newNick}**`;
       const nickTime = mtags?.time ? new Date(mtags.time) : new Date();
 
@@ -661,6 +741,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               serverId,
               nickTime,
+              undefined,
+              isOurNickChange,
             ),
           );
         }
@@ -681,6 +763,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             privateChat.id,
             serverId,
             nickTime,
+            undefined,
+            isOurNickChange,
           ),
         );
       }
@@ -777,7 +861,14 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
 
       if (state.globalSettings.showEvents && state.globalSettings.showQuits) {
         if (server) {
-          const quitContent = reason ? t`quit (${reason})` : t`quit`;
+          const isOurQuit = isOwnNick(serverId, username);
+          const quitContent = isOurQuit
+            ? reason
+              ? t`You quit (${reason})`
+              : t`You quit`
+            : reason
+              ? t`quit (${reason})`
+              : t`quit`;
           server.channels.forEach((channel) => {
             if (channelsUserWasIn.includes(channel.id)) {
               appendMessage(
@@ -791,6 +882,8 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
+                  undefined,
+                  isOurQuit,
                 ),
               );
             }
@@ -852,14 +945,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
                 channel.id,
                 makeEventMessage(
                   "part",
-                  reason
-                    ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                    : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                  partContent(
+                    channelName,
+                    reason,
+                    isOwnNick(serverId, username),
+                  ),
                   username,
                   channel.id,
                   serverId,
                   time ? new Date(time) : new Date(),
                   true,
+                  isOwnNick(serverId, username),
                 ),
               );
             }
@@ -909,13 +1005,13 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
               channel.id,
               makeEventMessage(
                 "part",
-                reason
-                  ? t`left ${{ channelName: voiceDisplayName(channelName) }} (${reason})`
-                  : t`left ${{ channelName: voiceDisplayName(channelName) }}`,
+                partContent(channelName, reason, isOwnNick(serverId, username)),
                 username,
                 channel.id,
                 serverId,
                 time ? new Date(time) : new Date(),
+                undefined,
+                isOwnNick(serverId, username),
               ),
             );
           }
@@ -982,8 +1078,23 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
           return { servers: updatedServers };
         });
       }
-      if (!historical && isOwnNick(serverId, target))
+      if (!historical && isOwnNick(serverId, target)) {
         setLeftReason(store, serverId, channelName, "kicked");
+        // A kick can land while another chat is open or the app is in the background, so we tell the user wherever they are.
+        if (!isOwnNick(serverId, username)) {
+          const channel = voiceDisplayName(channelName);
+          store.getState().addGlobalNotification({
+            type: "warn",
+            command: "KICK",
+            code: "KICKED",
+            message: reason
+              ? t`${username} kicked you from ${channel}: ${reason}`
+              : t`${username} kicked you from ${channel}`,
+            target: channelName,
+            serverId,
+          });
+        }
+      }
 
       const state = store.getState();
       if (state.globalSettings.showEvents && state.globalSettings.showKicks) {
@@ -993,22 +1104,25 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
             (c) => c.name.toLowerCase() === channelName.toLowerCase(),
           );
           if (channel) {
-            appendMessage(
-              store,
-              serverId,
-              channel.id,
-              makeEventMessage(
+            appendMessage(store, serverId, channel.id, {
+              ...makeEventMessage(
                 "kick",
-                reason
-                  ? t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username} (${reason})`
-                  : t`was kicked from ${{ channelName: voiceDisplayName(channelName) }} by ${username}`,
+                kickContent(
+                  channelName,
+                  username,
+                  reason,
+                  isOwnNick(serverId, target),
+                ),
                 target,
                 channel.id,
                 serverId,
                 mtags?.time ? new Date(mtags.time) : new Date(),
                 historical,
+                isOwnNick(serverId, target),
               ),
-            );
+              actor: username,
+              ...(isOwnNick(serverId, username) && { involvesUs: true }),
+            });
           }
         }
       }
@@ -1057,37 +1171,17 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     const currentUser = ircClient.getCurrentUser(serverId);
     if (!currentUser) return;
 
-    let targetChannelId: string | null = null;
-    let targetChannelName: string | null = null;
-
-    // Show in the currently selected channel; private chats fall through to channel fallback
-    if (state.ui.selectedServerId === serverId) {
-      const currentSelection = getCurrentSelection(state);
-      if (currentSelection.selectedChannelId) {
-        const selectedChannel = server.channels.find(
-          (c) => c.id === currentSelection.selectedChannelId,
-        );
-        if (selectedChannel) {
-          targetChannelId = selectedChannel.id;
-          targetChannelName = selectedChannel.name;
-        }
-      } else if (currentSelection.selectedPrivateChatId) {
-        targetChannelId = currentSelection.selectedPrivateChatId;
-      }
-    }
-
-    if (!targetChannelId && server.channels.length > 0) {
-      targetChannelId = server.channels[0].id;
-      targetChannelName = server.channels[0].name;
-    }
-
-    if (!targetChannelId) return;
-
     const isForCurrentUser =
       target.toLowerCase() === currentUser.username.toLowerCase();
     const content = isForCurrentUser
       ? t`${inviter} has invited you to join ${channel}`
       : t`${inviter} has invited ${target} to join ${channel}`;
+    // An invite for us waits in Server Notices, which every server has, and one for someone else goes to the channel it names.
+    const namedChannel = server.channels.find(
+      (c) => c.name.toLowerCase() === channel.toLowerCase(),
+    );
+    const targetChannelId =
+      !isForCurrentUser && namedChannel ? namedChannel.id : SERVER_NOTICES_ID;
 
     const inviteMessage: Message = {
       ...makeEventMessage(
@@ -1103,6 +1197,26 @@ export function registerUserHandlers(store: StoreApi<AppState>): void {
     };
 
     appendMessage(store, serverId, targetChannelId, inviteMessage);
+    if (
+      !isForCurrentUser ||
+      isSilenced(serverId, undefined, true) ||
+      isUserIgnored(
+        inviter,
+        undefined,
+        undefined,
+        state.globalSettings.ignoreList,
+      )
+    )
+      return;
+    state.addGlobalNotification({
+      type: "note",
+      command: "INVITE",
+      code: "INVITED",
+      message: t`${inviter} invited you to ${channel}. Open Server Notices to join`,
+      target: channel,
+      serverId,
+    });
+    void playNotificationSound(state.globalSettings);
   });
 
   ircClient.on("INVITE_SENT", ({ serverId, target, channel }) => {

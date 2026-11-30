@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "../../../src/components/layout/AppLayout";
@@ -301,6 +301,18 @@ describe("AppLayout Swipe Navigation", () => {
       expect(useStore.getState().ui.mobileViewActiveColumn).toBe(initialColumn);
     });
 
+    it("marks each swipe page's column as a landmark", () => {
+      renderAppLayout();
+      expect(
+        screen.getByRole("navigation", { name: "Servers" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("navigation", { name: "Channels" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("main")).toBeInTheDocument();
+      expect(screen.getByRole("complementary")).toBeInTheDocument();
+    });
+
     it("should have 3 pages when server is selected", () => {
       renderAppLayout();
       const pages = document.querySelectorAll("[data-swipe-page]");
@@ -352,6 +364,17 @@ describe("AppLayout Swipe Navigation", () => {
       const channelList = document.querySelector(".channel-list");
       expect(serverList).toBeTruthy();
       expect(channelList).toBeTruthy();
+    });
+
+    it("marks the server list, channel list and chat as landmarks", () => {
+      renderAppLayout();
+      expect(
+        screen.getByRole("navigation", { name: "Servers" }),
+      ).toContainElement(document.querySelector(".server-list > *"));
+      expect(
+        screen.getByRole("navigation", { name: "Channels" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("main")).toBeInTheDocument();
     });
   });
 
