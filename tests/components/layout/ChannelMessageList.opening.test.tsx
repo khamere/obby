@@ -280,7 +280,12 @@ describe("ChannelMessageList window below a held row", () => {
     setGeometry(list, 300);
     fireEvent.scroll(list);
 
-    expect(loadNewerMessages).toHaveBeenCalledWith(useStore, "s1", "alice");
+    expect(loadNewerMessages).toHaveBeenCalledWith(
+      useStore,
+      "s1",
+      "alice",
+      expect.any(Function),
+    );
   });
 });
 
@@ -389,7 +394,12 @@ describe("ChannelMessageList late history", () => {
     expect((container.firstElementChild as HTMLElement).dataset.opening).toBe(
       "placing",
     );
-    expect(loadNewerMessages).toHaveBeenCalledWith(useStore, "s1", "alice");
+    expect(loadNewerMessages).toHaveBeenCalledWith(
+      useStore,
+      "s1",
+      "alice",
+      expect.any(Function),
+    );
   });
 
   it("waits in a window that ends on read messages until the unread ones arrive", () => {

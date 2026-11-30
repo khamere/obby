@@ -1431,6 +1431,36 @@ describe("ChannelMessageList history window", () => {
     return view;
   };
 
+  it("asks for a newer page that did not come only when the reader scrolls again after a wait", async () => {
+    const { container } = render(<ChannelMessageList {...props} />);
+    showPast();
+    const list = container.firstElementChild as HTMLElement;
+    const view = layOut(list, 2000);
+    vi.mocked(loadNewerMessages).mockImplementation(
+      async (_store, _serverId, _target, onMissed) => onMissed?.(),
+    );
+
+    view.scrollTop = 4000;
+    await act(async () => {
+      fireEvent.scroll(list);
+    });
+    for (let i = 0; i < 5; i++) await act(async () => {});
+
+    expect(loadNewerMessages).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      fireEvent.scroll(list);
+    });
+    expect(loadNewerMessages).toHaveBeenCalledTimes(1);
+
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6000);
+    await act(async () => {
+      fireEvent.scroll(list);
+    });
+    clock.mockRestore();
+    expect(loadNewerMessages).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps the reading position when scrolling down joins the window to the present", async () => {
     const ref = createRef<ChannelMessageListHandle>();
     const { container } = render(<ChannelMessageList {...props} ref={ref} />);

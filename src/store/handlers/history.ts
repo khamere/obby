@@ -93,6 +93,7 @@ type GapFill = {
   gap?: HistoryGap;
   pagesLeft?: number;
   isDiskOnly?: boolean;
+  isEdgeMillisecond?: boolean;
   onSettled?: (isSaved: boolean, page?: HistoryPage) => void;
 };
 
@@ -100,7 +101,10 @@ type GapFill = {
 // the time an older page was asked from. `sent` counts the requests sent
 // before it.
 type PendingRequest = { sent: number } & (
-  | { kind: "latest"; newestStored: Promise<HistoryRow | undefined> }
+  | {
+      kind: "latest";
+      newestStored: Promise<Pick<HistoryRow, "time" | "msgid"> | undefined>;
+    }
   | {
       kind: "before" | "after" | "around";
       fill?: GapFill;
@@ -112,7 +116,13 @@ type PendingRequest = { sent: number } & (
 
 const recorders = new Map<string, HistoryRecorder>();
 const pendingRequests = new Map<string, PendingRequest[]>();
+// A page can settle after a newer reply for the same chat has come, and its
+// offer of older history would undo the newer one's, so each reply takes a
+// number on arrival and only the newest one sets the offer.
+const pageTickets = new Map<string, number>();
 let requestsSent = 0;
+// Batches that answer a request beside an edge millisecond, by server and batch id.
+const edgeMillisecondBatches = new Set<string>();
 // Servers whose history pages carry no msgids (soju's file store). The
 // recorder cannot match such lines back by msgid, so it saves none of them,
 // and an older channel page fetched for the disk would never show. Those
@@ -138,6 +148,14 @@ function isGapBeingFilled(serverId: string, target: string, gapId: number) {
   );
 }
 
+// A page asked beside an edge millisecond brings only lines the page it goes with leaves out, so that page alone sets whether the chat loads and offers older history.
+export function endEdgeMillisecondBatch(
+  serverId: string,
+  batchId: string,
+): boolean {
+  return edgeMillisecondBatches.delete(`${serverId}\n${batchId}`);
+}
+
 export function isServerPageComing(serverId: string, target: string): boolean {
   return (pendingRequests.get(conversationKey(serverId, target)) ?? []).some(
     (request) => request.kind === "latest" || !request.fill?.isDiskOnly,
@@ -157,9 +175,35 @@ export function historyPagePlace(
   const [request] =
     pendingRequests.get(conversationKey(serverId, target)) ?? [];
   if (request?.kind === "latest") return "newest";
+  if (request?.kind === "after" && request.fill?.isEdgeMillisecond)
+    return "millisecondStart";
   return request?.kind === "before" && request.msgid
     ? { before: request.msgid }
     : undefined;
+}
+
+// With local history off the chat asks the server for each older page
+// itself, and a page of lines it never shows (joins it hides) leaves the
+// oldest message where it was, so we ask for the page behind it until
+// something shows or the history ends.
+export function askBehindUnshownPage(
+  serverId: string,
+  target: string,
+  oldest: { time: number; msgid?: string } | undefined,
+): boolean {
+  const key = conversationKey(serverId, target);
+  const hidden = oldest ? (hiddenPagesInARow.get(key) ?? 0) + 1 : 0;
+  hiddenPagesInARow.set(key, hidden);
+  return (
+    !!oldest &&
+    hidden <= MAX_HIDDEN_PAGES_IN_A_ROW &&
+    ircClient.requestChathistoryBefore(
+      serverId,
+      target,
+      new Date(oldest.time).toISOString(),
+      { msgid: oldest.msgid },
+    )
+  );
 }
 
 function requestPageBefore(
@@ -169,9 +213,13 @@ function requestPageBefore(
   fill: GapFill | undefined,
   showLoading = true,
   msgid?: string,
+  limit?: number,
 ): boolean {
   if (fill?.gap && isGapBeingFilled(serverId, target, fill.gap.id))
     return false;
+  // The lines missing at the edge are the oldest of its millisecond, so in an open chat the start of it lands before the page is read.
+  if (!fill?.isEdgeMillisecond && cutsMillisecond(serverId, target, before))
+    requestMillisecond(serverId, target, before, fill?.isDiskOnly);
   nextGapFill = fill;
   nextMsgidTime = msgid === undefined ? undefined : before;
   nextBefore = before;
@@ -179,7 +227,7 @@ function requestPageBefore(
     serverId,
     target,
     new Date(before).toISOString(),
-    { showLoading, isDiskOnly: fill?.isDiskOnly, msgid },
+    { showLoading, isDiskOnly: fill?.isDiskOnly, msgid, limit },
   );
   nextGapFill = undefined;
   nextMsgidTime = undefined;
@@ -194,6 +242,7 @@ function requestPageAfter(
   time: number,
   fill: GapFill | undefined,
   msgid?: string,
+  limit?: number,
 ): boolean {
   nextGapFill = fill;
   nextMsgidTime = msgid === undefined ? undefined : time;
@@ -202,11 +251,174 @@ function requestPageAfter(
     target,
     subcommand,
     new Date(time).toISOString(),
-    { isDiskOnly: subcommand === "AFTER", msgid },
+    { isDiskOnly: subcommand === "AFTER", msgid, limit },
   );
   nextGapFill = undefined;
   nextMsgidTime = undefined;
   return isSent;
+}
+
+// A page asked from a time leaves out every line of that millisecond, and on a
+// server that pages by time only a page edge can cut a burst of lines sharing
+// one millisecond in two, so we ask for that millisecond from its start and
+// from its end as well and drop the lines we hold there by msgid.
+function pagesByTimeWithMsgids(serverId: string): boolean {
+  return (
+    !ircClient.canPageByMsgid(serverId) && !historyWithoutMsgids.has(serverId)
+  );
+}
+
+function cutsMillisecond(serverId: string, target: string, time: number) {
+  return (
+    pagesByTimeWithMsgids(serverId) && shownLinesAt(serverId, target, time) > 1
+  );
+}
+
+let edgeRequestCount = 0;
+
+// Servers throttle CHATHISTORY, so a chat in the background asks for the
+// pages of an edge millisecond in the paced queue with its gap fill.
+function sendEdgeRequest(
+  serverId: string,
+  target: string,
+  send: () => boolean,
+  onUnsent: () => void,
+) {
+  const sendOrSettle = () => {
+    if (!send()) onUnsent();
+  };
+  if (
+    !registeredStore ||
+    isOpenChat(registeredStore.getState(), serverId, target)
+  )
+    sendOrSettle();
+  else
+    sendPaced(
+      serverId,
+      `${gapFillKey(target)}\nedge${++edgeRequestCount}`,
+      sendOrSettle,
+    );
+}
+
+const sharesLine = (a: HistoryPage, b: HistoryPage | undefined) =>
+  !!b && a.msgids.some((msgid) => b.msgids.includes(msgid));
+
+// No time names a line inside a millisecond, so we ask for one from its start,
+// and while that page stays inside it from its end for as many lines. Pages
+// that do not meet leave lines between them, which a page of the most lines
+// the server sends may still reach from the start, and lines that none reaches
+// are marked as possibly missing.
+function requestMillisecond(
+  serverId: string,
+  target: string,
+  time: number,
+  isDiskOnly: boolean | undefined,
+  onDone: () => void = () => {},
+) {
+  const fill = (next: (page: HistoryPage) => void): GapFill => ({
+    isDiskOnly,
+    isEdgeMillisecond: true,
+    onSettled: (isSaved, page) => {
+      if (isSaved && page && page.size > 0) next(page);
+      else onDone();
+    },
+  });
+  const send = (request: () => boolean) =>
+    sendEdgeRequest(serverId, target, request, onDone);
+  const mostLines = ircClient.chathistoryMostLines(serverId);
+  const askMoreOrMark = (limit: number, end: HistoryPage) => {
+    if (limit < mostLines) send(() => fromStart(mostLines, end));
+    else
+      void markMillisecondMissing(serverId, target, time)
+        .catch((error: unknown) => console.warn("history mark failed", error))
+        .finally(onDone);
+  };
+  const fromStart = (limit: number, end?: HistoryPage) =>
+    requestPageAfter(
+      serverId,
+      target,
+      "AFTER",
+      time - 1,
+      fill((start) => {
+        if ((start.newest ?? time) > time || sharesLine(start, end)) onDone();
+        else if (!end) send(() => fromEnd(start, limit));
+        else askMoreOrMark(limit, end);
+      }),
+      undefined,
+      limit,
+    );
+  const fromEnd = (start: HistoryPage, limit: number) =>
+    requestPageBefore(
+      serverId,
+      target,
+      time + 1,
+      fill((end) => {
+        if ((end.oldest ?? time) < time || sharesLine(start, end)) onDone();
+        else askMoreOrMark(limit, end);
+      }),
+      false,
+      undefined,
+      start.size,
+    );
+  send(() => fromStart(ircClient.chathistoryPageSize(serverId, true)));
+}
+
+// The lines of a millisecond that no page reaches stay missing, so we record them as lost.
+async function markMillisecondMissing(
+  serverId: string,
+  target: string,
+  time: number,
+) {
+  const lower = target.toLowerCase();
+  await addGap({
+    server: serverId,
+    target: lower,
+    from: time - 1,
+    to: time,
+    lost: true,
+  });
+  const gap = (await gapsFor(serverId, lower)).find(
+    (saved) => saved.lost && saved.from < time && saved.to >= time,
+  );
+  const store = registeredStore;
+  const conversation = store && findConversation(store, serverId, target);
+  if (!store || !conversation || !gap) return;
+  // The marker sorts in among the lines of that millisecond, so it shows only where they do.
+  const shown = store.getState().messages[conversation.key] ?? [];
+  if (shown.some((message) => messageTime(message) === time))
+    showMissingMarker(store, serverId, conversation.channelId, gap);
+}
+
+async function heldLinesAt(serverId: string, target: string, time: number) {
+  const rows = await eventRowsAfter(serverId, target.toLowerCase(), time, 2);
+  return rows.filter((row) => row.time === time).length;
+}
+
+// A fill that stops inside the millisecond of its gap's far edge, short of the lines we hold there, can leave lines of that millisecond between the two, so we fetch it whole before the fill settles.
+function fetchMillisecond(
+  serverId: string,
+  target: string,
+  time: number,
+  isDiskOnly: boolean | undefined,
+): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, SEARCH_FILL_TIMEOUT_MS);
+    requestMillisecond(serverId, target, time, isDiskOnly, () => {
+      window.clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+function shownLinesAt(serverId: string, target: string, time: number): number {
+  const conversation =
+    registeredStore && findConversation(registeredStore, serverId, target);
+  if (!registeredStore || !conversation) return 0;
+  const { messages, historyWindows } = registeredStore.getState();
+  return [
+    ...(messages[conversation.key] ?? []),
+    ...(historyWindows[conversation.key]?.present ?? []),
+  ].filter((message) => message.msgid && messageTime(message) === time).length;
 }
 
 // A server answers a msgid it no longer holds with an empty page, the same
@@ -684,6 +896,15 @@ async function saveHistoryPage(
   const request = pendingRequests
     .get(conversationKey(serverId, target))
     ?.shift();
+  const isEdgePage =
+    request !== undefined &&
+    request.kind !== "latest" &&
+    request.fill?.isEdgeMillisecond === true;
+  const ticket = isEdgePage
+    ? undefined
+    : (pageTickets.get(conversationKey(serverId, target)) ?? 0) + 1;
+  if (ticket !== undefined)
+    pageTickets.set(conversationKey(serverId, target), ticket);
   if (
     request &&
     request.kind !== "latest" &&
@@ -719,9 +940,16 @@ async function saveHistoryPage(
         .map((row) => row.time)
         .filter((time) => time > oldest && time < newest),
     );
-    // A page inside one millisecond has no second edge to tell its side, so we place it by the line it was asked from: asked from an earlier time the page starts that millisecond, and asked from a later time it ends it.
+    // A page inside one millisecond has no second edge to tell its side, so we place it by the line it was asked from: asked from an earlier time the page starts that millisecond, and asked from a later time it ends it. A page of an edge millisecond was asked from the millisecond before or after it.
     const askedFrom =
-      request?.kind === "latest" ? undefined : request?.msgidTime;
+      request?.kind === "latest"
+        ? undefined
+        : (request?.msgidTime ??
+          (request?.fill?.isEdgeMillisecond
+            ? request.kind === "after"
+              ? oldest - 1
+              : request.before
+            : undefined));
     const heldInOneMs =
       request?.kind === "after" && askedFrom !== undefined && askedFrom < oldest
         ? "behind"
@@ -777,6 +1005,11 @@ async function saveHistoryPage(
       page.newest,
       page.msgids,
     );
+  // The page asked beside an edge millisecond settles the gaps and the offer of older history.
+  if (request && request.kind !== "latest" && request.fill?.isEdgeMillisecond) {
+    request.fill.onSettled?.(true, page);
+    return;
+  }
   if (request?.kind === "before" && request.before !== undefined)
     await settleGapsBelow(key, target, request.before, page, request.fill?.gap);
   if (request?.kind === "latest") {
@@ -816,8 +1049,15 @@ async function saveHistoryPage(
         inserted,
         canResumeFromEdge: canPageByMsgid && !!page.newestMsgid,
       });
-    if (filled && decision?.kind === "close") await deleteGap(filled.id);
-    else if (filled && decision?.kind === "shrink") {
+    if (filled && decision?.kind === "close") {
+      await deleteGap(filled.id);
+      if (
+        page.newest === filled.to &&
+        inserted[inserted.length - 1] &&
+        pagesByTimeWithMsgids(serverId)
+      )
+        await fetchMillisecond(serverId, target, filled.to, true);
+    } else if (filled && decision?.kind === "shrink") {
       const gap = {
         ...filled,
         from: decision.from,
@@ -842,6 +1082,17 @@ async function saveHistoryPage(
       });
     if (filled && decision?.kind === "close") {
       await deleteGap(filled.id);
+      if (
+        page.oldest === filled.from &&
+        inserted.every((wasNew) => wasNew) &&
+        pagesByTimeWithMsgids(serverId)
+      )
+        await fetchMillisecond(
+          serverId,
+          target,
+          filled.from,
+          request.fill.isDiskOnly,
+        );
     } else if (filled && decision?.kind === "shrink") {
       const gap = {
         ...filled,
@@ -887,6 +1138,7 @@ async function saveHistoryPage(
     )
       return;
   }
+  if (pageTickets.get(conversationKey(serverId, target)) !== ticket) return;
   await refreshHasMore(store, serverId, target, page.size > 0);
 }
 
@@ -1175,12 +1427,19 @@ async function olderDiskRows(
       Number.POSITIVE_INFINITY,
       await newestEventRows(serverId, target.toLowerCase(), limit),
     );
-  const rows = await eventRowsBefore(
-    serverId,
-    target.toLowerCase(),
-    edge.time,
-    limit + edge.readCount,
-  );
+  const rows = pagesByTimeWithMsgids(serverId)
+    ? await rowsBeforeEdge(
+        serverId,
+        target.toLowerCase(),
+        edge,
+        limit + edge.readCount,
+      )
+    : await eventRowsBefore(
+        serverId,
+        target.toLowerCase(),
+        edge.time,
+        limit + edge.readCount,
+      );
   return rowsAboveGap(
     store,
     serverId,
@@ -1188,6 +1447,31 @@ async function olderDiskRows(
     edge.time,
     rows.filter((row) => !edge.isRead(row)).slice(-limit),
   );
+}
+
+// On a server that pages by time only we fetch the rest of a millisecond a
+// page edge cuts, and its rows saved after the first one we show or read back
+// sit among the messages on screen, so we read back only the rows before it.
+async function rowsBeforeEdge(
+  serverId: string,
+  target: string,
+  edge: OlderEdge,
+  count: number,
+): Promise<HistoryRow[]> {
+  const fromStart = await eventRowsAfter(serverId, target, edge.time, count);
+  const end = fromStart.findIndex(
+    (row) => row.time !== edge.time || edge.isRead(row),
+  );
+  if (end >= 0 && fromStart[end].time === edge.time)
+    return [
+      ...(await eventRowsBefore(serverId, target, edge.time - 1, count)),
+      ...fromStart.slice(0, end),
+    ];
+  const rows = await eventRowsBefore(serverId, target, edge.time, count);
+  const firstRead = rows.findIndex(
+    (row) => row.time === edge.time && edge.isRead(row),
+  );
+  return firstRead > 0 ? rows.slice(0, firstRead) : rows;
 }
 
 // A gap inside the present is invisible, so we fill it from the server at once
@@ -1379,13 +1663,14 @@ function trackOutgoing(
       | "around";
     const [, msgid] = /^CHATHISTORY \S+ \S+ msgid=(\S+)/i.exec(line) ?? [];
     const sent = requestsSent++;
+    const shown = newestShownLine(store, serverId, target);
     queue.push(
       kind === "latest"
         ? {
             sent,
             kind: "latest",
             newestStored: newestEventRows(serverId, target, 1).then(
-              ([row]) => row,
+              ([row]) => row ?? shown,
             ),
           }
         : {
@@ -1416,6 +1701,27 @@ function trackOutgoing(
     }))
       void persistHistoryAction(store, serverId, action);
   }
+}
+
+// A chat can show messages we never saved, like those that came while saving was off, so with no saved row the newest of them is where the newest page has to reach back to.
+function newestShownLine(
+  store: StoreApi<AppState>,
+  serverId: string,
+  target: string,
+): Pick<HistoryRow, "time" | "msgid"> | undefined {
+  const conversation = findConversation(store, serverId, target);
+  if (!conversation) return undefined;
+  const { messages, historyWindows } = store.getState();
+  const shown =
+    historyWindows[conversation.key]?.present ??
+    messages[conversation.key] ??
+    [];
+  for (let at = shown.length - 1; at >= 0; at -= 1) {
+    const { msgid, type } = shown[at];
+    if (msgid && (type === "message" || type === "notice"))
+      return { time: messageTime(shown[at]), msgid };
+  }
+  return undefined;
 }
 
 export function registerHistoryHandlers(store: StoreApi<AppState>): void {
@@ -1474,6 +1780,8 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
     const [request] = pendingRequests.get(key) ?? [];
     if (request && request.kind !== "latest" && request.fill?.isDiskOnly)
       ircClient.markDiskOnlyBatch(serverId, batchId);
+    if (request && request.kind !== "latest" && request.fill?.isEdgeMillisecond)
+      edgeMillisecondBatches.add(`${serverId}\n${batchId}`);
   });
 
   // A refused CHATHISTORY opens no batch, so we drop its request here or the
@@ -1529,6 +1837,8 @@ export function registerHistoryHandlers(store: StoreApi<AppState>): void {
   ircClient.on("connectionStateChange", ({ serverId, connectionState }) => {
     if (connectionState === "connected") return;
     ircClient.clearDiskOnlyBatches(serverId);
+    for (const key of edgeMillisecondBatches)
+      if (key.startsWith(`${serverId}\n`)) edgeMillisecondBatches.delete(key);
     // A request the closed socket dropped never answers, so the next page after a reconnect starts its own.
     for (const key of forwardFetches.keys())
       if (key.startsWith(`${serverId}\n`)) forwardFetches.delete(key);
@@ -1636,13 +1946,18 @@ function fetchForwardToDisk(
     // A disconnect dropped this fetch, or an earlier request for the gap is still queued, and a second copy of a page would be read as its answer.
     if (forwardFetches.get(key) !== fetch) return false;
     if (isGapBeingFilled(serverId, target, current.id)) return false;
-    const page = fetchPageToDisk(
-      serverId,
-      target,
-      "AFTER",
-      Math.max(time, current.from),
-      current,
-    );
+    const from = Math.max(time, current.from);
+    // A window shows part of the rows we saved, so we count the saved ones in the millisecond the page starts from, and fetch that millisecond whole before the page after it, which the window reads on from.
+    if (
+      pagesByTimeWithMsgids(serverId) &&
+      (await heldLinesAt(serverId, target, from)) > 1 &&
+      forwardFetches.get(key) === fetch
+    ) {
+      await fetchMillisecond(serverId, target, from, true);
+      if (forwardFetches.get(key) !== fetch) return false;
+      if (isGapBeingFilled(serverId, target, current.id)) return false;
+    }
+    const page = fetchPageToDisk(serverId, target, "AFTER", from, current);
     markSent();
     return page;
   })().finally(() => {
@@ -2090,11 +2405,14 @@ export async function showSavedMessagesAround(
   return "loaded";
 }
 
-// A short page means the window has reached the newest saved row.
+// A short page means the window has reached the newest saved row. A page we
+// ask the server for can fail to come, refused or cut off, and `onMissed`
+// tells the list so, which asks for it again only when the reader scrolls on.
 export async function loadNewerMessages(
   store: StoreApi<AppState>,
   serverId: string,
   target: string,
+  onMissed?: () => void,
 ): Promise<void> {
   const conversation = findConversation(store, serverId, target);
   const window =
@@ -2132,18 +2450,17 @@ export async function loadNewerMessages(
   // Once saving has stopped, a page past the gap can never be read back from disk, so the gap ends the window and it joins the present.
   const gapAhead = isHistorySavingStopped() ? undefined : hole;
   if (rows.length === 0 && gapAhead) {
-    if (
-      serverSupportsChathistory(store.getState(), serverId) &&
-      (await fetchForwardToDisk(
-        store,
-        serverId,
-        target,
-        Math.max(window.until, gapAhead.from),
-        gapAhead,
-      ).isSaved) &&
-      isSameWindow()
-    )
-      await loadNewerMessages(store, serverId, target);
+    if (!serverSupportsChathistory(store.getState(), serverId)) return;
+    const isSaved = await fetchForwardToDisk(
+      store,
+      serverId,
+      target,
+      Math.max(window.until, gapAhead.from),
+      gapAhead,
+    ).isSaved;
+    if (!isSaved) onMissed?.();
+    else if (isSameWindow())
+      await loadNewerMessages(store, serverId, target, onMissed);
     return;
   }
   const newest = rows[rows.length - 1];

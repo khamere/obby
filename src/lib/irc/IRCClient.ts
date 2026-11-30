@@ -72,6 +72,8 @@ function generateDeterministicId(serverId: string, name: string): string {
 const CHATHISTORY_PAGE_SIZE = 50;
 // Servers throttle CHATHISTORY, so pages we only save cover several steps each.
 const CHATHISTORY_DISK_PAGE_SIZE = 200;
+// The most lines we ask for in one page, whatever more a server allows.
+const CHATHISTORY_MOST_LINES = 1000;
 // A lone carriage return ends a line for the server too, so text we send is cut at every kind of break.
 export const LINE_BREAK = /\r\n?|\n/;
 const PING_INTERVAL_MS = 30_000;
@@ -224,6 +226,7 @@ export interface EventMap {
     batchId: string;
     historyMessageCount?: number;
     historyOldestTime?: string;
+    historyOldestMsgid?: string;
   };
   MULTILINE_MESSAGE: BaseMessageEvent & {
     channelName?: string;
@@ -842,6 +845,7 @@ export class IRCClient implements IRCClientContext {
         batchTags?: Record<string, string>;
         historyMessageCount?: number;
         historyOldestTime?: string;
+        historyOldestMsgid?: string;
       }
     >
   > = new Map(); // Track active batches per server
@@ -1918,7 +1922,13 @@ export class IRCClient implements IRCClientContext {
       showLoading = true,
       isDiskOnly = false,
       msgid,
-    }: { showLoading?: boolean; isDiskOnly?: boolean; msgid?: string } = {},
+      limit,
+    }: {
+      showLoading?: boolean;
+      isDiskOnly?: boolean;
+      msgid?: string;
+      limit?: number;
+    } = {},
   ): boolean {
     const server = this.servers.get(serverId);
     if (!server?.capabilities?.includes("draft/chathistory")) return false;
@@ -1934,7 +1944,7 @@ export class IRCClient implements IRCClientContext {
       });
     this.sendRaw(
       serverId,
-      `CHATHISTORY BEFORE ${channelName} ${this.historyReference(serverId, beforeTimestamp, msgid)} ${this.chathistoryPageSize(serverId, isDiskOnly)}`,
+      `CHATHISTORY BEFORE ${channelName} ${this.historyReference(serverId, beforeTimestamp, msgid)} ${limit ?? this.chathistoryPageSize(serverId, isDiskOnly)}`,
     );
     return true;
   }
@@ -1947,14 +1957,15 @@ export class IRCClient implements IRCClientContext {
     {
       isDiskOnly = false,
       msgid,
-    }: { isDiskOnly?: boolean; msgid?: string } = {},
+      limit,
+    }: { isDiskOnly?: boolean; msgid?: string; limit?: number } = {},
   ): boolean {
     const server = this.servers.get(serverId);
     if (!server?.capabilities?.includes("draft/chathistory")) return false;
     if (server.isBouncerControl) return false;
     this.sendRaw(
       serverId,
-      `CHATHISTORY ${subcommand} ${target} ${this.historyReference(serverId, timestamp, msgid)} ${this.chathistoryPageSize(serverId, isDiskOnly)}`,
+      `CHATHISTORY ${subcommand} ${target} ${this.historyReference(serverId, timestamp, msgid)} ${limit ?? this.chathistoryPageSize(serverId, isDiskOnly)}`,
     );
     return true;
   }
@@ -2043,6 +2054,16 @@ export class IRCClient implements IRCClientContext {
       isDiskOnly ? CHATHISTORY_DISK_PAGE_SIZE : CHATHISTORY_PAGE_SIZE,
       advertised,
     );
+  }
+
+  // The most lines one page of this server can hold.
+  chathistoryMostLines(serverId: string): number {
+    const advertised = Number(
+      this.isupportValues.get(serverId)?.get("CHATHISTORY"),
+    );
+    return advertised > 0
+      ? Math.min(advertised, CHATHISTORY_MOST_LINES)
+      : CHATHISTORY_PAGE_SIZE;
   }
 
   chantypes(serverId: string): string {
@@ -2889,6 +2910,7 @@ export class IRCClient implements IRCClientContext {
         parv.push(trailing);
       }
 
+      this.noteHistoryLine(serverId, mtags, hasServerTime);
       // One frame can carry many lines, so a line we fail on is logged and
       // the lines after it are still handled.
       try {
@@ -2910,6 +2932,29 @@ export class IRCClient implements IRCClientContext {
         console.error(`Failed to record ${command} line:`, error);
       }
     }
+  }
+
+  // Only an empty history page ends the history, and the chat shows some of a
+  // page's lines and not others, so we count every line of the page and keep
+  // its oldest one to ask the page behind it from.
+  private noteHistoryLine(
+    serverId: string,
+    mtags: Record<string, string>,
+    hasServerTime: boolean,
+  ): void {
+    const batch = mtags.batch
+      ? this.activeBatches.get(serverId)?.get(mtags.batch)
+      : undefined;
+    if (batch?.type !== "chathistory") return;
+    batch.historyMessageCount = (batch.historyMessageCount ?? 0) + 1;
+    if (
+      !hasServerTime ||
+      (batch.historyOldestTime !== undefined &&
+        Date.parse(mtags.time) >= Date.parse(batch.historyOldestTime))
+    )
+      return;
+    batch.historyOldestTime = mtags.time;
+    batch.historyOldestMsgid = mtags.msgid;
   }
 
   private dispatchLine(

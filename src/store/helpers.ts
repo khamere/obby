@@ -266,8 +266,12 @@ export function withOwnCopiesSettled(
 }
 
 // Where a history page lies against the lines we hold, as its request tells:
-// right before the line the request named, or behind every line we hold.
-export type HistoryPagePlace = { before: string } | "newest";
+// right before the line the request named, behind every line we hold, or at
+// the start of its oldest millisecond, as a page asked after a time is.
+export type HistoryPagePlace =
+  | { before: string }
+  | "newest"
+  | "millisecondStart";
 
 // A history page holds the server's lines in the server's order, which their
 // times cannot give back once several lines share a millisecond. So the page
@@ -335,6 +339,8 @@ export function mergeHistoryPage(
   const isBeforePage = (m: Message) => {
     if (splitAt >= 0) return aheadOfSplit.has(m);
     const time = messageTime(m);
+    // A line we hold in the millisecond such a page starts is a later line of it.
+    if (place === "millisecondStart") return time < oldest;
     return time < newest || (time === newest && isOlderAtEdge);
   };
   // A line we hold between two lines the page names stays behind the named line before it.

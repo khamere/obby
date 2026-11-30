@@ -545,6 +545,7 @@ export function handleBatch(
         ? {
             historyMessageCount: batch.historyMessageCount ?? 0,
             historyOldestTime: batch.historyOldestTime,
+            historyOldestMsgid: batch.historyOldestMsgid,
           }
         : {}),
     });
