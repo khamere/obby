@@ -87,8 +87,6 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
   );
   const hasGroupMentions = groupLevel === "mention";
 
-  const dividerColor = hexWithAlpha(accent, 0.2);
-
   return (
     <div
       className="obby-bouncer-group relative w-12 rounded-2xl flex flex-col items-center py-2 px-1 gap-1.5 bg-discord-dark-400 transition-all duration-300 group/pill"
@@ -111,13 +109,6 @@ export const BouncerServerGroup: React.FC<BouncerServerGroupProps> = ({
           onReconnect={() => onReconnect(child.id)}
         />
       ))}
-
-      {sortedChildren.length > 0 && (
-        <div
-          className="w-7 h-px my-0.5"
-          style={{ backgroundColor: dividerColor }}
-        />
-      )}
 
       <GroupedAvatar
         server={control}
