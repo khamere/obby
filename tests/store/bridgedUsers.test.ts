@@ -65,14 +65,19 @@ function setup(host: string, bridgedUsers = true) {
   }));
 }
 
-function emit(sender: string, message: string, mtags?: Record<string, string>) {
+function emit(
+  sender: string,
+  message: string,
+  mtags?: Record<string, string>,
+  timestamp = new Date(),
+) {
   ircClient.triggerEvent("CHANMSG", {
     serverId: SID,
     mtags,
     sender,
     channelName: "#general",
     message,
-    timestamp: new Date(),
+    timestamp,
   });
 }
 
@@ -323,5 +328,45 @@ describe("upstreamHostForServer", () => {
     expect(upstreamHostForServer(state, SID)).toBe("irc.alder.example");
     expect(upstreamHostForServer(state, "s2")).toBe("irc.direct.example");
     expect(upstreamHostForServer(state, "nope")).toBe("");
+  });
+});
+
+describe("split posts from a bridge in CHANMSG", () => {
+  const LONG = `[mara] ${"word ".repeat(45)}`;
+  const at = (ms: number) => new Date(Date.parse("2026-01-01T12:00:00Z") + ms);
+  const rows = () =>
+    (useStore.getState().messages[KEY] ?? []).map((m) => [
+      m.userId,
+      m.content.slice(0, 12),
+      m.bridgedVia,
+    ]);
+
+  beforeEach(() => {
+    vi.spyOn(ircClient, "sendRaw").mockImplementation(() => {});
+    vi.spyOn(ircClient, "getCurrentUser").mockReturnValue({
+      id: "u1",
+      username: "me",
+    } as never);
+    resetBridgeRulesForTests();
+    saveOwnBridgeRules(file([{ ...ALDER, continues: true }]));
+    setup("irc.alder.example");
+  });
+
+  afterEach(() => {
+    resetBridgeRulesForTests();
+    vi.restoreAllMocks();
+  });
+
+  test("the rest of a long post is stored as the person, by the bot's own timestamps", () => {
+    emit("Bot", LONG, undefined, at(0));
+    emit("Bot", "and the rest", undefined, at(50));
+    emit("Bot", "[nilo] hi", undefined, at(5000));
+    emit("Bot", "Giveaway started", undefined, at(5200));
+    expect(rows()).toEqual([
+      ["mara", "word word wo", "Bot"],
+      ["mara", "and the rest", "Bot"],
+      ["nilo", "hi", "Bot"],
+      ["Bot", "Giveaway sta", undefined],
+    ]);
   });
 });

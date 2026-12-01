@@ -467,3 +467,179 @@ describe("bridge rules store", () => {
     expect(getBridgeRulesState().own).toBe("");
   });
 });
+
+describe("split posts", () => {
+  const SPLIT = { ...ALDER, continues: true };
+  const LONG = `[mara] ${"word ".repeat(45)}`; // 232 bytes, over the default minimum
+  const T0 = Date.parse("2026-01-01T12:00:00Z");
+  const run = (rules: unknown[], lines: [number, string, string?][]) => {
+    const c = compiled(rules);
+    let previous: import("../../src/lib/bridgeRules").LastRelayed | undefined;
+    return lines.map(([at, text, sender = "Bot"]) => {
+      const r = applyBridgeRules(
+        c,
+        "irc.alder.example",
+        "#general",
+        sender,
+        text,
+        {
+          previous,
+          time: T0 + at,
+        },
+      );
+      if (r?.kind === "bot")
+        previous = {
+          nick: r.nick,
+          via: r.via,
+          time: T0 + at,
+          filled: r.filled === true,
+        };
+      return r?.kind === "bot" ? `${r.nick}${r.continued ? "+" : ""}` : null;
+    });
+  };
+
+  it("accepts true or a positive line length, and skips any other value", () => {
+    const parsed = parseBridgeRules(
+      file([
+        SPLIT,
+        { ...ALDER, continues: 230 },
+        { ...ALDER, continues: "yes" },
+        { ...ALDER, continues: 0 },
+        { ...ALDER, continues: 600 },
+        { ...LANTERN, continues: true },
+      ]),
+    );
+    expect(parsed.rules.map((r) => r.continues)).toEqual([
+      true,
+      230,
+      undefined,
+    ]);
+    expect(parsed.skipped).toBe(3);
+  });
+
+  it("files the nameless rest of a long post under its person", () => {
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [40, "and the rest of it"],
+        ],
+      ),
+    ).toEqual(["mara", "mara+"]);
+  });
+
+  it("leaves the bot's own line after a short relayed line to the bot", () => {
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, "[mara] hi"],
+          [300, "Giveaway started"],
+        ],
+      ),
+    ).toEqual(["mara", null]);
+  });
+
+  it("leaves a nameless line more than a second after the post to the bot", () => {
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [1001, "later"],
+        ],
+      ),
+    ).toEqual(["mara", null]);
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [1000, "just in time"],
+        ],
+      ),
+    ).toEqual(["mara", "mara+"]);
+  });
+
+  it("goes on into a third part only when the second filled its line too", () => {
+    const longRest = "more ".repeat(45);
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [20, longRest],
+          [40, "end"],
+        ],
+      ),
+    ).toEqual(["mara", "mara+", "mara+"]);
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [20, "short"],
+          [40, "bot line"],
+        ],
+      ),
+    ).toEqual(["mara", "mara+", null]);
+  });
+
+  it("uses the rule's own line length", () => {
+    expect(
+      run(
+        [{ ...ALDER, continues: 300 }],
+        [
+          [0, LONG],
+          [20, "rest"],
+        ],
+      ),
+    ).toEqual(["mara", null]);
+    expect(
+      run(
+        [{ ...ALDER, continues: 100 }],
+        [
+          [0, LONG],
+          [20, "rest"],
+        ],
+      ),
+    ).toEqual(["mara", "mara+"]);
+  });
+
+  it("does nothing for a rule without the flag or for another bot", () => {
+    expect(
+      run(
+        [ALDER],
+        [
+          [0, LONG],
+          [20, "rest"],
+        ],
+      ),
+    ).toEqual(["mara", null]);
+    expect(
+      run(
+        [SPLIT, { ...ALDER, bot: "Other" }],
+        [
+          [0, LONG],
+          [20, "rest", "Other"],
+        ],
+      ),
+    ).toEqual(["mara", null]);
+  });
+
+  it("puts a line of a post that came after the next post's first line under that next person", () => {
+    // Two long posts interleaved: the bridge's order is all we have.
+    const erin = `[erin] ${"text ".repeat(45)}`;
+    expect(
+      run(
+        [SPLIT],
+        [
+          [0, LONG],
+          [10, erin],
+          [20, "rest of mara"],
+        ],
+      ),
+    ).toEqual(["mara", "erin", "erin+"]);
+  });
+});

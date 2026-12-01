@@ -6,6 +6,7 @@ import {
   applyBridgeRules,
   getCompiledBridgeRules,
   isBridgedNameIgnored,
+  type LastRelayed,
 } from "../../lib/bridgeRules";
 import {
   E2EE_UNDECRYPTABLE_TAG,
@@ -100,6 +101,11 @@ function recordChannelMention(
 
 // A live message from a nick proves they're connected, even on servers
 // where MONITOR never answers.
+
+// The last person each bridge bot relayed for, per server and channel, so the
+// nameless next part of a split post can follow them.
+const lastRelayed = new Map<string, LastRelayed>();
+
 export function markPrivateChatPeerOnline(
   store: StoreApi<AppState>,
   serverId: string,
@@ -377,6 +383,8 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
     // A shoutbox bridge speaks for someone else: file the line under that
     // person, so colour, grouping, mentions and search all see them.
     const globalSettings = store.getState().globalSettings;
+    const relayKey = `${response.serverId}\u0000${channelName.toLowerCase()}\u0000${response.sender.replace(/^[~&@%+!]+/, "").toLowerCase()}`;
+    const lineTime = new Date(timestamp).getTime();
     const bridged = globalSettings.bridgedUsers
       ? applyBridgeRules(
           getCompiledBridgeRules(),
@@ -384,8 +392,17 @@ export function registerMessageHandlers(store: StoreApi<AppState>): void {
           channelName,
           response.sender,
           message,
+          { previous: lastRelayed.get(relayKey), time: lineTime },
         )
       : null;
+    if (bridged?.kind === "bot") {
+      lastRelayed.set(relayKey, {
+        nick: bridged.nick,
+        via: bridged.via,
+        time: lineTime,
+        filled: bridged.filled === true,
+      });
+    }
     const shownSender =
       bridged?.kind === "bot" ? bridged.nick : response.sender;
     const shownText = bridged?.kind === "bot" ? bridged.text : message;
