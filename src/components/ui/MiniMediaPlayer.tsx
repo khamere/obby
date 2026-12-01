@@ -1,12 +1,19 @@
 import { t } from "@lingui/core/macro";
 import type * as React from "react";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { FaSoundcloud, FaSpotify, FaVimeoV, FaYoutube } from "react-icons/fa";
+import {
+  FaSoundcloud,
+  FaSpotify,
+  FaTwitch,
+  FaVimeoV,
+  FaYoutube,
+} from "react-icons/fa";
 import { getAudio } from "../../lib/audioManager";
 import {
   filenameFromUrl,
   getEmbedFallbackLabel,
   getEmbedThumbnailUrl,
+  isTwitchEmbedUrl,
 } from "../../lib/mediaUtils";
 import {
   getVideoPosition,
@@ -233,6 +240,10 @@ export const MiniMediaPlayer: React.FC = () => {
   const filename = filenameFromUrl(url);
 
   const embedThumb = type === "embed" ? getEmbedThumbnailUrl(url) : null;
+  // Twitch's player pauses itself whenever it is out of sight, and its tile
+  // stays mounted while scrolled away or behind another chat, so the bar
+  // plays a Twitch stream in the viewer, where it can be seen.
+  const isTwitch = type === "embed" && isTwitchEmbedUrl(url);
 
   // Brand icon shown in the icon slot when there's no thumbnail.
   // Communicates the platform at a glance without text prefix.
@@ -248,6 +259,8 @@ export const MiniMediaPlayer: React.FC = () => {
         return <FaVimeoV className="w-4 h-4 text-[#1AB7EA]" />;
       if (host === "soundcloud.com")
         return <FaSoundcloud className="w-4 h-4 text-[#FF5500]" />;
+      if (isTwitchEmbedUrl(url))
+        return <FaTwitch className="w-4 h-4 text-[#9146FF]" />;
     } catch {
       // ignore invalid URLs
     }
@@ -490,7 +503,7 @@ export const MiniMediaPlayer: React.FC = () => {
       )}
       {type === "embed" && (
         <>
-          {!isInlineVisible && (
+          {!isInlineVisible && !isTwitch && (
             <div
               style={{
                 position: "absolute",
@@ -577,9 +590,17 @@ export const MiniMediaPlayer: React.FC = () => {
             type="button"
             aria-label={isPlaying ? t`Pause` : t`Play`}
             className="p-1 rounded hover:bg-discord-dark-500/50 text-discord-text-normal shrink-0"
-            onClick={() =>
-              isPlaying ? pauseActiveMedia() : resumeActiveMedia()
-            }
+            onClick={() => {
+              if (isPlaying) pauseActiveMedia();
+              else if (isTwitch)
+                openMedia(
+                  url,
+                  activeMedia.msgid,
+                  activeMedia.serverId,
+                  activeMedia.channelId,
+                );
+              else resumeActiveMedia();
+            }}
           >
             {isPlaying ? (
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

@@ -1,7 +1,12 @@
 import { t } from "@lingui/core/macro";
 import type React from "react";
-import { lazy, useEffect, useRef, useState } from "react";
-import { getAppYouTubeEmbedUrl } from "../../lib/mediaUtils";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
+import {
+  getAppYouTubeEmbedUrl,
+  getEmbedPlayerUrl,
+  isTwitchChannelUrl,
+  isTwitchEmbedUrl,
+} from "../../lib/mediaUtils";
 
 const ReactPlayer = lazy(() => import("react-player"));
 
@@ -21,7 +26,7 @@ interface EmbedPlayerProps {
   style?: React.CSSProperties;
 }
 
-// Every YouTube/Vimeo/Spotify embed in the app plays through this, so the
+// Every YouTube/Vimeo/Spotify/Twitch embed in the app plays through this, so the
 // inline preview, the mini player and the media viewer behave the same on
 // every platform, including the iOS/macOS loopback YouTube page.
 export const EmbedPlayer: React.FC<EmbedPlayerProps> = (props) => {
@@ -48,22 +53,47 @@ const ReactPlayerEmbed: React.FC<EmbedPlayerProps> = ({
   style,
 }) => {
   const playerRef = useRef<HTMLVideoElement | null>(null);
-  const startAtRef = useRef(startAt);
+  const mountedPlayerRef = useRef<HTMLVideoElement | null>(null);
+  // A live channel has no position to resume.
+  const startAtRef = useRef(isTwitchChannelUrl(url) ? undefined : startAt);
+  const [isTwitch] = useState(() => isTwitchEmbedUrl(url));
   const [config] = useState(() => ({
     youtube: { disablekb: 1 as const, start: Math.floor(startAt ?? 0) },
     vimeo: { keyboard: false },
   }));
+  // Twitch's player has no frame to take a command until it reports ready,
+  // so we hold play and pause until then and apply the latest request after.
+  const [twitchReady, setTwitchReady] = useState(false);
+  // Twitch's player also ignores a play that arrives right after it reports
+  // ready, so a Twitch player mounted to play starts itself.
+  const [twitchAutoPlay] = useState(() => isTwitch && playing === true);
+  const setPlayer = useCallback((element: HTMLVideoElement | null) => {
+    playerRef.current = element;
+    if (element) mountedPlayerRef.current = element;
+  }, []);
+  // Twitch's element listens on the window until its source is cleared, so we
+  // clear it once the player has left the page (a remount keeps it in place).
+  useEffect(
+    () => () => {
+      const element = mountedPlayerRef.current;
+      if (isTwitch && element && !element.isConnected)
+        element.removeAttribute("src");
+    },
+    [isTwitch],
+  );
   return (
     <ReactPlayer
-      ref={playerRef}
-      src={url}
+      ref={setPlayer}
+      src={getEmbedPlayerUrl(url)}
       width="100%"
       height="100%"
       controls={controls}
-      playing={playing}
+      autoPlay={twitchAutoPlay || undefined}
+      playing={isTwitch && !twitchReady ? undefined : playing}
       config={config}
       style={{ borderRadius: "4px", overflow: "hidden", ...style }}
       onLoadedMetadata={() => {
+        if (isTwitch) setTwitchReady(true);
         const resumeAt = startAtRef.current;
         if (!resumeAt || !playerRef.current) return;
         startAtRef.current = undefined;

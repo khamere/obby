@@ -19,6 +19,9 @@ import {
   canPlayVideoUrl,
   filenameFromUrl,
   getEmbedThumbnailUrl,
+  isSoundCloudUrl,
+  isSpotifyUrl,
+  isTwitchEmbedUrl,
   type MediaEntry,
   type MediaType,
 } from "../../lib/mediaUtils";
@@ -1087,12 +1090,15 @@ const EmbedPreview: React.FC<{
 
   // Spotify's embed player is a portrait list/player, not 16:9 video.
   // Tracks have a compact single-row layout; playlists/albums/shows need
-  // more height to show the track list. Everything else gets aspect-video.
-  const spotifyHeight = url.includes("open.spotify.com")
-    ? /\/(track|episode)\//.test(url)
+  // more height to show the track list. Twitch asks for a player at least
+  // 300px tall. Everything else gets aspect-video.
+  const fixedHeight = isSpotifyUrl(url)
+    ? /\/(track|episode)\//.test(new URL(url).pathname)
       ? 152
       : 380
-    : null;
+    : isTwitchEmbedUrl(url)
+      ? 300
+      : null;
 
   // Every way of starting playback goes through the store, including the mini
   // player and another tile handing over.
@@ -1121,8 +1127,8 @@ const EmbedPreview: React.FC<{
             play();
           }}
           aria-label={t`Play`}
-          className={`relative w-full overflow-hidden rounded bg-discord-dark-400/50 ${spotifyHeight ? "" : "aspect-video"}`}
-          style={spotifyHeight ? { height: spotifyHeight } : undefined}
+          className={`relative w-full overflow-hidden rounded bg-discord-dark-400/50 ${fixedHeight ? "" : "aspect-video"}`}
+          style={fixedHeight ? { height: fixedHeight } : undefined}
         >
           {thumbnailUrl && (
             <img
@@ -1147,14 +1153,14 @@ const EmbedPreview: React.FC<{
       <Suspense
         fallback={
           <div
-            className={`w-full bg-discord-dark-400/50 rounded animate-pulse ${spotifyHeight ? "" : "aspect-video"}`}
-            style={spotifyHeight ? { height: spotifyHeight } : undefined}
+            className={`w-full bg-discord-dark-400/50 rounded animate-pulse ${fixedHeight ? "" : "aspect-video"}`}
+            style={fixedHeight ? { height: fixedHeight } : undefined}
           />
         }
       >
         <div
-          className={spotifyHeight ? undefined : "aspect-video"}
-          style={spotifyHeight ? { height: spotifyHeight } : undefined}
+          className={fixedHeight ? undefined : "aspect-video"}
+          style={fixedHeight ? { height: fixedHeight } : undefined}
         >
           <MediaErrorBoundary onError={() => setEmbedError(true)}>
             <EmbedPlayer
@@ -1189,7 +1195,9 @@ const EmbedPreview: React.FC<{
                 // Reset player to beginning and pause — prevents YouTube recommendations screen
                 positionRef.current = 0;
                 setPlayerKey((k) => k + 1);
-                useStore.getState().pauseActiveMedia();
+                // A tile that ends while another item plays leaves that one alone.
+                if (useStore.getState().ui.activeMedia?.url === url)
+                  useStore.getState().pauseActiveMedia();
               }}
               onError={() => setEmbedError(true)}
             />
@@ -1369,7 +1377,7 @@ const ProbeablePreview: React.FC<{
       />
     );
   } else if (resolvedType === "embed") {
-    preview = url.includes("soundcloud.com") ? (
+    preview = isSoundCloudUrl(url) ? (
       <SoundCloudEmbed
         url={url}
         msgid={msgid}
@@ -1474,7 +1482,7 @@ export const MediaPreview = memo(function MediaPreview({
         />
       );
     case "embed":
-      if (entry.url.includes("soundcloud.com")) {
+      if (isSoundCloudUrl(entry.url)) {
         return (
           <SoundCloudEmbed
             url={entry.url}
