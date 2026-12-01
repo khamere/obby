@@ -75,7 +75,9 @@ const lower = (nick: string) => nick.toLowerCase();
 
 function isKeptRow(row: Message, keptNicks: ReadonlySet<string>): boolean {
   if (row.isOwnEvent || row.involvesUs) return true;
-  if (keptNicks.has(lower(row.userId))) return true;
+  // A mode line is about the nicks it changes, not the one who set it, so a
+  // partner who hands out voices or ops still folds into the run.
+  if (row.type !== "mode" && keptNicks.has(lower(row.userId))) return true;
   if (row.actor && keptNicks.has(lower(row.actor))) return true;
   return !!row.modeChanges?.some(
     (change) =>

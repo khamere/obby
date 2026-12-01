@@ -202,6 +202,28 @@ describe("rows that never fold", () => {
     expect(shape(groups)).toEqual(["join:a", "quit:Pal", "join:b"]);
   });
 
+  it("folds the modes a private-chat partner sets on others, and keeps those set on the partner", () => {
+    const options = { ...base, keptNicks: new Set(["me", "pal"]) };
+    const rows = [
+      ev("join", "a", 0),
+      mode("Pal", 1, [status("+", "v", "a")]),
+      ev("join", "b", 2),
+      mode("Pal", 3, [status("+", "v", "b")]),
+    ];
+    expect(shape(groupConsecutiveEvents(rows, options))).toEqual(["run:4"]);
+    const onPal = [
+      ...joins(2),
+      mode("ChanServ", 3, [status("+", "o", "pal")]),
+      ev("join", "x", 4),
+    ];
+    expect(shape(groupConsecutiveEvents(onPal, options))).toEqual([
+      "join:u0",
+      "join:u1",
+      "mode:ChanServ",
+      "join:x",
+    ]);
+  });
+
   it("keeps a kick we made single", () => {
     const rows = [
       ...joins(2),
