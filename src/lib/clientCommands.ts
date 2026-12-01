@@ -214,6 +214,64 @@ export function getClientCommands(inChannel = true): ClientCommand[] {
   ];
 }
 
+// IRC operator commands. The server runs them, so they go out as typed; we list
+// them for an operator so the picker can show what each one takes.
+export function getOperCommands(): ClientCommand[] {
+  return [
+    {
+      name: "sajoin",
+      description: t`Make a user join a channel`,
+      options: [
+        { name: "user", type: "user", required: true },
+        { name: "channel", type: "channel", required: true },
+      ],
+    },
+    {
+      name: "sapart",
+      description: t`Make a user leave a channel`,
+      options: [
+        { name: "user", type: "user", required: true },
+        { name: "channel", type: "channel", required: true },
+        { name: "reason", type: "string", required: false },
+      ],
+    },
+    {
+      name: "sanick",
+      description: t`Change a user's nickname`,
+      options: [
+        { name: "user", type: "user", required: true },
+        {
+          name: "newnick",
+          type: "string",
+          required: true,
+          description: t`New nickname`,
+        },
+      ],
+    },
+    {
+      name: "samode",
+      description: t`Set channel modes as a server operator`,
+      options: [
+        { name: "channel", type: "channel", required: true },
+        {
+          name: "modes",
+          type: "string",
+          required: true,
+          description: t`Modes and their parameters, such as +o alice`,
+        },
+      ],
+    },
+    {
+      name: "kill",
+      description: t`Disconnect a user from the server`,
+      options: [
+        { name: "user", type: "user", required: true },
+        { name: "reason", type: "string", required: true },
+      ],
+    },
+  ];
+}
+
 export const APP_COMMAND_NAMES: ReadonlySet<string> = new Set([
   "query",
   "whois",
@@ -273,6 +331,9 @@ const TEXT_AFTER_WORDS: Readonly<Record<string, number>> = {
   notice: 1,
   kick: 2,
   quit: 0,
+  sapart: 2,
+  saquit: 1,
+  kill: 1,
 };
 
 // The server reads only one word of a last parameter without a colon, so we put the colon in front of the free text.

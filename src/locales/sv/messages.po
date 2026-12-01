@@ -1375,6 +1375,10 @@ msgstr "Centrera på din plats"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "Byt en användares smeknamn"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "Förkasta"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "Koppla från"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "Koppla bort en användare från servern"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "Låg länksäkerhet (nivå {securityLevel})"
 msgid "Lower hand"
 msgstr "Sänk handen"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "Låt en användare gå med i en kanal"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "Låt en användare lämna en kanal"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "Bygg enkla bottar som svarar på kommandon, utan kod."
@@ -4409,6 +4425,10 @@ msgstr "Modererad (+m)"
 msgid "Modes"
 msgstr "Lägen"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "Lägen och deras parametrar, till exempel +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "Nytt krypterat meddelande"
 msgid "new folder"
 msgstr "ny mapp"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "Nytt smeknamn"
@@ -6551,6 +6572,10 @@ msgstr "angett av {0}"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "Satt av:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "Ange kanallägen som serveroperatör"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"
