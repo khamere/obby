@@ -141,6 +141,48 @@ describe("a bridged line", () => {
   });
 });
 
+describe("the nick hooks for scripts", () => {
+  const nicks = (container: HTMLElement) =>
+    [...container.querySelectorAll(".obby-message-avatar, [data-nick]")].map(
+      (el) => el.getAttribute("data-nick"),
+    );
+
+  it("mark the author and the avatar with the IRC nick", () => {
+    const { container } = render(
+      <MessageItem message={makeMessage({ userId: "alice" })} {...baseProps} />,
+    );
+    expect(new Set(nicks(container))).toEqual(new Set(["alice"]));
+  });
+
+  it("mark a relayed line with the person, not the bot", () => {
+    const { container } = render(
+      <MessageItem
+        message={makeMessage({
+          userId: "mara",
+          bridgedVia: "Bot",
+          bridgedOriginal: "[mara] some words",
+        })}
+        {...baseProps}
+      />,
+    );
+    expect(new Set(nicks(container))).toEqual(new Set(["mara"]));
+  });
+
+  it("mark a web user's line with the unwrapped name", () => {
+    const { container } = render(
+      <MessageItem
+        message={makeMessage({
+          userId: "(Tobias)",
+          displayNick: "Tobias",
+          bridgedVia: "web",
+        })}
+        {...baseProps}
+      />,
+    );
+    expect(new Set(nicks(container))).toEqual(new Set(["Tobias"]));
+  });
+});
+
 describe("a bridged line converted from BBCode", () => {
   const bridged = (content: string, original = "[mara] raw") =>
     makeMessage({

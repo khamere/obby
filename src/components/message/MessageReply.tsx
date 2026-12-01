@@ -135,6 +135,8 @@ export const MessageReply: React.FC<MessageReplyProps> = ({
             className="text-xs font-semibold text-discord-reply hover:underline cursor-pointer truncate"
             style={replyColor ? { color: replyColor } : undefined}
             onClick={handleUsernameClick}
+            data-nick={replyUsername}
+            data-nick-kind="reply"
           >
             {replyUsername}
           </span>

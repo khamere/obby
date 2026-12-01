@@ -93,6 +93,7 @@ import {
 } from "../../lib/messageFormatter";
 import { GROUP_WINDOW_MS } from "../../lib/messageGrouping";
 import { confirmDestructive } from "../../lib/modal/ConfirmDialog";
+import { upstreamHostForServer } from "../../lib/networkHost";
 import { toggleNotificationSound } from "../../lib/notificationVolume";
 import { showOwnPrivateMessage } from "../../lib/ownPrivateMessage";
 import { isMac, isMobileDevice, isTauriMobile } from "../../lib/platformUtils";
@@ -548,6 +549,10 @@ export const ChatArea: React.FC<{
   }, [shouldFocusChatInput, clearChatInputFocus]);
 
   const selectedServerId = ui.selectedServerId;
+  // We mark the chat with its network's host, as on the server row, and with its channel or nick, so custom CSS and scripts can tell chats apart.
+  const chatNetworkHost = useStore((s) =>
+    selectedServerId ? upstreamHostForServer(s, selectedServerId) : "",
+  );
   const currentSelection = ui.perServerSelections[selectedServerId || ""] || {
     selectedChannelId: null,
     selectedPrivateChatId: null,
@@ -2560,7 +2565,13 @@ export const ChatArea: React.FC<{
   ]);
 
   return (
-    <div className="flex flex-col h-full">
+    <div
+      className="flex flex-col h-full"
+      data-network-host={chatNetworkHost || undefined}
+      data-chat-target={
+        selectedChannel?.name ?? selectedPrivateChat?.username ?? undefined
+      }
+    >
       {/* Channel header */}
       <ChatHeader
         selectedChannel={selectedChannel ?? null}

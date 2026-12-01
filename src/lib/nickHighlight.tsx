@@ -194,6 +194,8 @@ function renderSegments(
             key={key}
             className="font-bold text-discord-text-strong"
             style={style}
+            data-nick={nick}
+            data-nick-kind="mention"
           >
             {seg.text}
           </span>
@@ -206,6 +208,8 @@ function renderSegments(
           className="obby-nick-link font-bold text-discord-text-strong"
           style={style}
           title={nick}
+          data-nick={nick}
+          data-nick-kind="mention"
           onClick={(e) => {
             // The row has its own click/long-press handling.
             e.stopPropagation();

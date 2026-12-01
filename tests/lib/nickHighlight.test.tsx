@@ -77,7 +77,7 @@ describe("highlightNicks", () => {
   it("bolds other nicks in their metadata colour", () => {
     const r = html("hi Carol[m]");
     expect(r.html).toContain(
-      '<span class="font-bold text-discord-text-strong" style="color:#ff0000">Carol[m]</span>',
+      '<span class="font-bold text-discord-text-strong" style="color:#ff0000" data-nick="Carol[m]" data-nick-kind="mention">Carol[m]</span>',
     );
     expect(r.mentionsSelf).toBe(false);
   });
@@ -92,7 +92,7 @@ describe("highlightNicks", () => {
     const r = html("hey me", undefined);
     expect(r.html).not.toContain("obby-mention-self");
     expect(r.html).toContain(
-      '<span class="font-bold text-discord-text-strong">me</span>',
+      '<span class="font-bold text-discord-text-strong" data-nick="me" data-nick-kind="mention">me</span>',
     );
     expect(r.mentionsSelf).toBe(false);
   });
@@ -101,7 +101,7 @@ describe("highlightNicks", () => {
     const r = html("see https://example.com/bob for bob", "me");
     expect(r.html).toContain(">example.com/bob</a>");
     expect(r.html).toContain(
-      '<span class="font-bold text-discord-text-strong">bob</span>',
+      '<span class="font-bold text-discord-text-strong" data-nick="bob" data-nick-kind="mention">bob</span>',
     );
   });
 
@@ -109,7 +109,7 @@ describe("highlightNicks", () => {
     const r = html("\x02bold bob\x02");
     expect(r.html).toContain("font-weight:bold");
     expect(r.html).toContain(
-      '<span class="font-bold text-discord-text-strong">bob</span>',
+      '<span class="font-bold text-discord-text-strong" data-nick="bob" data-nick-kind="mention">bob</span>',
     );
   });
 
@@ -138,6 +138,20 @@ describe("clickable nicks", () => {
     const onNickClick = renderClickable("ask carol[m] about it");
     fireEvent.click(screen.getByRole("button", { name: "carol[m]" }));
     expect(onNickClick).toHaveBeenCalledWith("Carol[m]");
+  });
+
+  it("marks a member's nick with their server spelling for scripts", () => {
+    renderClickable("ask carol[m] about it");
+    expect(
+      screen
+        .getByRole("button", { name: "carol[m]" })
+        .getAttribute("data-nick"),
+    ).toBe("Carol[m]");
+    expect(
+      screen
+        .getByRole("button", { name: "carol[m]" })
+        .getAttribute("data-nick-kind"),
+    ).toBe("mention");
   });
 
   it("our own nick is never a button, highlighted or not", () => {

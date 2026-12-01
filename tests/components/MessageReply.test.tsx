@@ -63,6 +63,10 @@ describe("MessageReply", () => {
       />,
     );
     expect(screen.getByText("Tobias")).toBeInTheDocument();
+    expect(screen.getByText("Tobias").getAttribute("data-nick")).toBe("Tobias");
+    expect(screen.getByText("Tobias").getAttribute("data-nick-kind")).toBe(
+      "reply",
+    );
     expect(screen.getByText("via web")).toBeInTheDocument();
     unmount();
     render(

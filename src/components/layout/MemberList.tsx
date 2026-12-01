@@ -170,7 +170,7 @@ const UserItem = memo<{
     >
       {/* Avatar with status indicator */}
       <div className="relative shrink-0">
-        <div className="w-10 h-10 rounded-full bg-discord-dark-400 flex items-center justify-center text-discord-text-strong text-lg font-bold overflow-hidden">
+        <div className="obby-member-avatar w-10 h-10 rounded-full bg-discord-dark-400 flex items-center justify-center text-discord-text-strong text-lg font-bold overflow-hidden">
           {shouldShowAvatar ? (
             <img
               src={avatarUrl}
@@ -207,7 +207,7 @@ const UserItem = memo<{
             </span>
           )}
           <span
-            className="truncate text-discord-text-normal"
+            className="obby-member-name truncate text-discord-text-normal"
             style={getColorStyle(color)}
           >
             {displayName || user.username}
