@@ -93,6 +93,8 @@ interface Segment {
   text: string;
   kind: "plain" | "self" | "other";
   member?: Member;
+  /** A self segment that is our nick, not one of the custom mention words. */
+  isNick?: boolean;
 }
 
 function isNickChar(ch: string | undefined): boolean {
@@ -136,7 +138,7 @@ function splitNickTokens(
     if (idx > last) out.push({ text: text.slice(last, idx), kind: "plain" });
     out.push(
       isSelf
-        ? { text: m[0], kind: "self" }
+        ? { text: m[0], kind: "self", isNick: true }
         : { text: m[0], kind: "other", member: matcher.others.get(lower) },
     );
     last = idx + m[0].length;
@@ -178,7 +180,14 @@ function renderSegments(
     const key = `${keyPrefix}-nh${i}`;
     if (seg.kind === "self") {
       return (
-        <span key={key} className="obby-mention-self">
+        <span
+          key={key}
+          className="obby-mention-self"
+          {...(seg.isNick && {
+            "data-nick": seg.text,
+            "data-nick-kind": "mention",
+          })}
+        >
           {seg.text}
         </span>
       );

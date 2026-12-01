@@ -84,8 +84,20 @@ describe("highlightNicks", () => {
 
   it("pills our own nick and reports the mention", () => {
     const r = html("hey me, look", "me");
-    expect(r.html).toContain('<span class="obby-mention-self">me</span>');
+    expect(r.html).toContain(
+      '<span class="obby-mention-self" data-nick="me" data-nick-kind="mention">me</span>',
+    );
     expect(r.mentionsSelf).toBe(true);
+  });
+
+  it("leaves a custom mention word without a nick for scripts and styles", () => {
+    const r = html("pizza night at me", "me", ["pizza night"]);
+    expect(r.html).toContain(
+      '<span class="obby-mention-self">pizza night</span>',
+    );
+    expect(r.html).toContain(
+      '<span class="obby-mention-self" data-nick="me" data-nick-kind="mention">me</span>',
+    );
   });
 
   it("without a self nick, our name is just another member", () => {
