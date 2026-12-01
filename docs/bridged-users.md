@@ -137,6 +137,10 @@ Put the `.json` file somewhere with a stable link and share the link:
 
 - `bbcode`: optional, `true` for a bot that relays the site's BBCode as typed.
   See [BBCode from the site](#bbcode-from-the-site). Only with `bot`.
+- `continues`: optional, for a bot that splits a long post over several lines
+  and names the person only in the first. `true`, or the length in bytes a
+  line reaches before the bot splits it (1 to 512; `true` means 200). See
+  [Split posts](#split-posts). Only with `bot`.
 - `note`: free text, ignored by Obby.
 
 Templates are literal text with placeholders:
@@ -178,9 +182,25 @@ A tag without its partner, an address Obby would not link in full, and any
 other tag stay as typed. Hover the name to see the line as the bot sent it.
 Lines already on screen keep their look until they load again.
 
+## Split posts
+
+A bridge that relays a long post sends it as several IRC lines, and only the
+first carries the template with the name. With `continues` on the bot's
+rule, a line from that bot that matches no template is filed under the
+person of the line before it when:
+
+- that line came from the same bot in the same channel,
+- the bot filled it: it reached the rule's length, so the bot had to split,
+- and the new line arrived within one second of it, by the server's time.
+
+A part that fills its line too lets the next part follow in the same way.
+Any other line from the bot, such as an announcement, stays the bot's own.
+If two long posts reach the bridge at the same moment and their parts mix,
+a part can land under the other person; the bridge's order is all Obby has.
+
 ## Adding a bridge
 
 Read a few lines from the bot and write what you see around the name, with
 `{nick}` for the name and `{text}` for the message. Lines from the bot that
-match no template, such as welcome messages or the second half of a split
-post, stay as the bot's own lines.
+match no template, such as welcome messages, stay as the bot's own lines;
+for the rest of a split post, see [Split posts](#split-posts).

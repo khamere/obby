@@ -35,6 +35,12 @@ export interface BridgeRule {
   nickFormat?: string;
   label?: string;
   bbcode?: boolean;
+  /**
+   * The bot splits a long post over several lines and only the first carries
+   * the name. A number is the length in bytes a line must reach before the bot
+   * splits; true uses CONTINUATION_MIN_BYTES.
+   */
+  continues?: boolean | number;
   note?: string;
 }
 
@@ -61,6 +67,17 @@ function validRule(raw: unknown): BridgeRule | null {
   const hasNick = r.nickFormat !== undefined;
   if (hasBot === hasNick) return null;
   if (r.bbcode !== undefined && typeof r.bbcode !== "boolean") return null;
+  if (
+    r.continues !== undefined &&
+    typeof r.continues !== "boolean" &&
+    !(
+      typeof r.continues === "number" &&
+      Number.isInteger(r.continues) &&
+      r.continues > 0 &&
+      r.continues <= 512
+    )
+  )
+    return null;
   // A wrapped nick's line keeps its own IRC codes, which would mix with converted ones.
   if (hasNick && r.bbcode === true) return null;
   const rule: BridgeRule = { host: r.host };
@@ -74,6 +91,8 @@ function validRule(raw: unknown): BridgeRule | null {
     rule.bot = r.bot;
     rule.formats = r.formats;
     if (typeof r.bbcode === "boolean") rule.bbcode = r.bbcode;
+    if (r.continues !== undefined && r.continues !== false)
+      rule.continues = r.continues as true | number;
   } else {
     if (typeof r.nickFormat !== "string") return null;
     if (!compileTemplate(r.nickFormat, "nick")) return null;
@@ -129,6 +148,8 @@ interface CompiledBot {
   channels?: Set<string>;
   formats: RegExp[];
   bbcode: boolean;
+  /** The length in bytes a line reaches before the bot splits it, 0 for a bot that never splits. */
+  splitsAt: number;
 }
 
 interface CompiledNick {
@@ -174,6 +195,12 @@ export function compileBridgeRules(rules: BridgeRule[]): CompiledRules {
         channels: channelSet(rule),
         formats,
         bbcode: rule.bbcode === true,
+        splitsAt:
+          rule.continues === true
+            ? CONTINUATION_MIN_BYTES
+            : typeof rule.continues === "number"
+              ? rule.continues
+              : 0,
       });
       entry.bots.set(bot, list);
     } else if (rule.nickFormat) {
@@ -191,7 +218,15 @@ export function compileBridgeRules(rules: BridgeRule[]): CompiledRules {
 }
 
 export type BridgeResult =
-  | { kind: "bot"; nick: string; text: string; via: string }
+  | {
+      kind: "bot";
+      nick: string;
+      text: string;
+      via: string;
+      continued?: boolean;
+      /** The bot filled the line, so its next nameless line may be the rest of this post. */
+      filled?: boolean;
+    }
   | { kind: "nick"; displayNick: string; via: string };
 
 const MODE_PREFIXES = /^[~&@%+!]+/;
@@ -199,9 +234,27 @@ const MODE_PREFIXES = /^[~&@%+!]+/;
 const inChannel = (channels: Set<string> | undefined, channel: string) =>
   !channels || channels.has(channel.toLowerCase());
 
+/** How long after a relayed line a nameless line from the same bot still counts as its next part. */
+export const CONTINUATION_MS = 1000;
+
+/** The line length a bot reaches before it splits a post, for a rule that gives no number. */
+export const CONTINUATION_MIN_BYTES = 200;
+
+const utf8Bytes = (text: string) => new TextEncoder().encode(text).length;
+
+/** The last person a bot relayed for in a channel, and when. */
+export interface LastRelayed {
+  nick: string;
+  via: string;
+  time: number;
+  filled: boolean;
+}
+
 /**
  * Finds the person behind a relayed line: the bot's own template match, or
- * the unwrapped nick of a web user who is on IRC under a wrapped name.
+ * the unwrapped nick of a web user who is on IRC under a wrapped name. For a
+ * bot that splits long posts, a line that matches no template shortly after
+ * a relayed one continues that person's post.
  */
 export function applyBridgeRules(
   rules: CompiledRules,
@@ -209,6 +262,7 @@ export function applyBridgeRules(
   channel: string,
   sender: string,
   text: string,
+  last?: { previous: LastRelayed | undefined; time: number },
 ): BridgeResult | null {
   const entry = rules.byHost.get(host.toLowerCase());
   if (!entry) return null;
@@ -226,8 +280,32 @@ export function applyBridgeRules(
             nick: found.nick,
             text: bot.bbcode ? bbcodeToIrc(found.text) : found.text,
             via: bot.via,
+            ...(bot.splitsAt > 0 && {
+              filled: utf8Bytes(text) >= bot.splitsAt,
+            }),
           };
         }
+      }
+    }
+    // A post only goes on in another line when the bot filled the one before.
+    const previous = last?.previous;
+    if (previous?.filled && last) {
+      const bot = bots.find(
+        (b) =>
+          b.splitsAt > 0 &&
+          b.via === previous.via &&
+          inChannel(b.channels, channel),
+      );
+      const gap = last.time - previous.time;
+      if (bot && gap >= 0 && gap <= CONTINUATION_MS) {
+        return {
+          kind: "bot",
+          nick: previous.nick,
+          text: bot.bbcode ? bbcodeToIrc(text) : text,
+          via: bot.via,
+          continued: true,
+          filled: utf8Bytes(text) >= bot.splitsAt,
+        };
       }
     }
   }

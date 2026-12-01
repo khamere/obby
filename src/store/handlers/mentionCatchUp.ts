@@ -3,6 +3,7 @@ import {
   applyBridgeRules,
   getCompiledBridgeRules,
   isBridgedNameIgnored,
+  type LastRelayed,
 } from "../../lib/bridgeRules";
 import { isUserIgnored } from "../../lib/ignoreUtils";
 import type { SearchResult } from "../../lib/irc/IRCClient";
@@ -239,13 +240,15 @@ export function mentionsAmong(
     isUserIgnored(nick, undefined, undefined, settings.ignoreList);
   const isMuted = isSilenced(serverId, channel.id, true);
   const mentions: MentionEntry[] = [];
+  const lastRelayed = new Map<string, LastRelayed>();
   for (const result of results) {
     // A notice counts toward the page and never as a mention.
     if (result.command !== "PRIVMSG") continue;
     if (result.target.toLowerCase() !== channel.name.toLowerCase()) continue;
     const time = result.timestamp.getTime();
-    if (!(time > unreadFrom)) continue;
-    // A bridge speaks for someone else, and the mention is filed under them.
+    // A bridge speaks for someone else, and the mention is filed under them;
+    // the nameless next part of a split post follows the line before it.
+    const botKey = result.sender.replace(/^[~&@%+!]+/, "").toLowerCase();
     const bridged = rules
       ? applyBridgeRules(
           rules,
@@ -253,8 +256,18 @@ export function mentionsAmong(
           channel.name,
           result.sender,
           result.message,
+          { previous: lastRelayed.get(botKey), time },
         )
       : null;
+    if (bridged?.kind === "bot") {
+      lastRelayed.set(botKey, {
+        nick: bridged.nick,
+        via: bridged.via,
+        time,
+        filled: bridged.filled === true,
+      });
+    }
+    if (!(time > unreadFrom)) continue;
     const sender = bridged?.kind === "bot" ? bridged.nick : result.sender;
     const content = bridged?.kind === "bot" ? bridged.text : result.message;
     if (isIgnored(result.sender)) continue;
