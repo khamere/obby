@@ -1375,6 +1375,10 @@ msgstr "Центрировать на вашем местоположении"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "Сменить ник пользователя"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "Удалить"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "Отключиться"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "Отключить пользователя от сервера"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "Низкий уровень безопасности соединени�
 msgid "Lower hand"
 msgstr "Опустить руку"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "Заставить пользователя войти в канал"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "Заставить пользователя покинуть канал"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "Создавайте простых ботов, отвечающих на команды, без кода."
@@ -4409,6 +4425,10 @@ msgstr "Модерируемый (+m)"
 msgid "Modes"
 msgstr "Режимы"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "Режимы и их параметры, например +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "Новое зашифрованное сообщение"
 msgid "new folder"
 msgstr "новая папка"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "Новый никнейм"
@@ -6551,6 +6572,10 @@ msgstr "установил {0}"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "Установлено:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "Установить режимы канала как оператор сервера"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

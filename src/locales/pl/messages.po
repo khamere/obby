@@ -1375,6 +1375,10 @@ msgstr "Wyśrodkuj na swojej lokalizacji"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "Zmień pseudonim użytkownika"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "Odrzuć"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "Rozłącz"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "Odłącz użytkownika od serwera"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "Niskie bezpieczeństwo połączenia (poziom {securityLevel})"
 msgid "Lower hand"
 msgstr "Opuść rękę"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "Dołącz użytkownika do kanału"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "Usuń użytkownika z kanału"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "Twórz proste boty odpowiadające na polecenia, bez kodu."
@@ -4409,6 +4425,10 @@ msgstr "Moderowany (+m)"
 msgid "Modes"
 msgstr "Tryby"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "Tryby i ich parametry, np. +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "Nowa zaszyfrowana wiadomość"
 msgid "new folder"
 msgstr "nowy folder"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "Nowy pseudonim"
@@ -6551,6 +6572,10 @@ msgstr "ustawione przez {0}"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "Ustawione przez:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "Ustaw tryby kanału jako operator serwera"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

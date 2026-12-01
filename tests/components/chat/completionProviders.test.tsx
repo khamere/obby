@@ -504,6 +504,35 @@ describe("slashSuggestions", () => {
     expect(bots).toEqual(["network", "listed", "plain"]);
   });
 
+  it("lists the operator commands with what they take only to an IRC operator", () => {
+    const opers = ["sajoin", "sapart", "sanick", "samode", "kill"];
+    expect(
+      slashSuggestions(server, channel).some((s) => opers.includes(s.name)),
+    ).toBe(false);
+    const asOper = slashSuggestions(server, channel, true);
+    const sapart = asOper.find((s) => s.name === "sapart");
+    expect(sapart?.source).toEqual({ kind: "server" });
+    expect(sapart?.options?.map((o) => o.name)).toEqual([
+      "user",
+      "channel",
+      "reason",
+    ]);
+    for (const name of opers)
+      expect(asOper.filter((s) => s.name === name)).toHaveLength(1);
+  });
+
+  it("lists an operator command once when the server advertises it too", () => {
+    const advertised = {
+      ...server,
+      cmdsAvailable: ["SAPART", "kill"],
+    } as Server;
+    const names = slashSuggestions(advertised, channel, true).map((s) =>
+      s.name.toLowerCase(),
+    );
+    expect(names.filter((n) => n === "sapart")).toHaveLength(1);
+    expect(names.filter((n) => n === "kill")).toHaveLength(1);
+  });
+
   it("drops channel bots and channel-only client commands outside a channel", () => {
     const outside = slashSuggestions(server, undefined);
     expect(outside.some((s) => s.name === "help")).toBe(false);

@@ -1375,6 +1375,10 @@ msgstr "내 위치로 이동"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "사용자의 닉네임 변경"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "삭제"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "연결 끊기"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "사용자를 서버에서 연결 해제"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "낮은 링크 보안 (레벨 {securityLevel})"
 msgid "Lower hand"
 msgstr "손 내리기"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "사용자를 채널에 참여시키기"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "사용자를 채널에서 나가게 하기"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "코드 없이 명령에 응답하는 간단한 봇을 만드세요."
@@ -4409,6 +4425,10 @@ msgstr "발언권 제한 (+m)"
 msgid "Modes"
 msgstr "모드"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "모드와 매개변수 (예: +o alice)"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "새 암호화된 메시지"
 msgid "new folder"
 msgstr "새 폴더"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "새 닉네임"
@@ -6551,6 +6572,10 @@ msgstr "{0}이(가) 설정"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "설정자:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "서버 운영자로서 채널 모드 설정"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

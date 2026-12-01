@@ -949,11 +949,20 @@ export const ChatArea: React.FC<{
   });
   draftTextRef.current = command.draftText;
 
+  // Our channel entries keep the operator flag WHO gave at join, so the
+  // user modes this connection has received take precedence.
+  const connectionIsIrcOp = useStore(() =>
+    selectedServerId
+      ? ircClient.getCurrentUser(selectedServerId)?.isIrcOp
+      : undefined,
+  );
+  const isIrcOp = connectionIsIrcOp ?? currentUser?.isIrcOp ?? false;
+
   const beginTypedBotCommand = (text: string, caret: number) => {
     const typed = typedBotCommand(
       text,
       caret,
-      slashSuggestions(selectedServer, selectedChannel),
+      slashSuggestions(selectedServer, selectedChannel, isIrcOp),
     );
     if (typed && needsArguments(typed))
       command.begin(typed.source.botNick, {
@@ -994,7 +1003,7 @@ export const ChatArea: React.FC<{
   const slashCommandProvider = useMemo(
     () =>
       slashProvider(
-        slashSuggestions(selectedServer, selectedChannel),
+        slashSuggestions(selectedServer, selectedChannel, isIrcOp),
         (cmd) => {
           if (cmd.source.kind !== "bot") return;
           command.begin(cmd.source.botNick, {
@@ -1004,7 +1013,7 @@ export const ChatArea: React.FC<{
           });
         },
       ),
-    [selectedServer, selectedChannel, command.begin],
+    [selectedServer, selectedChannel, isIrcOp, command.begin],
   );
   const serverChannels = selectedServer?.channels;
   const channelNameProvider = useMemo(

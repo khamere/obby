@@ -452,6 +452,25 @@ describe("a client command typed without what it needs", () => {
   });
 });
 
+describe("operator commands with a reason", () => {
+  it.each([
+    [
+      "/sapart alice #chan stop spamming now",
+      "sapart alice #chan :stop spamming now",
+    ],
+    ["/sapart alice #chan", "sapart alice #chan"],
+    [
+      "/sapart alice #chan :already marked",
+      "sapart alice #chan :already marked",
+    ],
+    ["/saquit alice gone for the night", "saquit alice :gone for the night"],
+    ["/kill alice flooding the network", "kill alice :flooding the network"],
+  ])("send %j with the whole reason", (text, line) => {
+    run(text);
+    expect(sendRaw.mock.calls).toEqual([["s1", line]]);
+  });
+});
+
 describe("/kick and /invite without a channel", () => {
   it.each([
     ["/kick bob", "KICK #lounge bob"],

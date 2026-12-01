@@ -1375,6 +1375,10 @@ msgstr "Konumuna ortala"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "Bir kullanıcının takma adını değiştir"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "Sil"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "Bağlantıyı Kes"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "Bir kullanıcının sunucu bağlantısını kes"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "Düşük Bağlantı Güvenliği (Seviye {securityLevel})"
 msgid "Lower hand"
 msgstr "Eli indir"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "Bir kullanıcıyı kanala kat"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "Bir kullanıcıyı kanaldan çıkar"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "Kod yazmadan komutlara yanıt veren basit botlar yap."
@@ -4409,6 +4425,10 @@ msgstr "Moderasyonlu (+m)"
 msgid "Modes"
 msgstr "Modlar"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "Modlar ve parametreleri, örneğin +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "Yeni şifreli mesaj"
 msgid "new folder"
 msgstr "yeni klasör"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "Yeni takma ad"
@@ -6551,6 +6572,10 @@ msgstr "{0} tarafından ayarlandı"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "Ayarlayan:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "Kanal modlarını sunucu operatörü olarak ayarla"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

@@ -1375,6 +1375,10 @@ msgstr "Centrează pe locația ta"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "Schimbă pseudonimul unui utilizator"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "Renunță"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "Deconectează"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "Deconectează un utilizator de la server"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "Securitate scăzută a legăturii (Nivel {securityLevel})"
 msgid "Lower hand"
 msgstr "Coboară mâna"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "Fă un utilizator să intre într-un canal"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "Fă un utilizator să părăsească un canal"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "Creează boți simpli care răspund la comenzi, fără cod."
@@ -4409,6 +4425,10 @@ msgstr "Moderat (+m)"
 msgid "Modes"
 msgstr "Moduri"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "Modurile și parametrii lor, de exemplu +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "Mesaj criptat nou"
 msgid "new folder"
 msgstr "folder nou"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "Pseudonim nou"
@@ -6551,6 +6572,10 @@ msgstr "setat de {0}"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "Setat de:"
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "Setează modurile canalului ca operator de server"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

@@ -1375,6 +1375,10 @@ msgstr "定位到你的位置"
 msgid "Cert FP"
 msgstr "Cert FP"
 
+#: src/lib/clientCommands.ts
+msgid "Change a user's nickname"
+msgstr "變更使用者的暱稱"
+
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/layout/BouncerServerGroup.tsx
 #: src/components/mobile/ServerBottomSheet.tsx
@@ -2566,6 +2570,10 @@ msgstr "捨棄"
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect"
 msgstr "断开连接"
+
+#: src/lib/clientCommands.ts
+msgid "Disconnect a user from the server"
+msgstr "中斷使用者與伺服器的連線"
 
 #: src/components/ui/RemoveServerConfirmModal.tsx
 msgid "Disconnect from {name}?"
@@ -4109,6 +4117,14 @@ msgstr "链路安全级别较低（级别 {securityLevel}）"
 msgid "Lower hand"
 msgstr "放下手"
 
+#: src/lib/clientCommands.ts
+msgid "Make a user join a channel"
+msgstr "讓使用者加入頻道"
+
+#: src/lib/clientCommands.ts
+msgid "Make a user leave a channel"
+msgstr "讓使用者離開頻道"
+
 #: src/components/ui/PluginsScreen.tsx
 msgid "Make simple bots that answer commands, with no code."
 msgstr "無需程式碼，建立能回應指令的簡單機器人。"
@@ -4409,6 +4425,10 @@ msgstr "已審核 (+m)"
 msgid "Modes"
 msgstr "模式"
 
+#: src/lib/clientCommands.ts
+msgid "Modes and their parameters, such as +o alice"
+msgstr "模式及其參數，例如 +o alice"
+
 #: src/components/message/JsonLogMessage.tsx
 #: src/components/message/JsonLogMessage.tsx
 msgid "Modes:"
@@ -4554,6 +4574,7 @@ msgstr "新的加密訊息"
 msgid "new folder"
 msgstr "新資料夾"
 
+#: src/lib/clientCommands.ts
 #: src/lib/clientCommands.ts
 msgid "New nickname"
 msgstr "新暱稱"
@@ -6551,6 +6572,10 @@ msgstr "由 {0} 設定"
 #: src/components/message/JsonLogMessage.tsx
 msgid "Set by:"
 msgstr "設定者："
+
+#: src/lib/clientCommands.ts
+msgid "Set channel modes as a server operator"
+msgstr "以伺服器管理員身分設定頻道模式"
 
 #: src/components/ui/FloodSettingsModal.tsx
 msgid "Set how many seconds to count flood activity before the counters reset"

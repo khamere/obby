@@ -6,7 +6,11 @@ import type {
   CompletionRange,
 } from "../../hooks/useCompletion";
 import { botPriority } from "../../lib/botPriority";
-import { formatOptions, getClientCommands } from "../../lib/clientCommands";
+import {
+  formatOptions,
+  getClientCommands,
+  getOperCommands,
+} from "../../lib/clientCommands";
 import type { ResolvedShortcode } from "../../lib/customEmoji";
 import { rankEmojis } from "../../lib/emojiSearch";
 import type {
@@ -417,6 +421,7 @@ function sourceLabel(source: SlashSuggestionSource): {
 export function slashSuggestions(
   server: Server | undefined,
   channel: Channel | undefined,
+  isIrcOp = false,
 ): SlashSuggestion[] {
   const suggestions: SlashSuggestion[] = [];
   const seen = new Set<string>();
@@ -430,6 +435,19 @@ export function slashSuggestions(
       source: { kind: "client" },
     });
     seen.add(c.name.toLowerCase());
+  }
+
+  if (isIrcOp) {
+    for (const c of getOperCommands()) {
+      if (seen.has(c.name)) continue;
+      suggestions.push({
+        name: c.name,
+        description: c.description,
+        options: c.options,
+        source: { kind: "server" },
+      });
+      seen.add(c.name);
+    }
   }
 
   for (const name of server?.cmdsAvailable ?? []) {
