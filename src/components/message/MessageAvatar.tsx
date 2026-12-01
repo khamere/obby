@@ -17,6 +17,8 @@ interface MessageAvatarProps {
   isClickable?: boolean;
   serverId?: string;
   showPresence?: boolean;
+  // The name the line is shown under: the relayed person for a bridged line.
+  nick?: string;
 }
 
 export const MessageAvatar: React.FC<MessageAvatarProps> = ({
@@ -31,6 +33,7 @@ export const MessageAvatar: React.FC<MessageAvatarProps> = ({
   isClickable = false,
   serverId,
   showPresence = true,
+  nick,
 }) => {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
   const username = userId;
@@ -60,6 +63,7 @@ export const MessageAvatar: React.FC<MessageAvatarProps> = ({
     <div
       className={`obby-message-avatar mr-4 select-none ${isClickable ? "cursor-pointer" : ""}`}
       onClick={onClick}
+      data-nick={username === "system" ? undefined : nick || username}
     >
       <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white relative group/avatar">
         {shouldShowAvatar && !imageLoadFailed ? (

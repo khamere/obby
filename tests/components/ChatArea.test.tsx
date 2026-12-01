@@ -274,6 +274,22 @@ describe("ChatArea Tab Completion Integration", () => {
     );
   });
 
+  it("marks the chat with its network's host and its channel", () => {
+    const { container } = render(
+      <ChatArea onToggleChanList={() => {}} isChanListVisible={true} />,
+    );
+    expect(
+      container
+        .querySelector("[data-network-host]")
+        ?.getAttribute("data-network-host"),
+    ).toBe("irc.test.com");
+    expect(
+      container
+        .querySelector("[data-network-host]")
+        ?.getAttribute("data-chat-target"),
+    ).toBe("#general");
+  });
+
   it("gives the attach button a hover hint", () => {
     useStore.setState({
       servers: [{ ...mockServer, filehost: "https://files.example" }],

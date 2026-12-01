@@ -105,6 +105,15 @@ describe("MemberList", () => {
     expect(nicks).toEqual(["alice", "bob", "carol", "me"]);
   });
 
+  it("gives each member's avatar and name a hook for custom CSS and scripts", () => {
+    const { container } = render(<MemberList />);
+    const row = container.querySelector('[data-username="bob"]');
+    expect(row?.querySelector(".obby-member-avatar")?.textContent).toBe("B");
+    expect(row?.querySelector(".obby-member-name")?.textContent).toContain(
+      "bob",
+    );
+  });
+
   it("writes nothing to the console when a member is clicked", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const { container } = render(<MemberList />);

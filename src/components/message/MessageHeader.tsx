@@ -62,6 +62,8 @@ export const MessageHeader: React.FC<MessageHeaderProps> = ({
         style={getColorStyle(userColor)}
         onClick={onClick}
         title={originalLine}
+        data-nick={isSystem ? undefined : displayNick || username}
+        data-nick-kind={isSystem ? undefined : "author"}
       >
         {isSystem ? "System" : displayName || displayNick || username}
         {isBot && <span className="ml-1 text-xs">🤖</span>}

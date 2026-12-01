@@ -71,4 +71,23 @@ describe("MessageHeader", () => {
     expect(screen.getByText("alice")).toBeInTheDocument();
     expect(screen.queryByText(/^via /)).toBeNull();
   });
+
+  it("marks the author with the nick for scripts, and System with none", () => {
+    const { container, rerender } = render(
+      <MessageHeader userId="alice" timestamp={new Date()} theme="discord" />,
+    );
+    expect(container.querySelector("[data-nick]")?.textContent).toBe("alice");
+    expect(
+      container.querySelector("[data-nick]")?.getAttribute("data-nick"),
+    ).toBe("alice");
+
+    expect(
+      container.querySelector("[data-nick]")?.getAttribute("data-nick-kind"),
+    ).toBe("author");
+
+    rerender(
+      <MessageHeader userId="system" timestamp={new Date()} theme="discord" />,
+    );
+    expect(container.querySelector("[data-nick]")).toBeNull();
+  });
 });
