@@ -402,7 +402,8 @@ This means commits automatically stay in sync — you never need to run extract 
 - **Media preview level** (`globalSettings.mediaVisibilityLevel`, Settings → Media):
   - Off: no previews
   - Safe: the server's filehost and the global trusted media URLs
-  - Trusted Sources: adds known embed services (YouTube, Vimeo, …)
+  - Trusted Sources: adds known embed services (YouTube, Vimeo, …); Twitch counts only where its player runs: the
+    web build over https or on localhost (`canEmbedTwitch()`), never in the native apps
   - All Content: every absolute http(s) link
 - **Allowed sites** (`globalSettings.mediaAllowedHosts`): sites the user adds also preview at Safe and Trusted Sources;
   a known embed service (YouTube, Tenor, …) admitted only by an allowed site still needs Trusted Sources, since its preview contacts other hosts

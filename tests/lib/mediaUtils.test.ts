@@ -2,13 +2,18 @@ import { afterEach, describe, expect, test } from "vitest";
 import { canShowImageUrl } from "../../src/lib/imageUtils";
 import { serverFilehosts } from "../../src/lib/ircUtils";
 import {
+  canEmbedTwitch,
   canShowAvatarUrl,
   canShowMedia,
   detectMediaType,
   extractMediaFromMessage,
   extractMediaFromText,
+  getEmbedFallbackLabel,
+  getEmbedPlayerUrl,
   getEmbedThumbnailUrl,
   isAllowedSiteOnly,
+  isSoundCloudUrl,
+  isSpotifyUrl,
   type MediaSettings,
   type MediaVisibilityLevel,
   mediaLevelToSettings,
@@ -990,5 +995,151 @@ describe("canShowMedia — the user's own upload host", () => {
     expect(canShowMedia(`${OWN}/u/abc.png`, mediaLevelToSettings(1))).toBe(
       false,
     );
+  });
+});
+
+describe("Twitch", () => {
+  const trusted = mediaLevelToSettings(2);
+  const setNative = (on: boolean) => {
+    if (on) (window as { __TAURI__?: unknown }).__TAURI__ = {};
+    else delete (window as { __TAURI__?: unknown }).__TAURI__;
+  };
+  afterEach(() => setNative(false));
+
+  test("channels and past broadcasts are embeds", () => {
+    for (const url of [
+      "https://www.twitch.tv/lofigirl",
+      "https://twitch.tv/LofiGirl/",
+      "https://m.twitch.tv/lofigirl?sr=a",
+      "https://go.twitch.tv/lofigirl",
+      "https://www.twitch.tv/videos/2300000000",
+    ])
+      expect(detectMediaType(url), url).toBe("embed");
+  });
+
+  test("other Twitch pages stay plain links", () => {
+    for (const url of [
+      "https://www.twitch.tv/",
+      "https://www.twitch.tv/directory",
+      "https://www.twitch.tv/settings",
+      "https://www.twitch.tv/videos",
+      "https://www.twitch.tv/lofigirl/clip/SomeClipSlug",
+      "https://www.twitch.tv/lofigirl/videos",
+      "https://clips.twitch.tv/SomeClipSlug",
+      "https://www.twitch.tv/ab",
+      "https://www.twitch.tv/videos/12ab",
+    ])
+      expect(detectMediaType(url), url).toBeNull();
+  });
+
+  test("a look-alike host is not Twitch", () => {
+    expect(detectMediaType("https://nottwitch.tv/lofigirl")).toBeNull();
+    expect(
+      canShowMedia("https://twitch.tv.example.com/lofigirl", trusted),
+    ).toBe(false);
+  });
+
+  test("previews at Trusted Sources, not at Safe", () => {
+    const url = "https://www.twitch.tv/lofigirl";
+    expect(canShowMedia(url, trusted)).toBe(true);
+    expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(false);
+  });
+
+  test("runs only in a page Twitch frames: https on its default port or localhost, never the native apps", () => {
+    const page = (protocol: string, hostname: string, port = "") => ({
+      protocol,
+      hostname,
+      port,
+    });
+    expect(canEmbedTwitch(page("https:", "chat.example.com"))).toBe(true);
+    expect(canEmbedTwitch(page("https:", "chat.example.com", "8443"))).toBe(
+      false,
+    );
+    expect(canEmbedTwitch(page("http:", "localhost", "4731"))).toBe(true);
+    expect(canEmbedTwitch(page("http:", "127.0.0.1"))).toBe(true);
+    expect(canEmbedTwitch(page("http:", "chat.example.com"))).toBe(false);
+    expect(canEmbedTwitch(page("http:", "tauri.localhost"))).toBe(false);
+    setNative(true);
+    expect(canEmbedTwitch(page("https:", "tauri.localhost"))).toBe(false);
+  });
+
+  test("a Twitch page that is not a player is never requested", () => {
+    for (const url of [
+      "https://www.twitch.tv/directory",
+      "https://clips.twitch.tv/SomeClipSlug",
+      "https://www.twitch.tv/lofigirl/videos",
+      "https://player.twitch.tv/?channel=lofigirl",
+      "https://www.twitch.tv/SEARCH",
+    ]) {
+      expect(canShowMedia(url, trusted), url).toBe(false);
+      expect(isAllowedSiteOnly(url, trusted), url).toBe(false);
+    }
+  });
+
+  test("a Twitch address is never shown as an avatar", () => {
+    expect(
+      canShowAvatarUrl("https://www.twitch.tv/lofigirl", null, trusted),
+    ).toBe(false);
+    expect(
+      canShowAvatarUrl("https://static-cdn.jtvnw.net/a.png", null, trusted),
+    ).toBe(false);
+  });
+
+  test("in the native apps a Twitch link is a plain link and is never requested", () => {
+    setNative(true);
+    const url = "https://www.twitch.tv/lofigirl";
+    expect(extractMediaFromText(url)).toEqual([{ url, type: null }]);
+    expect(canShowMedia(url, trusted)).toBe(false);
+    expect(needsTrustedSources("www.twitch.tv")).toBe(false);
+    // The other embed services are untouched.
+    expect(detectMediaType("https://youtu.be/abcdefghijk")).toBe("embed");
+  });
+
+  test("the player gets the link in the form it recognises", () => {
+    expect(getEmbedPlayerUrl("https://m.twitch.tv/LofiGirl/?sr=a")).toBe(
+      "https://www.twitch.tv/lofigirl",
+    );
+    expect(getEmbedPlayerUrl("https://twitch.tv/videos/2300000000?t=1h")).toBe(
+      "https://www.twitch.tv/videos/2300000000",
+    );
+    const other = "https://youtu.be/abcdefghijk";
+    expect(getEmbedPlayerUrl(other)).toBe(other);
+  });
+
+  test("a channel card shows the stream preview, a past broadcast none", () => {
+    expect(getEmbedThumbnailUrl("https://www.twitch.tv/LofiGirl")).toBe(
+      "https://static-cdn.jtvnw.net/previews-ttv/live_user_lofigirl-640x360.jpg",
+    );
+    expect(
+      getEmbedThumbnailUrl("https://www.twitch.tv/videos/2300000000"),
+    ).toBeNull();
+  });
+
+  test("the mini player names the channel, or Twitch for a past broadcast", () => {
+    expect(getEmbedFallbackLabel("https://www.twitch.tv/LofiGirl")).toBe(
+      "lofigirl",
+    );
+    expect(
+      getEmbedFallbackLabel("https://www.twitch.tv/videos/2300000000"),
+    ).toBe("Twitch");
+  });
+});
+
+describe("provider checks look at the host", () => {
+  test("a provider named in the query or path does not count", () => {
+    expect(isSoundCloudUrl("https://soundcloud.com/forss/flickermood")).toBe(
+      true,
+    );
+    expect(isSoundCloudUrl("https://m.soundcloud.com/forss/flickermood")).toBe(
+      true,
+    );
+    expect(
+      isSoundCloudUrl("https://www.twitch.tv/lofigirl?ref=soundcloud.com"),
+    ).toBe(false);
+    expect(isSoundCloudUrl("https://evil.example/soundcloud.com/x")).toBe(
+      false,
+    );
+    expect(isSpotifyUrl("https://open.spotify.com/track/abc")).toBe(true);
+    expect(isSpotifyUrl("https://youtu.be/x?u=open.spotify.com")).toBe(false);
   });
 });

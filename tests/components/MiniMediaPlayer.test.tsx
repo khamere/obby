@@ -23,6 +23,7 @@ const mockState = {
   pauseActiveMedia: vi.fn(),
   resumeActiveMedia: vi.fn(),
   stopActiveMedia: vi.fn(),
+  openMedia: vi.fn(),
 };
 
 vi.mock("../../src/store", () => ({
@@ -36,6 +37,7 @@ vi.mock("../../src/store", () => ({
 
 vi.mock("../../src/lib/mediaUtils", () => ({
   getEmbedThumbnailUrl: vi.fn(() => null),
+  isTwitchEmbedUrl: vi.fn((url: string) => url.includes("twitch.tv")),
   getEmbedFallbackLabel: vi.fn((url: string) => {
     try {
       return new URL(url).hostname;
@@ -97,6 +99,7 @@ beforeEach(() => {
   mockState.pauseActiveMedia.mockReset();
   mockState.resumeActiveMedia.mockReset();
   mockState.stopActiveMedia.mockReset();
+  mockState.openMedia.mockReset();
 });
 
 describe("MiniMediaPlayer", () => {
@@ -236,6 +239,48 @@ describe("MiniMediaPlayer", () => {
     expect(mockState.resumeActiveMedia).toHaveBeenCalledOnce();
     expect(mockState.playMedia).not.toHaveBeenCalled();
     expect(mockState.stopActiveMedia).not.toHaveBeenCalled();
+  });
+
+  test.each([false, true])(
+    "embed: Play in the bar opens a Twitch stream in the viewer, never in a hidden player (tile mounted: %s)",
+    (isInlineVisible) => {
+      mockState.ui.activeMedia = {
+        url: "https://www.twitch.tv/lofigirl",
+        type: "embed",
+        isPlaying: false,
+        isInlineVisible,
+        msgid: "msg-1",
+        serverId: "s1",
+        channelId: "c1",
+      };
+      embed.props = null;
+      const { getByLabelText } = render(<MiniMediaPlayer />);
+      expect(embed.props).toBeNull();
+      fireEvent.click(getByLabelText("Play"));
+      expect(mockState.openMedia).toHaveBeenCalledWith(
+        "https://www.twitch.tv/lofigirl",
+        "msg-1",
+        "s1",
+        "c1",
+      );
+      expect(mockState.resumeActiveMedia).not.toHaveBeenCalled();
+    },
+  );
+
+  test("embed: Pause in the bar pauses a Twitch stream in place", () => {
+    mockState.ui.activeMedia = {
+      url: "https://www.twitch.tv/lofigirl",
+      type: "embed",
+      isPlaying: true,
+      isInlineVisible: true,
+      msgid: "msg-1",
+      serverId: "s1",
+      channelId: "c1",
+    };
+    const { getByLabelText } = render(<MiniMediaPlayer />);
+    fireEvent.click(getByLabelText("Pause"));
+    expect(mockState.pauseActiveMedia).toHaveBeenCalledOnce();
+    expect(mockState.openMedia).not.toHaveBeenCalled();
   });
 
   test("embed: the provider's play event keeps the hidden item's saved position", () => {

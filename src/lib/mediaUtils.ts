@@ -12,6 +12,7 @@ import {
 } from "./ircUtils";
 import { matchAllowedMediaHost } from "./mediaAllowedHosts";
 import { stripIrcFormatting } from "./messageFormatter";
+import { isTauri } from "./platformUtils";
 import { userFilehostOrigin } from "./userFilehost";
 
 export type MediaType = "image" | "video" | "audio" | "pdf" | "embed" | "map";
@@ -27,6 +28,7 @@ export const TRUSTED_EMBED_DOMAINS: Record<string, MediaType> = {
   "vimeo.com": "embed",
   "soundcloud.com": "embed",
   "open.spotify.com": "embed",
+  "twitch.tv": "embed",
   "media.tenor.com": "image",
   "tenor.com": "image",
   "media.giphy.com": "image",
@@ -69,6 +71,9 @@ function isEmbeddablePath(url: string): boolean {
       // tracks are artist/track (2 segments); artist pages are just /artist
       return path.split("/").filter(Boolean).length >= 2;
     }
+    if (host === "twitch.tv" || host.endsWith(".twitch.tv")) {
+      return getTwitchTarget(url) !== null;
+    }
     return true;
   } catch {
     return false;
@@ -83,9 +88,124 @@ function isLocationSharePath(url: string): boolean {
 
 function matchingTrustedDomain(hostname: string): string | null {
   for (const domain of Object.keys(TRUSTED_EMBED_DOMAINS)) {
-    if (hostname === domain || hostname.endsWith(`.${domain}`)) return domain;
+    if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+      if (domain === "twitch.tv" && !canEmbedTwitch()) return null;
+      return domain;
+    }
   }
   return null;
+}
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1"]);
+
+/** True where Twitch's player can run. Twitch only lets a page on https and
+ *  its default port, at the host the embed names, frame it (localhost may use
+ *  http and any port), and the browser checks that against every page above
+ *  the player, so the native apps' own pages can never host it. */
+export function canEmbedTwitch(
+  page:
+    | Pick<Location, "protocol" | "hostname" | "port">
+    | undefined = globalThis.window?.location,
+): boolean {
+  if (!page || isTauri()) return false;
+  if (LOOPBACK_HOSTS.has(page.hostname)) return true;
+  return page.protocol === "https:" && page.port === "";
+}
+
+type TwitchTarget = { channel: string } | { video: string };
+
+const TWITCH_HOSTS = new Set(["twitch.tv", "m.twitch.tv", "go.twitch.tv"]);
+const TWITCH_CHANNEL = /^[A-Za-z0-9_]{3,25}$/;
+// Site sections that sit where a channel name would.
+const TWITCH_SECTIONS = new Set([
+  "broadcast",
+  "collections",
+  "dashboard",
+  "directory",
+  "downloads",
+  "drops",
+  "embed",
+  "event",
+  "following",
+  "friends",
+  "inventory",
+  "jobs",
+  "login",
+  "messages",
+  "moderator",
+  "popout",
+  "prime",
+  "search",
+  "settings",
+  "signup",
+  "store",
+  "subscriptions",
+  "team",
+  "turbo",
+  "user",
+  "videos",
+  "wallet",
+]);
+
+/** The channel or past broadcast a Twitch link plays, or null for any other
+ *  Twitch page (clips, directories, settings). */
+function getTwitchTarget(url: string): TwitchTarget | null {
+  try {
+    const u = new URL(url);
+    if (!TWITCH_HOSTS.has(u.hostname.replace(/^www\./, ""))) return null;
+    const parts = u.pathname.split("/").filter(Boolean);
+    if (
+      parts.length === 2 &&
+      parts[0] === "videos" &&
+      /^\d{1,20}$/.test(parts[1])
+    )
+      return { video: parts[1] };
+    if (
+      parts.length === 1 &&
+      TWITCH_CHANNEL.test(parts[0]) &&
+      !TWITCH_SECTIONS.has(parts[0].toLowerCase())
+    )
+      return { channel: parts[0].toLowerCase() };
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function isTwitchEmbedUrl(url: string): boolean {
+  return getTwitchTarget(url) !== null;
+}
+
+export function isTwitchChannelUrl(url: string): boolean {
+  const target = getTwitchTarget(url);
+  return target !== null && "channel" in target;
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export function isSoundCloudUrl(url: string): boolean {
+  const host = hostOf(url);
+  return host === "soundcloud.com" || host.endsWith(".soundcloud.com");
+}
+
+export function isSpotifyUrl(url: string): boolean {
+  return hostOf(url) === "open.spotify.com";
+}
+
+/** The link in the form the embed player recognises: react-player only
+ *  matches a Twitch link that ends at the channel name or video id. */
+export function getEmbedPlayerUrl(url: string): string {
+  const twitch = getTwitchTarget(url);
+  if (!twitch) return url;
+  return "channel" in twitch
+    ? `https://www.twitch.tv/${twitch.channel}`
+    : `https://www.twitch.tv/videos/${twitch.video}`;
 }
 
 /** True for a built-in service whose preview also loads from other hosts (a
@@ -271,12 +391,17 @@ export function withoutAllowedSites(settings: MediaSettings): MediaSettings {
 }
 
 /**
- * Returns a static thumbnail URL for known embed platforms.
- * Currently supports YouTube (CDN thumbnail, no API key needed).
+ * Returns a static thumbnail URL for known embed platforms: a YouTube video's
+ * CDN thumbnail, or a Twitch channel's stream preview (Twitch's offline image
+ * when the channel is not live). No API key is needed for either.
  */
 export function getEmbedThumbnailUrl(url: string): string | null {
   const videoId = getYouTubeVideoId(url);
-  return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null;
+  if (videoId) return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  const twitch = getTwitchTarget(url);
+  if (twitch && "channel" in twitch)
+    return `https://static-cdn.jtvnw.net/previews-ttv/live_user_${twitch.channel}-640x360.jpg`;
+  return null;
 }
 
 function getYouTubeVideoId(url: string): string | null {
@@ -342,6 +467,8 @@ export function getEmbedFallbackLabel(url: string, short = false): string {
           ? `Spotify ${content}`
           : "Spotify";
     }
+    const twitch = getTwitchTarget(url);
+    if (twitch) return "channel" in twitch ? twitch.channel : "Twitch";
   } catch {
     // ignore invalid URLs
   }
@@ -381,9 +508,10 @@ export function canShowMedia(
   if (settings.showTrustedSourcesMedia) {
     const hostname = extractHostname(url);
     if (hostname === null) return false;
-    for (const domain of Object.keys(TRUSTED_EMBED_DOMAINS)) {
-      if (hostname === domain || hostname.endsWith(`.${domain}`)) return true;
-    }
+    const domain = matchingTrustedDomain(hostname);
+    // Any other Twitch page would only be probed and never preview.
+    if (domain === "twitch.tv") return isTwitchEmbedUrl(url);
+    if (domain !== null) return true;
   }
   return false;
 }
@@ -418,9 +546,8 @@ export function canShowAvatarUrl(
   if (settings.showTrustedSourcesMedia) {
     const hostname = extractHostname(url);
     if (hostname === null) return false;
-    for (const domain of Object.keys(TRUSTED_EMBED_DOMAINS)) {
-      if (hostname === domain || hostname.endsWith(`.${domain}`)) return true;
-    }
+    const domain = matchingTrustedDomain(hostname);
+    if (domain !== null && domain !== "twitch.tv") return true;
   }
   return false;
 }

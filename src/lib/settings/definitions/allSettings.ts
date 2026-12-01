@@ -1060,6 +1060,7 @@ const mediaSettings: SettingDefinition[] = [
       "youtube",
       "vimeo",
       "soundcloud",
+      "twitch",
       "embed",
       "preview",
       "external",

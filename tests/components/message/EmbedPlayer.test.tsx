@@ -3,6 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import { EmbedPlayer } from "../../../src/components/message/EmbedPlayer";
 
 vi.mock("../../../src/lib/mediaUtils", () => ({
+  getEmbedPlayerUrl: (url: string) => url,
+  isTwitchEmbedUrl: () => false,
   getAppYouTubeEmbedUrl: (url: string, startAt = 0) =>
     `http://localhost:5000/youtube-embed.html?v=abcdefghijk${startAt ? `&start=${startAt}` : ""}`,
 }));
