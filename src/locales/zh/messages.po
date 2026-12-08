@@ -2214,6 +2214,14 @@ msgstr "无法连接文件主机。请检查网络连接后重试。"
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "无法连接文件主机。请检查网络连接，或在主机上允许 expires-at 和 x-zipline-deletes-at 请求头 (CORS)。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "无法连接文件主机。请检查网络连接，或在主机上允许 expires-at、x-zipline-deletes-at 和 x-zipline-domain 请求头 (CORS)。"
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "无法连接文件主机。请检查网络连接，或在主机上允许 x-zipline-domain 请求头 (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "注册失败，请重试"
@@ -3034,6 +3042,10 @@ msgstr "输入发送到你邮箱的验证码。"
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "输入你的 Zipline 的 http(s) 地址，例如 https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "只输入链接域名，例如 img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Tracker 留言板机器人转发到 IRC 的消息会显示为撰写者�
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "链接"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "链接域名"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "可选"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "可选的崩溃报告以改善应用"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "可选。上传链接将使用此域名，而不是主机的默认域名。必须是能访问你的 Zipline 的域名。"
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

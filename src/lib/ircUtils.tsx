@@ -14,7 +14,7 @@ import {
   escapeHtml,
 } from "./htmlEntities";
 import { isTauri } from "./platformUtils";
-import { userFilehostOrigin } from "./userFilehost";
+import { userFilehostOrigins } from "./userFilehost";
 
 // highlight.js core + a curated ~25-language subset (see ./hljs) instead of the
 // full ~1.6MB build. Lazy-loaded as one chunk so it never blocks startup; the
@@ -1508,8 +1508,7 @@ export function isUrlFromTrustedSource(
   }
 
   // The user's own upload host (Settings → File uploads)
-  const own = userFilehostOrigin();
-  if (own && isUrlFromFilehost(url, own)) {
+  if (isUrlFromFilehost(url, userFilehostOrigins())) {
     return true;
   }
 

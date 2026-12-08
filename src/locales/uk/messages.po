@@ -2214,6 +2214,14 @@ msgstr "Не вдалося зв'язатися з файловим хостом
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання або дозвольте на хості заголовки expires-at і x-zipline-deletes-at (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання або дозвольте на хості заголовки expires-at, x-zipline-deletes-at і x-zipline-domain (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Не вдалося зв'язатися з файловим хостом. Перевірте з'єднання або дозвольте на хості заголовок x-zipline-domain (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Не вдалося зареєструватися. Спробуйте ще раз"
@@ -3034,6 +3042,10 @@ msgstr "Введіть код, надісланий на вашу пошту."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Введіть http(s)-адресу вашого Zipline, наприклад https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Введіть лише домен посилань, наприклад img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Рядки, які бот шаутбоксу трекера переси
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Посилання"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Домен посилань"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "необов'язково"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Необов'язкові звіти про збої для покращення додатку"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "Необов'язково. Посилання на завантаження використовують цей домен замість типового домену хоста. Ваш Zipline має бути доступний за цим доменом."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

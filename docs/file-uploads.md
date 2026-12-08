@@ -45,6 +45,20 @@ attachment shows as no longer available on the server. Expiry only stops new
 downloads from the host: a preview someone already has open stays until they
 reload, and a copy anyone saved stays with them.
 
+## Choosing the domain of upload links
+
+A Zipline that is reachable on several domains answers with a link on its
+default domain. To get links on another one, enter it under **Settings →
+Preferences → File uploads → Your own file host → Link domain** (the name
+only, like `img.example.com`) and **Save**. Obby then sends it as
+`x-zipline-domain` on each upload, and Zipline v4 builds the link with it.
+With the field empty, Obby sends no such header.
+
+- The domain has to be one your Zipline is reachable on, or the links lead
+  nowhere.
+- Zipline v3 and other uploaders ignore the header.
+- Links on this domain preview the same way as links on the Zipline address.
+
 ## Metadata is removed first
 
 Screenshots and photos carry more than pixels. Photos hold EXIF data such as
@@ -68,7 +82,7 @@ these headers on the reverse proxy in front of Zipline for `/api/upload`:
 
 ```text
 Access-Control-Allow-Origin: https://your-obby.example
-Access-Control-Allow-Headers: authorization, content-type, expires-at, x-zipline-deletes-at
+Access-Control-Allow-Headers: authorization, content-type, expires-at, x-zipline-deletes-at, x-zipline-domain
 Access-Control-Allow-Methods: POST, OPTIONS
 ```
 
@@ -81,6 +95,10 @@ uploads after**. A host that does not allow them fails every upload from then
 on with "Could not reach the file host. Check your connection, or allow the
 expires-at and x-zipline-deletes-at headers on the host (CORS).", and the file
 goes back to the message box. Choosing **Never** brings back the old request.
+
+Obby sends `x-zipline-domain` only once a **Link domain** is saved. A host
+that does not allow it fails every upload from then on, and the message names
+the headers to allow. Emptying the field brings back the old request.
 
 ## Keep the token private
 

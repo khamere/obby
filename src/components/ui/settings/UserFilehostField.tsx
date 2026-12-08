@@ -6,6 +6,7 @@ import { useIsTouchInput } from "../../../hooks/useIsTouchInput";
 import type { SettingComponentProps } from "../../../lib/settings/types";
 import {
   isValidFilehostUrl,
+  normalizeLinkDomain,
   setUserFilehost,
   toUploadExpiry,
   type UploadExpiry,
@@ -25,27 +26,31 @@ const buttonClass =
 export const UserFilehostField: React.FC<SettingComponentProps> = ({
   disabled,
 }) => {
-  const { url, token, expiry, perUpload } = useUserFilehost();
+  const { url, token, expiry, perUpload, linkDomain } = useUserFilehost();
   const isTouch = useIsTouchInput();
   const [urlDraft, setUrlDraft] = useState(url);
   const [tokenDraft, setTokenDraft] = useState(token);
   const [expiryDraft, setExpiryDraft] = useState<UploadExpiry>(expiry);
   const [perUploadDraft, setPerUploadDraft] = useState(perUpload);
+  const [linkDomainDraft, setLinkDomainDraft] = useState(linkDomain);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => setUrlDraft(url), [url]);
   useEffect(() => setTokenDraft(token), [token]);
   useEffect(() => setExpiryDraft(expiry), [expiry]);
   useEffect(() => setPerUploadDraft(perUpload), [perUpload]);
+  useEffect(() => setLinkDomainDraft(linkDomain), [linkDomain]);
 
   const hasAddress = urlDraft.trim() !== "";
   const effectiveExpiry = hasAddress ? expiryDraft : "";
   const effectivePerUpload = hasAddress && perUploadDraft;
+  const effectiveLinkDomain = hasAddress ? linkDomainDraft.trim() : "";
   const dirty =
     urlDraft.trim() !== url ||
     tokenDraft.trim() !== token ||
     effectiveExpiry !== expiry ||
-    effectivePerUpload !== perUpload;
+    effectivePerUpload !== perUpload ||
+    effectiveLinkDomain !== linkDomain;
 
   const modeOptions: { value: boolean; label: string }[] = [
     { value: false, label: t`Same for every upload` },
@@ -60,12 +65,19 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
       );
       return;
     }
+    const domain = normalizeLinkDomain(effectiveLinkDomain);
+    if (domain === null) {
+      setMessage(t`Enter the link domain on its own, like img.example.com`);
+      return;
+    }
     setUserFilehost({
       url: trimmed,
       token: tokenDraft,
       expiry: effectiveExpiry,
       perUpload: effectivePerUpload,
+      linkDomain: domain,
     });
+    setLinkDomainDraft(domain);
     if (!trimmed) {
       setExpiryDraft("");
       setPerUploadDraft(false);
@@ -78,6 +90,7 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
     setTokenDraft("");
     setExpiryDraft("");
     setPerUploadDraft(false);
+    setLinkDomainDraft("");
     setUserFilehost({ url: "", token: "", expiry: "", perUpload: false });
     setMessage(t`File host removed.`);
   };
@@ -158,6 +171,32 @@ export const UserFilehostField: React.FC<SettingComponentProps> = ({
           ))}
         </fieldset>
       )}
+      <label className="block space-y-1">
+        <span className="text-sm font-semibold text-discord-text-normal">
+          <Trans>Link domain</Trans>
+        </span>
+        <input
+          type="text"
+          value={hasAddress ? linkDomainDraft : ""}
+          onChange={(e) => setLinkDomainDraft(e.target.value)}
+          disabled={disabled || !hasAddress}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="links.example.com"
+          aria-describedby="user-filehost-link-domain-hint"
+          className={inputClass}
+        />
+      </label>
+      <p
+        id="user-filehost-link-domain-hint"
+        className="text-xs text-discord-text-muted"
+      >
+        <Trans>
+          Optional. Upload links use this domain instead of the host's default.
+          It has to be a domain your Zipline is reachable on.
+        </Trans>
+      </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

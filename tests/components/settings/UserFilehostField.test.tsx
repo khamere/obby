@@ -27,6 +27,8 @@ const select = () =>
   }) as HTMLSelectElement;
 const address = () =>
   screen.getByPlaceholderText("https://img.example.com") as HTMLInputElement;
+const linkDomain = () =>
+  screen.getByRole("textbox", { name: "Link domain" }) as HTMLInputElement;
 const saveButton = () => screen.getByRole("button", { name: "Save" });
 const shownLabel = () => select().selectedOptions[0]?.textContent;
 
@@ -89,6 +91,7 @@ describe("UserFilehostField", () => {
       token: "",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
   });
 
@@ -123,8 +126,73 @@ describe("UserFilehostField", () => {
       token: "",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
     expect(store.size).toBe(0);
+  });
+
+  it("saves a link domain with the host", () => {
+    saveHost("");
+    renderField();
+    expect(linkDomain().value).toBe("");
+    fireEvent.change(linkDomain(), {
+      target: { value: "https://Links.example.com/" },
+    });
+    expect(saveButton()).toBeEnabled();
+    fireEvent.click(saveButton());
+    expect(getUserFilehost().linkDomain).toBe("links.example.com");
+    expect(linkDomain().value).toBe("links.example.com");
+    expect(screen.getByText("File host saved.")).toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it("shows a stored link domain and clears it on save when emptied", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+      linkDomain: "links.example.com",
+    });
+    renderField();
+    expect(linkDomain().value).toBe("links.example.com");
+    fireEvent.change(linkDomain(), { target: { value: "" } });
+    fireEvent.click(saveButton());
+    expect(getUserFilehost().linkDomain).toBe("");
+    expect(store.has("obby.userFilehost.linkDomain")).toBe(false);
+  });
+
+  it("keeps the saved host when the link domain is not a domain", () => {
+    saveHost("1d");
+    renderField();
+    fireEvent.change(linkDomain(), {
+      target: { value: "a.example.com, b.example.com" },
+    });
+    fireEvent.click(saveButton());
+    expect(
+      screen.getByText(
+        "Enter the link domain on its own, like img.example.com",
+      ),
+    ).toBeInTheDocument();
+    expect(getUserFilehost().linkDomain).toBe("");
+    expect(getUserFilehost().expiry).toBe("1d");
+  });
+
+  it("disables the link domain while the address is empty", () => {
+    renderField();
+    expect(linkDomain()).toBeDisabled();
+  });
+
+  it("removes the link domain with the host", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+      linkDomain: "links.example.com",
+    });
+    renderField();
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(getUserFilehost().linkDomain).toBe("");
+    expect(store.has("obby.userFilehost.linkDomain")).toBe(false);
   });
 
   const sameForEvery = () =>

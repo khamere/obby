@@ -2214,6 +2214,14 @@ msgstr "Impossibile raggiungere l'host dei file. Controlla la connessione e ripr
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Impossibile raggiungere l'host dei file. Controlla la connessione oppure consenti le intestazioni expires-at e x-zipline-deletes-at sull'host (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Impossibile raggiungere l'host dei file. Controlla la connessione oppure consenti le intestazioni expires-at, x-zipline-deletes-at e x-zipline-domain sull'host (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Impossibile raggiungere l'host dei file. Controlla la connessione oppure consenti l'intestazione x-zipline-domain sull'host (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Registrazione non riuscita. Riprova"
@@ -3034,6 +3042,10 @@ msgstr "Inserisci il codice inviato alla tua email."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Inserisci l'indirizzo http(s) del tuo Zipline, ad esempio https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Inserisci solo il dominio dei link, ad esempio img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Le righe che il bot della shoutbox di un tracker inoltra su IRC vengono 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Collegamento"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Dominio dei link"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "facoltativo"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Segnalazioni di crash opzionali per migliorare l'app"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "Facoltativo. I link dei caricamenti usano questo dominio al posto di quello predefinito dell'host. Il tuo Zipline deve essere raggiungibile su questo dominio."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

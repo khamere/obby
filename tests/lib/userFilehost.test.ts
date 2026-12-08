@@ -3,12 +3,15 @@ import {
   expiryHeaders,
   getUserFilehost,
   isValidFilehostUrl,
+  linkDomainHeaders,
+  normalizeLinkDomain,
   parseZiplineResponse,
   resetUserFilehostForTests,
   setUserFilehost,
   subscribeUserFilehost,
   toUploadExpiry,
   userFilehostOrigin,
+  userFilehostOrigins,
   ziplineUploadEndpoint,
 } from "../../src/lib/userFilehost";
 
@@ -113,6 +116,7 @@ describe("store", () => {
       token: "",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
     expect(userFilehostOrigin()).toBeNull();
     setUserFilehost({
@@ -125,6 +129,7 @@ describe("store", () => {
       token: "tok",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
     expect(userFilehostOrigin()).toBe("https://img.example.com");
     resetUserFilehostForTests();
@@ -133,6 +138,7 @@ describe("store", () => {
       token: "tok",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
   });
 
@@ -148,6 +154,7 @@ describe("store", () => {
       token: "",
       expiry: "",
       perUpload: false,
+      linkDomain: "",
     });
     expect(localStorage.getItem("obby.userFilehost.token")).toBeNull();
     expect(localStorage.getItem("obby.userFilehost.expiry")).toBeNull();
@@ -201,6 +208,76 @@ describe("store", () => {
     expect(getUserFilehost().perUpload).toBe(false);
   });
 
+  it("persists the link domain and drops it without a host", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+      linkDomain: " https://Links.Example.com/ ",
+    });
+    expect(getUserFilehost().linkDomain).toBe("links.example.com");
+    expect(localStorage.getItem("obby.userFilehost.linkDomain")).toBe(
+      "links.example.com",
+    );
+    resetUserFilehostForTests();
+    expect(getUserFilehost().linkDomain).toBe("links.example.com");
+    setUserFilehost({
+      url: "",
+      token: "",
+      expiry: "",
+      linkDomain: "links.example.com",
+    });
+    expect(getUserFilehost().linkDomain).toBe("");
+    expect(localStorage.getItem("obby.userFilehost.linkDomain")).toBeNull();
+  });
+
+  it("stores no link domain for a value that is not a domain", () => {
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "tok",
+      expiry: "",
+      linkDomain: "a.example.com, b.example.com",
+    });
+    expect(getUserFilehost().linkDomain).toBe("");
+    expect(localStorage.getItem("obby.userFilehost.linkDomain")).toBeNull();
+  });
+
+  it("loads a stored link domain without a host, or a broken one, as empty", () => {
+    store.set("obby.userFilehost.linkDomain", "links.example.com");
+    expect(getUserFilehost().linkDomain).toBe("");
+    resetUserFilehostForTests();
+    store.set("obby.userFilehost.url", "https://img.example.com");
+    store.set("obby.userFilehost.linkDomain", "not a domain");
+    expect(getUserFilehost().linkDomain).toBe("");
+  });
+
+  it("lists the host and the link domain as the user's origins", () => {
+    expect(userFilehostOrigins()).toEqual([]);
+    setUserFilehost({ url: "https://img.example.com", token: "", expiry: "" });
+    expect(userFilehostOrigins()).toEqual(["https://img.example.com"]);
+    setUserFilehost({
+      url: "https://img.example.com",
+      token: "",
+      expiry: "",
+      linkDomain: "links.example.com",
+    });
+    expect(userFilehostOrigins()).toEqual([
+      "https://img.example.com",
+      "https://links.example.com",
+    ]);
+    setUserFilehost({
+      url: "http://zipline.lan:3000",
+      token: "",
+      expiry: "",
+      linkDomain: "links.example.com",
+    });
+    expect(userFilehostOrigins()).toEqual([
+      "http://zipline.lan:3000",
+      "https://links.example.com",
+      "http://links.example.com",
+    ]);
+  });
+
   it("notifies subscribers", () => {
     const fn = vi.fn();
     const unsub = subscribeUserFilehost(fn);
@@ -226,5 +303,51 @@ describe("expiryHeaders / toUploadExpiry", () => {
     for (const v of ["", "3 fortnights", "1D", "never", "1d\r\nx-evil: 1"]) {
       expect(toUploadExpiry(v)).toBe("");
     }
+  });
+});
+
+describe("normalizeLinkDomain / linkDomainHeaders", () => {
+  it("keeps a plain domain, with or without a port", () => {
+    expect(normalizeLinkDomain("")).toBe("");
+    expect(normalizeLinkDomain("   ")).toBe("");
+    expect(normalizeLinkDomain("img.example.com")).toBe("img.example.com");
+    expect(normalizeLinkDomain(" IMG.Example.com ")).toBe("img.example.com");
+    expect(normalizeLinkDomain("img.example.com:8443")).toBe(
+      "img.example.com:8443",
+    );
+    expect(normalizeLinkDomain("localhost")).toBe("localhost");
+  });
+
+  it("reduces a pasted address to its host", () => {
+    expect(normalizeLinkDomain("https://img.example.com")).toBe(
+      "img.example.com",
+    );
+    expect(normalizeLinkDomain("http://img.example.com/")).toBe(
+      "img.example.com",
+    );
+  });
+
+  it("refuses anything that is not one domain", () => {
+    for (const bad of [
+      "a.example.com, b.example.com",
+      "a.example.com b.example.com",
+      "img.example.com/u",
+      "https://img.example.com/u/abc.png",
+      "user@img.example.com",
+      "img.example.com?x=1",
+      "img.example.com#top",
+      "[::1]",
+      "-img.example.com",
+      "https://",
+    ]) {
+      expect(normalizeLinkDomain(bad), bad).toBeNull();
+    }
+  });
+
+  it("sends nothing for an empty domain and the Zipline header for a set one", () => {
+    expect(linkDomainHeaders("")).toEqual({});
+    expect(linkDomainHeaders("links.example.com")).toEqual({
+      "x-zipline-domain": "links.example.com",
+    });
   });
 });
