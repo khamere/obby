@@ -2214,6 +2214,14 @@ msgstr "ファイルホストに接続できませんでした。接続を確認
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "ファイルホストに接続できませんでした。接続を確認するか、ホストで expires-at と x-zipline-deletes-at ヘッダーを許可してください (CORS)。"
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "ファイルホストに接続できませんでした。接続を確認するか、ホストで expires-at、x-zipline-deletes-at、x-zipline-domain ヘッダーを許可してください (CORS)。"
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "ファイルホストに接続できませんでした。接続を確認するか、ホストで x-zipline-domain ヘッダーを許可してください (CORS)。"
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "登録できませんでした。もう一度お試しください"
@@ -3034,6 +3042,10 @@ msgstr "メールに送信されたコードを入力してください。"
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Zipline の http(s) アドレスを入力してください（例: https://img.example.com）"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "リンクのドメインだけを入力してください（例: img.example.com）"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "トラッカーのシャウトボックスのボットが IRC に中継�
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "リンク"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "リンクのドメイン"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "任意"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "アプリ改善のための任意のクラッシュレポート"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "任意。アップロードのリンクに、ホストの既定のドメインではなくこのドメインを使います。Zipline にアクセスできるドメインを指定してください。"
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

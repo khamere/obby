@@ -2214,6 +2214,14 @@ msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edip tekrar de
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edin ya da sunucuda expires-at ve x-zipline-deletes-at başlıklarına izin verin (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edin ya da sunucuda expires-at, x-zipline-deletes-at ve x-zipline-domain başlıklarına izin verin (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Dosya sunucusuna ulaşılamadı. Bağlantınızı kontrol edin ya da sunucuda x-zipline-domain başlığına izin verin (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Kayıt olunamadı. Tekrar dene"
@@ -3034,6 +3042,10 @@ msgstr "E-postana gönderilen kodu gir."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Zipline'ınızın http(s) adresini girin, örneğin https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Yalnızca bağlantı alan adını girin, örneğin img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Bir tracker'ın shoutbox botunun IRC'ye aktardığı satırlar, yazan ki
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Bağlantı"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Bağlantı alan adı"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "isteğe bağlı"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Uygulamayı geliştirmek için isteğe bağlı çökme raporları"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "İsteğe bağlı. Yükleme bağlantıları, sunucunun varsayılan alan adı yerine bu alan adını kullanır. Zipline'ınıza bu alan adından ulaşılabiliyor olmalıdır."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

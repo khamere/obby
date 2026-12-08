@@ -2214,6 +2214,14 @@ msgstr "Kunde inte nå filvärden. Kontrollera anslutningen och försök igen."
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Kunde inte nå filvärden. Kontrollera anslutningen eller tillåt rubrikerna expires-at och x-zipline-deletes-at på värden (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Kunde inte nå filvärden. Kontrollera anslutningen eller tillåt rubrikerna expires-at, x-zipline-deletes-at och x-zipline-domain på värden (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Kunde inte nå filvärden. Kontrollera anslutningen eller tillåt rubriken x-zipline-domain på värden (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Det gick inte att registrera. Försök igen"
@@ -3034,6 +3042,10 @@ msgstr "Ange koden som skickades till din e-post."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Ange http(s)-adressen till din Zipline, t.ex. https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Ange bara länkdomänen, t.ex. img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Rader som en trackers shoutbox-bot vidarebefordrar till IRC visas som pe
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Länk"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Länkdomän"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "valfritt"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Valfria kraschrapporter för att förbättra appen"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "Valfritt. Uppladdningslänkar använder den här domänen i stället för värdens standarddomän. Din Zipline måste kunna nås på den här domänen."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

@@ -2214,6 +2214,14 @@ msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení 
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení, nebo na serveru povolte hlavičky expires-at a x-zipline-deletes-at (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení, nebo na serveru povolte hlavičky expires-at, x-zipline-deletes-at a x-zipline-domain (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Nepodařilo se spojit se serverem pro soubory. Zkontrolujte připojení, nebo na serveru povolte hlavičku x-zipline-domain (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Registrace se nezdařila. Zkuste to znovu"
@@ -3034,6 +3042,10 @@ msgstr "Zadejte kód zaslaný na váš e-mail."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Zadejte http(s) adresu svého Ziplinu, např. https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Zadejte jen doménu odkazů, např. img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Řádky, které bot shoutboxu trackeru přeposílá do IRC, se zobrazí 
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Odkaz"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Doména odkazů"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "volitelné"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Volitelné zprávy o pádu pro zlepšení aplikace"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "Nepovinné. Odkazy na nahrané soubory použijí tuto doménu místo výchozí domény serveru. Musí to být doména, na které je váš Zipline dostupný."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"

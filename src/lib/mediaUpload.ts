@@ -54,6 +54,8 @@ export async function fetchUploadInfo(
 type UploadFailure =
   | "network"
   | "network-expiry"
+  | "network-domain"
+  | "network-expiry-domain"
   | "cancelled"
   | "too-large"
   | "refused"
@@ -68,6 +70,10 @@ export function describeUploadFailure(failure: unknown): string {
       return t`Could not reach the file host. Check your connection and try again.`;
     case "network-expiry":
       return t`Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS).`;
+    case "network-domain":
+      return t`Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS).`;
+    case "network-expiry-domain":
+      return t`Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS).`;
     case "cancelled":
       return t`Upload cancelled.`;
     case "too-large":

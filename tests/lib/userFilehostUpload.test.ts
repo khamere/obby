@@ -11,6 +11,7 @@ let lastRequest: {
   auth?: string;
   expiresAt?: string;
   deletesAt?: string;
+  domain?: string;
   body: string;
   path?: string;
 } | null = null;
@@ -39,6 +40,7 @@ beforeAll(async () => {
         auth: req.headers.authorization,
         expiresAt: req.headers["expires-at"] as string | undefined,
         deletesAt: req.headers["x-zipline-deletes-at"] as string | undefined,
+        domain: req.headers["x-zipline-domain"] as string | undefined,
         body: Buffer.concat(chunks).toString("latin1"),
         path: req.url,
       };
@@ -186,5 +188,76 @@ describe("uploadToUserFilehost with an expiry", () => {
         host: { url: base, token: "tok", expiry: "1d" },
       }),
     ).rejects.toBe(body);
+  });
+});
+
+describe("uploadToUserFilehost with a link domain", () => {
+  it("sends no domain header without a link domain", async () => {
+    await uploadToUserFilehost(png(), {
+      host: { url: base, token: "tok", expiry: "", linkDomain: "" },
+    });
+    expect(lastRequest?.domain).toBeUndefined();
+    expect(preflightHeaders).toBe("authorization");
+  });
+
+  it("sends the link domain in the Zipline header", async () => {
+    allowHeaders = "authorization, x-zipline-domain";
+    await expect(
+      uploadToUserFilehost(png(), {
+        host: {
+          url: base,
+          token: "tok",
+          expiry: "",
+          linkDomain: "links.example.com",
+        },
+      }),
+    ).resolves.toBe("https://img.example/u/abc.png");
+    expect(lastRequest?.domain).toBe("links.example.com");
+    expect(lastRequest?.expiresAt).toBeUndefined();
+    expect(preflightHeaders).toContain("x-zipline-domain");
+  });
+
+  it("sends the link domain together with an expiry", async () => {
+    allowHeaders =
+      "authorization, expires-at, x-zipline-deletes-at, x-zipline-domain";
+    await uploadToUserFilehost(png(), {
+      host: {
+        url: base,
+        token: "tok",
+        expiry: "1d",
+        linkDomain: "links.example.com",
+      },
+      expiry: "1h",
+    });
+    expect(lastRequest?.domain).toBe("links.example.com");
+    expect(lastRequest?.deletesAt).toBe("1h");
+  });
+
+  it("rejects with network-domain when the host does not allow the header", async () => {
+    const before = posts;
+    await expect(
+      uploadToUserFilehost(png(), {
+        host: {
+          url: base,
+          token: "tok",
+          expiry: "",
+          linkDomain: "links.example.com",
+        },
+      }),
+    ).rejects.toBe("network-domain");
+    expect(posts).toBe(before);
+  });
+
+  it("rejects with network-expiry-domain when both kinds of header were sent", async () => {
+    await expect(
+      uploadToUserFilehost(png(), {
+        host: {
+          url: base,
+          token: "tok",
+          expiry: "1d",
+          linkDomain: "links.example.com",
+        },
+      }),
+    ).rejects.toBe("network-expiry-domain");
   });
 });

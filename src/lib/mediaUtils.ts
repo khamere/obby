@@ -13,7 +13,7 @@ import {
 import { matchAllowedMediaHost } from "./mediaAllowedHosts";
 import { stripIrcFormatting } from "./messageFormatter";
 import { isTauri } from "./platformUtils";
-import { userFilehostOrigin } from "./userFilehost";
+import { userFilehostOrigins } from "./userFilehost";
 
 export type MediaType = "image" | "video" | "audio" | "pdf" | "embed" | "map";
 
@@ -498,7 +498,7 @@ export function canShowMedia(
     for (const trustedUrl of __TRUSTED_MEDIA_URLS__) {
       if (trustedUrl && isUrlFromFilehost(url, trustedUrl)) return true;
     }
-    if (settings.ownUploadHost && isUrlFromFilehost(url, userFilehostOrigin()))
+    if (settings.ownUploadHost && isUrlFromFilehost(url, userFilehostOrigins()))
       return true;
     if (matchAllowedMediaHost(url, settings.allowedHosts) !== null) {
       const hostname = extractHostname(url);

@@ -13,6 +13,7 @@ const URL_KEY = "obby.userFilehost.url";
 const TOKEN_KEY = "obby.userFilehost.token";
 const EXPIRY_KEY = "obby.userFilehost.expiry";
 const PER_UPLOAD_KEY = "obby.userFilehost.perUpload";
+const LINK_DOMAIN_KEY = "obby.userFilehost.linkDomain";
 
 /** How long an upload lives, stored as the header value; "" sends no header, so the host's own default applies. */
 export const UPLOAD_EXPIRIES = ["", "1h", "1d", "7d"] as const;
@@ -33,6 +34,35 @@ export function expiryHeaders(expiry: UploadExpiry): Record<string, string> {
   return { "expires-at": expiry, "x-zipline-deletes-at": expiry };
 }
 
+/**
+ * A domain for upload links as the header carries it: `img.example.com`, or
+ * with a port. A pasted address is reduced to its host. Returns "" for an
+ * empty value and null for anything that is not one plain domain.
+ */
+export function normalizeLinkDomain(value: string): string | null {
+  const text = value.trim();
+  if (!text) return "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    if (u.username || u.password || u.search || u.hash) return null;
+    if (u.pathname !== "/") return null;
+    return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d+)?$/.test(u.host)
+      ? u.host
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Zipline v4 answers with a link on the domain named in `x-zipline-domain`,
+ * in place of its default domain. "" sends no header.
+ */
+export function linkDomainHeaders(domain: string): Record<string, string> {
+  if (!domain) return {};
+  return { "x-zipline-domain": domain };
+}
+
 export interface UserFilehost {
   /** Origin (plus optional path prefix) of the Zipline instance. */
   url: string;
@@ -41,6 +71,8 @@ export interface UserFilehost {
   expiry: UploadExpiry;
   /** The user picks the expiry beside the waiting files of each send. */
   perUpload: boolean;
+  /** Domain the host is asked to put in upload links; "" leaves it to the host. */
+  linkDomain: string;
 }
 
 export function isValidFilehostUrl(value: string): boolean {
@@ -89,7 +121,9 @@ export function parseZiplineResponse(
 }
 
 export interface UserFilehostUploadOptions {
-  host: Pick<UserFilehost, "url" | "token" | "expiry">;
+  host: Pick<UserFilehost, "url" | "token" | "expiry"> & {
+    linkDomain?: string;
+  };
   /** The time picked for this send, in place of the saved one. */
   expiry?: UploadExpiry;
   onProgress?: (loaded: number, total: number) => void;
@@ -105,7 +139,11 @@ export function uploadToUserFilehost(
   file: File,
   opts: UserFilehostUploadOptions,
 ): Promise<string> {
-  const extra = expiryHeaders(opts.expiry ?? opts.host.expiry);
+  const expiry = expiryHeaders(opts.expiry ?? opts.host.expiry);
+  const domain = linkDomainHeaders(opts.host.linkDomain ?? "");
+  const extra = { ...expiry, ...domain };
+  const hasExpiry = Object.keys(expiry).length > 0;
+  const hasDomain = Object.keys(domain).length > 0;
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
 
@@ -131,9 +169,18 @@ export function uploadToUserFilehost(
       else reject("File host response did not include a URL");
     });
     // The host has to allow Obby's origin, the authorization header and, once
-    // a time is chosen, the two expiry headers, or the preflight fails here.
+    // a time or a link domain is set, their headers, or the preflight fails
+    // here.
     xhr.addEventListener("error", () =>
-      reject(Object.keys(extra).length ? "network-expiry" : "network"),
+      reject(
+        hasExpiry && hasDomain
+          ? "network-expiry-domain"
+          : hasDomain
+            ? "network-domain"
+            : hasExpiry
+              ? "network-expiry"
+              : "network",
+      ),
     );
     xhr.addEventListener("abort", () => reject("Upload cancelled"));
 
@@ -186,24 +233,34 @@ export function getUserFilehost(): UserFilehost {
       token: storageGet(TOKEN_KEY),
       expiry: url ? toUploadExpiry(storageGet(EXPIRY_KEY)) : "",
       perUpload: url ? storageGet(PER_UPLOAD_KEY) === "1" : false,
+      linkDomain: url
+        ? (normalizeLinkDomain(storageGet(LINK_DOMAIN_KEY)) ?? "")
+        : "",
     };
   }
   return state;
 }
 
 export function setUserFilehost(
-  next: Omit<UserFilehost, "perUpload"> & { perUpload?: boolean },
+  next: Omit<UserFilehost, "perUpload" | "linkDomain"> & {
+    perUpload?: boolean;
+    linkDomain?: string;
+  },
 ): void {
   const url = next.url.trim().replace(/\/+$/, "");
   // A token without a host is useless and a leftover secret.
   const token = url ? next.token.trim() : "";
   const expiry = url ? toUploadExpiry(next.expiry) : "";
   const perUpload = url ? next.perUpload === true : false;
-  state = { url, token, expiry, perUpload };
+  const linkDomain = url
+    ? (normalizeLinkDomain(next.linkDomain ?? "") ?? "")
+    : "";
+  state = { url, token, expiry, perUpload, linkDomain };
   storageSet(URL_KEY, url);
   storageSet(TOKEN_KEY, token);
   storageSet(EXPIRY_KEY, expiry);
   storageSet(PER_UPLOAD_KEY, perUpload ? "1" : "");
+  storageSet(LINK_DOMAIN_KEY, linkDomain);
   for (const l of listeners) l();
 }
 
@@ -216,6 +273,25 @@ export function userFilehostOrigin(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Every origin the user's uploads are served from: the configured host and,
+ * with a link domain, that domain too (over https, and over the host's own
+ * scheme).
+ */
+export function userFilehostOrigins(): string[] {
+  const own = userFilehostOrigin();
+  if (!own) return [];
+  const { url, linkDomain } = getUserFilehost();
+  if (!linkDomain) return [own];
+  return [
+    ...new Set([
+      own,
+      `https://${linkDomain}`,
+      `${new URL(url).protocol}//${linkDomain}`,
+    ]),
+  ];
 }
 
 export function subscribeUserFilehost(listener: () => void): () => void {

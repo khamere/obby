@@ -981,6 +981,27 @@ describe("canShowMedia — the user's own upload host", () => {
     expect(canShowImageUrl(url, 1)).toBe(false);
   });
 
+  test("files on its link domain show the same way", () => {
+    setUserFilehost({
+      url: OWN,
+      token: "t",
+      expiry: "",
+      linkDomain: "links.mine.example",
+    });
+    const url = "https://links.mine.example/u/abc.png";
+    expect(canShowMedia(url, mediaLevelToSettings(1))).toBe(true);
+    expect(canShowMedia(`${OWN}/u/abc.png`, mediaLevelToSettings(1))).toBe(
+      true,
+    );
+    expect(canShowMedia(url, mediaLevelToSettings(0))).toBe(false);
+    expect(
+      canShowMedia(
+        "http://links.mine.example/u/abc.png",
+        mediaLevelToSettings(1),
+      ),
+    ).toBe(false);
+  });
+
   test("another origin stays refused at Safe", () => {
     setUserFilehost({ url: OWN, token: "t", expiry: "" });
     for (const url of [

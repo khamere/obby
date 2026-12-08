@@ -2214,6 +2214,14 @@ msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea și încea
 msgid "Could not reach the file host. Check your connection, or allow the expires-at and x-zipline-deletes-at headers on the host (CORS)."
 msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea sau permite antetele expires-at și x-zipline-deletes-at pe gazdă (CORS)."
 
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the expires-at, x-zipline-deletes-at and x-zipline-domain headers on the host (CORS)."
+msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea sau permite antetele expires-at, x-zipline-deletes-at și x-zipline-domain pe gazdă (CORS)."
+
+#: src/lib/mediaUpload.ts
+msgid "Could not reach the file host. Check your connection, or allow the x-zipline-domain header on the host (CORS)."
+msgstr "Nu s-a putut contacta gazda de fișiere. Verifică conexiunea sau permite antetul x-zipline-domain pe gazdă (CORS)."
+
 #: src/components/pages/RegisterAccountSection.tsx
 msgid "Could not register. Try again"
 msgstr "Înregistrarea a eșuat. Încearcă din nou"
@@ -3034,6 +3042,10 @@ msgstr "Introdu codul trimis pe e-mailul tău."
 #: src/components/ui/settings/UserFilehostField.tsx
 msgid "Enter the http(s) address of your Zipline, like https://img.example.com"
 msgstr "Introdu adresa http(s) a Zipline-ului tău, de exemplu https://img.example.com"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Enter the link domain on its own, like img.example.com"
+msgstr "Introdu doar domeniul linkurilor, de exemplu img.example.com"
 
 #: src/components/pages/ServerSettingsPage.tsx
 msgid "Enter the server password only if your network requires one. It is separate from your account password."
@@ -3983,6 +3995,10 @@ msgstr "Liniile pe care botul shoutbox-ului unui tracker le retransmite pe IRC s
 #: src/components/pages/TwoFactorPage.tsx
 msgid "Link"
 msgstr "Legătură"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Link domain"
+msgstr "Domeniul linkurilor"
 
 #. placeholder {0}: p.providerLabel
 #: src/components/pages/TwoFactorPage.tsx
@@ -5241,6 +5257,10 @@ msgstr "opțional"
 #: src/components/pages/SettingsPage.tsx
 msgid "Optional crash reports to improve the app"
 msgstr "Rapoarte opționale de erori pentru îmbunătățirea aplicației"
+
+#: src/components/ui/settings/UserFilehostField.tsx
+msgid "Optional. Upload links use this domain instead of the host's default. It has to be a domain your Zipline is reachable on."
+msgstr "Opțional. Linkurile încărcărilor folosesc acest domeniu în locul celui implicit al gazdei. Zipline-ul tău trebuie să fie accesibil pe acest domeniu."
 
 #: src/components/ui/ColorPicker.tsx
 msgid "Orange"
